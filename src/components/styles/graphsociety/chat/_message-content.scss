@@ -384,6 +384,17 @@
   ol {
     list-style: decimal;
   }
+  // Nested lists: tucked under their item, the bullet stepping disc → circle → square.
+  li > :is(ul, ol) {
+    margin-top: 2px;
+    font-size: inherit;
+  }
+  :is(ul, ol) ul {
+    list-style: circle;
+  }
+  :is(ul, ol) :is(ul, ol) ul {
+    list-style: square;
+  }
   li {
     margin: 2px 0;
     padding-left: 2px;

@@ -168,6 +168,47 @@ export function viewLines(text: string, link?: LinkRenderer): string {
 
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const NUMBERED = /^\s*(\d{1,9})[.)]\s+(.*)$/;
+
+/** A line's leading indent, a tab counted as four spaces. */
+const indentOf = (l: string) => {
+  let n = 0;
+  for (const c of l) {
+    if (c === " ") n += 1;
+    else if (c === "\t") n += 4;
+    else break;
+  }
+  return n;
+};
+
+type ListItem = { indent: number; tag: "ul" | "ol"; start: number; text: string };
+
+/**
+ * List items as nested lists: an item indented past the one before it opens a list inside
+ * that item; one at a shallower indent closes lists back to the nearest at or above its own.
+ */
+function listHtml(items: ListItem[], render: (text: string) => string): string {
+  let out = "";
+  const open: { indent: number; tag: "ul" | "ol" }[] = [];
+  const openList = (item: ListItem) => {
+    const start = item.tag === "ol" && item.start !== 1 ? ` start="${item.start}"` : "";
+    out += `<${item.tag}${start}>`;
+    open.push({ indent: item.indent, tag: item.tag });
+  };
+  for (const item of items) {
+    while (open.length > 1 && open[open.length - 1]!.indent > item.indent)
+      out += `</li></${open.pop()!.tag}>`;
+    const top = open[open.length - 1];
+    if (!top) openList(item);
+    else if (item.indent > top.indent) openList(item);
+    else if (item.tag !== top.tag) {
+      out += `</li></${open.pop()!.tag}>`;
+      openList({ ...item, indent: top.indent });
+    } else out += "</li>";
+    out += `<li>${render(item.text)}`;
+  }
+  while (open.length) out += `</li></${open.pop()!.tag}>`;
+  return out;
+}
 const FENCE = /^[ \t]*(`{3,}(?!`)|~{3,}(?!~))[ \t]*([^\r\n]*)$/;
 
 const copyIcon = (checked: boolean) => `
@@ -248,18 +289,15 @@ export function messageLinks(text: string): string[] {
 export function viewBlocks(text: string, link?: LinkRenderer): string {
   let out = "";
   let lines: string[] = [];
-  // Asserted, not annotated: the closures below reassign it, which narrowing can't see.
-  let list = null as { tag: "ul" | "ol"; items: string[]; start: number } | null;
+  let list: ListItem[] = [];
   const flushLines = () => {
     if (lines.length)
       out += `<p>${lines.map((l) => `<span class="md-line">${line(l, "view", link) || "<br />"}</span>`).join("")}</p>`;
     lines = [];
   };
   const flushList = () => {
-    if (!list) return;
-    const start = list.tag === "ol" && list.start !== 1 ? ` start="${list.start}"` : "";
-    out += `<${list.tag}${start}>${list.items.map((i) => `<li>${line(i, "view", link)}</li>`).join("")}</${list.tag}>`;
-    list = null;
+    if (list.length) out += listHtml(list, (text) => line(text, "view", link));
+    list = [];
   };
   const all = text.split("\n");
   for (let n = 0; n < all.length; n++) {
@@ -278,17 +316,17 @@ export function viewBlocks(text: string, link?: LinkRenderer): string {
     const o = b ? null : NUMBERED.exec(l);
     if (b || o) {
       flushLines();
-      const tag = b ? "ul" : "ol";
-      if (list?.tag !== tag) {
-        flushList();
-        list = { tag, items: [], start: o ? Number(o[1]) : 1 };
-      }
-      list!.items.push(b ? b[1] : o![2]);
+      list.push({
+        indent: indentOf(l),
+        tag: b ? "ul" : "ol",
+        start: o ? Number(o[1]) : 1,
+        text: b ? b[1]! : o![2]!,
+      });
       continue;
     }
     // A line just after a list item, not blank, continues that item (a soft wrap).
-    if (list && l.trim() && /^\s/.test(l)) {
-      list.items[list.items.length - 1] += " " + l.trim();
+    if (list.length && l.trim() && /^\s/.test(l)) {
+      list[list.length - 1]!.text += " " + l.trim();
       continue;
     }
     flushList();

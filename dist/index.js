@@ -35058,6 +35058,16 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-text ol {
   list-style: decimal;
 }
+#gsn-app .gsn-cm-text li > :is(ul, ol) {
+  margin-top: 2px;
+  font-size: inherit;
+}
+#gsn-app .gsn-cm-text :is(ul, ol) ul {
+  list-style: circle;
+}
+#gsn-app .gsn-cm-text :is(ul, ol) :is(ul, ol) ul {
+  list-style: square;
+}
 #gsn-app .gsn-cm-text li {
   margin: 2px 0;
   padding-left: 2px;
