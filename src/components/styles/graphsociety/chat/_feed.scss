@@ -278,7 +278,8 @@ html.gsn-keyboard:has(#gsn-app.comms) {
   display: block;
   margin: 8px clamp(8px, 1.5vw, 16px);
   padding: 10px 12px 12px;
-  border: 1px dashed var(--gsn-line);
+  // the gray rule: --gsn-line is darker than the dark-mode field and vanishes there
+  border: 1px dashed var(--gsn-line-strong);
   border-radius: var(--gsn-radius);
   &:hover,
   &:focus-within {
@@ -289,6 +290,30 @@ html.gsn-keyboard:has(#gsn-app.comms) {
     b {
       font: 600 12px/1.3 var(--gsn-sans);
       color: var(--gsn-muted);
+    }
+  }
+  // Its time, then the button that takes it away (it is only ever mine to see).
+  .gsn-cm-notice-end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .gsn-cm-notice-dismiss {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin: -2px -4px -2px 0;
+    border-radius: var(--gsn-radius);
+    color: var(--gsn-muted);
+    &:hover,
+    &:focus-visible {
+      color: var(--gsn-fg);
+      background: var(--gsn-soft);
+    }
+    svg.gsn-cm-i {
+      width: 13px;
+      height: 13px;
     }
   }
   p {

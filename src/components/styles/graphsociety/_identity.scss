@@ -149,8 +149,9 @@
     transition:
       color 0.3s,
       border-color 0.3s;
+    // On hover the whole tag, "#" and word, turns to the signal; its rule goes to ink.
     &:hover {
-      color: var(--gsn-fg);
+      color: var(--gsn-accent);
       border-color: var(--gsn-fg);
     }
   }

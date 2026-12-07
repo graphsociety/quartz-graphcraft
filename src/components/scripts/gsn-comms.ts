@@ -174,6 +174,8 @@ const PATHS = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  // Tabler at: a profile's Mention.
+  at: '<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0v-1.5a9 9 0 1 0 -5.5 8.28"/>',
   // The room's views (Tabler messages, archive).
   messages:
     '<path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10"/><path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2"/>',
@@ -470,6 +472,9 @@ export function mountComms(opts: CommsOptions): () => void {
       .flatMap((r) => comms.messages.get(r.id) ?? [])
       .sort((a, b) => a.at - b.at);
 
+  // The participant whose profile card is open (below, with the emoji picker), and the card.
+  let profile: HTMLElement | null = null;
+  let profileFor = "";
   const collapsedRooms = new Set<string>();
   const inquiryGroups = ["pin", "order"] as const;
   type OrderGroup = (typeof inquiryGroups)[number];
@@ -1395,7 +1400,7 @@ export function mountComms(opts: CommsOptions): () => void {
     if (m.notice)
       return `
     <article class="gsn-cm-msg notice" data-msg="${esc(m.id)}">
-      <header><b>System message to you (~private)</b><time datetime="${new Date(m.at).toISOString()}">${esc(clock(m.at))}</time></header>
+      <header><b>System message to you (~private)</b><span class="gsn-cm-notice-end"><time datetime="${new Date(m.at).toISOString()}">${esc(clock(m.at))}</time><button type="button" class="gsn-cm-notice-dismiss" data-cm-notice-dismiss="${esc(m.id)}" aria-label="Dismiss system message" title="Dismiss">${icon("close")}</button></span></header>
       ${m.text ? textHtml(m.text) : ""}
     </article>`;
     const me = comms.me?.id ?? "";
@@ -2263,7 +2268,7 @@ export function mountComms(opts: CommsOptions): () => void {
         <ul class="gsn-cm-people">${people
           .map(
             (p) =>
-              `<li class="${online(p.status) ? "online" : ""}"><span class="gsn-cm-dot" title="${online(p.status) ? "online" : "away"}"></span>${esc(p.name)}${p.id === comms.me?.id ? ' <span class="gsn-cm-you">(you)</span>' : ""}${rolesHtml(p.id)}${
+              `<li class="${online(p.status) ? "online" : ""}"><button type="button" class="gsn-cm-person" data-cm-profile="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="${profileFor === p.id}" title="View ${esc(p.name)}'s profile"><span class="gsn-cm-dot" title="${online(p.status) ? "online" : "away"}"></span><span class="gsn-cm-person-name">${esc(p.name)}</span>${p.id === comms.me?.id ? ' <span class="gsn-cm-you">(you)</span>' : ""}</button>${rolesHtml(p.id)}${
                 mayKick && p.id !== comms.me?.id
                   ? `<button type="button" class="gsn-cm-kick" data-cm="kick-ask" data-user="${esc(p.id)}" data-room="${esc(room.id)}" aria-label="Remove ${esc(p.name)} from ${esc(room.title)}" title="Remove from ${esc(room.title)}">${icon("close")}</button>`
                   : ""
@@ -4229,6 +4234,174 @@ export function mountComms(opts: CommsOptions): () => void {
     pop.style.top = `${Math.max(8, top)}px`;
   };
 
+  // ---- a participant's profile: a card beside the aside, as Discord shows one ----
+  let unsubscribeProfile: (() => void) | undefined;
+  const profileOpener = () =>
+    profileFor
+      ? panel.querySelector<HTMLElement>(`[data-cm-profile="${CSS.escape(profileFor)}"]`)
+      : null;
+
+  // Others: the status the server shows. Me: the one I chose (presence()).
+  const PROFILE_STATUS: Record<string, [string, string]> = {
+    online: ["Online", "connected"],
+    dnd: ["Do not disturb", "dnd"],
+    idle: ["Idle", "away"],
+  };
+  const profileStatus = (id: string, status: string) => {
+    if (id === comms.me?.id) return presence();
+    const [label, dot] = PROFILE_STATUS[status] ?? ["Offline", "off"];
+    return { label, dot };
+  };
+
+  const profileHtml = (id: string) => {
+    const me = id === comms.me?.id;
+    const user = (me ? comms.me : comms.users.get(id)) ?? { id, name: id, status: "" };
+    const name = userName(id, user.name);
+    const { label, dot } = profileStatus(id, user.status);
+    const bio = user.bio?.trim();
+    // The rooms they are in that I can see: top-level rooms only, threads belong to them.
+    const rooms = [...comms.rooms.values()].filter((r) => !r.parent && r.members.has(id));
+    const canMention = !readOnly() && !!editor();
+    const handle = !id.startsWith("~");
+    return `
+      <header>
+        <span class="gsn-cm-profile-av">${avatarHtml({ ...user, name })}<span class="gsn-cm-dot ${esc(dot)}" title="${esc(label)}"></span></span>
+        <div class="gsn-cm-profile-id">
+          <h3><b>${esc(name)}</b>${me ? ' <span class="gsn-cm-you">(you)</span>' : ""}${rolesHtml(id)}</h3>
+          ${
+            handle
+              ? `<p class="gsn-cm-profile-handle"><span>@${esc(id)}</span><button type="button" data-profile="copy" aria-label="Copy @${esc(id)}" title="Copy handle">${icon("copy")}</button></p>`
+              : ""
+          }
+          <p class="gsn-cm-profile-status">${esc(label)}</p>
+        </div>
+        <button type="button" class="gsn-cm-profile-close" data-profile="close" aria-label="Close profile" title="Close">${icon("close")}</button>
+      </header>
+      ${bio ? `<div class="gsn-cm-profile-bio">${textHtml(bio)}</div>` : ""}
+      ${
+        rooms.length
+          ? `<p class="gsn-cm-profile-rooms">Member of ${rooms.map((r) => `<b>${wordsHtml(r.title)}</b>`).join(", ")}</p>`
+          : ""
+      }
+      ${
+        canMention && handle
+          ? `<footer><button type="button" data-profile="mention">${icon("at")}<span>Mention</span></button></footer>`
+          : ""
+      }`;
+  };
+
+  // To the left of the participant it opened from, top edges level, kept on screen; on a
+  // narrow screen (no room to the left), under it.
+  const placeProfile = () => {
+    if (!profile) return;
+    const opener = profileOpener();
+    if (!opener) return closeProfile();
+    const box = opener.getBoundingClientRect();
+    const { width, height } = profile.getBoundingClientRect();
+    const besideLeft = box.left - width - 16;
+    const left = besideLeft >= 8 ? besideLeft : Math.min(box.left, window.innerWidth - width - 8);
+    const top =
+      besideLeft >= 8
+        ? Math.min(box.top - 12, window.innerHeight - height - 8)
+        : Math.min(box.bottom + 8, window.innerHeight - height - 8);
+    profile.style.left = `${Math.max(8, left)}px`;
+    profile.style.top = `${Math.max(8, top)}px`;
+  };
+
+  const fillProfile = () => {
+    if (!profile) return;
+    const html = profileHtml(profileFor);
+    if (profile.dataset.html === html) return;
+    profile.dataset.html = html;
+    const focused = (document.activeElement as HTMLElement | null)?.dataset.profile;
+    profile.innerHTML = html;
+    if (focused) profile.querySelector<HTMLElement>(`[data-profile="${focused}"]`)?.focus();
+    placeProfile();
+  };
+
+  const onProfileOutside = (e: PointerEvent) => {
+    const t = e.target as Element;
+    if (profile?.contains(t) || t.closest?.("[data-cm-profile]")) return;
+    closeProfile();
+  };
+  const onProfileKey = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || !profile) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeProfile(true);
+  };
+
+  function closeProfile(restoreFocus = false) {
+    if (!profile) return;
+    const opener = profileOpener();
+    profile.remove();
+    profile = null;
+    profileFor = "";
+    unsubscribeProfile?.();
+    unsubscribeProfile = undefined;
+    document.removeEventListener("pointerdown", onProfileOutside, true);
+    document.removeEventListener("keydown", onProfileKey, true);
+    window.removeEventListener("resize", placeProfile);
+    opener?.setAttribute("aria-expanded", "false");
+    if (restoreFocus) opener?.focus({ preventScroll: true });
+  }
+
+  // Writes "@user_id " into the composer where the caret was, and goes back to it.
+  const mentionUser = (id: string) => {
+    const ed = editor();
+    if (!ed) return;
+    const at = Math.min(selectionIn(ed)?.end ?? lastSel?.end ?? ui.draft.length, ui.draft.length);
+    const before = ui.draft.slice(0, at);
+    const after = ui.draft.slice(at);
+    const text = `${before && !/\s$/.test(before) ? " " : ""}@${id}${after.startsWith(" ") ? "" : " "}`;
+    ui.draft = before + text + after;
+    closeProfile();
+    renderPanel();
+    const box = editor();
+    box?.focus({ preventScroll: true });
+    const caret = at + text.length + (after.startsWith(" ") ? 1 : 0);
+    if (box) paint(caret);
+    remember(caret, false);
+  };
+
+  const toggleProfile = (id: string) => {
+    const same = profileFor === id;
+    closeProfile();
+    if (same) return;
+    profileFor = id;
+    const el = document.createElement("div");
+    el.className = "gsn-cm-profile";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", `Profile of ${userName(id)}`);
+    el.tabIndex = -1;
+    profile = el;
+    (panel.closest("#gsn-app") ?? document.body).append(el);
+    fillProfile();
+    profileOpener()?.setAttribute("aria-expanded", "true");
+    el.addEventListener("click", (e) => {
+      const action = (e.target as Element).closest<HTMLElement>("[data-profile]")?.dataset.profile;
+      if (action === "close") closeProfile(true);
+      else if (action === "mention") mentionUser(profileFor);
+      else if (action === "copy") {
+        const button = (e.target as Element).closest<HTMLElement>("[data-profile]")!;
+        void navigator.clipboard?.writeText(`@${profileFor}`).then(() => {
+          button.title = "Copied";
+          button.classList.add("copied");
+          window.setTimeout(() => {
+            button.title = "Copy handle";
+            button.classList.remove("copied");
+          }, 1200);
+        });
+      }
+    });
+    // Status, avatar or bio may change while it is open; the aside re-renders under it.
+    unsubscribeProfile = comms.subscribe(() => requestAnimationFrame(fillProfile));
+    document.addEventListener("pointerdown", onProfileOutside, true);
+    document.addEventListener("keydown", onProfileKey, true);
+    window.addEventListener("resize", placeProfile);
+    el.focus({ preventScroll: true });
+  };
+
   const pickEmoji = (emoji: string) => {
     const target = popFor;
     closeEmoji();
@@ -4627,7 +4800,7 @@ export function mountComms(opts: CommsOptions): () => void {
       return;
     }
     const t = (e.target as Element | null)?.closest<HTMLElement>(
-      "[data-cm], [data-cm-room], [data-cm-thread], [data-cm-reply], [data-cm-thread-from], [data-cm-react], [data-cm-react-open], [data-cm-att-remove], [data-cm-link-remove], [data-cm-att-rename], [data-cm-att-view], [data-cm-yt], [data-cm-term], [data-cm-more], [data-cm-select], [data-cm-pick-from], [data-cm-link], [data-cm-add], [data-cm-pick], [data-cm-copy], [data-cm-delete], [data-cm-edit], [data-cm-goto], [data-cm-found]",
+      "[data-cm], [data-cm-room], [data-cm-thread], [data-cm-reply], [data-cm-thread-from], [data-cm-react], [data-cm-react-open], [data-cm-att-remove], [data-cm-link-remove], [data-cm-att-rename], [data-cm-att-view], [data-cm-yt], [data-cm-term], [data-cm-more], [data-cm-select], [data-cm-pick-from], [data-cm-link], [data-cm-add], [data-cm-pick], [data-cm-copy], [data-cm-delete], [data-cm-edit], [data-cm-goto], [data-cm-found], [data-cm-notice-dismiss], [data-cm-profile]",
     );
     if (!t || t.getAttribute("aria-disabled") === "true") return;
     const d = t.dataset;
@@ -4976,6 +5149,11 @@ export function mountComms(opts: CommsOptions): () => void {
       closeEmoji();
       render();
       panel.querySelector<HTMLInputElement>("[data-cm-picker-q]")?.focus();
+    } else if (d.cmProfile) {
+      toggleProfile(d.cmProfile);
+    } else if (d.cmNoticeDismiss) {
+      comms.dismissNotice(d.cmNoticeDismiss);
+      focusComposer();
     } else if (d.cm === "cancel-reply") {
       ui.replyTo = "";
       renderPanel();
@@ -5613,6 +5791,7 @@ export function mountComms(opts: CommsOptions): () => void {
       host.removeEventListener("compositionend", onCompositionEnd);
     }
     closeEmoji();
+    closeProfile();
     closeSettings();
     disposeTerminals();
     panel.classList.remove("aside-open");

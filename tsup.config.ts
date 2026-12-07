@@ -24,10 +24,30 @@ const inlineScriptPlugin: Plugin = {
   setup(parentBuild) {
     const absWorkingDir = parentBuild.initialOptions.absWorkingDir ?? process.cwd();
 
+    // Files read on the side, by the nested esbuild builds and by sass: the modules an inline
+    // script imports and a stylesheet's @use partials. esbuild never sees them, so they are
+    // missing from the metafile, and `tsup --watch` skips any change to a file that is not in
+    // it: editing gsn-comms.ts or chat/_feed.scss rebuilt nothing. onEnd lists them as inputs.
+    const sideInputs = new Set<string>();
+    const noteSideInput = (file: string) => {
+      const rel = path.relative(absWorkingDir, file).split(path.sep).join("/");
+      if (!rel.startsWith("..") && !rel.includes("node_modules/")) sideInputs.add(rel);
+    };
+    parentBuild.onStart(() => {
+      sideInputs.clear();
+    });
+    parentBuild.onEnd((result) => {
+      if (!result.metafile) return;
+      for (const file of sideInputs) result.metafile.inputs[file] ??= { bytes: 0, imports: [] };
+    });
+
     // SCSS files are compiled to CSS via sass, matching Quartz v5 core behavior
     parentBuild.onLoad({ filter: /\.scss$/ }, async (args) => {
       const sass = await import("sass");
+      const { fileURLToPath } = await import("url");
       const result = sass.compile(args.path);
+      for (const url of result.loadedUrls)
+        if (url.protocol === "file:") noteSideInput(fileURLToPath(url));
       return { contents: result.css, loader: "text" };
     });
 
@@ -59,9 +79,14 @@ const inlineScriptPlugin: Plugin = {
         format: "esm",
         target: "es2020",
         sourcemap: false,
+        metafile: true,
         // Preserve dynamic CDN imports (e.g. graph plugin loading d3/pixi from CDN)
         external: ["http://*", "https://*"],
       });
+
+      // The nested build runs from the same working directory, so its inputs are relative to it.
+      for (const input of Object.keys(result.metafile?.inputs ?? {}))
+        if (input !== "<stdin>") noteSideInput(path.resolve(absWorkingDir, input));
 
       const js = result.outputFiles?.[0]?.text;
       if (!js) throw new Error(`inline-script-loader: no JS output for ${args.path}`);

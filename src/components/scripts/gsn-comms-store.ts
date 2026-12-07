@@ -1507,6 +1507,17 @@ class CommsStore {
     this.changed();
   }
 
+  // Takes a `~private` notice off its timeline: it was never logged, so nothing else changes.
+  dismissNotice(id: string) {
+    for (const msgs of this.messages.values()) {
+      const i = msgs.findIndex((m) => m.notice && m.id === id);
+      if (i < 0) continue;
+      msgs.splice(i, 1);
+      this.changed();
+      return;
+    }
+  }
+
   // Sends a message; files go up as `upload` embeds. The server answers with a one-time
   // write URL per file, which takes the bytes by PUT, then rebroadcasts the message with
   // each file's hosted url.
