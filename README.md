@@ -5,13 +5,10 @@ Custom, Markdown-driven archive views for Quartz 5. Files with `view: home` use 
 ## Content
 
 ```yaml
-view: article # home, work, research, notes, about, now, article
-kind: software # research, design, experiment, note, essay, tool, dataset
-maturity: active # stable, exploratory, paused, abandoned, archived
-title: An inspectable tool
-description: One precise sentence about its mechanism.
+view: home
+title: The homepage.
+description: One precise sentence about it...
 date: 2026-09-04
-stack: TYPESCRIPT / QUARTZ
 ```
 
 ## Skill trees
