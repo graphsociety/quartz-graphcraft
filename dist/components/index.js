@@ -3901,7 +3901,7 @@ var HomeHero = ({ fileData }) => {
             ] }),
             /* @__PURE__ */ u2("div", { children: [
               /* @__PURE__ */ u2("h3", { children: "Verify" }),
-              /* @__PURE__ */ u2("p", { children: "Code, figures, and apparatus notes are open, so any result here can be checked against its method. A claim that cannot be reproduced from what is published counts as speculation." }),
+              /* @__PURE__ */ u2("p", { children: "Code, figures, and notes are open source so any results here can be checked against its method. A claim that cannot be reproduced counts as speculation." }),
               /* @__PURE__ */ u2("p", { class: "gs-links", children: [
                 /* @__PURE__ */ u2("a", { href: "https://github.com/graphsociety", children: [
                   "GitHub",
@@ -3917,7 +3917,7 @@ var HomeHero = ({ fileData }) => {
             ] }),
             /* @__PURE__ */ u2("div", { children: [
               /* @__PURE__ */ u2("h3", { children: "Write" }),
-              /* @__PURE__ */ u2("p", { children: "Researchers, laboratories, and funders in unconventional physical learning systems are welcome to write. Send questions, objections, or requests to collaborate." }),
+              /* @__PURE__ */ u2("p", { children: "Researchers, laboratories, and funders in unconventional systems are welcome to write. Send questions, objections, or requests to collaborate." }),
               /* @__PURE__ */ u2("p", { class: "gs-links", children: /* @__PURE__ */ u2("a", { href: "mailto:graphsociety@proton.me", children: [
                 "Email",
                 " ",

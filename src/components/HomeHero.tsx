@@ -434,9 +434,8 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <div>
                 <h3>Verify</h3>
                 <p>
-                  Code, figures, and apparatus notes are open, so any result here can be checked
-                  against its method. A claim that cannot be reproduced from what is published
-                  counts as speculation.
+                  Code, figures, and notes are open source so any results here can be checked
+                  against its method. A claim that cannot be reproduced counts as speculation.
                 </p>
                 <p class="gs-links">
                   <a href="https://github.com/graphsociety">
@@ -456,8 +455,8 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <div>
                 <h3>Write</h3>
                 <p>
-                  Researchers, laboratories, and funders in unconventional physical learning systems
-                  are welcome to write. Send questions, objections, or requests to collaborate.
+                  Researchers, laboratories, and funders in unconventional systems are welcome to
+                  write. Send questions, objections, or requests to collaborate.
                 </p>
                 <p class="gs-links">
                   <a href="mailto:graphsociety@proton.me">
