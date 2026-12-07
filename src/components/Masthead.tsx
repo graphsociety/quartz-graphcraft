@@ -117,7 +117,7 @@ export const Masthead = ({ slug = "", landing = false }: { slug?: string; landin
             <a href={href}>{label}</a>
           ))}
         </nav>
-        <p class="gs-motto">Do not let the network escape.</p>
+        <p class="gs-motto">Strange systems for strange times.</p>
         <ThemeToggle />
       </header>
     ) : (

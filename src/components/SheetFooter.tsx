@@ -1,7 +1,12 @@
 import style from "./styles/footer.scss";
+import wordstackRaw from "../assets/wordstack.svg";
+import { inlineWordstack } from "../util/svg";
+import { Glyph } from "./Masthead";
 
 // The drawing sheet's title block: a sheet barcode and number on the left, the
-// institution's stamp on the right.
+// institution's logo and stamp on the right, each a mark over a line of mono caps.
+
+const wordstack = inlineWordstack(wordstackRaw);
 
 // Code 39, bar/space/bar/… for the characters the sheet number uses; 1 is a wide element.
 const CODE39: Record<string, string> = {
@@ -58,15 +63,24 @@ export const Barcode = () => (
 export const SheetFooter = () => (
   <footer class="gs-sheet-footer">
     <div class="gs-sheet-footer-inner">
+      <a class="gs-back-top" href="#top">
+        Back to top <span aria-hidden="true">↑</span>
+      </a>
       <div class="gs-sheet-id">
         <Barcode />
         <p>{SHEET} · graphsociety.org</p>
       </div>
-      <p class="gs-sheet-stamp">
-        <span>Graph Society</span>
-        <span>Experimental computing institution</span>
-        <span>Do not scale drawing</span>
-      </p>
+      <div class="gs-sheet-mark">
+        <a class="gs-sheet-lockup" href="/" aria-label="Graph Society home">
+          <Glyph />
+          <span class="gs-wordstack" dangerouslySetInnerHTML={{ __html: wordstack }} />
+        </a>
+        <p class="gs-sheet-stamp">
+          <span>Do not scale drawing</span>
+          <span>Experimental systems lab</span>
+          <span>Change the graph, change the world</span>
+        </p>
+      </div>
     </div>
   </footer>
 );

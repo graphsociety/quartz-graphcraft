@@ -70,8 +70,6 @@ export interface LandingPageOptions {
   showEditorial: boolean;
   /** Attach the small progressive-enhancement script. */
   enableInteraction: boolean;
-  /** Play the full-screen void transmission on a visitor's first landing. */
-  showIntro: boolean;
 }
 
 export interface ChangelogOptions {

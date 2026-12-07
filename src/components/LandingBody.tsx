@@ -34,7 +34,6 @@ export default ((
     recentLimit: 6,
     showEditorial: true,
     enableInteraction: true,
-    showIntro: false,
   },
 ) => {
   const ConnectionRecentNotes = RecentNotes({

@@ -3079,7 +3079,7 @@ var Masthead = ({ slug = "", landing = false }) => /* @__PURE__ */ u2(S, { child
   /* @__PURE__ */ u2("a", { class: "gs-skip", href: "#main", children: "Skip to content" }),
   landing ? /* @__PURE__ */ u2("header", { class: "gs-masthead gs-landing-bar", children: [
     /* @__PURE__ */ u2("nav", { class: "gs-nav", "aria-label": "Primary", children: landingNav.map(({ label: label2, href }) => /* @__PURE__ */ u2("a", { href, children: label2 })) }),
-    /* @__PURE__ */ u2("p", { class: "gs-motto", children: "Do not let the network escape." }),
+    /* @__PURE__ */ u2("p", { class: "gs-motto", children: "Strange systems for strange times." }),
     /* @__PURE__ */ u2(ThemeToggle, {})
   ] }) : /* @__PURE__ */ u2("header", { class: "gs-masthead", children: [
     /* @__PURE__ */ u2("div", { class: "gs-masthead-bar", children: [
@@ -3096,9 +3096,10 @@ var Masthead = ({ slug = "", landing = false }) => /* @__PURE__ */ u2(S, { child
 ] });
 
 // src/components/styles/footer.scss
-var footer_default = ".gs-sheet-footer {\n  border-top: 1px solid var(--gs-rule);\n}\n\n.gs-sheet-footer-inner {\n  box-sizing: content-box;\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 32px;\n  width: calc(100% - 2 * clamp(16px, 3vw, 48px));\n  margin-inline: auto;\n  padding-block: clamp(36px, 6vh, 48px) clamp(40px, 7vh, 56px);\n  font: 400 10.5px/1.75 var(--gs-mono);\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n}\n.gs-sheet-footer-inner p {\n  margin: 0;\n  line-height: 1.75 !important;\n}\n\n.gs-barcode {\n  display: block;\n  width: calc(var(--gs-barcode-units) * 2px);\n  height: 46px;\n  margin-bottom: 18px;\n  fill: var(--gs-ink);\n  shape-rendering: crispEdges;\n}\n\n.gs-sheet-id p {\n  color: var(--gs-ink);\n}\n\n.gs-sheet-stamp {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  text-align: right;\n  color: var(--gs-graphite);\n}\n\n@media (max-width: 767px) {\n  .gs-sheet-footer-inner {\n    width: calc(100% - 44px);\n    flex-direction: column;\n    align-items: flex-start;\n  }\n  .gs-sheet-stamp {\n    align-items: flex-start;\n    text-align: left;\n  }\n}";
+var footer_default = ".gs-sheet-footer {\n  margin: 0 !important;\n  opacity: 1;\n  border-top: 1px solid var(--gs-rule);\n}\n\n.gs-sheet-footer-inner {\n  --gs-footer-pad: clamp(24px, 4vh, 32px);\n  position: relative;\n  box-sizing: content-box;\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 32px;\n  width: calc(100% - 2 * clamp(16px, 3vw, 48px));\n  margin-inline: auto;\n  padding-block: var(--gs-footer-pad);\n  font: 400 10.5px/1.75 var(--gs-mono);\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n}\n.gs-sheet-footer-inner p {\n  margin: 0;\n  line-height: 1.75 !important;\n}\n\n.gs-back-top {\n  position: absolute;\n  top: -0.5px;\n  right: -12px;\n  transform: translateY(-50%);\n  padding-inline: 12px;\n  background: var(--gs-paper);\n  color: var(--gs-graphite);\n  line-height: 1.75;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.gs-back-top span {\n  display: inline-block;\n  margin-left: 4px;\n  transition: transform 0.2s ease;\n}\n.gs-back-top:hover, .gs-back-top:focus-visible {\n  color: var(--gs-ink);\n}\n.gs-back-top:hover span, .gs-back-top:focus-visible span {\n  transform: translateY(-2px);\n}\n\n.gs-barcode {\n  display: block;\n  width: calc(var(--gs-barcode-units) * 2px);\n  height: 46px;\n  margin-bottom: 18px;\n  fill: var(--gs-ink);\n  shape-rendering: crispEdges;\n}\n\n.gs-sheet-id p {\n  color: var(--gs-ink);\n}\n\n.gs-sheet-mark {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n}\n\n.gs-sheet-lockup {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  height: 46px;\n  margin-bottom: 18px;\n  color: var(--gs-ink);\n  background: none;\n  line-height: 0;\n}\n.gs-sheet-lockup .gs-glyph {\n  height: 46px;\n  width: auto;\n  transform: none;\n}\n.gs-sheet-lockup .gs-wordstack-svg {\n  display: block;\n  width: auto;\n  height: 36px;\n  overflow: visible;\n}\n\n.gs-sheet-stamp {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  text-align: right;\n  color: var(--gs-graphite);\n}\n\n@media (max-width: 767px) {\n  .gs-sheet-footer-inner {\n    width: calc(100% - 44px);\n    flex-direction: column;\n    align-items: flex-start;\n  }\n  .gs-sheet-mark,\n  .gs-sheet-stamp {\n    align-items: flex-start;\n    text-align: left;\n  }\n}";
 
 // src/components/SheetFooter.tsx
+var wordstack = inlineWordstack(wordstack_default);
 var CODE39 = {
   "0": "000110100",
   "1": "100100001",
@@ -3144,6 +3145,10 @@ var Barcode = () => /* @__PURE__ */ u2(
   }
 );
 var SheetFooter = () => /* @__PURE__ */ u2("footer", { class: "gs-sheet-footer", children: /* @__PURE__ */ u2("div", { class: "gs-sheet-footer-inner", children: [
+  /* @__PURE__ */ u2("a", { class: "gs-back-top", href: "#top", children: [
+    "Back to top ",
+    /* @__PURE__ */ u2("span", { "aria-hidden": "true", children: "\u2191" })
+  ] }),
   /* @__PURE__ */ u2("div", { class: "gs-sheet-id", children: [
     /* @__PURE__ */ u2(Barcode, {}),
     /* @__PURE__ */ u2("p", { children: [
@@ -3151,10 +3156,16 @@ var SheetFooter = () => /* @__PURE__ */ u2("footer", { class: "gs-sheet-footer",
       " \xB7 graphsociety.org"
     ] })
   ] }),
-  /* @__PURE__ */ u2("p", { class: "gs-sheet-stamp", children: [
-    /* @__PURE__ */ u2("span", { children: "Graph Society" }),
-    /* @__PURE__ */ u2("span", { children: "Experimental computing institution" }),
-    /* @__PURE__ */ u2("span", { children: "Do not scale drawing" })
+  /* @__PURE__ */ u2("div", { class: "gs-sheet-mark", children: [
+    /* @__PURE__ */ u2("a", { class: "gs-sheet-lockup", href: "/", "aria-label": "Graph Society home", children: [
+      /* @__PURE__ */ u2(Glyph, {}),
+      /* @__PURE__ */ u2("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack } })
+    ] }),
+    /* @__PURE__ */ u2("p", { class: "gs-sheet-stamp", children: [
+      /* @__PURE__ */ u2("span", { children: "Do not scale drawing" }),
+      /* @__PURE__ */ u2("span", { children: "Experimental systems lab" }),
+      /* @__PURE__ */ u2("span", { children: "Change the graph, change the world" })
+    ] })
   ] })
 ] }) });
 var sheetFooterStyle = footer_default;
@@ -3511,6 +3522,9 @@ var venn_inline_default = 'document.addEventListener("nav",()=>{let e=document.q
 // src/components/scripts/send.inline.ts
 var send_inline_default = 'var b=(e,r,t)=>[e[0]+(r[0]-e[0])*t,e[1]+(r[1]-e[1])*t],o=(e,r,t=[])=>{let i=[0,...t,1],m=[];for(let s=1;s<i.length;s++){let l=b(e,r,i[s-1]),a=b(e,r,i[s]);m.push(...b(l,a,.3333333333333333),...b(l,a,.6666666666666666),...a)}return m},c=(e,...r)=>[...e,...r.flat()],q=[.47,.83,.94],D=[.7],B=[.25],C=[.43,.57],L=[20,12],x=[14,18],F=[14,6],v=[21,3],G=[14,21.3],w=[10,14],I=[2.7,10],E=[c(L,o(L,x,q),o(x,L,D),o(L,F,B),o(F,L)),c([4,12],o([4,12],[20,12],C)),c([8,12],o([8,12],[16,12]))],O=[c(v,o(v,G,q),o(G,w,D),o(w,I,B),o(I,v)),c(w,o(w,v,C)),c([13,11],o([13,11],[18,6]))],H=[c([12,2],[16.418,2,20,5.582,20,10],[20,12.774,17.347,15.831,15,18],o([15,18],[15,21]),[15,21.552,14.552,22,14,22],o([14,22],[10,22]),[9.448,22,9,21.552,9,21],o([9,21],[9,18]),[6.653,15.831,4,12.774,4,10],[4,5.582,7.582,2,12,2]),c([10,14],[8.31,9.288,9.076,5.803,10,2.398],o([10,2.398],[14,2.398]),[15.19,6.265,15.469,10.133,14,14]),c([5.5,14],o([5.5,14],[18.5,14]))],f=(e=0)=>String(Math.round(e*1e3)/1e3),V=e=>{let r=`M${f(e[0])} ${f(e[1])}`;for(let t=2;t<e.length;t+=6)r+=`C${f(e[t])} ${f(e[t+1])} ${f(e[t+2])} ${f(e[t+3])} ${f(e[t+4])} ${f(e[t+5])}`;return r};var W=1500,X=520,z=55,ne=e=>{let t=e-1,i=1+(1.15+1)*t*t*t+1.15*t*t;return e<1?1-Math.pow(1-e,4)*.35-(1-i)*.65:1};document.addEventListener("nav",()=>{let e=document.querySelector(".gs-write a"),r=e?.querySelector(".gs-write-icon"),t=r?[...r.querySelectorAll("path")]:[];if(!e||!r||t.length!==3)return;let i=window.matchMedia("(prefers-reduced-motion: reduce)"),m=E.map(n=>n.slice()),s=E,l=0,a=!1,P=[],k,A=()=>t.forEach((n,u)=>n.setAttribute("d",V(m[u]))),K=(n,u=null)=>{if(n===s)return;if(s=n,cancelAnimationFrame(l),i.matches){n.forEach((h,S)=>m[S]=h.slice()),A();return}let Q=m.map(h=>h.slice()),Z=performance.now(),T=h=>{let S=!1;for(let d=0;d<3;d++){let $=Math.min(Math.max((h-Z-d*z)/X,0),1);$<1&&(S=!0);let _=ne($),M=Q[d],ee=n[d],te=m[d];for(let p=0;p<M.length;p++)te[p]=M[p]+(ee[p]-M[p])*_}A(),S&&(l=requestAnimationFrame(T))};l=requestAnimationFrame(T),u&&r.animate(u,{duration:X+2*z,easing:"ease-out"})},U=[{transform:"none"},{transform:"skewX(-10deg) scale(1.08, 0.9)",offset:.35},{transform:"skewX(3deg) scale(0.97, 1.03)",offset:.7},{transform:"none"}],Y=[{transform:"none"},{transform:"skewX(8deg) scale(0.92, 1.06)",offset:.35},{transform:"none"}],j=[{transform:"none"},{transform:"scale(0.82, 1.12)",offset:.3},{transform:"scale(1.1, 0.94)",offset:.65},{transform:"none"}],N=()=>e.matches(":hover")||e.matches(":focus-visible"),g=()=>!a&&K(O,U),y=()=>!a&&!N()&&K(E,Y),R=n=>{n.defaultPrevented||n.button!==0||n.metaKey||n.ctrlKey||n.shiftKey||n.altKey||i.matches||(n.preventDefault(),!a&&(a=!0,e.classList.add("is-sending"),K(H,j),k=r.animate([{transform:"translate(0, 0) rotate(0)",opacity:1},{transform:"translate(0, -0.04em) rotate(-3deg)",opacity:1,offset:.18},{transform:"translate(0.06em, -0.6em) rotate(4deg) scale(0.9)",opacity:1,offset:.55},{transform:"translate(0.02em, -1.5em) rotate(-2deg) scale(0.7)",opacity:0}],{duration:W-480,delay:480,easing:"cubic-bezier(0.45, 0, 0.7, 1)",fill:"forwards"}),P.push(window.setTimeout(()=>{window.location.href=e.href,P.push(window.setTimeout(J,800))},W))))},J=()=>{a=!1,e.classList.remove("is-sending"),cancelAnimationFrame(l),k?.cancel(),s=N()?O:E,s.forEach((n,u)=>m[u]=n.slice()),A(),r.animate([{transform:"translateY(0.3em)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)"})};e.addEventListener("pointerenter",g),e.addEventListener("pointerleave",y),e.addEventListener("focus",g),e.addEventListener("blur",y),e.addEventListener("click",R),window.addCleanup?.(()=>{e.removeEventListener("pointerenter",g),e.removeEventListener("pointerleave",y),e.removeEventListener("focus",g),e.removeEventListener("blur",y),e.removeEventListener("click",R),P.forEach(n=>window.clearTimeout(n)),cancelAnimationFrame(l),k?.cancel(),e.classList.remove("is-sending")})});\n';
 
+// src/components/scripts/back-top.inline.ts
+var back_top_inline_default = '{let e=t=>{if(!t.target?.closest?.(".gs-back-top")||t.button!==0||t.metaKey||t.ctrlKey||t.shiftKey)return;t.preventDefault(),t.stopPropagation();let o=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,left:0,behavior:o?"auto":"smooth"}),location.hash&&history.replaceState(history.state,"",location.pathname+location.search)};document.addEventListener("nav",()=>{document.addEventListener("click",e,{capture:!0}),window.addCleanup?.(()=>document.removeEventListener("click",e,{capture:!0}))})}\n';
+
 // src/components/scripts/send-shapes.ts
 var lerp = (a2, b2, t2) => [a2[0] + (b2[0] - a2[0]) * t2, a2[1] + (b2[1] - a2[1]) * t2];
 var run = (a2, b2, cuts = []) => {
@@ -3581,38 +3595,8 @@ var toD = (s2) => {
 };
 
 // src/components/HomeHero.tsx
-var wordstack = inlineWordstack(wordstack_default);
+var wordstack2 = inlineWordstack(wordstack_default);
 var ladder = ["Speculation", "Hypothesis", "Simulation", "Observation", "Demonstration"];
-var programme = [
-  {
-    id: "R-01",
-    title: "Physical reservoirs",
-    question: "Can a self-assembled network of silver nanoparticles in a conductive polymer gel serve as the fixed, nonlinear reservoir of a reservoir computer?",
-    stage: 1,
-    next: "Bench measurements of fading memory and nonlinearity."
-  },
-  {
-    id: "R-02",
-    title: "Growth as programming",
-    question: "Can fields applied during growth steer the network's topology, so that its architecture becomes an experimental variable rather than an accident?",
-    stage: 0,
-    next: "A growth model that predicts something checkable."
-  },
-  {
-    id: "R-03",
-    title: "Substrate models",
-    question: "What do memristive graph models predict about a reservoir's memory capacity before anything is grown?",
-    stage: 1,
-    next: "Simulations with stated parameters and published code."
-  },
-  {
-    id: "R-04",
-    title: "Minimal readout",
-    question: "How few channels, and how little training, does a physical reservoir need before its output is useful?",
-    stage: 0,
-    next: "A task, a baseline, and a number to beat."
-  }
-];
 var Venn = () => /* @__PURE__ */ u2(
   "svg",
   {
@@ -3677,6 +3661,10 @@ var Column = ({ class: cls }) => /* @__PURE__ */ u2("span", { class: `gs-strip${
 ] });
 var HomeHero = ({ fileData }) => {
   const frontmatter = fileData.frontmatter;
+  const programme = (fileData.programme ?? []).map((line) => ({
+    ...line,
+    stage: Math.min(line.stage, ladder.length - 1)
+  }));
   const headline = frontmatter?.title ?? "Novelty, nanotech, and nonsense: the three stages of speculative engineering.";
   const lede = frontmatter?.description ?? frontmatter?.intro;
   return /* @__PURE__ */ u2("div", { class: "gs-home", children: [
@@ -3687,7 +3675,7 @@ var HomeHero = ({ fileData }) => {
           /* @__PURE__ */ u2("h1", { class: "gs-lockup", children: [
             /* @__PURE__ */ u2("span", { class: "gs-sr", children: "Graph Society" }),
             /* @__PURE__ */ u2(Glyph, {}),
-            /* @__PURE__ */ u2("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack } })
+            /* @__PURE__ */ u2("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack2 } })
           ] }),
           /* @__PURE__ */ u2("p", { class: "gs-headline", id: "gs-front-title", children: headline }),
           lede && /* @__PURE__ */ u2("p", { class: "gs-lede", children: lede }),
@@ -3847,7 +3835,7 @@ var HomeHero = ({ fileData }) => {
             /* @__PURE__ */ u2("span", { class: "gs-programme-rung", children: ladder[stage] })
           ] })
         ] })) }),
-        /* @__PURE__ */ u2("p", { class: "gs-note", children: "A line moves up one rung only when its work is published here with its method." })
+        /* @__PURE__ */ u2("p", { class: "gs-note", children: "A line moves up one bar when its work is published." })
       ] }),
       /* @__PURE__ */ u2("section", { class: "gs-section", id: "apparatus", "aria-label": "Apparatus", children: [
         /* @__PURE__ */ u2("div", { class: "gs-bench", children: [
@@ -3855,7 +3843,7 @@ var HomeHero = ({ fileData }) => {
             /* @__PURE__ */ u2(FeedPlate, {}),
             /* @__PURE__ */ u2("p", { class: "gs-caption", children: [
               /* @__PURE__ */ u2("b", { children: "Feed." }),
-              " Six input lines converge on a 6 \xD7 6 microelectrode array. Point at the array to send a signal across it."
+              " Six input lines converge on a 6 x 6 microelectrode array. Point at the array to send a signal across it."
             ] })
           ] }),
           /* @__PURE__ */ u2("span", { class: "gs-bench-arrow", "aria-hidden": "true" }),
@@ -3917,12 +3905,18 @@ var HomeHero = ({ fileData }) => {
             ] }),
             /* @__PURE__ */ u2("div", { children: [
               /* @__PURE__ */ u2("h3", { children: "Write" }),
-              /* @__PURE__ */ u2("p", { children: "Researchers, laboratories, and funders in unconventional systems are welcome to write. Send questions, objections, or requests to collaborate." }),
-              /* @__PURE__ */ u2("p", { class: "gs-links", children: /* @__PURE__ */ u2("a", { href: "mailto:graphsociety@proton.me", children: [
-                "Email",
-                " ",
-                /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-              ] }) })
+              /* @__PURE__ */ u2("p", { children: "Researchers, laboratories, and funders of unconventional systems are welcome to reach out. Send questions, objections, or requests to collaborate." }),
+              /* @__PURE__ */ u2("p", { class: "gs-links", children: [
+                /* @__PURE__ */ u2("a", { href: "mailto:graphsociety@proton.me", children: [
+                  "Email",
+                  " ",
+                  /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+                ] }),
+                /* @__PURE__ */ u2("a", { href: "https://github.com/graphsociety/content", children: [
+                  "Write articles for us",
+                  /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+                ] })
+              ] })
             ] })
           ] }),
           /* @__PURE__ */ u2(Column, { class: "gs-portico-col" })
@@ -3967,7 +3961,8 @@ HomeHero.afterDOMLoaded = [
   programme_inline_default,
   bench_inline_default,
   venn_inline_default,
-  send_inline_default
+  send_inline_default,
+  back_top_inline_default
 ].flat();
 var HomeHero_default = HomeHero;
 
@@ -4021,8 +4016,7 @@ var LandingBody_default = ((options = {
   featuredLimit: 4,
   recentLimit: 6,
   showEditorial: true,
-  enableInteraction: true,
-  showIntro: false
+  enableInteraction: true
 }) => {
   const ConnectionRecentNotes = RecentNotes_default({
     title: "Recent notes",

@@ -2,10 +2,15 @@
 // barcode and sheet number on the left, the institution's stamp set flush right.
 
 .gs-sheet-footer {
+  // Quartz's base `footer` rule adds its own margin and opacity; the sheet sets its own.
+  margin: 0 !important;
+  opacity: 1;
   border-top: 1px solid var(--gs-rule);
 }
 
 .gs-sheet-footer-inner {
+  --gs-footer-pad: clamp(24px, 4vh, 32px);
+  position: relative;
   box-sizing: content-box;
   display: flex;
   align-items: flex-end;
@@ -13,7 +18,8 @@
   gap: 32px;
   width: calc(100% - 2 * clamp(16px, 3vw, 48px));
   margin-inline: auto;
-  padding-block: clamp(36px, 6vh, 48px) clamp(40px, 7vh, 56px);
+  // The same space under the title block as over it.
+  padding-block: var(--gs-footer-pad);
   font: 400 10.5px/1.75 var(--gs-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -22,6 +28,33 @@
   p {
     margin: 0;
     line-height: 1.75 !important;
+  }
+}
+
+// "Back to top" sits on the footer's rule at the column's right edge, the rule broken around it.
+.gs-back-top {
+  position: absolute;
+  top: -0.5px; // the middle of the 1px rule
+  right: -12px;
+  transform: translateY(-50%);
+  padding-inline: 12px;
+  background: var(--gs-paper);
+  color: var(--gs-graphite);
+  line-height: 1.75;
+  text-decoration: none;
+  transition: color 0.2s;
+
+  span {
+    display: inline-block;
+    margin-left: 4px;
+    transition: transform 0.2s ease;
+  }
+  &:hover,
+  &:focus-visible {
+    color: var(--gs-ink);
+    span {
+      transform: translateY(-2px);
+    }
   }
 }
 
@@ -39,6 +72,36 @@
   color: var(--gs-ink);
 }
 
+// The logo over the stamp, flush right: the barcode's counterweight, at its height.
+.gs-sheet-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.gs-sheet-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  margin-bottom: 18px;
+  color: var(--gs-ink);
+  background: none;
+  line-height: 0;
+
+  .gs-glyph {
+    height: 46px;
+    width: auto;
+    transform: none;
+  }
+  .gs-wordstack-svg {
+    display: block;
+    width: auto;
+    height: 36px;
+    overflow: visible;
+  }
+}
+
 .gs-sheet-stamp {
   display: flex;
   flex-direction: column;
@@ -53,6 +116,7 @@
     flex-direction: column;
     align-items: flex-start;
   }
+  .gs-sheet-mark,
   .gs-sheet-stamp {
     align-items: flex-start;
     text-align: left;

@@ -129,7 +129,6 @@
       "recentLimit": 6,
       "showEditorial": true,
       "enableInteraction": true,
-      "showIntro": false,
       "changelogPageSize": 40
     },
     "optionSchema": {
@@ -143,9 +142,6 @@
         "type": "boolean"
       },
       "enableInteraction": {
-        "type": "boolean"
-      },
-      "showIntro": {
         "type": "boolean"
       },
       "changelogPageSize": {

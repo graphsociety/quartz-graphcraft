@@ -47,8 +47,6 @@ interface LandingPageOptions {
     showEditorial: boolean;
     /** Attach the small progressive-enhancement script. */
     enableInteraction: boolean;
-    /** Play the full-screen void transmission on a visitor's first landing. */
-    showIntro: boolean;
 }
 interface ChangelogOptions {
     /** Changelog entries per JSON page; the page loads one at a time. */

@@ -7,7 +7,6 @@ const defaults: LandingPageOptions = {
   recentLimit: 6,
   showEditorial: true,
   enableInteraction: true,
-  showIntro: false,
 };
 
 export const landingPageMatcher: PageMatcher = ({ fileData }) => {

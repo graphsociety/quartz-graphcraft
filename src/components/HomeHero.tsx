@@ -1,6 +1,7 @@
 import type { QuartzComponent, QuartzComponentProps } from "@quartz-community/types";
 import wordstackRaw from "../assets/wordstack.svg";
 import { inlineWordstack } from "../util/svg";
+import type { ProgrammeLine } from "../programme";
 import HairlineFigures, { FeedPlate, ReadoutPlate, ReservoirPlate } from "./HairlineFigure";
 import { Glyph, Masthead } from "./Masthead";
 import { SheetFooter, sheetFooterStyle } from "./SheetFooter";
@@ -19,6 +20,8 @@ import benchScript from "./scripts/bench.inline.ts";
 import vennScript from "./scripts/venn.inline.ts";
 // @ts-expect-error inline script is bundled as text
 import sendScript from "./scripts/send.inline.ts";
+// @ts-expect-error inline script is bundled as text
+import backTopScript from "./scripts/back-top.inline.ts";
 import { ARROW, toD } from "./scripts/send-shapes";
 
 // The landing page, set as a research document: a frontispiece (Fig. 0), the definition the name
@@ -29,43 +32,6 @@ const wordstack = inlineWordstack(wordstackRaw);
 
 /** The kinds of claim, weakest first. A line of inquiry sits at the strongest it has earned. */
 const ladder = ["Speculation", "Hypothesis", "Simulation", "Observation", "Demonstration"] as const;
-
-// Each line of inquiry: what it asks, how far it has got (an index into `ladder`), and what
-// would move it on.
-const programme = [
-  {
-    id: "R-01",
-    title: "Physical reservoirs",
-    question:
-      "Can a self-assembled network of silver nanoparticles in a conductive polymer gel serve as the fixed, nonlinear reservoir of a reservoir computer?",
-    stage: 1,
-    next: "Bench measurements of fading memory and nonlinearity.",
-  },
-  {
-    id: "R-02",
-    title: "Growth as programming",
-    question:
-      "Can fields applied during growth steer the network's topology, so that its architecture becomes an experimental variable rather than an accident?",
-    stage: 0,
-    next: "A growth model that predicts something checkable.",
-  },
-  {
-    id: "R-03",
-    title: "Substrate models",
-    question:
-      "What do memristive graph models predict about a reservoir's memory capacity before anything is grown?",
-    stage: 1,
-    next: "Simulations with stated parameters and published code.",
-  },
-  {
-    id: "R-04",
-    title: "Minimal readout",
-    question:
-      "How few channels, and how little training, does a physical reservoir need before its output is useful?",
-    stage: 0,
-    next: "A task, a baseline, and a number to beat.",
-  },
-];
 
 /** P ∩ U ∩ A: three discs, the territory where all three overlap hatched. */
 const Venn = () => (
@@ -158,6 +124,11 @@ type HomeFrontmatter = { intro?: string; description?: string; title?: string };
 
 const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   const frontmatter = fileData.frontmatter as HomeFrontmatter | undefined;
+  // The lines of inquiry, from the ```yml programme fence in content/index.md (programme.ts).
+  const programme = ((fileData.programme ?? []) as ProgrammeLine[]).map((line) => ({
+    ...line,
+    stage: Math.min(line.stage, ladder.length - 1),
+  }));
   const headline =
     frontmatter?.title ??
     "Novelty, nanotech, and nonsense: the three stages of speculative engineering.";
@@ -363,9 +334,7 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               </li>
             ))}
           </ol>
-          <p class="gs-note">
-            A line moves up one rung only when its work is published here with its method.
-          </p>
+          <p class="gs-note">A line moves up one bar when its work is published.</p>
         </section>
 
         {/* ── Apparatus ────────────────────────────────────────────────── */}
@@ -374,7 +343,7 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
             <div class="gs-bench-fig">
               <FeedPlate />
               <p class="gs-caption">
-                <b>Feed.</b> Six input lines converge on a 6 × 6 microelectrode array. Point at the
+                <b>Feed.</b> Six input lines converge on a 6 x 6 microelectrode array. Point at the
                 array to send a signal across it.
               </p>
             </div>
@@ -455,12 +424,18 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <div>
                 <h3>Write</h3>
                 <p>
-                  Researchers, laboratories, and funders in unconventional systems are welcome to
-                  write. Send questions, objections, or requests to collaborate.
+                  Researchers, laboratories, and funders of unconventional systems are welcome to
+                  reach out. Send questions, objections, or requests to collaborate.
                 </p>
                 <p class="gs-links">
                   <a href="mailto:graphsociety@proton.me">
                     Email{" "}
+                    <span class="gs-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </a>
+                  <a href="https://github.com/graphsociety/content">
+                    Write articles for us
                     <span class="gs-arrow" aria-hidden="true">
                       ↗
                     </span>
@@ -514,6 +489,7 @@ HomeHero.afterDOMLoaded = [
   benchScript,
   vennScript,
   sendScript,
+  backTopScript,
 ].flat() as string[];
 
 export default HomeHero;

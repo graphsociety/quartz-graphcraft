@@ -4,6 +4,7 @@ import { GitChangelog } from "./changelog";
 import { SkillTree } from "./skills";
 import { LinkIndex } from "./links";
 import { PromptIndex } from "./prompts";
+import { remarkProgramme } from "./programme";
 import graphsocietyStyle from "./components/styles/graphsociety.scss";
 import clearanceStyle from "./components/styles/clearance.scss";
 // @ts-expect-error inline script is bundled as text
@@ -30,6 +31,7 @@ export const GraphcraftTransformer: QuartzTransformerPlugin<Partial<ChangelogOpt
       ...skills.markdownPlugins!(ctx),
       ...links.markdownPlugins!(ctx),
       ...prompts.markdownPlugins!(ctx),
+      remarkProgramme,
     ],
     htmlPlugins: (ctx) => [...changelog.htmlPlugins!(ctx), rehypeExcalidraw(ctx.argv.directory)],
     externalResources: (ctx) => {
