@@ -35366,7 +35366,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: min(420px, 100%);
+  max-width: 100%;
   padding: 4px 12px 4px 10px;
   border: 1px solid var(--gsn-line);
   border-radius: var(--gsn-radius);
@@ -35396,6 +35396,20 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-thread-chip time {
   flex: none;
   font-size: 11.5px;
+}
+@media (max-width: 760px) {
+  #gsn-app .gsn-cm-thread-chip {
+    align-items: start;
+    text-align: start;
+  }
+  #gsn-app .gsn-cm-thread-chip b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 #gsn-app .gsn-cm-aside {
@@ -37780,6 +37794,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-forum.gsn-cm-item {
   --item-pad: clamp(14px, 2.4vw, 28px);
   --item-indent: clamp(14px, 2.2vw, 26px);
+  --item-sorts: 190px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story,
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {
@@ -37856,6 +37871,12 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story > .gsn-cm-item-main > .gsn-cm-text {
   max-width: 76ch;
   margin-top: 4px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-text {
+  font-size: 15px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-text :is(ul, ol) {
+  font-size: inherit;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-form {
   display: grid;
@@ -37952,6 +37973,8 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts {
   flex: none;
   display: flex;
+  justify-content: flex-end;
+  width: calc(var(--item-sorts) - 18px);
   gap: 14px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts button {
@@ -38043,7 +38066,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   gap: 4px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-text {
-  max-width: 80ch;
+  margin-inline-end: var(--item-sorts);
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-text > p {
   margin: 0;
@@ -38069,6 +38092,10 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 @container gsn-forum (max-width: 640px) {
   #gsn-app .gsn-cm-forum.gsn-cm-item {
     --item-indent: 12px;
+    --item-sorts: 0px;
+  }
+  #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-sorts {
+    width: auto;
   }
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story,
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {

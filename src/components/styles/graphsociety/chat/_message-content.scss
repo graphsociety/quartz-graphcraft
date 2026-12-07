@@ -1,3 +1,5 @@
+@use "../dimensions";
+
 // A link's preview (scripts/gsn-comms.ts, linkCardHtml): site, title, description, and the
 // full-width preview image below, with an accent from the page's palette.
 #gsn-app .gsn-cm-og {
@@ -605,11 +607,13 @@
   margin-top: -4px;
 }
 
+// As wide as its title needs, up to the end of the message's line; the title takes one line
+// on a desktop, up to three on a phone, then "…".
 #gsn-app .gsn-cm-thread-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: min(420px, 100%);
+  max-width: 100%;
   padding: 4px 12px 4px 10px;
   border: 1px solid var(--gsn-line);
   border-radius: var(--gsn-radius);
@@ -642,5 +646,17 @@
   time {
     flex: none;
     font-size: 11.5px;
+  }
+  @media (max-width: dimensions.$narrow) {
+    align-items: start;
+    text-align: start;
+    b {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 }

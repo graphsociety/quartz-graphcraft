@@ -501,9 +501,12 @@
 
 #gsn-app .gsn-cm-forum.gsn-cm-item {
   // Rows, the comments' heading and the comment box span the column; text keeps its own
-  // measure (76ch / 80ch) so lines stay readable.
+  // measure (76ch) so lines stay readable; comments run to the heading's rule.
   --item-pad: clamp(14px, 2.4vw, 28px);
   --item-indent: clamp(14px, 2.2vw, 26px);
+  // The sort buttons' width and the gap before them: comment text stops where the
+  // heading's rule does.
+  --item-sorts: 190px;
 
   .gsn-cm-item-story,
   .gsn-cm-item-comment {
@@ -587,6 +590,13 @@
   .gsn-cm-item-story > .gsn-cm-item-main > .gsn-cm-text {
     max-width: 76ch;
     margin-top: 4px;
+  }
+  // The post's and comments' text, lists included, a step smaller than chat's.
+  .gsn-cm-text {
+    font-size: 15px;
+    :is(ul, ol) {
+      font-size: inherit;
+    }
   }
 
   // The reply box.
@@ -691,6 +701,8 @@
     .gsn-cm-item-sorts {
       flex: none;
       display: flex;
+      justify-content: flex-end;
+      width: calc(var(--item-sorts) - 18px);
       gap: 14px;
       button {
         padding: 0 1px 3px;
@@ -796,7 +808,7 @@
     // above and below each paragraph. Paragraphs keep a short gap between them, and lines
     // their 1.6 leading, so a long comment still reads easily.
     .gsn-cm-text {
-      max-width: 80ch;
+      margin-inline-end: var(--item-sorts);
       > p {
         margin: 0;
       }
@@ -824,6 +836,10 @@
 @container gsn-forum (max-width: 640px) {
   #gsn-app .gsn-cm-forum.gsn-cm-item {
     --item-indent: 12px;
+    --item-sorts: 0px;
+    .gsn-cm-item-sorts {
+      width: auto;
+    }
     // The narrow caret column comments have, for the opening post too: its text gets the
     // width. The 26px button overhangs the column on both sides.
     .gsn-cm-item-story,

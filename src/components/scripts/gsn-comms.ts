@@ -2288,7 +2288,7 @@ export function mountComms(opts: CommsOptions): () => void {
         <ul class="gsn-cm-people">${people
           .map(
             (p) =>
-              `<li class="${online(p.status) ? "online" : ""}"><button type="button" class="gsn-cm-person" data-cm-profile="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="${profileFor === p.id}" title="View ${esc(p.name)}'s profile"><span class="gsn-cm-dot" title="${online(p.status) ? "online" : "away"}"></span><span class="gsn-cm-person-name">${esc(p.name)}</span>${p.id === comms.me?.id ? ' <span class="gsn-cm-you">(you)</span>' : ""}</button>${rolesHtml(p.id)}${
+              `<li class="${online(p.status) ? "online" : ""}"><button type="button" class="gsn-cm-person" data-cm-profile="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="${profileFor === p.id}" title="View ${esc(p.name)}'s profile">${((st) => `<span class="gsn-cm-dot ${esc(st.dot)}" title="${esc(st.label)}"></span>`)(profileStatus(p.id, p.status))}<span class="gsn-cm-person-name">${esc(p.name)}</span>${p.id === comms.me?.id ? ' <span class="gsn-cm-you">(you)</span>' : ""}</button>${rolesHtml(p.id)}${
                 mayKick && p.id !== comms.me?.id
                   ? `<button type="button" class="gsn-cm-kick" data-cm="kick-ask" data-user="${esc(p.id)}" data-room="${esc(room.id)}" aria-label="Remove ${esc(p.name)} from ${esc(room.title)}" title="Remove from ${esc(room.title)}">${icon("close")}</button>`
                   : ""
