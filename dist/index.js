@@ -34149,7 +34149,8 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
 
 #gsn-app .gsn-cm-embeds {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 8px;
 }
