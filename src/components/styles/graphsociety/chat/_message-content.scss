@@ -36,7 +36,7 @@
   }
   b {
     font: 600 14.5px/1.35 var(--gsn-sans);
-    color: var(--gsn-accent-ink);
+    color: var(--gsn-link);
   }
   &:hover b {
     text-decoration: underline;
@@ -85,7 +85,7 @@
   }
   .gsn-cm-yt-title {
     font: 600 15px/1.35 var(--gsn-sans);
-    color: var(--gsn-accent-ink);
+    color: var(--gsn-link);
     text-decoration: none;
   }
   a.gsn-cm-yt-author:hover,
@@ -634,7 +634,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 600;
-    color: var(--gsn-accent-ink);
+    color: var(--gsn-link);
+  }
+  &:hover b {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .gsn-cm-thread-arrow {
     color: var(--gsn-muted);

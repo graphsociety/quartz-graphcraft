@@ -34,6 +34,9 @@
   --gsn-rail: #181714; // the rail is the dark block in either theme
   --gsn-accent: #ff973f;
   --gsn-accent-ink: #9d4600;
+  // Links: orange, a darker shade once visited. On paper the accent's text ink, so they read.
+  --gsn-link: var(--gsn-accent-ink);
+  --gsn-link-visited: #7a3600;
   --gsn-info: #2d5f87;
   --gsn-tip: #1f6a4f;
   --gsn-caution: #725518;
@@ -63,6 +66,9 @@
   --gsn-rail: #0a0908;
   --gsn-accent: #ff973f;
   --gsn-accent-ink: #ff973f;
+  // Links: orange, a darker shade once visited.
+  --gsn-link: var(--gsn-accent);
+  --gsn-link-visited: #c9732e;
   --gsn-info: #8fbde5;
   --gsn-tip: #89c7ab;
   --gsn-caution: #d0b380;
@@ -342,6 +348,15 @@ html.gsn-resizing {
     // On: the icon itself turns orange.
     &[aria-pressed="true"] {
       color: var(--gsn-accent);
+    }
+    // Chat's back arrow (pressed on /chat) keeps the closed explorer toggle's look at all
+    // times: muted, no fill, with the shared hover.
+    &[data-gsn-action="comms"][aria-pressed="true"]:not(:hover) {
+      color: var(--gsn-muted);
+      background: none;
+    }
+    &[data-gsn-action="comms"][aria-pressed="true"]:hover {
+      color: var(--gsn-fg);
     }
   }
 

@@ -27704,6 +27704,8 @@ html:has(#gsn-app) {
   --gsn-rail: #181714;
   --gsn-accent: #ff973f;
   --gsn-accent-ink: #9d4600;
+  --gsn-link: var(--gsn-accent-ink);
+  --gsn-link-visited: #7a3600;
   --gsn-info: #2d5f87;
   --gsn-tip: #1f6a4f;
   --gsn-caution: #725518;
@@ -27756,6 +27758,8 @@ html:has(#gsn-app) {
     --gsn-rail: #0a0908;
     --gsn-accent: #ff973f;
     --gsn-accent-ink: #ff973f;
+    --gsn-link: var(--gsn-accent);
+    --gsn-link-visited: #c9732e;
     --gsn-info: #8fbde5;
     --gsn-tip: #89c7ab;
     --gsn-caution: #d0b380;
@@ -27784,6 +27788,8 @@ html[saved-theme=dark]:has(#gsn-app) {
   --gsn-rail: #0a0908;
   --gsn-accent: #ff973f;
   --gsn-accent-ink: #ff973f;
+  --gsn-link: var(--gsn-accent);
+  --gsn-link-visited: #c9732e;
   --gsn-info: #8fbde5;
   --gsn-tip: #89c7ab;
   --gsn-caution: #d0b380;
@@ -27955,6 +27961,8 @@ html.gsn-resizing #gsn-app .gsn-work {
   --gsn-rail: #0a0908;
   --gsn-accent: #ff973f;
   --gsn-accent-ink: #ff973f;
+  --gsn-link: var(--gsn-accent);
+  --gsn-link-visited: #c9732e;
   --gsn-info: #8fbde5;
   --gsn-tip: #89c7ab;
   --gsn-caution: #d0b380;
@@ -28009,6 +28017,13 @@ html.gsn-resizing #gsn-app .gsn-work {
 }
 .gsn-rail button.gsn-r[aria-pressed=true] {
   color: var(--gsn-accent);
+}
+.gsn-rail button.gsn-r[data-gsn-action=comms][aria-pressed=true]:not(:hover) {
+  color: var(--gsn-muted);
+  background: none;
+}
+.gsn-rail button.gsn-r[data-gsn-action=comms][aria-pressed=true]:hover {
+  color: var(--gsn-fg);
 }
 .gsn-rail button.gsn-r[data-gsn-action=side] .gsn-side-open,
 .gsn-rail button.gsn-r[data-gsn-action=side] .gsn-side-closed {
@@ -29649,20 +29664,16 @@ html.gsn-dragging * {
 }
 #gsn-app .gsn-note > article a.internal, #gsn-app .gsn-note > article a.external {
   --gsn-link-line: color-mix(in srgb, var(--gsn-muted) 50%, var(--gsn-rule));
-  padding: 0 0 1px;
+  padding: 0;
   border: 0;
   border-radius: 0;
   line-height: inherit;
-  background-color: transparent;
-  background-image: linear-gradient(var(--gsn-fg), var(--gsn-fg)), linear-gradient(var(--gsn-link-line), var(--gsn-link-line));
-  background-position: 0 100%, 0 100%;
-  background-size: 0% 1px, 100% 1px;
-  background-repeat: no-repeat;
-  transition: background-size 0.4s cubic-bezier(0.65, 0, 0.25, 1);
+  background: none;
+  color: inherit;
 }
 #gsn-app .gsn-note > article a.internal:hover, #gsn-app .gsn-note > article a.external:hover {
-  color: var(--gsn-fg);
-  background-size: 100% 1px, 100% 1px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 #gsn-app .gsn-note > article a.external:has(> .external-icon) {
   --gsn-ext-size: 0.5em;
@@ -29672,11 +29683,6 @@ html.gsn-dragging * {
 }
 #gsn-app .gsn-note > article a.external:has(> .external-icon) {
   --gsn-ext-gap: 0.12em;
-  --gsn-link-trim: calc(var(--gsn-ext-size) + 2 * var(--gsn-ext-gap));
-  background-size: 0% 1px, calc(100% - var(--gsn-link-trim)) 1px;
-}
-#gsn-app .gsn-note > article a.external:has(> .external-icon):hover {
-  background-size: calc(100% - var(--gsn-link-trim)) 1px, calc(100% - var(--gsn-link-trim)) 1px;
 }
 #gsn-app .gsn-note > article a.internal.broken {
   color: var(--gsn-muted);
@@ -29684,6 +29690,7 @@ html.gsn-dragging * {
   padding-bottom: 0;
   background-image: none;
   border-bottom: 1px dashed var(--gsn-link-line);
+  text-decoration: none;
 }
 #gsn-app .gsn-note > article a.external .external-icon {
   width: var(--gsn-ext-size, 0.5em);
@@ -29692,16 +29699,10 @@ html.gsn-dragging * {
   vertical-align: text-top;
 }
 #gsn-app .gsn-note > article a.external .external-icon > path {
-  fill: var(--gsn-muted);
+  fill: var(--gsn-link);
 }
-#gsn-app .gsn-note > article a.external:hover .external-icon > path {
-  animation: gsn-ext-pulse 3.5s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  #gsn-app .gsn-note > article a.external:hover .external-icon > path {
-    animation: none;
-    fill: var(--gsn-fg);
-  }
+#gsn-app .gsn-note > article a.external:visited .external-icon > path {
+  fill: currentColor;
 }
 #gsn-app .gsn-note > article a.internal:has(> img) {
   border: 0;
@@ -30868,15 +30869,18 @@ html.gsn-dragging * {
 }
 .gsn-cm-msg .gsn-cm-msg-main p a,
 .gsn-cm-msg .gsn-cm-msg-main li a {
-  color: var(--gsn-fg);
+  color: var(--gsn-link);
   font-weight: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--gsn-accent);
-  text-underline-offset: 3px;
+  text-decoration: none;
+}
+.gsn-cm-msg .gsn-cm-msg-main p a:visited,
+.gsn-cm-msg .gsn-cm-msg-main li a:visited {
+  color: var(--gsn-link-visited);
 }
 .gsn-cm-msg .gsn-cm-msg-main p a:hover,
 .gsn-cm-msg .gsn-cm-msg-main li a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .gsn-cm-msg .gsn-cm-broken,
 .gsn-cm-msg .gsn-cm-wiki-mark {
@@ -31078,9 +31082,6 @@ html.gsn-dragging * {
 }
 #gsn-app .gsn-cm-aside .gsn-cm-person:hover .gsn-cm-person-name, #gsn-app .gsn-cm-aside .gsn-cm-person[aria-expanded=true] .gsn-cm-person-name {
   color: var(--gsn-fg);
-  text-decoration: underline;
-  text-decoration-color: var(--gsn-line-strong);
-  text-underline-offset: 3px;
 }
 
 #gsn-app .gsn-cm-profile {
@@ -33153,14 +33154,6 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
   text-decoration-thickness: 1px;
 }
 
-@keyframes gsn-ext-pulse {
-  from {
-    fill: var(--gsn-muted);
-  }
-  to {
-    fill: var(--gsn-fg);
-  }
-}
 #gsn-app .gsn-cm-msg:is(:hover, :focus-within) .gsn-cm-react-add {
   opacity: 1;
 }
@@ -33696,8 +33689,6 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
   margin-top: 6px;
   font: 400 12px var(--gsn-sans);
   color: var(--gsn-muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-set-link:hover {
   color: var(--gsn-fg);
@@ -34530,7 +34521,7 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
   color: var(--gsn-accent-ink);
 }
 #gsn-app :is(.gsn-cm-editor, .gsn-cm-text) .md-link {
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
 }
 #gsn-app :is(.gsn-cm-editor, .gsn-cm-text) .md-h {
   font-weight: 650;
@@ -34562,6 +34553,17 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
 }
 #gsn-app .gsn-cm-text a .md-m {
   display: none;
+}
+#gsn-app .gsn-cm-text a {
+  color: var(--gsn-link);
+  text-decoration: none;
+}
+#gsn-app .gsn-cm-text a:visited {
+  color: var(--gsn-link-visited);
+}
+#gsn-app .gsn-cm-text a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 html.gsn-keyboard:has(#gsn-app.comms),
@@ -34842,7 +34844,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-og b {
   font: 600 14.5px/1.35 var(--gsn-sans);
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
 }
 #gsn-app .gsn-cm-og:hover b {
   text-decoration: underline;
@@ -34889,7 +34891,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-yt .gsn-cm-yt-title {
   font: 600 15px/1.35 var(--gsn-sans);
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
   text-decoration: none;
 }
 #gsn-app .gsn-cm-yt a.gsn-cm-yt-author:hover,
@@ -35397,7 +35399,11 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
+}
+#gsn-app .gsn-cm-thread-chip:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-thread-chip .gsn-cm-thread-arrow {
   color: var(--gsn-muted);
@@ -35769,7 +35775,13 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   margin: 1px 0;
 }
 #gsn-app .gsn-cm-desc a:not(.gsn-cm-msglink) {
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
+  text-decoration: none;
+}
+#gsn-app .gsn-cm-desc a:not(.gsn-cm-msglink):visited {
+  color: var(--gsn-link-visited);
+}
+#gsn-app .gsn-cm-desc a:not(.gsn-cm-msglink):hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -36068,9 +36080,6 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   text-align: left;
   color: var(--gsn-fg);
 }
-#gsn-app .gsn-cm-inquiry-index .gsn-cm-inquiry-open:hover {
-  text-decoration: underline;
-}
 #gsn-app .gsn-cm-inquiry-index .gsn-cm-inquiry-pin {
   display: grid;
   place-items: center;
@@ -36249,7 +36258,13 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   display: block;
 }
 #gsn-app dialog:is(.gsn-cm-signin, .gsn-cm-connect) a {
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
+  text-decoration: none;
+}
+#gsn-app dialog:is(.gsn-cm-signin, .gsn-cm-connect) a:visited {
+  color: var(--gsn-link-visited);
+}
+#gsn-app dialog:is(.gsn-cm-signin, .gsn-cm-connect) a:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -36616,7 +36631,14 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   margin: 0;
 }
 #gsn-app .gsn-cm-srv-pop .gsn-cm-srv-desc a {
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
+}
+#gsn-app .gsn-cm-srv-pop .gsn-cm-srv-desc a:visited {
+  color: var(--gsn-link-visited);
+}
+#gsn-app .gsn-cm-srv-pop .gsn-cm-srv-desc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-srv-pop .gsn-cm-srv-who {
   display: flex;
@@ -36633,7 +36655,9 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-srv-pop .gsn-cm-srv-who button {
   padding: 0;
   font: inherit;
-  color: var(--gsn-accent-ink);
+  color: var(--gsn-link);
+}
+#gsn-app .gsn-cm-srv-pop .gsn-cm-srv-who button:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -37250,13 +37274,11 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-selbar .gsn-cm-sel-info button {
   padding: 0;
   font: inherit;
-  color: var(--gsn-fg);
-  text-decoration: underline;
-  text-decoration-color: var(--gsn-accent);
-  text-underline-offset: 3px;
+  color: var(--gsn-link);
 }
 #gsn-app .gsn-cm-selbar .gsn-cm-sel-info button:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-selbar .gsn-cm-sel-error {
   color: var(--gsn-accent-ink);
@@ -37652,15 +37674,13 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   outline-offset: -2px;
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-title > a:first-child[target]:hover {
+  color: var(--gsn-link);
   text-decoration: underline;
-  text-decoration-color: var(--gsn-accent);
-  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post:hover .gsn-cm-post-title > a:first-child[data-cm-topic] {
+  color: var(--gsn-link);
   text-decoration: underline;
-  text-decoration-color: var(--gsn-accent);
-  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-site {
@@ -37680,8 +37700,6 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-site:hover {
   color: var(--gsn-fg);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-meta {
   display: flex;
@@ -37712,10 +37730,6 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-meta button:hover, #gsn-app .gsn-cm-forum .gsn-cm-post-meta button[aria-pressed=true] {
   color: var(--gsn-fg);
-}
-#gsn-app .gsn-cm-forum .gsn-cm-post-meta button:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-forum .gsn-cm-av.sm {
   flex: none;
@@ -37764,8 +37778,6 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-comments:hover, #gsn-app .gsn-cm-forum .gsn-cm-post-comments:focus-visible {
   color: var(--gsn-fg);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-forum .gsn-cm-post-new {
   color: var(--gsn-accent-ink);
@@ -37860,9 +37872,8 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   content: none;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-post-title > a:first-child:hover {
+  color: var(--gsn-link);
   text-decoration: underline;
-  text-decoration-color: var(--gsn-accent);
-  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-post-meta a {
@@ -37943,8 +37954,6 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   padding: 0;
   color: var(--gsn-muted);
   font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-actions button:hover {
   color: var(--gsn-fg);

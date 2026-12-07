@@ -179,7 +179,7 @@
     color: var(--gsn-accent-ink);
   }
   .md-link {
-    color: var(--gsn-accent-ink);
+    color: var(--gsn-link);
   }
   .md-h {
     font-weight: 650;
@@ -214,6 +214,17 @@
   }
   a .md-m {
     display: none;
+  }
+  a {
+    color: var(--gsn-link);
+    text-decoration: none;
+    &:visited {
+      color: var(--gsn-link-visited);
+    }
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
 }
 

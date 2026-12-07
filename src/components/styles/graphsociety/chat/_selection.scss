@@ -103,12 +103,10 @@
     button {
       padding: 0;
       font: inherit;
-      color: var(--gsn-fg);
-      text-decoration: underline;
-      text-decoration-color: var(--gsn-accent);
-      text-underline-offset: 3px;
+      color: var(--gsn-link);
       &:hover {
-        text-decoration-thickness: 2px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
       }
     }
   }

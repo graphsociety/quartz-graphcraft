@@ -72,9 +72,15 @@
     display: block;
   }
   a {
-    color: var(--gsn-accent-ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    color: var(--gsn-link);
+    text-decoration: none;
+    &:visited {
+      color: var(--gsn-link-visited);
+    }
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
   .gsn-cm-si-label {
     margin: 4px 0 -4px;

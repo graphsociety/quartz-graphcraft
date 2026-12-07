@@ -252,9 +252,9 @@ var GraphSocietyFrame = {
               {
                 class: "gsn-r",
                 "data-gsn-action": "side",
-                "aria-label": "Toggle explorer",
+                "aria-label": isChat ? "Close sidebar" : "Toggle explorer",
                 "aria-pressed": "true",
-                title: "Explorer",
+                title: isChat ? "Close sidebar" : "Explorer",
                 children: [
                   /* @__PURE__ */ u2("span", { class: "gsn-side-open", children: /* @__PURE__ */ u2(Icon, { name: "sideCollapse" }) }),
                   /* @__PURE__ */ u2("span", { class: "gsn-side-closed", children: /* @__PURE__ */ u2(Icon, { name: "sideExpand" }) })
@@ -323,7 +323,7 @@ var GraphSocietyFrame = {
             {
               class: "gsn-burger",
               "data-gsn-action": "side",
-              "aria-label": "Open explorer",
+              "aria-label": isChat ? "Open sidebar" : "Open explorer",
               "aria-expanded": "false",
               children: [
                 /* @__PURE__ */ u2(Icon, { name: "menu" }),

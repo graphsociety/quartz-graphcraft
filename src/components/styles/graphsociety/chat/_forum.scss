@@ -329,16 +329,14 @@
       }
     }
     > a:first-child[target]:hover {
+      color: var(--gsn-link);
       text-decoration: underline;
-      text-decoration-color: var(--gsn-accent);
-      text-decoration-thickness: 1px;
       text-underline-offset: 4px;
     }
   }
   .gsn-cm-post:hover .gsn-cm-post-title > a:first-child[data-cm-topic] {
+    color: var(--gsn-link);
     text-decoration: underline;
-    text-decoration-color: var(--gsn-accent);
-    text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
   .gsn-cm-post-site {
@@ -357,8 +355,6 @@
     }
     &:hover {
       color: var(--gsn-fg);
-      text-decoration: underline;
-      text-underline-offset: 2px;
     }
   }
   .gsn-cm-post-meta {
@@ -389,10 +385,6 @@
       &:hover,
       &[aria-pressed="true"] {
         color: var(--gsn-fg);
-      }
-      &:hover {
-        text-decoration: underline;
-        text-underline-offset: 2px;
       }
     }
   }
@@ -439,7 +431,7 @@
       font: 400 10.5px/1 var(--gsn-sans);
     }
   }
-  // Plain words in the small print, lit and underlined on hover as "pin" is.
+  // Plain words in the small print, lit on hover as "pin" is.
   .gsn-cm-post-comments {
     color: inherit;
     font-variant-numeric: tabular-nums;
@@ -448,8 +440,6 @@
     &:hover,
     &:focus-visible {
       color: var(--gsn-fg);
-      text-decoration: underline;
-      text-underline-offset: 2px;
     }
   }
   .gsn-cm-post-new {
@@ -563,9 +553,8 @@
         content: none;
       }
       &:hover {
+        color: var(--gsn-link);
         text-decoration: underline;
-        text-decoration-color: var(--gsn-accent);
-        text-decoration-thickness: 1px;
         text-underline-offset: 4px;
       }
     }
@@ -653,8 +642,6 @@
       padding: 0;
       color: var(--gsn-muted);
       font: inherit;
-      text-decoration: underline;
-      text-underline-offset: 2px;
       &:hover {
         color: var(--gsn-fg);
       }

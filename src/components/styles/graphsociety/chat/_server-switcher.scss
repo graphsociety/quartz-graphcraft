@@ -180,7 +180,14 @@
       }
     }
     a {
-      color: var(--gsn-accent-ink);
+      color: var(--gsn-link);
+      &:visited {
+        color: var(--gsn-link-visited);
+      }
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
     }
   }
   .gsn-cm-srv-who {
@@ -197,9 +204,11 @@
     button {
       padding: 0;
       font: inherit;
-      color: var(--gsn-accent-ink);
-      text-decoration: underline;
-      text-underline-offset: 2px;
+      color: var(--gsn-link);
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
     }
   }
   .gsn-cm-srv-addr {

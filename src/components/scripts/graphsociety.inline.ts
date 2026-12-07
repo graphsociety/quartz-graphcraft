@@ -597,12 +597,17 @@ function syncSideButton() {
   const open = narrow.matches
     ? !!app()?.classList.contains("drawer")
     : !root.classList.contains("gsn-noside");
-  document
-    .querySelector('#gsn-app .gsn-rail [data-gsn-action="side"]')
-    ?.setAttribute("aria-pressed", String(open));
+  // On /chat the side panel holds rooms, not the explorer: name it by what the button does.
+  const chat = onCommsPage();
+  const button = document.querySelector('#gsn-app .gsn-rail [data-gsn-action="side"]');
+  button?.setAttribute("aria-pressed", String(open));
+  const label = chat ? (open ? "Close sidebar" : "Open sidebar") : "Explorer";
+  button?.setAttribute("title", label);
+  button?.setAttribute("aria-label", chat ? label : "Toggle explorer");
   const burger = document.querySelector("#gsn-app .gsn-burger");
   burger?.setAttribute("aria-expanded", String(open));
-  burger?.setAttribute("aria-label", open ? "Close explorer" : "Open explorer");
+  const thing = chat ? "sidebar" : "explorer";
+  burger?.setAttribute("aria-label", open ? `Close ${thing}` : `Open ${thing}`);
 }
 
 function setDrawer(open: boolean) {

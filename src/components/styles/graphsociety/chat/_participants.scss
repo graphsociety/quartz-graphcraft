@@ -157,9 +157,6 @@
   &:hover .gsn-cm-person-name,
   &[aria-expanded="true"] .gsn-cm-person-name {
     color: var(--gsn-fg);
-    text-decoration: underline;
-    text-decoration-color: var(--gsn-line-strong);
-    text-underline-offset: 3px;
   }
 }
 

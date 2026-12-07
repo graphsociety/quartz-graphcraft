@@ -597,54 +597,31 @@
   font-weight: inherit;
   text-decoration: none;
 
-  // An ink 1px line grows left to right over the original muted underline on hover.
+  // No underline at rest; on hover a plain one, as chat's links.
   &.internal,
   &.external {
     --gsn-link-line: color-mix(in srgb, var(--gsn-muted) 50%, var(--gsn-rule));
-    padding: 0 0 1px;
+    padding: 0;
     border: 0;
     border-radius: 0;
     line-height: inherit;
-    background-color: transparent;
-    background-image:
-      linear-gradient(var(--gsn-fg), var(--gsn-fg)),
-      linear-gradient(var(--gsn-link-line), var(--gsn-link-line));
-    background-position:
-      0 100%,
-      0 100%;
-    background-size:
-      0% 1px,
-      100% 1px;
-    background-repeat: no-repeat;
-    transition: background-size 0.4s cubic-bezier(0.65, 0, 0.25, 1);
+    background: none;
+    // The text around it, as a paragraph, list item or heading sets it.
+    color: inherit;
 
     &:hover {
-      color: var(--gsn-fg);
-      background-size:
-        100% 1px,
-        100% 1px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
   }
 
-  // External links end in their arrow icon; the underline stops at the text, short of it.
-  // Inline backgrounds lay out across a wrapped link as one strip, so the trim only ever
-  // comes off the last line's end, where the icon is.
+  // External links end in their arrow icon, sized to the text.
   &.external:has(> .external-icon) {
     --gsn-ext-size: 0.5em;
     :is(h1, h2, h3) > & {
       --gsn-ext-size: 0.32em;
     }
     --gsn-ext-gap: 0.12em;
-    --gsn-link-trim: calc(var(--gsn-ext-size) + 2 * var(--gsn-ext-gap));
-    background-size:
-      0% 1px,
-      calc(100% - var(--gsn-link-trim)) 1px;
-
-    &:hover {
-      background-size:
-        calc(100% - var(--gsn-link-trim)) 1px,
-        calc(100% - var(--gsn-link-trim)) 1px;
-    }
   }
 
   &.internal.broken {
@@ -653,6 +630,7 @@
     padding-bottom: 0;
     background-image: none;
     border-bottom: 1px dashed var(--gsn-link-line);
+    text-decoration: none;
   }
 
   // A small superscript arrow at the top right of the link text. The link pass also sets an
@@ -663,22 +641,12 @@
     margin: var(--gsn-ext-gap, 0.12em);
     vertical-align: text-top;
     > path {
-      fill: var(--gsn-muted);
+      fill: var(--gsn-link);
     }
   }
-
-  // While the link is hovered its arrow breathes from the muted tone up to full ink (white
-  // in the dark theme) and back, one breath every 7s (3.5s each way), for as long as the
-  // pointer stays.
-  &.external:hover .external-icon > path {
-    animation: gsn-ext-pulse 3.5s ease-in-out infinite alternate;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &.external:hover .external-icon > path {
-      animation: none;
-      fill: var(--gsn-fg);
-    }
+  // The arrow is the only colour on a note's links: orange until visited, then the text's.
+  &.external:visited .external-icon > path {
+    fill: currentColor;
   }
 
   &.internal:has(> img) {

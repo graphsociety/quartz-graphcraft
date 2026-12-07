@@ -187,9 +187,15 @@
     margin: 1px 0;
   }
   a:not(.gsn-cm-msglink) {
-    color: var(--gsn-accent-ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    color: var(--gsn-link);
+    text-decoration: none;
+    &:visited {
+      color: var(--gsn-link-visited);
+    }
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
   code {
     padding: 1px 5px;

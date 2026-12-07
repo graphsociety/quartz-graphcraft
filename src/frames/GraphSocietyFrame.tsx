@@ -218,12 +218,16 @@ export const GraphSocietyFrame: PageFrame = {
           <button
             class="gsn-r"
             data-gsn-action="side"
-            aria-label="Toggle explorer"
+            aria-label={isChat ? "Close sidebar" : "Toggle explorer"}
             aria-pressed="true"
-            title="Explorer"
+            title={isChat ? "Close sidebar" : "Explorer"}
           >
-            <span class="gsn-side-open"><Icon name="sideCollapse" /></span>
-            <span class="gsn-side-closed"><Icon name="sideExpand" /></span>
+            <span class="gsn-side-open">
+              <Icon name="sideCollapse" />
+            </span>
+            <span class="gsn-side-closed">
+              <Icon name="sideExpand" />
+            </span>
           </button>
           {/* Opens /chat, and leaves it again (components/scripts/graphsociety.inline.ts). */}
           <button
@@ -295,7 +299,7 @@ export const GraphSocietyFrame: PageFrame = {
         <button
           class="gsn-burger"
           data-gsn-action="side"
-          aria-label="Open explorer"
+          aria-label={isChat ? "Open sidebar" : "Open explorer"}
           aria-expanded="false"
         >
           <Icon name="menu" />

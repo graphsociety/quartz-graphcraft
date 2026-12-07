@@ -65,13 +65,15 @@
   }
   .gsn-cm-msg-main p a,
   .gsn-cm-msg-main li a {
-    color: var(--gsn-fg);
+    color: var(--gsn-link);
     font-weight: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--gsn-accent);
-    text-underline-offset: 3px;
+    text-decoration: none;
+    &:visited {
+      color: var(--gsn-link-visited);
+    }
     &:hover {
-      text-decoration-thickness: 2px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
   }
   .gsn-cm-broken,
