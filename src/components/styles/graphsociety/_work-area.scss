@@ -1,0 +1,170 @@
+// ---------- work area ----------
+
+.gsn-work {
+  grid-row: 1;
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gsn-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--gsn-line);
+  height: 32px;
+  flex: none;
+  // Chat slides the strip up out of view (see ---------- chat ----------).
+  transition:
+    margin-top 0.32s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.2s ease 0.08s;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  .gsn-tab {
+    // Fixed width: opening more tabs overflows the strip rather than squeezing them.
+    flex: 0 0 200px;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--gsn-line);
+    color: var(--gsn-muted);
+    font-size: 13px;
+
+    &:hover {
+      color: color-mix(in srgb, var(--gsn-fg) 75%, var(--gsn-muted));
+    }
+    &.on {
+      background: var(--gsn-soft);
+      color: var(--gsn-fg);
+    }
+    // The close button keeps its space but only shows on the tab under the pointer.
+    &:hover .gsn-x,
+    &:focus-within .gsn-x {
+      visibility: visible;
+    }
+  }
+
+  .gsn-t {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 0 16px;
+    text-align: left;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    // Tag pages carry a tag before their title, changelogs a git merge.
+    svg.gsn-i {
+      flex: none;
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .gsn-x {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    opacity: 0.55;
+    margin-right: 4px;
+    flex: none;
+    visibility: hidden;
+
+    // No hover on touch screens, so the button stays visible there.
+    @media (hover: none) {
+      visibility: visible;
+    }
+
+    &:hover {
+      opacity: 1;
+    }
+    svg.gsn-i {
+      width: 13px;
+      height: 13px;
+    }
+  }
+}
+
+// With scripts, the strip's hairline is drawn by gsn-tabtrace.ts: one trace that rises into the
+// open tab, which takes the stage's surface. The strip itself sits a step back from it.
+.gsn-tabs.gsn-traced {
+  position: relative;
+  border-bottom: 0;
+  background: var(--gsn-strip);
+
+  .gsn-tab,
+  .gsn-tab-gap {
+    position: relative;
+    z-index: 1;
+    border-right: 0;
+    background: transparent;
+  }
+  // gsn-tabtrace.ts sets --gsn-lit to how much of the pulse covers each tab, so a label lights
+  // up as the surface slides under it.
+  .gsn-tab,
+  .gsn-tab.on {
+    color: color-mix(in srgb, var(--gsn-fg) calc(var(--gsn-lit, 0) * 100%), var(--gsn-muted));
+  }
+  .gsn-tab.on {
+    --gsn-lit: 1;
+  }
+  // An inactive tab under the pointer brightens most of the way, short of the open tab.
+  .gsn-tab:hover,
+  .gsn-tab:focus-within {
+    color: color-mix(
+      in srgb,
+      var(--gsn-fg) calc(max(var(--gsn-lit, 0), 0.75) * 100%),
+      var(--gsn-muted)
+    );
+  }
+
+  .gsn-trace {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    pointer-events: none;
+  }
+  .gsn-trace-fill {
+    fill: var(--gsn-bg);
+  }
+  .gsn-trace-line {
+    fill: none;
+    stroke: var(--gsn-line);
+    stroke-width: 1;
+  }
+  .gsn-trace-ticks line {
+    stroke: var(--gsn-line);
+    stroke-width: 1;
+  }
+}
+
+// The note scrolls in its own column, so its scrollbar sits beside the article rather than
+// past the right panels; the panels scroll on their own.
+.gsn-stage {
+  flex: 1;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+
+  &:not(:has(> .gsn-aside)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gsn-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gsn-rule) transparent;
+}

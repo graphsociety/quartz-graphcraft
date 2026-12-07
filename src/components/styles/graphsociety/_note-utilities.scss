@@ -1,0 +1,84 @@
+// ---------- task lists ----------
+// Box hangs in a fixed gutter so wrapped lines and the strikethrough align with the text,
+// and the list sits flush with surrounding paragraphs.
+#gsn-app article ul.contains-task-list {
+  padding-left: 0;
+  list-style: none;
+
+  > li.task-list-item {
+    position: relative;
+    margin: 6px 0;
+    padding-left: 28px;
+    list-style: none;
+    text-decoration: none;
+    color: var(--gsn-fg);
+
+    > input[type="checkbox"] {
+      // Inherit the item's font so 1lh is the text line, not the control's own.
+      font: inherit;
+      position: absolute;
+      left: 0;
+      top: calc((1lh - 16px) / 2);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      transform: none;
+      appearance: none;
+      border: 1px solid var(--gsn-muted);
+      border-radius: var(--gsn-radius);
+      background: transparent;
+      cursor: pointer;
+      transition:
+        background-color 0.2s,
+        border-color 0.2s;
+
+      &:hover {
+        border-color: var(--gsn-fg);
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--gsn-fg);
+        outline-offset: 2px;
+      }
+
+      // Read-only: the state comes from the note itself, so it shouldn't look clickable.
+      &:disabled {
+        cursor: default;
+        opacity: 1;
+        &:not(:checked):hover {
+          border-color: var(--gsn-muted);
+        }
+      }
+
+      &:checked {
+        border-color: var(--gsn-fg);
+        background: var(--gsn-fg);
+
+        &::after {
+          left: 5px;
+          top: 1.5px;
+          width: 4px;
+          height: 8px;
+          border-color: var(--gsn-bg);
+          border-width: 0 1.5px 1.5px 0;
+        }
+      }
+    }
+
+    &:has(> input:checked) {
+      color: var(--gsn-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--gsn-muted);
+      text-decoration-thickness: 1px;
+    }
+  }
+}
+
+@keyframes gsn-ext-pulse {
+  from {
+    fill: var(--gsn-muted);
+  }
+  to {
+    fill: var(--gsn-fg);
+  }
+}

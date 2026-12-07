@@ -1,0 +1,942 @@
+// `view: skills` — the skill tree plate: a canvas with a hairline toolbar, an accession panel
+// and a JSON editor laid over it. Scoped under #gsn-app .gsn-note like the changelog, so the
+// frame's article styles don't restyle its buttons, lists and links. Red is construction
+// only, in the canvas and on the medallion of a skill within reach.
+
+$mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;
+
+@mixin kicker {
+  font: 400 10px/1.3 $mono;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gs-skills {
+  --sk-fg: var(--gsn-fg, var(--dark, #161616));
+  --sk-bg: var(--gsn-bg, var(--light, #dedbd4));
+  --sk-muted: var(--gsn-muted, var(--gray, #5a5853));
+  --sk-line: var(--gsn-line, var(--lightgray, #c3bfb6));
+  --sk-raise: var(--gsn-raise, var(--sk-bg));
+  --sk-red: var(--gsn-accent-ink, #ff973f);
+  --sk-serif: var(--gsn-serif, "Cormorant Garamond", Garamond, serif);
+  --sk-sans: var(--gsn-sans, "DM Sans", sans-serif);
+
+  margin: 1.6em 0 0;
+}
+
+// The plate spans the whole article pane, not just the note column's measure: the pane is
+// made a size container, and the plate's margins pull it out to the pane's edges (less a
+// gutter), centred on the column, which is itself centred in the pane.
+#gsn-app .gsn-scroll:has(.gs-skills) {
+  container: gsn-pane / inline-size;
+}
+
+@container gsn-pane (min-width: 0px) {
+  #gsn-app .gsn-note .gs-skills {
+    --sk-gutter: clamp(12px, 2.5cqi, 32px);
+    margin-inline: calc(50% - 50cqi + var(--sk-gutter));
+  }
+}
+
+// Outside the Graph Society frame there is no --gsn-accent to follow the theme.
+:root[saved-theme="dark"] .gs-skills {
+  --sk-red: var(--gsn-accent-ink, #ff973f);
+}
+
+// Readers and search get the outline; the canvas covers it once drawn.
+.gs-skills .sk-outline {
+  font-size: 14px;
+}
+.gs-skills.is-ready .sk-outline {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#gsn-app .gsn-note .gs-skills-error,
+.gs-skills-error {
+  @include kicker;
+  padding: 12px 14px;
+  border: 1px solid var(--gsn-line, currentColor);
+  color: var(--gsn-muted, inherit);
+}
+
+#gsn-app .gsn-note .gs-skills,
+.gs-skills {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  .sk-plate {
+    position: relative;
+    container-type: inline-size;
+    height: clamp(460px, 78vh, 820px);
+    border: 1px solid var(--sk-line);
+    background: var(--sk-bg);
+    color: var(--sk-fg);
+    font-family: var(--sk-sans);
+    overflow: hidden;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &.is-full {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      height: auto;
+      border: 0;
+    }
+  }
+
+  .sk-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  p,
+  h3,
+  h4 {
+    margin: 0;
+  }
+
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+    &::marker {
+      content: none;
+    }
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 1px solid var(--sk-fg);
+    outline-offset: 2px;
+  }
+
+  .sk-k {
+    @include kicker;
+    color: var(--sk-muted);
+  }
+
+  // ── Toolbar ─────────────────────────────────────────────────────────────
+
+  .sk-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--sk-line);
+    background: color-mix(in srgb, var(--sk-bg) 88%, transparent);
+  }
+
+  .sk-ref {
+    @include kicker;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--sk-muted);
+  }
+
+  .sk-search {
+    position: relative;
+    flex: 1 1 180px;
+    min-width: 120px;
+    max-width: 280px;
+    margin-left: auto;
+  }
+
+  .sk-search-input {
+    width: 100%;
+    height: 28px;
+    padding: 0 26px 0 0;
+    border: 0;
+    border-bottom: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: none;
+    font: 400 15px var(--sk-serif);
+    appearance: none;
+
+    &::placeholder {
+      color: var(--sk-muted);
+    }
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+    &:focus {
+      outline: none;
+      border-color: var(--sk-fg);
+    }
+  }
+
+  .sk-kbd {
+    position: absolute;
+    right: 0;
+    top: 5px;
+    padding: 1px 5px;
+    border: 1px solid var(--sk-line);
+    font: 400 10px $mono;
+    color: var(--sk-muted);
+    pointer-events: none;
+  }
+
+  .sk-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: max(100%, 260px);
+    z-index: 5;
+    padding: 4px;
+    border: 1px solid var(--sk-line);
+    background: var(--sk-raise);
+  }
+
+  .sk-result {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 8px;
+    cursor: pointer;
+
+    &[aria-selected="true"],
+    &:hover {
+      background: color-mix(in srgb, var(--sk-fg) 7%, transparent);
+    }
+  }
+
+  .sk-result-name {
+    font: 400 17px/1.15 var(--sk-serif);
+
+    u {
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .sk-empty {
+    padding: 6px 8px;
+    font-size: 13px;
+    color: var(--sk-muted);
+  }
+
+  .sk-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .sk-seg {
+    display: flex;
+    margin-right: 6px;
+  }
+
+  .sk-btn {
+    @include kicker;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: var(--sk-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover:not(:disabled),
+    &[aria-pressed="true"] {
+      color: var(--sk-fg);
+    }
+    &[aria-pressed="true"] {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    &.is-solid {
+      border: 1px solid var(--sk-fg);
+      color: var(--sk-fg);
+      padding: 0 14px;
+    }
+    &.is-draft::after {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-left: 5px;
+      vertical-align: 1px;
+      border-radius: 50%;
+      background: var(--sk-red);
+    }
+  }
+
+  .sk-icon {
+    width: 30px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+
+    svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.3;
+    }
+  }
+
+  // ── Footer ──────────────────────────────────────────────────────────────
+
+  .sk-foot {
+    position: absolute;
+    inset: auto 0 0;
+    // Reset the site-wide footer margin so the readout sits at the plate's bottom.
+    margin: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 10px 12px;
+    pointer-events: none;
+  }
+
+  .sk-legend {
+    display: flex;
+    flex: none;
+    gap: 14px;
+    white-space: nowrap;
+
+    li {
+      @include kicker;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--sk-muted);
+    }
+    i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--sk-fg);
+    }
+    .is-mastered i {
+      background: var(--sk-fg);
+    }
+    .is-learning i {
+      background: conic-gradient(var(--sk-fg) 0 40%, transparent 0);
+    }
+    .is-reach i {
+      border: 1px dashed var(--sk-red);
+    }
+    .is-locked i {
+      border-color: var(--sk-muted);
+      opacity: 0.6;
+    }
+  }
+
+  .sk-motto {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: center;
+    font: italic 400 14px var(--sk-serif);
+    color: var(--sk-muted);
+  }
+
+  .sk-readout {
+    @include kicker;
+    flex: none;
+    margin-left: auto;
+    white-space: nowrap;
+    color: var(--sk-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sk-hint,
+  .sk-pan-hint {
+    @include kicker;
+    position: absolute;
+    left: 12px;
+    top: 58px;
+    color: var(--sk-muted);
+    pointer-events: none;
+    transition: opacity 0.6s;
+
+    &.is-gone {
+      opacity: 0;
+    }
+  }
+
+  .sk-plate:not(.is-2d) .sk-hint,
+  .sk-plate.is-2d .sk-pan-hint {
+    display: none;
+  }
+
+  .sk-pan-hint {
+    font: 400 11px/1.4 var(--sk-sans);
+    letter-spacing: normal;
+    text-transform: none;
+
+    kbd {
+      padding: 1px 3px;
+      font: 500 8.5px/1 var(--sk-sans);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      color: var(--sk-muted);
+      background: var(--sk-bg);
+      border: 1px solid var(--sk-line);
+      border-radius: var(--gsn-radius, 0px);
+    }
+  }
+
+  .sk-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  // ── Accession panel ─────────────────────────────────────────────────────
+
+  .sk-panel {
+    position: absolute;
+    top: 60px;
+    right: 12px;
+    bottom: 48px;
+    z-index: 3;
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--sk-fg);
+    background: var(--sk-bg);
+    user-select: text;
+    -webkit-user-select: text;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .sk-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--sk-line);
+
+    .sk-k {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .sk-x,
+  .sk-link {
+    border: 0;
+    background: none;
+    padding: 0 2px;
+    color: var(--sk-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--sk-fg);
+    }
+  }
+  .sk-x {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .sk-link {
+    @include kicker;
+  }
+
+  .sk-panel-body {
+    flex: 1;
+    overflow: auto;
+    padding: 18px 18px 20px;
+    scrollbar-width: thin;
+  }
+
+  .sk-medal {
+    display: block;
+    margin: 0 0 12px -4px;
+    overflow: visible;
+
+    circle {
+      fill: var(--sk-bg);
+      stroke: var(--sk-fg);
+      stroke-width: 1;
+    }
+    .seal {
+      fill: none;
+      stroke-dasharray: 1 3;
+    }
+    .progress {
+      fill: none;
+      stroke-width: 3;
+    }
+    .reach {
+      fill: none;
+      stroke: var(--sk-red);
+      stroke-dasharray: 4 3;
+      animation: sk-turn 24s linear infinite;
+      transform-origin: center;
+    }
+    .glyph {
+      font: italic 400 36px var(--sk-serif);
+      fill: var(--sk-fg);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    &.is-mastered {
+      .disc {
+        fill: var(--sk-fg);
+      }
+      .glyph {
+        fill: var(--sk-bg);
+      }
+    }
+    &.is-locked {
+      opacity: 0.55;
+    }
+  }
+
+  .sk-name {
+    font: 300 34px/1.05 var(--sk-serif);
+    color: var(--sk-fg);
+  }
+
+  .sk-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin-top: 10px;
+
+    span {
+      @include kicker;
+      color: var(--sk-muted);
+    }
+    b {
+      @include kicker;
+      font-weight: 500;
+      color: var(--sk-fg);
+      margin-right: 8px;
+    }
+  }
+
+  .sk-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  // Ten ruled segments, filled to the progress.
+  .sk-progress {
+    flex: 1;
+    height: 6px;
+    border: 1px solid var(--sk-fg);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--sk-line) 0 10%),
+      linear-gradient(90deg, var(--sk-fg) calc(var(--p) * 100%), transparent 0);
+  }
+
+  .sk-summary {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .sk-path {
+    @include kicker;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    margin-top: 16px;
+    color: var(--sk-muted);
+  }
+
+  .sk-step {
+    @include kicker;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sk-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--sk-line);
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-current="true"] {
+      color: var(--sk-fg);
+    }
+    &[aria-current="true"] {
+      text-decoration: none;
+    }
+  }
+
+  .sk-links {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sk-line);
+
+    h4 {
+      margin: 10px 0 6px;
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+  }
+
+  .sk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sk-chip {
+    padding: 3px 9px;
+    border: 1px solid var(--sk-line);
+    background: none;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--sk-fg);
+    }
+    &[data-status="mastered"] {
+      border-color: var(--sk-fg);
+    }
+    &[data-status="reach"] {
+      border-style: dashed;
+      border-color: var(--sk-red);
+    }
+    &[data-status="locked"] {
+      color: var(--sk-muted);
+      border-style: dotted;
+    }
+  }
+
+  a.sk-note {
+    @include kicker;
+    display: inline-block;
+    margin-top: 16px;
+    padding: 0 0 2px;
+    background: none;
+    color: var(--sk-fg);
+    border-bottom: 1px solid var(--sk-fg);
+    text-decoration: none;
+  }
+
+  .sk-accession {
+    @include kicker;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--sk-fg);
+    background: none;
+    color: var(--sk-fg);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+
+    &:hover:not(:disabled) {
+      background: var(--sk-fg);
+      color: var(--sk-bg);
+    }
+    &:disabled {
+      border-color: var(--sk-line);
+      color: var(--sk-muted);
+      cursor: default;
+    }
+  }
+
+  .sk-panel-foot {
+    @include kicker;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid var(--sk-line);
+    color: var(--sk-muted);
+  }
+
+  // ── Editor ──────────────────────────────────────────────────────────────
+
+  .sk-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  .sk-field {
+    display: grid;
+    gap: 4px;
+
+    small {
+      font-size: 11.5px;
+      color: var(--sk-muted);
+    }
+  }
+
+  .sk-field :is(input, select, textarea),
+  .sk-json-text {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--sk-line);
+    border-radius: 0;
+    background: var(--sk-raise);
+    font-size: 14px;
+
+    &:focus {
+      outline: none;
+      border-color: var(--sk-fg);
+    }
+  }
+
+  .sk-field textarea {
+    resize: vertical;
+  }
+
+  .sk-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+
+  .sk-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+
+    input {
+      accent-color: var(--sk-fg);
+    }
+  }
+
+  .sk-form-actions,
+  .sk-json-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sk-json-error {
+    min-height: 1em;
+    font-size: 12.5px;
+    color: var(--sk-red);
+  }
+
+  // ── JSON dialog ─────────────────────────────────────────────────────────
+
+  .sk-json {
+    width: min(760px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid var(--sk-fg);
+    background: var(--sk-bg);
+    color: var(--sk-fg);
+
+    &::backdrop {
+      background: color-mix(in srgb, var(--sk-bg) 70%, transparent);
+    }
+  }
+
+  .sk-json-form {
+    display: grid;
+    gap: 12px;
+    padding: 0 16px 16px;
+  }
+
+  .sk-json-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 -16px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--sk-line);
+  }
+
+  .sk-json-note {
+    font-size: 13.5px;
+    color: var(--sk-muted);
+  }
+
+  .sk-json-text {
+    height: min(56vh, 520px);
+    font: 400 12px/1.5 $mono;
+    white-space: pre;
+    resize: vertical;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  // The frame's burger has the top corner on narrow screens (its _dimensions.scss).
+  @media (max-width: 760px) {
+    .sk-bar > :is(.sk-ref, .sk-search) {
+      margin-right: 42px;
+    }
+  }
+
+  // ── Narrow plates: the panel becomes a sheet ────────────────────────────
+
+  @container (max-width: 960px) {
+    .sk-motto {
+      display: none;
+    }
+  }
+
+  @container (max-width: 640px) {
+    .sk-bar {
+      flex-wrap: wrap;
+      row-gap: 6px;
+    }
+    .sk-ref {
+      flex-basis: 100%;
+    }
+    .sk-search {
+      margin-left: 0;
+      max-width: none;
+    }
+    .sk-hint,
+    .sk-pan-hint {
+      top: 106px;
+    }
+    .sk-panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: 58%;
+      border-width: 1px 0 0;
+    }
+    .sk-motto,
+    .sk-legend li:nth-child(2) {
+      display: none;
+    }
+    .sk-foot {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+  }
+
+  @container (max-width: 420px) {
+    .sk-btn[aria-label^="Clear"] {
+      display: none;
+    }
+    .sk-legend {
+      display: none;
+    }
+  }
+}
+
+html.sk-locked,
+html.sk-locked body {
+  overflow: hidden;
+}
+
+@keyframes sk-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-skills .sk-medal .reach {
+    animation: none;
+  }
+}
+
+// Fill the article pane while retaining the shell's tabs and side panels.
+#gsn-app .gsn-scroll:has(.gs-skills-fullscreen) {
+  height: 100%;
+}
+
+#gsn-app .gsn-note:has(.gs-skills-fullscreen) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: none;
+  padding: 0;
+
+  > .page-header,
+  > .page-footer,
+  > footer {
+    display: none;
+  }
+
+  > article {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+
+    > .markdown-preview-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+      // Obsidian's Markdown renderer wraps the tree fence in a block element.
+      > .el-div:has(> .gs-skills-fullscreen) {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+  }
+
+  .gs-skills-fullscreen {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+
+    .sk-plate:not(.is-full) {
+      height: 100%;
+      border: 0;
+    }
+  }
+}

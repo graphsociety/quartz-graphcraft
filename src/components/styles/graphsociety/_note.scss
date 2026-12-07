@@ -1,0 +1,695 @@
+@use "./dimensions";
+
+// ---------- note ----------
+
+// `.center` is kept on the column for scripts that look for it (e.g. mermaid).
+#gsn-app .gsn-note {
+  position: relative;
+  padding: clamp(48px, 8vh, 88px) clamp(24px, 5vw, 72px) 0px;
+  max-width: dimensions.$note-width;
+  min-width: 0;
+  width: 100%;
+  margin: 0 auto;
+
+  > .page-header {
+    margin: 0;
+    > header:empty {
+      display: none;
+    }
+  }
+
+  .breadcrumb-container {
+    margin: 0;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--gsn-muted);
+  }
+  .breadcrumb-element {
+    gap: 8px;
+
+    a {
+      color: var(--gsn-muted);
+      background: none;
+      padding: 0;
+      font-weight: 400;
+      transition: color 0.2s;
+      &:hover {
+        color: var(--gsn-fg);
+      }
+    }
+    // The current page is the last crumb: plain text, not a link.
+    &:last-child a {
+      pointer-events: none;
+    }
+    p {
+      margin: 0;
+      color: var(--gsn-muted);
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  h1.article-title {
+    max-width: 20ch;
+    font: 400 clamp(40px, 4.6vw, 60px) / 1.04 var(--gsn-serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 28px 0 26px;
+    color: var(--gsn-fg);
+  }
+
+  // The header, top to bottom: breadcrumb, title, the page's description (GraphSocietyFrame puts
+  // it last in this block), then dates and tags. The short rule follows whichever of title or
+  // description comes last.
+  > .page-header > .popover-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    > * {
+      order: 3;
+    }
+    > .breadcrumb-container {
+      order: 0;
+    }
+    > h1.article-title {
+      order: 1;
+    }
+    > .gsn-lede {
+      order: 2;
+    }
+    > .content-meta,
+    > ul.tags {
+      align-self: stretch;
+    }
+  }
+  .gsn-lede {
+    max-width: 46ch;
+    margin: -6px 0 28px;
+    font: 400 clamp(20px, 1.7vw, 24px) / 1.4 var(--gsn-serif);
+    color: color-mix(in srgb, var(--gsn-fg) 78%, var(--gsn-bg));
+    text-wrap: pretty;
+  }
+  &[data-hide~="description"] .gsn-lede {
+    display: none;
+  }
+
+  .content-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--gsn-muted);
+
+    span,
+    time {
+      color: var(--gsn-muted);
+    }
+  }
+  // Two date components are configured; keep the detailed one.
+  .content-meta.article-dates ~ .content-meta:not(.article-dates) {
+    display: none;
+  }
+  .article-date-label {
+    font-weight: 400;
+    color: var(--gsn-muted);
+  }
+
+  // Frontmatter `hide:` (title, breadcrumb, created, updated, readtime) takes those parts of
+  // the header out of the page entirely; the frame lists them in `data-hide`.
+  &[data-hide~="title"] h1.article-title,
+  &[data-hide~="breadcrumb"] .breadcrumb-container,
+  &[data-hide~="created"] .article-created,
+  &[data-hide~="updated"] .article-updated,
+  &[data-hide~="readtime"] .article-readtime,
+  &[data-hide~="created"][data-hide~="updated"][data-hide~="readtime"] .content-meta {
+    display: none;
+  }
+  // With the breadcrumb gone, the title leads the page.
+  &[data-hide~="breadcrumb"] h1.article-title {
+    margin-top: 0;
+  }
+
+  .page-header ul.tags {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+
+    li {
+      margin: 0;
+    }
+  }
+
+  > article {
+    margin-top: 44px;
+    font-size: 16.5px;
+    line-height: 1.7;
+    // Body copy a step off full ink, as at home; headings and quotes keep full contrast.
+    color: color-mix(in srgb, var(--gsn-fg) 84%, var(--gsn-bg));
+
+    p,
+    li {
+      color: inherit;
+    }
+    p {
+      font-size: 16.5px;
+      line-height: 1.7;
+      margin: 0 0 1.2em;
+      max-width: 66ch;
+    }
+
+    li {
+      line-height: 1.75;
+    }
+
+    > :first-child,
+    > .markdown-preview-view > :first-child,
+    > .markdown-preview-view > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child {
+      margin-top: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: var(--gsn-serif);
+      color: var(--gsn-fg);
+      line-height: 1.2;
+
+      // Obsidian emits the indicator even with heading folding turned off.
+      > .heading-collapse-indicator {
+        display: none;
+      }
+    }
+    // Notes use # and ## alike for their top sections; both are set as sections.
+    h1,
+    h2 {
+      font-weight: 400;
+      font-size: clamp(30px, 2.8vw, 38px);
+      letter-spacing: -0.005em;
+      margin: 1.25em 0 0.45em;
+    }
+    h3 {
+      font-weight: 500;
+      font-size: 23px;
+      margin: 1.3em 0 0.4em;
+    }
+    h4,
+    h5,
+    h6 {
+      font-weight: 500;
+      font-size: 18px;
+      margin: 1.2em 0 0.35em;
+    }
+
+    strong {
+      font-weight: 500;
+      color: var(--gsn-fg);
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--gsn-line);
+      margin: 2.4em 0;
+    }
+
+    // A quote is set off by a hairline and the serif, in full ink, with no panel behind it.
+    blockquote:not(.callout) {
+      max-width: 60ch;
+      margin: 2em 0;
+      padding: 0.2em 0 0.2em 1.6em;
+      background: none;
+      border-left: 1px solid var(--gsn-fg);
+      border-radius: 0;
+      color: var(--gsn-fg);
+      font: 400 22px/1.45 var(--gsn-serif);
+
+      p {
+        font: inherit;
+        color: inherit;
+      }
+      // The article's 500 is the sans bold; in the quote serif it reads as regular.
+      strong,
+      b {
+        font-weight: 600;
+      }
+      // Italics elsewhere are the body sans; inside a quote they're the serif italic.
+      em,
+      i {
+        font-family: var(--gsn-serif);
+        font-style: italic;
+      }
+      > :first-child {
+        margin-top: 0;
+      }
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    figure:not([data-rehype-pretty-code-figure]) {
+      margin: 2em 0;
+    }
+    img {
+      max-width: 100%;
+      border: 1px solid var(--gsn-line);
+    }
+    figcaption {
+      max-width: 62ch;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--gsn-line);
+      font: 400 15px/1.5 var(--gsn-serif);
+      color: var(--gsn-muted);
+    }
+
+    // Display maths: ruled band, set in the serif.
+    .katex-display,
+    .math.math-display {
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 300;
+      margin: 1.5em 0 1.6em;
+      padding: 18px 0;
+      border-top: 1px solid var(--gsn-line);
+      border-bottom: 1px solid var(--gsn-line);
+      text-align: left;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .katex-display > .katex {
+      font-size: 0.82em;
+      text-align: left;
+    }
+    .math.math-display .katex-display {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin: 1.5em 0;
+      width: 100%;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 8px 12px 8px 0;
+      border-bottom: 1px solid var(--gsn-line-faint);
+    }
+    th {
+      font: 400 10.5px/1.4 var(--codeFont, ui-monospace, monospace);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gsn-muted);
+      border-bottom-color: var(--gsn-line-strong);
+    }
+
+    pre {
+      background: var(--gsn-panel);
+      border: 1px solid var(--gsn-line);
+      border-radius: 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    code {
+      border-radius: 0;
+      font-size: 0.88em;
+    }
+    :not(pre) > code {
+      background: var(--gsn-soft);
+      padding: 0.1em 0.35em;
+    }
+  }
+
+  > .page-footer {
+    margin-top: 56px;
+    &:empty {
+      display: none;
+    }
+  }
+
+  // Site footer links, quiet at the end of the column.
+  > footer {
+    margin-top: 56px;
+    padding-top: 18px;
+    border-top: 1px solid var(--gsn-line);
+    font-size: 12.5px;
+    color: var(--gsn-muted);
+    opacity: 1;
+    text-align: left;
+
+    p {
+      margin: 0 0 8px;
+      color: var(--gsn-muted);
+    }
+    ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      margin: 0;
+      padding: 0;
+    }
+    li {
+      margin: 0;
+    }
+    a {
+      color: var(--gsn-muted);
+      background: none;
+      padding: 0;
+      border-bottom: 1px solid var(--gsn-rule);
+      transition:
+        color 0.2s,
+        border-color 0.2s;
+      &:hover {
+        color: var(--gsn-fg);
+        border-color: var(--gsn-fg);
+      }
+    }
+  }
+}
+
+#gsn-app .gsn-copy-actions {
+  position: absolute;
+  top: 14px;
+  right: clamp(24px, 5vw, 72px);
+  z-index: 3;
+
+  .gsn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--gsn-radius);
+    background: var(--gsn-bg);
+    color: var(--gsn-muted);
+    font: 400 12px/1.4 var(--gsn-sans);
+    cursor: pointer;
+    transition:
+      gap 0.3s ease,
+      color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--gsn-fg);
+      border-color: var(--gsn-line);
+    }
+
+    > svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      stroke-width: 2;
+    }
+
+    &.is-confirmed {
+      gap: 6px;
+      color: var(--gsn-fg);
+
+      .gsn-copy-label {
+        width: var(--copy-label-width);
+        opacity: 1;
+      }
+    }
+  }
+
+  .gsn-copy-label {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      width 0.35s ease,
+      opacity 0.3s ease;
+  }
+
+  .gsn-copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+// Clear of the burger in the corner.
+@media (max-width: dimensions.$narrow) {
+  #gsn-app .gsn-copy-actions {
+    top: 8px;
+    right: dimensions.$burger + 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-copy-actions :is(.gsn-copy, .gsn-copy-label) {
+    transition: none;
+  }
+}
+
+// ---------- links ----------
+
+// ---------- callouts ----------
+// Quartz callouts: a hairline box ruled down its side in the type's colour (_identity.scss). Each
+// type keeps its icon. The title is the article serif, centred on it.
+#gsn-app .gsn-note article .callout {
+  margin: 1.8em 0;
+  padding: 0 1.5em;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--gsn-callout) 80%, var(--gsn-bg));
+  border-radius: 0;
+
+  // The body copy's 500 bold disappears against the tinted panel.
+  strong {
+    font-weight: 600;
+  }
+
+  > .callout-title {
+    align-items: center;
+    gap: 10px;
+    padding: 0.95em 0 0.55em;
+    color: var(--gsn-fg);
+    --icon-size: 16px;
+
+    .callout-icon,
+    .fold-callout-icon {
+      padding: 0;
+      background-color: var(--gsn-callout);
+    }
+    .fold-callout-icon {
+      margin-left: auto;
+      background-color: var(--gsn-muted);
+    }
+
+    > .callout-title-inner {
+      font: 400 20px/1.25 var(--gsn-serif);
+      color: var(--gsn-fg);
+
+      > p {
+        font: inherit;
+        color: inherit;
+        margin: 0;
+      }
+    }
+  }
+
+  > .callout-content {
+    padding-bottom: 1.1em;
+
+    > :first-child {
+      margin-top: 0;
+    }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // A title-only or collapsed callout closes up under its title.
+  &:not(:has(> .callout-content > *)) > .callout-title,
+  &.is-collapsed > .callout-title {
+    padding-bottom: 0.95em;
+  }
+  &.is-collapsed > .callout-content {
+    padding-bottom: 0;
+    > :first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+#gsn-app .gsn-note > article a {
+  color: var(--gsn-fg);
+  font-weight: inherit;
+  text-decoration: none;
+
+  // An ink 1px line grows left to right over the original muted underline on hover.
+  &.internal,
+  &.external {
+    --gsn-link-line: color-mix(in srgb, var(--gsn-muted) 50%, var(--gsn-rule));
+    padding: 0 0 1px;
+    border: 0;
+    border-radius: 0;
+    line-height: inherit;
+    background-color: transparent;
+    background-image:
+      linear-gradient(var(--gsn-fg), var(--gsn-fg)),
+      linear-gradient(var(--gsn-link-line), var(--gsn-link-line));
+    background-position:
+      0 100%,
+      0 100%;
+    background-size:
+      0% 1px,
+      100% 1px;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s cubic-bezier(0.65, 0, 0.25, 1);
+
+    &:hover {
+      color: var(--gsn-fg);
+      background-size:
+        100% 1px,
+        100% 1px;
+    }
+  }
+
+  // External links end in their arrow icon; the underline stops at the text, short of it.
+  // Inline backgrounds lay out across a wrapped link as one strip, so the trim only ever
+  // comes off the last line's end, where the icon is.
+  &.external:has(> .external-icon) {
+    --gsn-ext-size: 0.5em;
+    :is(h1, h2, h3) > & {
+      --gsn-ext-size: 0.32em;
+    }
+    --gsn-ext-gap: 0.12em;
+    --gsn-link-trim: calc(var(--gsn-ext-size) + 2 * var(--gsn-ext-gap));
+    background-size:
+      0% 1px,
+      calc(100% - var(--gsn-link-trim)) 1px;
+
+    &:hover {
+      background-size:
+        calc(100% - var(--gsn-link-trim)) 1px,
+        calc(100% - var(--gsn-link-trim)) 1px;
+    }
+  }
+
+  &.internal.broken {
+    color: var(--gsn-muted);
+    opacity: 1;
+    padding-bottom: 0;
+    background-image: none;
+    border-bottom: 1px dashed var(--gsn-link-line);
+  }
+
+  // A small superscript arrow at the top right of the link text. The link pass also sets an
+  // inline max size (0.8em), which this stays well under.
+  &.external .external-icon {
+    width: var(--gsn-ext-size, 0.5em);
+    height: var(--gsn-ext-size, 0.5em);
+    margin: var(--gsn-ext-gap, 0.12em);
+    vertical-align: text-top;
+    > path {
+      fill: var(--gsn-muted);
+    }
+  }
+
+  // While the link is hovered its arrow breathes from the muted tone up to full ink (white
+  // in the dark theme) and back, one breath every 7s (3.5s each way), for as long as the
+  // pointer stays.
+  &.external:hover .external-icon > path {
+    animation: gsn-ext-pulse 3.5s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.external:hover .external-icon > path {
+      animation: none;
+      fill: var(--gsn-fg);
+    }
+  }
+
+  &.internal:has(> img) {
+    border: 0;
+    padding: 0;
+    background-image: none;
+  }
+
+  &[role="anchor"] {
+    border: 0;
+    padding: 0;
+    background-image: none;
+  }
+}
+
+// Tag pills become underlined labels everywhere in the frame.
+#gsn-app a.internal.tag-link {
+  font-size: 12.5px;
+  color: var(--gsn-muted);
+  background: none;
+  padding: 0 0 1px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--gsn-rule);
+  font-weight: 400;
+  line-height: 1.4;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+
+  &:hover {
+    color: var(--gsn-fg);
+    border-color: var(--gsn-fg);
+  }
+}
+
+// ---------- folder / tag listings ----------
+
+#gsn-app .gsn-note {
+  ul.section-ul {
+    margin: 30px 0 0;
+    border-top: 1px solid var(--gsn-line);
+  }
+  li.section-li {
+    margin: 0;
+    border-bottom: 1px solid var(--gsn-line);
+
+    > .section {
+      grid-template-columns: 7.5em 1fr auto;
+      align-items: baseline;
+      gap: 16px;
+      padding: 12px 0;
+
+      .meta {
+        opacity: 1;
+        margin: 0;
+        font-size: 12px;
+        color: var(--gsn-muted);
+      }
+      .desc h3 {
+        margin: 0;
+        font: 400 19px/1.2 var(--gsn-serif);
+      }
+      .desc h3 a {
+        color: var(--gsn-fg);
+        background: none;
+        padding: 0;
+        border: 0;
+        &:hover {
+          color: var(--gsn-muted);
+        }
+      }
+      ul.tags {
+        display: flex;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+    }
+  }
+}

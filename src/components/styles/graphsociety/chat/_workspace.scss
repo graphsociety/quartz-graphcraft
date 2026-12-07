@@ -1,0 +1,459 @@
+// ---------- chat ----------
+// Chat (the rail's chat button) opens a panel in the note's place: the tab strip
+// slides up out of view and the explorer folds shut at the bottom of the side panel.
+// Toggled in graphsociety.inline.ts.
+
+#gsn-app.comms {
+  .gsn-tabs {
+    margin-top: -33px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      margin-top 0.32s cubic-bezier(0.65, 0, 0.25, 1),
+      opacity 0.16s ease;
+  }
+
+  .gsn-stage {
+    grid-template-columns: minmax(0, 1fr);
+    > .gsn-scroll,
+    > .gsn-aside {
+      display: none;
+    }
+  }
+
+  // Only rooms and threads in the side panel while a room is open.
+  .gsn-side-scroll > :is(.explorer, .recent-notes) {
+    display: none;
+  }
+}
+
+// The workspace itself (scripts/gsn-comms.ts): room column and its details aside.
+#gsn-app .gsn-comms {
+  --cm-ok: var(--gsn-tip);
+  --cm-mono: var(--codeFont, ui-monospace, monospace);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  animation: gsn-comms-in 0.32s cubic-bezier(0.65, 0, 0.25, 1);
+
+  &[hidden] {
+    display: none;
+  }
+
+  svg.gsn-cm-i {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  h3 {
+    font: 400 18px/1.2 var(--gsn-serif);
+    color: var(--gsn-fg);
+    margin: 0;
+  }
+  .gsn-cm-sub {
+    font: 400 13px/1 var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+  .gsn-cm-quiet {
+    color: var(--gsn-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+  .gsn-cm-quiet em {
+    color: var(--gsn-fg);
+  }
+  :where(button[aria-disabled="true"]) {
+    cursor: default;
+    opacity: 0.55;
+  }
+}
+
+.gsn-cm-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+// ---- room header ----
+
+.gsn-cm-head {
+  position: relative;
+  flex: none;
+  padding: 0;
+}
+
+// The rule under the tabs runs edge to edge, and the tabs sit at the column's edges.
+.gsn-cm-tabs {
+  display: flex;
+  padding: 0 4px 0 0;
+  border-bottom: 1px solid var(--gsn-line);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 -1px;
+    padding: 10px 14px 12px;
+    font: 400 17px/1 var(--gsn-serif);
+    color: var(--gsn-fg);
+    border-bottom: 1px solid var(--gsn-accent);
+  }
+  // Back from a thread to its room, before the room's dot.
+  .gsn-cm-back {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: -4px -4px -4px -6px;
+    padding: 0;
+    text-decoration: none;
+    border-radius: var(--gsn-radius);
+    color: var(--gsn-muted);
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+    svg.gsn-cm-i {
+      width: 15px;
+      height: 15px;
+    }
+    &:hover {
+      color: var(--gsn-fg);
+      background: color-mix(in srgb, var(--gsn-fg) 8%, transparent);
+    }
+  }
+  .gsn-cm-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gsn-accent);
+  }
+  .gsn-cm-sub {
+    color: var(--gsn-muted);
+  }
+}
+
+// ---- body ----
+
+.gsn-cm-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gsn-rule) transparent;
+  // No side padding: rows (and their hover) run edge to edge; each row insets its own
+  // content by --gsn-feed-x.
+  --gsn-feed-x: clamp(16px, 3vw, 36px);
+  padding: 18px 0;
+  > .gsn-cm-quiet {
+    padding: 24px clamp(12px, 2vw, 20px);
+  }
+}
+
+.gsn-cm-msg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 18px;
+  padding: 12px var(--gsn-feed-x, 16px) 14px;
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover,
+  &:focus-within {
+    // A shade, like the card's hover, rather than a lighter raise.
+    background: color-mix(in srgb, #000 12%, transparent);
+  }
+  .gsn-cm-av {
+    width: 30px;
+    height: 30px;
+    border-radius: 0;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    color: var(--gsn-fg);
+    background: color-mix(in oklab, hsl(var(--cm-h) 4% 46%) 46%, var(--gsn-bg));
+    border: 1px solid var(--gsn-line);
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    b {
+      font-weight: 500;
+      font-size: 14px;
+    }
+    time {
+      font: 400 11px/1 var(--cm-mono);
+      color: var(--gsn-muted);
+    }
+  }
+  p {
+    margin: 4px 0 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+}
+
+.gsn-cm-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 8px;
+  padding: 10px 16px;
+  max-width: 620px;
+  // A shade rather than a fill, so the card sits on the row whether or not the row is lit.
+  border: 1px dashed color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+  border-radius: var(--gsn-radius);
+  background: color-mix(in srgb, #000 18%, transparent);
+  // Keep the shade off the translucent border, so it reads as light as the dashed one.
+  background-clip: padding-box;
+  text-decoration: none;
+  color: var(--gsn-fg);
+  transition:
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+  > svg.gsn-cm-i {
+    width: 18px;
+    height: 18px;
+    color: var(--gsn-muted);
+  }
+  > svg.gsn-cm-i:last-child {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+  }
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  b {
+    font-weight: 400;
+    font-size: 14px;
+  }
+  small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 11.5px;
+    color: var(--gsn-muted);
+  }
+  > svg.gsn-cm-i {
+    transition: color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &:hover,
+  &:focus-visible {
+    // Darker, not lighter: the grey description keeps its contrast.
+    border-color: color-mix(in srgb, var(--gsn-line-strong) 55%, transparent);
+    background: color-mix(in srgb, #000 32%, transparent);
+    > svg.gsn-cm-i {
+      color: var(--gsn-fg);
+    }
+  }
+}
+
+// A note the site does not have yet: the card quieter, its icon dashed off, and the way to
+// write it at its end. The card itself is not a link, so only its button lights up.
+.gsn-cm-card.missing {
+  background: transparent;
+  b {
+    color: var(--gsn-muted);
+  }
+  &:hover {
+    border-color: color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+    // A faint light wash, against the darkened row it sits in.
+    background: color-mix(in srgb, var(--gsn-fg) 1.5%, transparent);
+    > svg.gsn-cm-i {
+      color: var(--gsn-muted);
+    }
+  }
+}
+.gsn-cm-card-act {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 10px 6px 12px;
+  // Filled light, like the "Jump to present" button: the one way forward on the card.
+  border: 1px solid var(--gsn-fg);
+  border-radius: var(--gsn-radius);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--gsn-bg);
+  background: var(--gsn-fg);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  svg.gsn-cm-i {
+    width: 13px;
+    height: 13px;
+  }
+  &:hover {
+    opacity: 0.85;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gsn-fg);
+    outline-offset: 2px;
+  }
+}
+
+.gsn-cm-acts {
+  // The wikilink card's border colour (.gsn-cm-card), for the bar and its divider.
+  --gsn-acts-edge: color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+  position: absolute;
+  top: -12px;
+  right: var(--gsn-feed-x, 12px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid var(--gsn-acts-edge);
+  background-clip: padding-box;
+  border-radius: 8px;
+  background: var(--gsn-bg);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s,
+    visibility 0s 0.15s;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    color: var(--gsn-muted);
+    svg.gsn-cm-i {
+      width: 13px;
+      height: 13px;
+    }
+    &:hover {
+      color: var(--gsn-fg);
+      background: var(--gsn-soft);
+    }
+  }
+  .gsn-cm-react-shortcuts {
+    display: flex;
+    gap: 2px;
+    padding-inline-end: 4px;
+    margin-inline-end: 2px;
+    border-inline-end: 1px solid var(--gsn-acts-edge);
+
+    button {
+      justify-content: center;
+      width: 25px;
+      padding: 0;
+      font-size: 15px;
+      line-height: 1;
+      &[aria-pressed="true"] {
+        background: var(--gsn-soft);
+      }
+      &:focus-visible {
+        outline-color: var(--gsn-muted);
+      }
+    }
+  }
+  .gsn-cm-add-reaction svg.gsn-cm-i {
+    width: 15px;
+    height: 15px;
+  }
+  // Icon-only actions (Reply), square like the reaction buttons, named by their tooltip.
+  .gsn-cm-act-icon {
+    justify-content: center;
+    width: 25px;
+    padding: 0;
+    svg.gsn-cm-i {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  // A tooltip over the button, with its caret (scripts/gsn-comms.ts, data-tip).
+  button[data-tip] {
+    position: relative;
+    &::before,
+    &::after {
+      position: absolute;
+      left: 50%;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition:
+        opacity 0.12s ease-out,
+        translate 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &::after {
+      content: attr(data-tip);
+      bottom: calc(100% + 11px);
+      translate: -50% 4px;
+      padding: 7px 10px;
+      border: 1px solid var(--gsn-line);
+      border-radius: 8px;
+      background: var(--gsn-raise);
+      box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+      color: var(--gsn-fg);
+      font: 500 12.5px/1 var(--gsn-sans);
+      white-space: nowrap;
+    }
+    &::before {
+      content: "";
+      bottom: calc(100% + 7px);
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      border: solid var(--gsn-line);
+      border-width: 0 1px 1px 0;
+      background: var(--gsn-raise);
+      rotate: 45deg;
+      translate: 0 4px;
+      z-index: 6;
+    }
+    &:is(:hover, :focus-visible) {
+      &::before,
+      &::after {
+        opacity: 1;
+        transition-delay: 0.08s;
+      }
+      &::after {
+        translate: -50% 0;
+      }
+      &::before {
+        translate: 0 0;
+      }
+    }
+  }
+  // The last action sits at the panel's edge: its tip opens leftward from it, so the panel
+  // beside the feed does not cut it off. The caret stays over the button.
+  > button[data-tip]:last-child {
+    &::after {
+      left: auto;
+      right: -4px;
+      translate: 0 4px;
+    }
+    &:is(:hover, :focus-visible)::after {
+      translate: 0 0;
+    }
+  }
+}
+.gsn-cm-msg:hover .gsn-cm-acts,
+.gsn-cm-msg:focus-within .gsn-cm-acts {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.15s;
+}

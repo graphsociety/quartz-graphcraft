@@ -1,0 +1,424 @@
+@use "./dimensions";
+
+// ---------- global graph tab (scripts/gsn-graph.ts) ----------
+// While the tab is open the graph view takes the note's column and the details panel takes
+// the aside; everything else in the aside steps aside.
+#gsn-app.graph-tab .gsn-stage {
+  > .gsn-scroll {
+    display: none;
+  }
+  > .gsn-aside > :not(.gsn-gp) {
+    display: none;
+  }
+}
+
+#gsn-app .gsn-graph-view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--gsn-fg) 9%, transparent) 0.6px,
+        transparent 1px
+      )
+      0 0 / 22px 22px,
+    var(--gsn-bg);
+  animation: gsn-fade-in 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+
+  > canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+}
+// A drawing set's title block: what the sheet is, and what is under the pointer.
+#gsn-app .gsn-graph-hud {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font: 400 10px/1.4 var(--codeFont, ui-monospace, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gsn-muted);
+  pointer-events: none;
+
+  > .gsn-graph-hud-r {
+    color: var(--gsn-accent-ink);
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+#gsn-app .gsn-graph-hint {
+  position: absolute;
+  left: 18px;
+  bottom: 12px;
+  margin: 0;
+  font: 400 10px/1.4 var(--codeFont, ui-monospace, monospace);
+  letter-spacing: 0.06em;
+  color: var(--gsn-muted);
+  pointer-events: none;
+  animation: gsn-fade-in 900ms cubic-bezier(0.32, 0.72, 0, 1) 1.6s both;
+}
+@media (max-width: dimensions.$wide) {
+  #gsn-app .gsn-graph-view {
+    height: calc(100dvh - 96px);
+  }
+}
+
+// The details panel.
+#gsn-app .gsn-aside > .gsn-gp {
+  border-bottom: 0;
+  padding: 0 0 24px;
+  font-size: 12.5px;
+  color: var(--gsn-fg);
+}
+#gsn-app .gsn-gp {
+  .gsn-gp-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    background: var(--gsn-bg);
+    border-bottom: 1px solid var(--gsn-line);
+
+    > button {
+      flex: 1;
+      padding: 14px 0 12px;
+      font: 400 15px/1 var(--gsn-serif);
+      color: var(--gsn-muted);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      &:hover:not(:disabled),
+      &[aria-selected="true"] {
+        color: var(--gsn-fg);
+      }
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+    // The underline slides to the tab chosen.
+    > .gsn-gp-ink {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 1px;
+      width: 0;
+      background: var(--gsn-fg);
+      transition:
+        transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+        width 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+  .gsn-gp-body {
+    padding: 18px 20px 0;
+  }
+  .gsn-gp-in {
+    animation: gsn-result-in 700ms cubic-bezier(0.32, 0.72, 0, 1) calc(var(--i) * 60ms) both;
+    & + .gsn-gp-in {
+      margin-top: 16px;
+    }
+  }
+  .gsn-gp-loading {
+    margin: 20px;
+    color: var(--gsn-muted);
+    font: 400 10px/1.4 var(--codeFont, ui-monospace, monospace);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .gsn-gp-title {
+    margin: 0;
+    font: 400 22px/1.15 var(--gsn-serif);
+    color: var(--gsn-fg);
+    overflow-wrap: anywhere;
+  }
+  .gsn-gp-sub,
+  .gsn-gp-k,
+  .gsn-gp-tip,
+  .gsn-gp-u,
+  .gsn-gp-axis,
+  .gsn-gp-note {
+    font: 400 10px/1.4 var(--codeFont, ui-monospace, monospace);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+  }
+  .gsn-gp-sub {
+    margin: 4px 0 0;
+  }
+  .gsn-gp-note {
+    margin: 0;
+  }
+  .gsn-gp-dim {
+    color: var(--gsn-muted);
+  }
+
+  // stat tiles: a ruled sheet of readings
+  .gsn-gp-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--gsn-line);
+    border-left: 1px solid var(--gsn-line);
+  }
+  .gsn-gp-tile {
+    display: block;
+    padding: 9px 10px 8px;
+    > .gsn-gp-k {
+      display: block;
+      margin-bottom: 2px;
+    }
+    > .gsn-gp-u {
+      margin-left: 4px;
+    }
+    border-right: 1px solid var(--gsn-line);
+    border-bottom: 1px solid var(--gsn-line);
+    &.wide {
+      grid-column: span 2;
+    }
+  }
+  .gsn-gp-v {
+    font: 300 24px/1.1 var(--gsn-serif);
+    color: var(--gsn-fg);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .gsn-gp-sect {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--gsn-line);
+    > .gsn-gp-k {
+      color: var(--gsn-fg);
+    }
+  }
+
+  // degree distribution
+  .gsn-gp-hist {
+    display: block;
+    width: 100%;
+    height: 72px;
+    margin-top: 10px;
+    overflow: visible;
+
+    .gsn-gp-bar {
+      cursor: default;
+      > .hit {
+        fill: transparent;
+      }
+      > path {
+        fill: color-mix(in srgb, var(--gsn-fg) 26%, var(--gsn-bg));
+        transform-box: fill-box;
+        transform-origin: bottom;
+        animation: gsn-bar-in 900ms cubic-bezier(0.32, 0.72, 0, 1) calc(200ms + var(--i) * 60ms)
+          both;
+        transition: fill 0.2s ease;
+      }
+      &:hover > path {
+        fill: var(--gsn-fg);
+      }
+      &.on > path {
+        fill: var(--gsn-accent-ink);
+      }
+    }
+  }
+  .gsn-gp-axis {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    padding-top: 4px;
+    border-top: 1px solid var(--gsn-line);
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  // hubs and links: rows on hairlines
+  .gsn-gp-hubs,
+  .gsn-gp-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      border-bottom: 1px solid var(--gsn-line);
+      animation: gsn-result-in 600ms cubic-bezier(0.32, 0.72, 0, 1) calc(240ms + var(--i) * 45ms)
+        both;
+    }
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 2px;
+      font: inherit;
+      color: var(--gsn-fg);
+      text-align: left;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      transition:
+        color 0.2s ease,
+        padding 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+      &:hover,
+      &:focus-visible {
+        color: var(--gsn-accent-ink);
+        padding-left: 6px;
+      }
+    }
+    .t {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .r,
+    .d {
+      font: 400 10px/1 var(--codeFont, ui-monospace, monospace);
+      letter-spacing: 0.06em;
+      color: var(--gsn-muted);
+    }
+  }
+  .gsn-gp-hubs {
+    counter-reset: hub;
+    .m {
+      flex: 0 0 56px;
+      height: 1px;
+      background:
+        linear-gradient(var(--gsn-fg), var(--gsn-fg)) left / calc(var(--w) * 100%) 100% no-repeat,
+        var(--gsn-rule);
+    }
+  }
+
+  // node identity
+  .gsn-gp-id {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .gsn-gp-glyph {
+    flex: none;
+    fill: var(--gsn-bg);
+    stroke: var(--gsn-fg);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    overflow: visible;
+    .lo {
+      stroke: var(--gsn-muted);
+      fill: none;
+    }
+    // drawn in, line by line
+    > * {
+      stroke-dasharray: 160;
+      stroke-dashoffset: 160;
+      animation: gsn-draw 1.2s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+    > :nth-child(2) {
+      animation-delay: 0.15s;
+    }
+    > :nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+  .gsn-gp-links .gsn-gp-glyph {
+    stroke: var(--gsn-muted);
+    > * {
+      animation-duration: 0.6s;
+    }
+  }
+  .gsn-gp-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--gsn-fg);
+  }
+  .gsn-gp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    > span {
+      padding: 4px 8px;
+      font: 400 11px/1 var(--codeFont, ui-monospace, monospace);
+      color: var(--gsn-fg);
+      border: 1px solid var(--gsn-line);
+      border-radius: var(--gsn-radius);
+    }
+  }
+  .gsn-gp-actions {
+    display: flex;
+    gap: 8px;
+    > button {
+      padding: 8px 12px;
+      font: 400 10.5px/1 var(--codeFont, ui-monospace, monospace);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gsn-fg);
+      background: none;
+      border: 1px solid var(--gsn-line);
+      cursor: pointer;
+      transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+      &:hover,
+      &:focus-visible {
+        border-color: var(--gsn-fg);
+      }
+    }
+    > .gsn-gp-open {
+      flex: 1;
+      border-color: var(--gsn-fg);
+      &:hover,
+      &:focus-visible {
+        background: var(--gsn-fg);
+        color: var(--gsn-bg);
+      }
+      > span {
+        display: inline-block;
+        transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      &:hover > span {
+        transform: translateX(4px);
+      }
+    }
+  }
+}
+
+@keyframes gsn-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gsn-bar-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes gsn-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-graph-view,
+  #gsn-app .gsn-graph-hint,
+  #gsn-app .gsn-gp *,
+  #gsn-app .gsn-gp .gsn-gp-glyph > * {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,0 +1,58 @@
+// Who else is typing (cap `activity`): a quiet line in the composer's bottom margin, so it
+// comes and goes without moving the feed or the box.
+#gsn-app .gsn-cm-typing {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: calc(100% + 1px);
+  margin: 0;
+  height: 15px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--gsn-muted);
+  pointer-events: none;
+  b {
+    font-weight: 600;
+    color: var(--gsn-fg);
+  }
+}
+#gsn-app .gsn-cm-typing-dots {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 5px;
+  vertical-align: 1px;
+  i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: gsn-cm-typing 1.2s infinite ease-in-out;
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+@keyframes gsn-cm-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-typing-dots i {
+    animation: none;
+    opacity: 0.6;
+  }
+}

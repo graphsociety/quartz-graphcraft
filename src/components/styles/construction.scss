@@ -1,0 +1,295 @@
+// `view: construction` The sheet draws itself
+// on paper, the page falls to night, the mark turns to light and throws rays toward the cursor.
+// The sequence is fixed (paper → night) so it ignores the site theme, like the original.
+
+html:has(.gs-lum) {
+  overflow: hidden;
+}
+
+.gs-lum {
+  --gs-lum-paper: #dedbd4;
+  --gs-lum-night: #181714;
+  --gs-lum-light: #efece7;
+  --gs-lum-ink: #181714;
+  --gs-lum-annot: #6b6863;
+  --gs-lum-carrot: #ff973f;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--gs-lum-paper);
+  color: var(--gs-lum-ink);
+  transition: background-color 1.2s ease;
+
+  &.n1 {
+    background: var(--gs-lum-night);
+  }
+}
+
+.gs-lum-stage {
+  position: relative;
+  min-height: 0;
+}
+
+.gs-lum-sheet-slot,
+.gs-lum-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+// Covers the whole view so shafts can reach past the sheet; it only adds light.
+.gs-lum-rays {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+
+  .n3 & {
+    opacity: 1;
+  }
+}
+
+.gs-lum-sheet {
+  .gs-m,
+  .gs-h {
+    font-family: var(--headerFont, "Cormorant Garamond"), Georgia, serif;
+    fill: var(--gs-lum-ink);
+  }
+  .gs-m {
+    font-style: italic;
+    font-variant-numeric: oldstyle-nums;
+  }
+  .gs-c,
+  .gs-n {
+    font-family: var(--bodyFont, "DM Sans"), system-ui, sans-serif;
+    fill: var(--gs-lum-annot);
+  }
+  .gs-c {
+    letter-spacing: 0.2em;
+  }
+  .gs-n {
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+  }
+
+  .gs-draw {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    animation: gs-lum-draw var(--dur, 1s) cubic-bezier(0.65, 0, 0.25, 1) var(--delay, 0s) both;
+  }
+  .gs-fade {
+    opacity: 0;
+    animation: gs-lum-fade var(--dur, 0.5s) ease-out var(--delay, 0s) both;
+  }
+
+  // Night: guides and labels sink into the background, the mark turns to light.
+  #gs-lum-guides path {
+    transition: stroke 1.3s ease;
+  }
+  #gs-lum-labels text {
+    transition: fill 1.3s ease;
+  }
+  #gs-lum-fill {
+    transition: color 1.1s ease;
+  }
+  #gs-lum-outline path {
+    transition: stroke 1.1s ease;
+  }
+
+  .n2 & {
+    #gs-lum-guides path {
+      stroke: var(--gs-lum-night);
+    }
+    #gs-lum-labels text {
+      fill: var(--gs-lum-night);
+    }
+    #gs-lum-fill {
+      color: var(--gs-lum-light);
+    }
+    #gs-lum-outline path {
+      stroke: var(--gs-lum-light);
+    }
+  }
+}
+
+.gs-lum-caption {
+  position: relative;
+  padding: 0 24px max(48px, env(safe-area-inset-bottom));
+  text-align: center;
+  transition: color 1.2s ease;
+
+  .n1 & {
+    color: var(--gs-lum-light);
+  }
+}
+
+// A strip of hatch over the kicker.
+.gs-lum-caption::before {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 12px;
+  margin: 0 auto 18px;
+  background: repeating-linear-gradient(-45deg, var(--gs-lum-carrot) 0 5px, transparent 5px 10px);
+}
+
+.gs-lum-kicker {
+  margin: 0 0 12px;
+  font-family: var(--bodyFont, "DM Sans"), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gs-lum-annot);
+}
+
+.gs-lum-title {
+  margin: 0;
+  font-family: var(--headerFont, "Cormorant Garamond"), Georgia, serif;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: inherit;
+}
+
+// Back (top left) and home (top right), shown from the first frame: they read on paper
+// and on night alike, brightening on hover.
+.gs-lum-back,
+.gs-lum-home {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  font:
+    11px/1 var(--bodyFont, "DM Sans"),
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--gs-lum-annot) !important;
+  background: none !important;
+  transition: color 0.3s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s ease;
+  }
+  &:hover {
+    color: var(--gs-lum-ink) !important;
+  }
+  .n1 &:hover {
+    color: var(--gs-lum-light) !important;
+  }
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+.gs-lum-back {
+  left: max(20px, env(safe-area-inset-left));
+
+  &:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+.gs-lum-home {
+  right: max(20px, env(safe-area-inset-right));
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.gs-lum-replay {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 8px 12px;
+  font:
+    12px/1 var(--bodyFont, "DM Sans"),
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--gs-lum-annot);
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    color 0.3s ease;
+
+  .n3 & {
+    opacity: 0.55;
+    pointer-events: auto;
+  }
+  &:hover {
+    opacity: 0.9;
+  }
+  &:focus-visible {
+    outline: 1px solid var(--gs-lum-light);
+    outline-offset: 3px;
+    opacity: 0.9;
+  }
+}
+
+@keyframes gs-lum-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gs-lum-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .gs-lum-caption {
+    padding-bottom: max(72px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-lum,
+  .gs-lum-caption,
+  .gs-lum-rays,
+  .gs-lum-sheet * {
+    transition: none !important;
+  }
+  .gs-lum-sheet {
+    .gs-draw,
+    .gs-fade {
+      animation: none;
+    }
+    .gs-draw {
+      stroke-dashoffset: 0;
+    }
+    .gs-fade {
+      opacity: 1;
+    }
+  }
+}

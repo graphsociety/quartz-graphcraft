@@ -1,0 +1,217 @@
+@use "../dimensions";
+
+// Selecting messages (Shift+click): a checkbox in each row's left margin, and a bar in the
+// composer's place (scripts/gsn-comms.ts).
+
+#gsn-app .gsn-comms .gsn-cm-feed.selecting {
+  // The row's left inset, with room for the checkbox: no wider than the feed's own on a wide
+  // screen, so nothing shifts there.
+  --gsn-pick-x: max(var(--gsn-feed-x), 36px);
+  // The middle of a row's first line, which its checkbox is centred on.
+  .gsn-cm-msg:not(.notice) {
+    --gsn-pick-y: 27px;
+    padding-inline-start: var(--gsn-pick-x);
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    &.cont {
+      --gsn-pick-y: 16px;
+    }
+    &:has(> .gsn-cm-msg-main > .gsn-cm-quote) {
+      --gsn-pick-y: 49px;
+    }
+    // A click anywhere in a row picks it, links and players included.
+    > * {
+      pointer-events: none;
+    }
+    .gsn-cm-gutter {
+      opacity: 1;
+    }
+  }
+  .gsn-cm-acts {
+    display: none;
+  }
+  .gsn-cm-msg.picked {
+    background: color-mix(in srgb, var(--gsn-fg) 9%, transparent);
+    // A run of picked rows reads as one block.
+    transition: none;
+  }
+}
+
+#gsn-app .gsn-cm-check {
+  position: absolute;
+  inset-inline-start: calc(var(--gsn-pick-x) - 26px);
+  top: calc(var(--gsn-pick-y) - 8px);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--gsn-muted);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-bg);
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: var(--gsn-bg);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    visibility: hidden;
+  }
+  &[aria-checked="true"] {
+    border-color: var(--gsn-accent);
+    background: var(--gsn-accent);
+    svg {
+      visibility: visible;
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gsn-fg);
+    outline-offset: 2px;
+  }
+}
+
+#gsn-app .gsn-cm-selbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 8px clamp(8px, 1.5vw, 16px) 16px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--gsn-accent);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-raise);
+  font: 400 13px/1.4 var(--gsn-sans);
+  color: var(--gsn-muted);
+  outline: none;
+
+  .gsn-cm-sel-info {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+    margin: 0;
+    b {
+      font-weight: 600;
+      color: var(--gsn-fg);
+    }
+    button {
+      padding: 0;
+      font: inherit;
+      color: var(--gsn-fg);
+      text-decoration: underline;
+      text-decoration-color: var(--gsn-accent);
+      text-underline-offset: 3px;
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+  }
+  .gsn-cm-sel-error {
+    color: var(--gsn-accent-ink);
+  }
+  .gsn-cm-sel-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    margin-inline-start: auto;
+  }
+  .gsn-cm-sel-moving {
+    padding-inline-end: 8px;
+  }
+  .gsn-cm-set-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--gsn-radius);
+    white-space: nowrap;
+    svg.gsn-cm-i {
+      width: 13px;
+      height: 13px;
+    }
+    &.quiet {
+      border-color: transparent;
+      color: var(--gsn-muted);
+      &:hover {
+        color: var(--gsn-fg);
+      }
+    }
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+  }
+  .gsn-cm-sel-pop {
+    position: relative;
+  }
+
+  // The buttons take whole rows under the count.
+  @media (max-width: dimensions.$narrow) {
+    padding: 10px;
+    .gsn-cm-sel-acts {
+      width: 100%;
+    }
+    .gsn-cm-sel-acts > *,
+    .gsn-cm-sel-pop > .gsn-cm-set-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .gsn-cm-sel-pop {
+      display: flex;
+    }
+  }
+}
+
+#gsn-app .gsn-cm-sel-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 200px;
+  max-width: min(320px, 80vw);
+  max-height: min(320px, 45vh);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-bg);
+  box-shadow: 0 10px 28px color-mix(in srgb, #000 28%, transparent);
+  scrollbar-width: thin;
+  button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: var(--gsn-radius);
+    text-align: left;
+    font: 400 13px/1.3 var(--gsn-sans);
+    color: var(--gsn-fg);
+    &:hover,
+    &:focus-visible {
+      background: var(--gsn-soft);
+      outline: none;
+    }
+    svg.gsn-cm-i {
+      flex: none;
+      color: var(--gsn-muted);
+    }
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

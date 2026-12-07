@@ -1,0 +1,473 @@
+// ---------- right panels ----------
+
+.gsn-aside {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  border-left: 1px solid var(--gsn-line);
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gsn-rule) transparent;
+
+  // The global graph overlay lives in here; lift the panel above the note while it is open.
+  &:has(.global-graph-outer.active) {
+    z-index: 60;
+  }
+
+  > * {
+    flex: none;
+    max-height: none;
+    border-bottom: 1px solid var(--gsn-line);
+    padding-bottom: 16px;
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+// Graph view — last in the aside, pinned to its bottom edge. The canvas runs edge to edge
+// under a compact heading, filling the panel down to the aside's foot.
+#gsn-app .gsn-aside > .graph {
+  margin-top: auto;
+  border-top: 1px solid var(--gsn-line);
+  padding-bottom: 0;
+}
+
+#gsn-app .gsn-aside:has(> .graph:last-child) {
+  padding-bottom: 0;
+}
+
+#gsn-app .gsn-aside > :has(+ .graph) {
+  border-bottom: 0;
+}
+
+#gsn-app .graph {
+  position: relative;
+
+  // The heading floats over the top-left of the canvas, which fills the whole panel; it
+  // lets drags and clicks through to the graph beneath.
+  > h3 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 10px 20px 6px;
+    font-size: 0;
+    line-height: 1;
+    background: none;
+    pointer-events: none;
+    &::before {
+      content: "Graph view";
+      font-size: 18px;
+    }
+  }
+
+  > .graph-outer {
+    position: static;
+    margin: 0;
+    // The old panel's full height (heading, inset box, margins and the aside's foot), now
+    // all canvas.
+    height: 314px;
+    border: 0;
+    border-radius: 0;
+    // The page's own ground, so the canvas runs on into the status strip below it.
+    background: var(--gsn-bg);
+
+    > .graph-container {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    // Expand control sits in the heading row, as in the design.
+    > .global-graph-icon {
+      top: 3px;
+      z-index: 2;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      padding: 6px;
+      opacity: 1;
+      color: var(--gsn-muted);
+      background: none;
+      border-radius: 0;
+
+      &:hover {
+        color: var(--gsn-fg);
+        background: none;
+      }
+    }
+  }
+
+  > .global-graph-outer {
+    background: color-mix(in srgb, var(--gsn-bg) 70%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 40;
+    height: 100dvh;
+
+    > .global-graph-container {
+      inset: 4vh 4vw;
+      top: 4vh;
+      left: 4vw;
+      width: auto;
+      height: auto;
+      transform: none;
+      background: var(--gsn-bg);
+      border: 1px solid var(--gsn-line-strong);
+      border-radius: 0;
+      overflow: hidden;
+
+      &::before {
+        content: "Global graph";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 22px;
+        font: 400 22px/1.2 var(--gsn-serif);
+        color: var(--gsn-fg);
+        border-bottom: 1px solid var(--gsn-line);
+        background: var(--gsn-bg);
+        pointer-events: none;
+        z-index: 1;
+      }
+    }
+  }
+}
+
+// ---- local graph: hop rings (scripts/gsn-local-graph.ts) ----
+// Drawn over the plugin's canvas, which stays underneath unseen. The note is the centre, in
+// the accent (the reader's position); everything else is ink at four weights. The rings are
+// the chat's grey (--gsn-rule), so they read as guides and stay visible.
+#gsn-app .graph > .graph-outer:has(> .gsn-lg) > .graph-container {
+  visibility: hidden;
+}
+@keyframes gsn-lg-run {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes gsn-lg-rings {
+  from {
+    opacity: 0;
+  }
+}
+#gsn-app .gsn-lg {
+  --lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 12px 10px;
+  background: var(--gsn-bg);
+
+  > svg {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: visible;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  &.dragging > svg,
+  &.dragging .node {
+    cursor: grabbing;
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--gsn-rule);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+    animation: gsn-lg-rings 0.8s var(--lg-ease) both;
+    transition: opacity 0.3s var(--lg-ease);
+  }
+  .ring-label {
+    font: 400 7px var(--codeFont, ui-monospace, monospace);
+    letter-spacing: 0.08em;
+    fill: var(--gsn-muted);
+    animation: gsn-lg-rings 0.8s var(--lg-ease) 0.2s both;
+    transition: opacity 0.3s var(--lg-ease);
+  }
+
+  .edge {
+    // 75% of the hover stroke (--gsn-fg) toward the ground.
+    stroke: color-mix(in srgb, var(--gsn-fg) 75%, var(--gsn-bg));
+    stroke-width: 1;
+    opacity: 0;
+    transition:
+      stroke 0.2s var(--lg-ease),
+      stroke-width 0.2s var(--lg-ease),
+      opacity 0.3s var(--lg-ease);
+    &.born {
+      opacity: 1;
+    }
+    // Links among the neighbours, not to the note: quieter.
+    &.chord {
+      stroke: color-mix(in srgb, var(--gsn-fg) 75%, var(--gsn-bg));
+    }
+    // A link into the note is dashed, as its node is haloed; a tag's, dotted.
+    &.in {
+      stroke-dasharray: 2 3;
+    }
+    &.to-tag {
+      stroke-dasharray: 1 2.5;
+    }
+  }
+
+  .node {
+    cursor: pointer;
+    outline: none;
+    opacity: 0;
+    transition: opacity 0.3s var(--lg-ease);
+    &.born {
+      opacity: 1;
+    }
+    .pip {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: scale 0.28s var(--lg-ease);
+    }
+    .hit {
+      fill: transparent;
+      stroke: none;
+    }
+    .dot {
+      fill: var(--gsn-bg);
+      stroke: var(--gsn-fg);
+      stroke-width: 1.1;
+      transition:
+        fill 0.2s var(--lg-ease),
+        stroke 0.2s var(--lg-ease);
+    }
+    .halo {
+      fill: none;
+      stroke: var(--gsn-muted);
+      stroke-width: 1;
+      stroke-dasharray: 1 2;
+      transition: stroke 0.2s var(--lg-ease);
+    }
+    &.tag .dot {
+      stroke: var(--gsn-muted);
+    }
+    &.h2 .dot {
+      fill: var(--gsn-muted);
+      stroke: none;
+    }
+  }
+
+  .node.centre {
+    cursor: grab;
+    .aura {
+      fill: none;
+      stroke: color-mix(in srgb, var(--gsn-accent) 45%, transparent);
+      stroke-width: 1;
+      stroke-dasharray: 1.5 2.5;
+    }
+    .core {
+      fill: color-mix(in srgb, var(--gsn-accent) 12%, var(--gsn-bg));
+      stroke: var(--gsn-accent);
+      stroke-width: 1.3;
+      transition: fill 0.2s var(--lg-ease);
+    }
+    text {
+      font: 500 9.5px var(--codeFont, ui-monospace, monospace);
+      letter-spacing: 0.06em;
+      text-anchor: middle;
+      fill: var(--gsn-accent);
+      pointer-events: none;
+    }
+    &.hover .core {
+      fill: color-mix(in srgb, var(--gsn-accent) 22%, var(--gsn-bg));
+    }
+  }
+
+  // Hover: the node grows a little, its edges brighten and run the way the links point,
+  // and the nodes at their ends light; the rest steps back.
+  &.hovering {
+    .node:not(.lit),
+    .edge:not(.lit) {
+      opacity: 0.35;
+    }
+  }
+  .node.hover:not(.centre) .pip {
+    scale: 1.45;
+  }
+  .node.lit:not(.centre) {
+    .dot {
+      stroke: var(--gsn-fg);
+    }
+    .halo {
+      stroke: var(--gsn-fg);
+    }
+  }
+  .node.hover:not(.centre) .dot {
+    fill: var(--gsn-fg);
+  }
+  .edge.lit {
+    stroke: var(--gsn-fg);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 3;
+    animation: gsn-lg-run 0.9s linear infinite;
+  }
+  .node:focus-visible .hit {
+    stroke: var(--gsn-accent);
+    stroke-width: 1;
+  }
+
+  // One hop: the outer ring and all on it go.
+  &[data-hops="1"] {
+    .h2,
+    .r2 {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+  }
+
+  > .gsn-lg-empty {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 44px;
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--gsn-muted);
+  }
+
+  // As the chat's message-menu tooltips (chat/_workspace.scss, data-tip): raised, rounded,
+  // with a caret toward the node on whichever side it sits (gsn-local-graph.ts, place).
+  > .gsn-lg-tip {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 3px;
+    max-width: 200px;
+    padding: 7px 10px;
+    border: 1px solid var(--gsn-line);
+    border-radius: 8px;
+    background: var(--gsn-raise);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+    // display: grid would otherwise override the hidden attribute.
+    &[hidden] {
+      display: none;
+    }
+    b {
+      font: 500 12.5px/1.2 var(--gsn-sans);
+      color: var(--gsn-fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    span {
+      font: 400 11.5px/1.3 var(--gsn-sans);
+      color: var(--gsn-muted);
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border: solid var(--gsn-line);
+      border-width: 0 1px 1px 0;
+      background: var(--gsn-raise);
+    }
+    &[data-side="top"]::before {
+      top: 100%;
+      left: var(--caret-x);
+      translate: -50% -50%;
+      rotate: 45deg;
+    }
+    &[data-side="bottom"]::before {
+      bottom: 100%;
+      left: var(--caret-x);
+      translate: -50% 50%;
+      rotate: 225deg;
+    }
+    &[data-side="right"]::before {
+      right: 100%;
+      top: var(--caret-y);
+      translate: 50% -50%;
+      rotate: 135deg;
+    }
+    &[data-side="left"]::before {
+      left: 100%;
+      top: var(--caret-y);
+      translate: -50% -50%;
+      rotate: -45deg;
+    }
+  }
+
+  > .gsn-lg-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 400 9px/1 var(--codeFont, ui-monospace, monospace);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+  }
+  .gsn-lg-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    > i {
+      width: 11px;
+      border-top: 1px solid var(--gsn-line-strong);
+      &.k-in {
+        border-top-style: dashed;
+      }
+      &.k-tag {
+        width: 5px;
+        height: 5px;
+        border: 1px solid var(--gsn-muted);
+        rotate: 45deg;
+      }
+    }
+  }
+  .gsn-lg-hops {
+    display: inline-flex;
+    margin-left: auto;
+    border: 1px solid var(--gsn-line);
+    > button {
+      padding: 4px 7px;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: var(--gsn-muted);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      &[aria-pressed="true"] {
+        color: var(--gsn-fg);
+        background: var(--gsn-line-faint);
+      }
+      &:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      &:focus-visible {
+        outline: 1px solid var(--gsn-accent);
+        outline-offset: -1px;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-lg {
+    .ring,
+    .ring-label,
+    .edge.lit {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,487 @@
+@use "./dimensions";
+
+// The palette, shared with the homepage (graphcraft/src/components/styles/masthead.scss).
+// Neutrals: one warm ramp, every step at OKLCH hue 86 with a touch of chroma, so paper, panels,
+// rules and ink read as one material in both themes; nothing is a dead grey.
+// Signal: one orange (hue 57, analogous to the neutrals). It marks what is live or current and
+// nothing else. --gsn-accent fills and marks; --gsn-accent-ink is for text (4.6:1 on paper);
+// what sits on an orange fill takes --gsn-on-accent.
+// Lines: three steps on the same warm ramp, so a border says how much it matters by contrast
+// alone. --gsn-line-faint parts things inside one panel and nearly disappears; --gsn-line is the
+// frame's seams, quiet enough that the eye passes over them; --gsn-line-strong edges what should
+// hold attention (a floating card, a table's head) without the alarm of a full-ink outline.
+// Borders are grooves cut a step below the surfaces they part: in the dark theme the same near
+// black as the rail, so panels read as set into one body rather than outlined.
+// --gsn-rule is for marks that must stay visible rather than recede: underlines, the contents
+// rail, graph edges, scrollbars, decorative rules.
+// Full ink stays for focus and hover, and orange for what is current.
+// Semantics (callouts, code, caution): five hues spread round the wheel at one lightness and
+// one low chroma per theme, so they tell kinds apart without outshouting the text. Each holds
+// at least 4.6:1 on the page.
+@mixin light-tokens {
+  --gsn-bg: #dedbd4;
+  --gsn-fg: #181714;
+  --gsn-muted: #5d5a55;
+  --gsn-line-faint: #cfcbc3;
+  --gsn-line: #c3bfb6;
+  --gsn-line-strong: #a29d93;
+  --gsn-rule: #c3bfb6;
+  --gsn-soft: #d2cfc7;
+  --gsn-raise: #ece9e4;
+  --gsn-panel: #e6e3dc; // a panel floating on the page (Chat), code blocks, callouts
+  --gsn-side: #e6e3dc; // the side panels
+  --gsn-strip: #d8d5ce; // the tab strip behind its tabs
+  --gsn-rail: #181714; // the rail is the dark block in either theme
+  --gsn-accent: #ff973f;
+  --gsn-accent-ink: #9d4600;
+  --gsn-info: #2d5f87;
+  --gsn-tip: #1f6a4f;
+  --gsn-caution: #725518;
+  --gsn-danger: #84473f;
+  --gsn-question: #694d7e;
+  --gsn-code-keyword: #71426d;
+  --gsn-code-string: #38612f;
+  --gsn-code-number: #754b10;
+  --gsn-code-name: #225984;
+  color-scheme: light;
+}
+
+@mixin dark-tokens {
+  --gsn-bg: #12110f;
+  --gsn-fg: #efece7;
+  --gsn-muted: #a19e98;
+  --gsn-line-faint: #0c0b0a;
+  --gsn-line: #0a0908;
+  --gsn-line-strong: #4a4640;
+  --gsn-rule: #2d2b28;
+  --gsn-soft: #1d1c19;
+  --gsn-raise: #1a1917;
+  --gsn-panel: #181715;
+  // The side panels and the tab strip sit back below the page, a step above the rail.
+  --gsn-side: #0d0c0b;
+  --gsn-strip: #0d0c0b;
+  --gsn-rail: #0a0908;
+  --gsn-accent: #ff973f;
+  --gsn-accent-ink: #ff973f;
+  --gsn-info: #8fbde5;
+  --gsn-tip: #89c7ab;
+  --gsn-caution: #d0b380;
+  --gsn-danger: #e4a69d;
+  --gsn-question: #c6aadc;
+  --gsn-code-keyword: #d8aed3;
+  --gsn-code-string: #a6c99f;
+  --gsn-code-number: #dbb68d;
+  --gsn-code-name: #98c3e8;
+  color-scheme: dark;
+}
+
+html:has(#gsn-app) {
+  @include light-tokens;
+  --gsn-serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --gsn-sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --gsn-on-accent: #181714;
+  --gsn-radius: 0px;
+
+  --light: var(--gsn-bg);
+  // Quartz draws marks in --lightgray, the graph plugin's edges among them (read off <html>), so
+  // it takes the visible rule rather than the border groove.
+  --lightgray: var(--gsn-rule);
+  --gray: var(--gsn-muted);
+  --darkgray: var(--gsn-fg);
+  --dark: var(--gsn-fg);
+  // The graph plugin reads --secondary off <html> for the current page's node, so it gets
+  // the accent here; body (below) puts it back to the foreground for everything else.
+  --secondary: var(--gsn-accent);
+  --tertiary: var(--gsn-muted);
+  --highlight: var(--gsn-soft);
+  --textHighlight: rgb(255 151 63 / 0.3);
+  --headerFont: var(--gsn-serif);
+  --titleFont: var(--gsn-serif);
+  --bodyFont: var(--gsn-sans);
+
+  box-sizing: border-box;
+  height: 100%;
+  width: auto;
+  overflow: clip;
+  background: var(--gsn-bg);
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scrollbar-color: auto;
+}
+
+// No saved-theme yet (scripts off): follow the system, as the design does.
+@media (prefers-color-scheme: dark) {
+  html:not([saved-theme]):has(#gsn-app) {
+    @include dark-tokens;
+  }
+}
+html[saved-theme="dark"]:has(#gsn-app) {
+  @include dark-tokens;
+}
+
+// `clip`, not `hidden`: stock scripts call scrollIntoView (explorer, search), which would
+// otherwise scroll the locked page itself instead of the inner scroll areas.
+html:has(#gsn-app) body {
+  --secondary: var(--gsn-fg);
+  height: 100%;
+  margin: 0;
+  overflow: clip;
+  background: var(--gsn-bg);
+  color: var(--gsn-fg);
+  font-family: var(--gsn-sans);
+  -webkit-font-smoothing: antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+
+.page[data-frame="graphsociety"] {
+  max-width: none;
+  height: 100%;
+  margin: 0;
+
+  & > #quartz-body {
+    display: block;
+    height: 100%;
+    overflow: clip;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+.gsn-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+#gsn-app {
+  display: grid;
+  // The explorer's width is dragged (.gsn-side-resize) and kept in --gsn-side-w on <html>.
+  grid-template-columns: 56px var(--gsn-side-w, 272px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) dimensions.$status-height;
+  height: 100%;
+  overflow: clip;
+  // The explorer column slides shut/open; the pre-paint script sets the starting state, so
+  // only a toggle animates.
+  // The status row folds away on /chat (chat/_floating-panels.scss).
+  transition:
+    grid-template-columns 0.28s cubic-bezier(0.65, 0, 0.25, 1),
+    grid-template-rows 0.42s cubic-bezier(0.65, 0, 0.25, 1);
+  color: var(--gsn-fg);
+  font-family: var(--gsn-sans);
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--gsn-accent-ink);
+    outline-offset: 3px;
+  }
+
+  svg.gsn-i {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  ::selection {
+    background: var(--gsn-accent);
+    color: var(--gsn-on-accent);
+  }
+}
+
+// Resets carry zero specificity so every component rule below can override them.
+:where(#gsn-app) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+:where(#gsn-app) :where(a) {
+  color: inherit;
+  font-weight: inherit;
+}
+
+// Desktop only: on narrow screens the side panel is a drawer with its own state.
+@media (min-width: dimensions.$narrow + 1) {
+  html.gsn-noside #gsn-app {
+    grid-template-columns: 56px 0 minmax(0, 1fr);
+    .gsn-side {
+      visibility: hidden;
+      // Hide only once the column has finished closing.
+      transition: visibility 0s 0.28s;
+      > * {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+    }
+  }
+}
+
+// Drag bar on the explorer's right edge. It shares the explorer's grid cell, so when the
+// panel is collapsed it sits on the rail's edge and dragging it out reopens the panel.
+.gsn-side-resize {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  position: relative;
+  z-index: 36;
+  width: 10px;
+  margin-right: -5px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 2px;
+    background: var(--gsn-fg);
+    opacity: 0;
+    transition: opacity 0.15s 0.1s;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 0.35;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+}
+html.gsn-resizing {
+  cursor: col-resize;
+  user-select: none;
+  -webkit-user-select: none;
+
+  #gsn-app .gsn-side-resize::after {
+    opacity: 0.6;
+    transition: none;
+  }
+  // The column follows the pointer, and collapsing mid-drag is immediate.
+  #gsn-app,
+  #gsn-app .gsn-side,
+  #gsn-app .gsn-side > * {
+    transition: none;
+  }
+  // Iframes and embeds would swallow the pointer.
+  #gsn-app .gsn-work {
+    pointer-events: none;
+  }
+}
+
+// ---------- rail ----------
+
+.gsn-rail {
+  grid-row: 1;
+  grid-column: 1;
+  // A dark block in either theme.
+  @include dark-tokens;
+  --gsn-bg: var(--gsn-rail);
+  background: var(--gsn-rail);
+  color: var(--gsn-fg);
+  position: relative;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0 14px;
+  gap: 6px;
+
+  > .gsn-rail-home {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    margin: -18px 0 8px;
+    // The logo in ink, as the notes' side panel sets it; orange stays for what is current.
+    color: var(--gsn-fg);
+    transition:
+      color 0.2s,
+      background 0.2s;
+
+    &:hover {
+      background: var(--gsn-soft);
+    }
+
+    svg {
+      width: auto;
+      height: 25px;
+    }
+  }
+
+  button.gsn-r {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    color: var(--gsn-muted);
+    border-radius: var(--gsn-radius);
+    transition:
+      color 0.2s,
+      background 0.2s;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      color: var(--gsn-fg);
+      background: var(--gsn-soft);
+    }
+    // On: a block of orange at the rail's edge.
+    &[aria-pressed="true"]::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 -9px;
+      width: 3px;
+      background: var(--gsn-accent);
+    }
+  }
+
+  .gsn-sp {
+    flex: 1;
+  }
+
+  // Search shortcut, tucked over the search icon's top-left corner.
+  .gsn-kbd {
+    position: absolute;
+    right: -4px;
+    top: 0px;
+    padding: 1px 3px;
+    font: 500 8.5px/1 var(--gsn-sans);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--gsn-muted);
+    background: var(--gsn-bg);
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    pointer-events: none;
+  }
+  button.gsn-r:hover .gsn-kbd {
+    color: var(--gsn-fg);
+  }
+}
+
+// ---------- side ----------
+
+.gsn-side {
+  grid-row: 1;
+  grid-column: 2;
+  // Holds the empty pins drop target (an overlay) under the header.
+  position: relative;
+  border-right: 1px solid var(--gsn-line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--gsn-side);
+
+  // Fixed width so the contents are clipped, not reflowed, while the column animates.
+  > * {
+    width: calc(var(--gsn-side-w, 272px) - 1px);
+    flex-shrink: 0;
+    transition:
+      opacity 0.2s ease,
+      transform 0.28s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  > .gsn-side-scroll {
+    flex: 1 1 auto;
+  }
+  // The pins section is appended last (scripts/gsn-explorer.ts) and shown under the header.
+  > .gsn-side-head {
+    order: -3;
+  }
+  > .gsn-pins {
+    order: -1;
+  }
+}
+
+.gsn-side-head {
+  padding: 22px 20px 16px;
+  display: block;
+  margin: 0;
+
+  a {
+    display: block;
+    width: fit-content;
+    color: var(--gsn-fg);
+  }
+  svg {
+    width: 150px;
+    height: auto;
+    display: block;
+    color: var(--gsn-fg);
+  }
+  p {
+    font: italic 300 16px/1 var(--gsn-serif);
+    color: var(--gsn-muted);
+    margin: 9px 0 0;
+  }
+}
+
+.gsn-side-scroll {
+  overflow: auto;
+  // No scroll anchoring: as the explorer list collapses the browser would scroll to hold some
+  // lower row in place, dragging the explorer heading off the top of the panel.
+  overflow-anchor: none;
+  flex: 1;
+  min-height: 0;
+  padding: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gsn-rule) transparent;
+
+  // The lockup in the side header is the site title.
+  .page-title {
+    display: none;
+  }
+
+  // Toolbar group (search + reader mode): both are driven from the rail, so the group shows
+  // nothing; it only hosts the search overlay.
+  > .flex-component {
+    margin: 0;
+    padding: 0;
+    gap: 0 !important;
+  }
+
+  > .explorer {
+    order: 0;
+  }
+  // Pinned to the bottom of the panel whatever the explorer's height; when the explorer runs
+  // long it simply follows it (the auto margin collapses to the 14px gap).
+  > .recent-notes {
+    order: 1;
+    flex: none;
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  > .mobile-only {
+    display: none;
+  }
+}
+
+// Section headings shared by side and aside panels.
+#gsn-app {
+  .gsn-side-scroll,
+  .gsn-aside {
+    h3,
+    .explorer button.desktop-explorer h2 {
+      font: 400 18px/1.2 var(--gsn-serif);
+      color: var(--gsn-fg);
+      margin: 0;
+    }
+  }
+}

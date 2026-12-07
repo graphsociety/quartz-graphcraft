@@ -1,0 +1,56 @@
+// A link to a message, as a pill naming where it points: # room › thread › ↩
+// (scripts/gsn-comms.ts, msgLinkHtml). Clicking jumps to the message in place.
+#gsn-app .gsn-comms a.gsn-cm-msglink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  margin: 0 1px;
+  padding: 1px 7px 1px 5px;
+  vertical-align: baseline;
+  border-radius: var(--gsn-radius);
+  background: color-mix(in srgb, var(--gsn-accent) 14%, transparent);
+  color: var(--gsn-accent-ink);
+  font: 500 0.92em/1.5 var(--gsn-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.12s;
+  > span:not(.gsn-cm-ml-sep, .gsn-cm-ml-msg) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  svg.gsn-cm-i {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    opacity: 0.85;
+    margin: 0;
+    vertical-align: middle;
+  }
+  .gsn-cm-ml-sep {
+    opacity: 0.55;
+    padding: 0 1px;
+  }
+  .gsn-cm-ml-msg {
+    display: inline-flex;
+    padding: 1px;
+    border-radius: var(--gsn-radius);
+    background: color-mix(in srgb, var(--gsn-accent) 22%, transparent);
+  }
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--gsn-accent) 26%, transparent);
+    color: var(--gsn-accent-ink);
+  }
+}
+// Inside a reply's one-line quote: smaller, and no taller than the line.
+#gsn-app .gsn-comms .gsn-cm-quote a.gsn-cm-msglink {
+  padding: 0 5px 0 4px;
+  line-height: 1.35;
+  vertical-align: -1px;
+  svg.gsn-cm-i {
+    width: 11px;
+    height: 11px;
+  }
+}

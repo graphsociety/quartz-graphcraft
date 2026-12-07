@@ -1,0 +1,391 @@
+// ---- the server switcher (scripts/gsn-comms-server.ts) ----
+
+// While Chat is open, the server's name replaces the site lockup and motto (the rail has the
+// mark). Its text starts where the Rooms heading below does.
+#gsn-app .gsn-side-head .gsn-comms-server {
+  display: none;
+}
+#gsn-app.comms .gsn-side-head {
+  // The switcher's own 10px inset puts its text 14px in, level with the rooms below.
+  padding: 14px 4px 16px;
+  // The lockup's ink rule, under the server's name instead.
+  &::after {
+    margin: 12px 10px 0;
+  }
+  > a,
+  > p {
+    display: none;
+  }
+  .gsn-comms-server {
+    display: block;
+  }
+}
+
+#gsn-app :is(.gsn-cm-srv, .gsn-cm-srv-pop, dialog.gsn-cm-connect) svg.gsn-cm-i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#gsn-app .gsn-cm-srv-av {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-soft);
+  font: 600 14px var(--gsn-sans);
+  color: var(--gsn-fg);
+  img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    object-fit: cover;
+    display: block;
+  }
+  &.big {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--gsn-radius);
+    font-size: 20px;
+  }
+}
+
+#gsn-app .gsn-cm-srv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 12px 9px 10px;
+  border-radius: var(--gsn-radius);
+  text-align: left;
+  color: var(--gsn-fg);
+  transition: background-color 0.2s;
+  &:hover,
+  &[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--gsn-fg) 6%, transparent);
+  }
+  &:focus-visible {
+    outline: 1px solid var(--gsn-accent-ink);
+    outline-offset: -1px;
+  }
+  .gsn-cm-srv-text {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .gsn-cm-srv-name {
+    overflow: hidden;
+    font: 500 21px/1.35 var(--gsn-serif);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .gsn-cm-srv-host {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: var(--gsn-muted);
+    font: 400 12px/1.3 var(--gsn-sans);
+  }
+  .gsn-cm-srv-host-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  > svg.gsn-cm-i {
+    width: 16px;
+    height: 16px;
+    color: var(--gsn-muted);
+    transition:
+      transform 0.28s cubic-bezier(0.65, 0, 0.25, 1),
+      color 0.2s;
+  }
+  &:is(:hover, [aria-expanded="true"]) > svg.gsn-cm-i {
+    color: var(--gsn-fg);
+  }
+  &[aria-expanded="true"] > svg.gsn-cm-i {
+    transform: rotate(180deg);
+  }
+}
+
+#gsn-app .gsn-cm-srv-pop {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-panel);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  font: 400 13.5px/1.45 var(--gsn-sans);
+  color: var(--gsn-fg);
+  outline: none;
+
+  // Unfolds from under the button, its parts settling in one after another; folds away faster.
+  &.opening {
+    animation: gsn-cm-srv-unfold 0.3s cubic-bezier(0.22, 0.8, 0.25, 1);
+    overflow: hidden;
+    > * {
+      animation: gsn-cm-srv-in 0.24s ease-out backwards;
+      @for $i from 1 through 7 {
+        &:nth-child(#{$i}) {
+          animation-delay: 40ms + $i * 25ms;
+        }
+      }
+    }
+  }
+  &.closing {
+    animation: gsn-cm-srv-unfold 0.16s cubic-bezier(0.5, 0, 0.75, 0.2) reverse forwards;
+  }
+
+  .gsn-cm-srv-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    h3 {
+      margin: 0;
+      font: 600 17px/1.25 var(--gsn-sans);
+      overflow-wrap: anywhere;
+    }
+  }
+  .gsn-cm-srv-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--gsn-muted);
+  }
+  .gsn-cm-srv-desc {
+    p {
+      margin: 0 0 6px;
+      &:last-child {
+        margin: 0;
+      }
+    }
+    a {
+      color: var(--gsn-accent-ink);
+    }
+  }
+  .gsn-cm-srv-who {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--gsn-muted);
+    b {
+      color: var(--gsn-fg);
+    }
+    button {
+      padding: 0;
+      font: inherit;
+      color: var(--gsn-accent-ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+  .gsn-cm-srv-addr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gsn-line);
+    font-size: 12.5px;
+    > span {
+      flex: none;
+      color: var(--gsn-muted);
+    }
+    code {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font: 400 12px/1.4 var(--gsn-mono, ui-monospace, monospace);
+      background: none;
+      padding: 0;
+    }
+    button {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--gsn-radius);
+      color: var(--gsn-muted);
+      &:hover {
+        color: var(--gsn-fg);
+        background: var(--gsn-soft);
+      }
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+  }
+  .gsn-cm-srv-ver {
+    margin: -8px 0 0;
+    font-size: 11.5px;
+    color: var(--gsn-muted);
+  }
+  .gsn-cm-set-note {
+    margin: 0;
+  }
+  .gsn-cm-srv-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gsn-line);
+    .gsn-cm-set-btn {
+      padding: 6px 12px;
+      border-radius: var(--gsn-radius);
+    }
+  }
+  .gsn-cm-srv-act {
+    padding: 6px 10px;
+    border-radius: var(--gsn-radius);
+    font: 500 12.5px var(--gsn-sans);
+    color: var(--gsn-fg);
+    &:hover {
+      background: var(--gsn-soft);
+    }
+    &.danger {
+      color: var(--gsn-accent-ink);
+    }
+  }
+}
+@keyframes gsn-cm-srv-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+// Clipped past its sides and foot at the end, for its shadow.
+@keyframes gsn-cm-srv-unfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -40px 100% -40px);
+    transform: translateY(-6px);
+  }
+  to {
+    clip-path: inset(0 -40px -48px -40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-srv-pop,
+  #gsn-app .gsn-cm-srv-pop > * {
+    animation: none !important;
+  }
+  #gsn-app .gsn-cm-srv > svg.gsn-cm-i {
+    transition: none;
+  }
+}
+
+// The connect dialog's recent servers.
+#gsn-app dialog.gsn-cm-connect {
+  .gsn-cm-cn-h {
+    margin: 10px 0 0;
+    font: 500 12.5px var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+  .gsn-cm-cn-recent {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin: 0;
+      border-radius: var(--gsn-radius);
+      &:hover {
+        background: var(--gsn-soft);
+      }
+    }
+  }
+  .gsn-cm-cn-pick {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 8px;
+    border-radius: var(--gsn-radius);
+    text-align: left;
+    color: var(--gsn-fg);
+    > span:last-child {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    b {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font: 500 14px/1.2 var(--gsn-sans);
+      em {
+        font: 500 10.5px var(--gsn-sans);
+        font-style: normal;
+        color: var(--cm-ok);
+      }
+    }
+    code {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font: 400 11.5px var(--gsn-mono, ui-monospace, monospace);
+      color: var(--gsn-muted);
+      background: none;
+      padding: 0;
+    }
+  }
+  .gsn-cm-cn-star,
+  .gsn-cm-cn-x {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--gsn-radius);
+    color: var(--gsn-muted);
+    &:hover {
+      color: var(--gsn-fg);
+    }
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+  .gsn-cm-cn-star[aria-pressed="true"] {
+    color: var(--gsn-caution);
+    svg {
+      fill: currentColor;
+    }
+  }
+}
+
+// A way out offered inside an error, such as "Create account" after a passkey sign-in finds none.
+#gsn-app .gsn-cm-set-note .gsn-cm-set-link {
+  margin: 0 0 0 2px;
+  font: inherit;
+  color: inherit;
+}

@@ -1,0 +1,443 @@
+// The top of a feed: earlier messages loading, or the start of the timeline.
+// One fixed height whatever it says (or if it says nothing), so the messages under it never
+// move when "Loading earlier messages…" comes and goes. A load that ends quickly does not show
+// it at all: the text fades in only after a moment.
+#gsn-app .gsn-cm-older {
+  box-sizing: border-box;
+  height: 24px;
+  margin: 0;
+  padding: 0 var(--gsn-feed-x, 16px);
+  overflow: hidden;
+  font: 400 12px/24px var(--gsn-sans);
+  color: var(--gsn-muted);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  &.loading {
+    animation: gsn-cm-older-in 0.2s ease 0.35s both;
+  }
+}
+@keyframes gsn-cm-older-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Joins and leaves between messages, and the day dividers (scripts/gsn-comms.ts).
+#gsn-app .gsn-cm-event {
+  margin: 4px 0;
+  padding: 2px var(--gsn-feed-x, 16px);
+  font: 400 12px/1.5 var(--gsn-sans);
+  color: var(--gsn-muted);
+  text-align: center;
+  b {
+    font-weight: 400;
+    color: var(--gsn-fg);
+    opacity: 0.8;
+  }
+  span {
+    opacity: 0.75;
+  }
+}
+
+#gsn-app .gsn-cm-day {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 8px;
+  span {
+    padding: 3px 12px;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    background: var(--gsn-raise);
+    font: 500 11.5px/1.3 var(--gsn-sans);
+    color: var(--gsn-fg);
+  }
+}
+// Without hover (touch screens) the remove button stays visible.
+@media (hover: none) {
+  #gsn-app .gsn-cm-att-x {
+    opacity: 1;
+  }
+}
+
+// A run of one person's messages: one header and avatar, then just the text, with the
+// time in the gutter on hover (scripts/gsn-comms.ts).
+#gsn-app .gsn-cm-msg {
+  header .gsn-cm-handle {
+    font: 400 12px var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+  &.cont {
+    padding-top: 2px;
+    padding-bottom: 3px;
+  }
+  &:has(+ .gsn-cm-msg.cont) {
+    padding-bottom: 3px;
+  }
+  .gsn-cm-gutter {
+    align-self: start;
+    padding-top: 3px;
+    font: 400 10px/1.6 var(--cm-mono, monospace);
+    color: var(--gsn-muted);
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  &.cont:is(:hover, :focus-within) .gsn-cm-gutter {
+    opacity: 1;
+  }
+}
+
+#gsn-app .gsn-cm-event abbr {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
+// The action bar opened out by "…" into a menu of words; it stays until a choice, a click
+// elsewhere, or Escape (scripts/gsn-comms.ts).
+#gsn-app .gsn-cm-acts.open {
+  opacity: 1;
+  visibility: visible;
+  gap: 2px;
+  padding: 4px;
+  box-shadow: 0 6px 18px color-mix(in srgb, #000 22%, transparent);
+  transition: none;
+  button {
+    height: 28px;
+    padding: 0 10px;
+    font: 400 12.5px var(--gsn-sans);
+    color: var(--gsn-muted);
+    &:hover,
+    &:focus-visible {
+      color: var(--gsn-fg);
+      background: var(--gsn-soft);
+      outline: none;
+    }
+  }
+  // Icon-only items, named by their tooltip.
+  .gsn-cm-act-icon {
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+    svg.gsn-cm-i {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+// A message opened from a link.
+#gsn-app .gsn-cm-msg.flash {
+  animation: gsn-cm-flash 2.4s ease-out;
+}
+@keyframes gsn-cm-flash {
+  0%,
+  35% {
+    background: color-mix(in srgb, var(--gsn-accent) 14%, transparent);
+    box-shadow: inset 2px 0 0 var(--gsn-accent);
+  }
+}
+
+// Markdown, in the editor (markers kept, dimmed) and in sent messages (gsn-comms-markdown.ts).
+#gsn-app :is(.gsn-cm-editor, .gsn-cm-text) {
+  .md-m {
+    color: var(--gsn-muted);
+    font-weight: 400;
+    font-style: normal;
+    opacity: 0.75;
+  }
+  .md-b,
+  strong {
+    font-weight: 650;
+  }
+  .md-i,
+  em {
+    font-style: italic;
+  }
+  .md-u,
+  u {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .md-s,
+  s {
+    text-decoration: line-through;
+  }
+  .md-code,
+  code {
+    padding: 1px 4px;
+    border-radius: var(--gsn-radius);
+    background: var(--gsn-soft);
+    font: 400 0.88em/1.4 var(--codeFont, ui-monospace, monospace);
+  }
+  .md-url,
+  .md-label {
+    color: var(--gsn-accent-ink);
+  }
+  .md-link {
+    color: var(--gsn-accent-ink);
+  }
+  .md-h {
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .md-h1 {
+    font-size: 1.45em;
+  }
+  .md-h2 {
+    font-size: 1.25em;
+  }
+  .md-h3 {
+    font-size: 1.1em;
+  }
+  .md-q {
+    display: inline-block;
+    padding-left: 10px;
+    border-left: 3px solid var(--gsn-line);
+    color: var(--gsn-muted);
+  }
+}
+
+// A sent message: each source line is a block.
+#gsn-app .gsn-cm-text {
+  .md-line {
+    display: block;
+    min-height: 1.45em;
+  }
+  .md-h {
+    display: block;
+    margin: 4px 0 2px;
+  }
+  a .md-m {
+    display: none;
+  }
+}
+
+// An on-screen keyboard covering the page (scripts/gsn-comms.ts, fitViewport): the app
+// takes the visible height, so the composer sits just above the keyboard.
+html.gsn-keyboard:has(#gsn-app.comms) {
+  &,
+  body {
+    height: var(--gsn-vv-h, 100%);
+  }
+}
+
+// The send icon, over the workspace's base icon rule (#gsn-app .gsn-comms svg.gsn-cm-i).
+#gsn-app .gsn-comms .gsn-cm-send svg.gsn-cm-i {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+}
+
+// A slash command in the composer (cap `command`): a tag before the line, the line in
+// mono, and Run in place of the send icon.
+#gsn-app .gsn-cm-composer {
+  .gsn-cm-cmd-tag,
+  .gsn-cm-run {
+    display: none;
+  }
+  &.command {
+    .gsn-cm-cmd-tag {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      height: 26px;
+      margin: 4px 4px 0 2px;
+      padding: 0 9px;
+      border-radius: var(--gsn-radius);
+      background: var(--gsn-soft);
+      color: var(--gsn-muted);
+      font: 500 12px/1 var(--gsn-sans);
+      @media (pointer: coarse) {
+        margin: 0 4px 4px 2px;
+      }
+    }
+    .gsn-cm-editor {
+      font-family: var(--cm-mono, ui-monospace, monospace);
+      font-size: 13px;
+    }
+    .gsn-cm-row > .gsn-cm-send {
+      width: auto;
+      padding: 0 14px;
+      svg.gsn-cm-i {
+        display: none;
+      }
+      .gsn-cm-run {
+        display: inline;
+        font: 600 13px/1 var(--gsn-sans);
+      }
+    }
+  }
+}
+
+// A `~private` notice (a command's reply or error): only I see it, this session. A box
+// across the feed, no avatar, its label and time on one line.
+#gsn-app .gsn-cm-msg.notice {
+  display: block;
+  margin: 8px clamp(8px, 1.5vw, 16px);
+  padding: 10px 12px 12px;
+  border: 1px dashed var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  &:hover,
+  &:focus-within {
+    background: none;
+  }
+  header {
+    justify-content: space-between;
+    b {
+      font: 600 12px/1.3 var(--gsn-sans);
+      color: var(--gsn-muted);
+    }
+  }
+  p {
+    max-width: none;
+  }
+}
+
+// Earlier messages loading: a hairline pinned to the top of the feed with a signal running
+// along it. It takes no room (its height is given back below it), so showing it moves nothing.
+#gsn-app .gsn-cm-feed {
+  &::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    height: 1px;
+    margin-bottom: -1px;
+    background: linear-gradient(90deg, transparent, var(--gsn-accent), transparent) no-repeat;
+    background-size: 28% 100%;
+    background-position: -40% 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  &.loading-older::before {
+    opacity: 1;
+    animation: gsn-cm-older-signal 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+}
+@keyframes gsn-cm-older-signal {
+  to {
+    background-position: 140% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-feed.loading-older::before {
+    animation: none;
+    background: var(--gsn-accent);
+    opacity: 0.6;
+  }
+}
+
+// Scrolled well back from the latest message: a bar floats over the foot of the feed, just
+// above the composer, with the way back down. Its holder takes no room, so it moves nothing.
+#gsn-app .gsn-cm-present {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  height: 0;
+  pointer-events: none;
+}
+#gsn-app .gsn-cm-present-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100% - 24px);
+  padding: 5px 5px 5px 16px;
+  border: 1px solid var(--gsn-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gsn-raise) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--gsn-muted);
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.18s ease-out;
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button {
+    flex: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 500;
+    color: var(--gsn-bg);
+    background: var(--gsn-fg);
+    transition: opacity 0.15s;
+    &:hover {
+      opacity: 0.85;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gsn-fg);
+      outline-offset: 2px;
+    }
+  }
+}
+#gsn-app .gsn-cm-present.shown .gsn-cm-present-bar {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-present-bar {
+    transition: opacity 0.18s;
+    transform: translate(-50%, 0);
+  }
+}
+// The restore bar sits over the composer's left end: the jump bar rises above it.
+#gsn-app .gsn-cm-main:has(.gsn-cm-restore) .gsn-cm-present-bar {
+  bottom: 54px;
+}
+
+// A room or inquiry the server will not open to a guest (scripts/gsn-comms.ts, sealedHtml):
+// the latch figure, its read-out, and what to do, set as the notes search's empty state is.
+#gsn-app .gsn-cm-sealed,
+#gsn-app .gsn-cm-item-guest {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: clamp(24px, 8vh, 72px) auto 32px;
+  padding-inline: var(--gsn-feed-x, 16px);
+  max-width: 360px;
+  text-align: center;
+
+  .gsn-cm-sealed-figure {
+    width: min(280px, 100%);
+    // The hairline palette, on the chat's tokens, as the search's loupe has it.
+    --hairline-plate: var(--gsn-bg);
+    --hairline-hi: var(--gsn-fg);
+    --hairline-edge: color-mix(in srgb, var(--gsn-fg) 52%, var(--gsn-bg));
+    --hairline-mid: color-mix(in srgb, var(--gsn-fg) 34%, var(--gsn-bg));
+    --hairline-lo: color-mix(in srgb, var(--gsn-fg) 16%, var(--gsn-bg));
+    --hairline-stroke: 1;
+  }
+  .gsn-cm-sealed-read {
+    margin: 0;
+    font: 400 10px/1.2 var(--codeFont, ui-monospace, monospace);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+  }
+  .gsn-cm-sealed-title {
+    margin: 6px 0 0;
+    font: 400 24px/1.15 var(--gsn-serif);
+    color: var(--gsn-fg);
+  }
+  .gsn-cm-sealed-hint {
+    margin: 0 0 8px;
+    font: 400 13px/1.6 var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+}

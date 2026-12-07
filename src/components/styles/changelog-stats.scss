@@ -1,0 +1,650 @@
+// `view: git` — the repository stats panel in the frame's right aside (changelog-stats.inline.ts).
+// Magnitude is one hue, the frame's orange accent, stepped from the soft surface; the language
+// bands take a validated categorical order, stepped separately for each theme.
+
+@mixin dark-series {
+  --cs-c1: #3987e5;
+  --cs-c2: #d95926;
+  --cs-c3: #199e70;
+  --cs-c4: #c98500;
+  --cs-c5: #d55181;
+}
+
+#gsn-app .gs-cstats {
+  --cs-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;
+  --cs-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --cs-row: 9px;
+  --cs-l0: var(--gsn-soft);
+  --cs-l1: color-mix(in srgb, var(--gsn-accent) 28%, var(--gsn-soft));
+  --cs-l2: color-mix(in srgb, var(--gsn-accent) 52%, var(--gsn-soft));
+  --cs-l3: color-mix(in srgb, var(--gsn-accent) 76%, var(--gsn-soft));
+  --cs-l4: var(--gsn-accent);
+  --cs-other: var(--gsn-muted);
+  --cs-c1: #2a78d6;
+  --cs-c2: #eb6834;
+  --cs-c3: #1baf7a;
+  --cs-c4: #eda100;
+  --cs-c5: #e87ba4;
+
+  position: relative;
+  padding-bottom: 20px;
+  font-family: var(--gsn-sans);
+  color: var(--gsn-fg);
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  > h3 {
+    padding: 14px 20px 6px;
+  }
+
+  a {
+    color: inherit;
+    background: none;
+    text-decoration: none;
+  }
+
+  :is(a, button, [tabindex]):focus-visible {
+    outline: 1px solid var(--gsn-fg);
+    outline-offset: 2px;
+  }
+
+  // ── Tab strip ──────────────────────────────────────────────────────────────
+
+  .gs-cstats-strip {
+    position: relative;
+    border-bottom: 1px solid var(--gsn-line);
+  }
+
+  .gs-cstats-tabs {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding: 0 28px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .gs-cstats-tab {
+    flex: none;
+    padding: 12px 8px 10px;
+    border: 0;
+    background: none;
+    font: 400 15px/1 var(--gsn-serif);
+    white-space: nowrap;
+    color: var(--gsn-muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover,
+    &[aria-selected="true"] {
+      color: var(--gsn-fg);
+    }
+  }
+
+  // The underline slides to the tab chosen, as in the graph's details panel.
+  .gs-cstats-ink {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 0;
+    background: var(--gsn-accent);
+    transition:
+      transform 0.5s var(--cs-ease),
+      width 0.5s var(--cs-ease);
+  }
+
+  // Arrows sit over faded ends, and go once there's nothing more that way.
+  .gs-cstats-arrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    padding: 0;
+    border: 0;
+    color: var(--gsn-muted);
+    cursor: pointer;
+    transition:
+      opacity 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      color: var(--gsn-fg);
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .gs-cstats-arrow-prev {
+    left: 0;
+    background: linear-gradient(90deg, var(--gsn-bg) 55%, transparent);
+  }
+
+  .gs-cstats-arrow-next {
+    right: 0;
+    background: linear-gradient(270deg, var(--gsn-bg) 55%, transparent);
+  }
+
+  .at-start .gs-cstats-arrow-prev,
+  .at-end .gs-cstats-arrow-next {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // ── Body ───────────────────────────────────────────────────────────────────
+
+  .gs-cstats-body {
+    padding: 16px 20px 0;
+    animation: gsn-result-in 600ms var(--cs-ease) both;
+
+    > * + * {
+      margin-top: 14px;
+    }
+  }
+
+  .gs-cstats-empty {
+    padding: 4px 20px 0;
+  }
+
+  .gs-cstats-empty,
+  .gs-cstats-caption,
+  .gs-cstats-axis,
+  .gs-cstats-k,
+  .gs-cstats-ramp,
+  .gs-cstats-age-head {
+    font: 400 10px/1.4 var(--cs-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+  }
+
+  .gs-cstats-dim {
+    color: var(--gsn-muted);
+  }
+
+  .gs-cstats-reading {
+    > .gs-cstats-caption {
+      margin-top: 4px;
+    }
+  }
+
+  .gs-cstats-hero {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .gs-cstats-hero-v {
+    font: 400 40px/1 var(--gsn-serif);
+    color: var(--gsn-fg);
+    font-variant-numeric: lining-nums;
+  }
+
+  .gs-cstats-hero-u {
+    font: 400 16px/1 var(--gsn-serif);
+    font-style: italic;
+    color: var(--gsn-muted);
+  }
+
+  .gs-cstats-ramp {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+
+    > span:first-child {
+      margin-right: 5px;
+    }
+
+    > span:last-child {
+      margin-left: 5px;
+    }
+
+    > i {
+      width: 11px;
+      height: 11px;
+      border-radius: var(--gsn-radius, 0px);
+    }
+  }
+
+  // Screen readers get each chart as a table.
+  .gs-cstats-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  // ── Tooltip ────────────────────────────────────────────────────────────────
+
+  .gs-cstats-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    min-width: 120px;
+    max-width: 240px;
+    padding: 8px 10px;
+    border: 1px solid var(--gsn-line);
+    background: var(--gsn-raise);
+    box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+
+    &.is-on {
+      opacity: 1;
+    }
+  }
+
+  .gs-cstats-tip-title {
+    margin-bottom: 4px;
+    font: 400 15px/1.2 var(--gsn-serif);
+    color: var(--gsn-fg);
+    overflow-wrap: anywhere;
+  }
+
+  .gs-cstats-tip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font: 400 10px/1.6 var(--cs-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+  }
+
+  .gs-cstats-tip-v {
+    color: var(--gsn-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ── Calendar ───────────────────────────────────────────────────────────────
+
+  // Weeks run down the page, a weekday per column; month names sit in the gutter.
+  .gs-cstats-cal {
+    display: grid;
+    grid-template-columns: 30px repeat(7, minmax(0, 1fr));
+    gap: 2px 3px;
+  }
+
+  .gs-cstats-cal-day,
+  .gs-cstats-cal-month {
+    font: 400 9px/1 var(--cs-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+  }
+
+  .gs-cstats-cal-day {
+    grid-row: 1;
+    padding-bottom: 3px;
+    text-align: center;
+  }
+
+  .gs-cstats-cal-month {
+    grid-column: 1;
+    align-self: start;
+    line-height: var(--cs-row);
+    white-space: nowrap;
+  }
+
+  .gs-cstats-cal-cell {
+    height: var(--cs-row);
+    border-radius: var(--gsn-radius, 0px);
+
+    &:hover {
+      outline: 1px solid var(--gsn-fg);
+      outline-offset: 1px;
+    }
+
+    &.is-future {
+      border: 1px dashed var(--gsn-line);
+    }
+  }
+
+  // ── Line charts ────────────────────────────────────────────────────────────
+
+  .gs-cstats-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .gs-cstats-axis {
+    font-size: 9px;
+    fill: var(--gsn-muted);
+  }
+
+  .gs-cstats-grid {
+    stroke: var(--gsn-line);
+    stroke-width: 1;
+  }
+
+  .gs-cstats-zero {
+    stroke: var(--gsn-muted);
+    stroke-width: 1;
+  }
+
+  .gs-cstats-line {
+    fill: none;
+    stroke: var(--gsn-accent-ink, var(--gsn-accent));
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .gs-cstats-dot {
+    fill: var(--gsn-accent-ink, var(--gsn-accent));
+    stroke: var(--gsn-bg);
+    stroke-width: 2;
+  }
+
+  .gs-cstats-band {
+    stroke: var(--gsn-bg);
+    stroke-width: 1;
+  }
+
+  .gs-cstats-cross,
+  .gs-cstats-focus {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+
+  .gs-cstats-cross {
+    stroke: var(--gsn-muted);
+    stroke-dasharray: 2 3;
+  }
+
+  .gs-cstats-focus {
+    fill: var(--gsn-bg);
+    stroke: var(--gsn-accent-ink, var(--gsn-accent));
+    stroke-width: 2;
+  }
+
+  .is-hover :is(.gs-cstats-cross, .gs-cstats-focus) {
+    opacity: 1;
+  }
+
+  .gs-cstats-hit {
+    fill: transparent;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  // ── Ranked bars ────────────────────────────────────────────────────────────
+
+  .gs-cstats-bars {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      margin: 0;
+    }
+
+    > li + li {
+      margin-top: 6px;
+    }
+  }
+
+  .gs-cstats-bar {
+    display: block;
+    padding: 3px 0;
+  }
+
+  .gs-cstats-bar-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .gs-cstats-bar-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gs-cstats-bar-v {
+    flex: none;
+    font: 400 11px/1.6 var(--cs-mono);
+    color: var(--gsn-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gs-cstats-bar-track {
+    display: block;
+    height: 6px;
+    margin-top: 3px;
+  }
+
+  // Square at the baseline, rounded at the data end.
+  .gs-cstats-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 3px 3px 0;
+    background: var(--cs-l3);
+    transition: background 0.2s ease;
+  }
+
+  .gs-cstats-bar:hover .gs-cstats-bar-fill,
+  .gs-cstats-bar:focus-visible .gs-cstats-bar-fill {
+    background: var(--cs-l4);
+  }
+
+  // ── Treemap ────────────────────────────────────────────────────────────────
+
+  .gs-cstats-tree {
+    position: relative;
+  }
+
+  // A border in the page colour opens a 2px gap between neighbours.
+  .gs-cstats-tile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border: 1px solid var(--gsn-bg);
+    border-radius: var(--gsn-radius, 0px);
+    color: var(--gsn-fg);
+
+    &.is-named {
+      padding: 5px 6px;
+    }
+
+    &.is-rest {
+      background: var(--cs-l0);
+      color: var(--gsn-muted);
+    }
+
+    &.is-deep {
+      color: var(--gsn-bg);
+    }
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--gsn-fg);
+    }
+  }
+
+  .gs-cstats-tile-name {
+    font-size: 11.5px;
+    line-height: 1.2;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .gs-cstats-tile-v {
+    font: 400 10px/1 var(--cs-mono);
+    opacity: 0.8;
+  }
+
+  // ── Age readings ───────────────────────────────────────────────────────────
+
+  .gs-cstats-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--gsn-line);
+    border-left: 1px solid var(--gsn-line);
+  }
+
+  .gs-cstats-tile-k {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 10px 8px;
+    border-right: 1px solid var(--gsn-line);
+    border-bottom: 1px solid var(--gsn-line);
+  }
+
+  .gs-cstats-v {
+    font: 400 17px/1.2 var(--gsn-serif);
+    color: var(--gsn-fg);
+  }
+
+  // ── Article age ────────────────────────────────────────────────────────────
+
+  .gs-cstats-age-group + .gs-cstats-age-group {
+    margin-top: 12px;
+  }
+
+  .gs-cstats-age-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+
+  .gs-cstats-age-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .gs-cstats-age-cell {
+    width: 11px;
+    height: 11px;
+    border-radius: var(--gsn-radius, 0px);
+
+    &:hover {
+      outline: 1px solid var(--gsn-fg);
+      outline-offset: 1px;
+    }
+  }
+
+  // ── Evolution ──────────────────────────────────────────────────────────────
+
+  .gs-cstats-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .gs-cstats-chip {
+    padding: 5px 8px;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius, 0px);
+    background: none;
+    font: 400 10px/1 var(--cs-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gsn-muted);
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      color: var(--gsn-fg);
+    }
+
+    &[aria-checked="true"] {
+      color: var(--gsn-fg);
+      border-color: var(--gsn-accent);
+    }
+  }
+
+  .gs-cstats-series > * + * {
+    margin-top: 10px;
+  }
+
+  .gs-cstats-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 12px;
+
+      > i {
+        flex: none;
+        width: 10px;
+        height: 10px;
+        border-radius: var(--gsn-radius, 0px);
+      }
+
+      > .gs-cstats-dim {
+        margin-left: auto;
+        font: 400 10px/1 var(--cs-mono);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gs-cstats-body {
+      animation: none;
+    }
+
+    .gs-cstats-ink {
+      transition: none;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([saved-theme]) #gsn-app .gs-cstats {
+    @include dark-series;
+  }
+}
+
+html[saved-theme="dark"] #gsn-app .gs-cstats {
+  @include dark-series;
+}

@@ -1,0 +1,377 @@
+@use "sass:math";
+
+// Properties
+#gsn-app .gsn-aside .note-properties {
+  margin: 0;
+  padding: 0 0 16px;
+  // The aside already draws the seams around this panel; the plugin's own box would double them.
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 12.5px;
+
+  > :is(.note-properties-header, summary, h3, button) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 20px 8px;
+    font: 400 18px/1.2 var(--gsn-serif);
+    color: var(--gsn-fg);
+    background: none;
+    border: 0;
+  }
+
+  // Each property stacks: muted label above, value full-width in its own bordered box.
+  table,
+  tbody,
+  dl,
+  .note-properties-list,
+  .metadata-properties {
+    display: block;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+  }
+
+  table,
+  dl,
+  .note-properties-list,
+  .metadata-properties {
+    margin: 0 20px;
+    width: calc(100% - 40px);
+  }
+
+  tr,
+  .note-properties-row {
+    display: block;
+    border: 0;
+    & + & {
+      margin-top: 12px;
+    }
+  }
+
+  th,
+  td,
+  dt,
+  dd {
+    display: block;
+    width: auto;
+    border: 0;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  th,
+  dt,
+  .note-properties-key {
+    color: var(--gsn-muted);
+    padding: 0 0 4px;
+    border: 0;
+  }
+
+  dd,
+  .note-properties-value {
+    color: var(--gsn-fg);
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--gsn-line);
+  }
+
+  // Label button + chevron; the value box folds away by animating its grid row to 0.
+  .gsn-prop-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--gsn-fg);
+    }
+
+    > svg {
+      flex: none;
+      transition: transform 0.28s cubic-bezier(0.65, 0, 0.25, 1);
+    }
+    // The key reads from the left, by its icon; the chevron alone sits at the far end.
+    .metadata-property-key-input {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+  }
+
+  .note-properties-value:has(> .gsn-prop-inner) {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.28s cubic-bezier(0.65, 0, 0.25, 1),
+      padding 0.28s cubic-bezier(0.65, 0, 0.25, 1),
+      border-width 0.28s cubic-bezier(0.65, 0, 0.25, 1),
+      opacity 0.2s;
+  }
+
+  .gsn-prop-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .collapsed {
+    .gsn-prop-toggle > svg {
+      transform: rotate(-90deg);
+    }
+
+    .note-properties-value {
+      grid-template-rows: 0fr;
+      padding-block: 0;
+      border-block-width: 0;
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gsn-prop-toggle > svg,
+    .note-properties-value {
+      transition: none;
+    }
+  }
+}
+
+// On this page
+// "On this page" rail geometry: indent per heading depth, and the height of a depth bend.
+$toc-step: 12px;
+$toc-bend: 12px;
+$toc-depths: 6;
+
+// A 1px S-curve, $w wide and $toc-bend tall, as a mask: top-left to bottom-right when $right,
+// else top-right to bottom-left. The curve's ends sit on the rail's pixel centres.
+@function toc-bend($w, $right) {
+  $w: math.div($w, 1px);
+  $h: math.div($toc-bend, 1px);
+  $x0: $w - 0.5;
+  $x1: 0.5;
+  @if $right {
+    $x0: 0.5;
+    $x1: $w - 0.5;
+  }
+  $mid: math.div($h, 2);
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='#{$w}' height='#{$h}' viewBox='0 0 #{$w} #{$h}'%3E%3Cpath d='M#{$x0} 0C#{$x0} #{$mid} #{$x1} #{$mid} #{$x1} #{$h}' fill='none' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+#gsn-app .toc {
+  flex: none;
+  overflow: visible;
+  min-height: 0;
+
+  > button.toc-header {
+    width: 100%;
+    padding: 14px 20px 8px;
+    justify-content: space-between;
+    color: var(--gsn-fg);
+
+    h3 {
+      font-size: 0;
+      &::before {
+        content: "On this page";
+        font-size: 18px;
+      }
+    }
+    .fold {
+      width: 12px;
+      height: 12px;
+      color: var(--gsn-muted);
+      opacity: 1;
+    }
+  }
+
+  ul.toc-content.overflow {
+    max-height: none;
+    margin: 0;
+    padding: 0 20px;
+    list-style: none;
+
+    &::after {
+      display: none;
+    }
+
+    // The rail is drawn per item at its depth (left: $toc-step × depth), so it steps in and out
+    // with the indentation; where depth changes, an S-bend at the top of the lower item joins
+    // the two. The reading position fills it in orange, the colour of where the reader is:
+    // graphsociety.inline.ts sets --gsn-fill (0–1) on each item for how far the reader is
+    // through its section, and the item's stretch of rail fills top down by that much. Its bend
+    // lights as the reader enters the section.
+    > li {
+      --gsn-rail: var(--gsn-rule);
+      position: relative;
+      margin: 0;
+      padding-left: 0;
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        background-color: var(--gsn-rail);
+        transition: background-color 0.2s;
+        pointer-events: none;
+      }
+      &::before {
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background-image: linear-gradient(
+          var(--gsn-accent) calc(var(--gsn-fill, 0) * 100%),
+          transparent 0
+        );
+      }
+      &::after {
+        display: none;
+        top: 0;
+        height: $toc-bend;
+      }
+
+      &:has(> a:hover) {
+        --gsn-rail: var(--gsn-line-strong);
+      }
+      &.gsn-read::after {
+        background-color: var(--gsn-accent);
+      }
+
+      > a {
+        display: block;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--gsn-muted);
+        opacity: 1;
+        padding: 5px 0 5px 12px;
+        background: none;
+        font-weight: 400;
+        transition: color 0.2s;
+
+        &:hover {
+          color: var(--gsn-fg);
+        }
+      }
+      // Sections read or being read.
+      &.gsn-read > a {
+        color: var(--gsn-fg);
+      }
+    }
+
+    @for $d from 0 through $toc-depths {
+      > li.depth-#{$d} {
+        &::before {
+          left: $toc-step * $d;
+        }
+        > a {
+          padding-left: 12px + $toc-step * $d;
+        }
+      }
+    }
+
+    // Bends: from the previous item's rail (depth $a) to this one's (depth $b), centred on the
+    // boundary between the two items so the curve sits in the gap between their lines of text.
+    @for $a from 0 through $toc-depths {
+      @for $b from 0 through $toc-depths {
+        @if $a != $b {
+          > li.depth-#{$a}:has(+ li.depth-#{$b})::before {
+            bottom: math.div($toc-bend, 2);
+          }
+          > li.depth-#{$a} + li.depth-#{$b} {
+            &::before {
+              top: math.div($toc-bend, 2);
+            }
+            &::after {
+              display: block;
+              top: math.div($toc-bend, -2);
+              left: $toc-step * math.min($a, $b);
+              width: $toc-step * math.abs($b - $a) + 1px;
+              mask: toc-bend($toc-step * math.abs($b - $a) + 1px, $b > $a) no-repeat;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &:has(button.toc-header.collapsed) ul.toc-content {
+    display: none;
+  }
+}
+
+// Backlinks
+#gsn-app .backlinks {
+  > h3 {
+    padding: 14px 20px 8px;
+  }
+
+  > ul.overflow {
+    max-height: none;
+    margin: 0;
+    padding: 0 12px;
+    list-style: none;
+
+    &::after {
+      display: none;
+    }
+
+    > li {
+      margin: 0;
+
+      > a {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        padding: 8px;
+        border-radius: var(--gsn-radius);
+        font-size: 13.5px;
+        font-weight: 400;
+        color: var(--gsn-fg);
+        background: none;
+
+        &::before {
+          content: "";
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          border: 1px solid var(--gsn-rule);
+          flex: none;
+        }
+
+        &:hover {
+          background: var(--gsn-soft);
+        }
+      }
+    }
+
+    > li:not(:has(a)) {
+      font-size: 12.5px;
+      color: var(--gsn-muted);
+      padding: 0 8px;
+    }
+  }
+}
+
+// Mark the overflow fades that some panels add as unnecessary here.
+#gsn-app .gsn-aside ul.overflow > li.overflow-end {
+  height: 0;
+  margin: 0;
+}
+
+// The aside is the one scroller on the right. Its lists (contents, backlinks) are overflow
+// lists with `overscroll-behavior: contain`, which stops a wheel over them from reaching the
+// aside even when they have nothing to scroll themselves; let them grow and pass it on.
+#gsn-app .gsn-aside ul.overflow {
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+}

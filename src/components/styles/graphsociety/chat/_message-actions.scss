@@ -1,0 +1,135 @@
+// ---- message extras ----
+
+.gsn-cm-msg {
+  // The message replied to, as Discord shows it: a small avatar, the name and the start of
+  // the text on one line above the header, joined to this message's avatar by a curve.
+  .gsn-cm-quote {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 18px;
+    margin: 0 0 4px;
+    max-width: none;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--gsn-muted);
+    white-space: nowrap;
+    // The curve: from above this message's avatar (its centre, 15px into the 30px column,
+    // 18px of gap before this column) up and across to the small avatar.
+    &::before {
+      content: "";
+      position: absolute;
+      left: -34px;
+      width: 29px;
+      top: 9px;
+      height: 13px;
+      border-left: 2px solid var(--gsn-rule);
+      border-top: 2px solid var(--gsn-rule);
+      border-top-left-radius: 6px;
+      pointer-events: none;
+    }
+    .gsn-cm-av.sm {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      font-size: 9px;
+      overflow: hidden;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+    b {
+      flex: none;
+      font-weight: 500;
+      color: var(--gsn-fg);
+      opacity: 0.9;
+    }
+    // Block, not flex: text-overflow only ellipsizes a block's own line.
+    .gsn-cm-quote-text {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  // With a quote above the header, the avatar lines up with the header, not the quote.
+  &:has(> .gsn-cm-msg-main > .gsn-cm-quote) > .gsn-cm-av {
+    margin-top: 22px;
+  }
+  .gsn-cm-msg-main {
+    min-width: 0;
+  }
+  .gsn-cm-msg-main p a,
+  .gsn-cm-msg-main li a {
+    color: var(--gsn-fg);
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--gsn-accent);
+    text-underline-offset: 3px;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+  .gsn-cm-broken,
+  .gsn-cm-wiki-mark {
+    color: var(--gsn-muted);
+  }
+  // Inline-block, so the link's underline runs under the name only, not the brackets.
+  .gsn-cm-wiki-mark {
+    display: inline-block;
+  }
+  // Discord-style chips under the message: a soft filled pill, the emoji large, the count beside
+  // it; the ones you added tinted with the accent and edged in it.
+  .gsn-cm-reacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    > * {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--gsn-fg) 7%, transparent);
+      font: 600 13px/1 var(--gsn-sans);
+      color: var(--gsn-muted);
+      cursor: pointer;
+      transition:
+        background-color 0.12s,
+        border-color 0.12s,
+        color 0.12s;
+    }
+    svg.gsn-cm-i {
+      width: 18px;
+      height: 18px;
+    }
+    // Yours: monochrome, a brighter pill with an ink edge.
+    .on {
+      color: var(--gsn-fg);
+      border-color: color-mix(in srgb, var(--gsn-fg) 45%, transparent);
+      background: color-mix(in srgb, var(--gsn-fg) 12%, transparent);
+    }
+    // Orange only as the live signal: the pointer is on one, about to react (or take it back).
+    button:is(:hover, :focus-visible) {
+      color: var(--gsn-fg);
+      border-color: color-mix(in srgb, var(--gsn-accent) 70%, transparent);
+      background: color-mix(in srgb, var(--gsn-accent) 12%, transparent);
+    }
+    .gsn-cm-e {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .gsn-cm-react-add {
+      padding: 0 5px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+  }
+}

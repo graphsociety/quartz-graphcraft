@@ -1,0 +1,60 @@
+// The sheet footer: a full-width hairline, then a title block on the masthead's column —
+// barcode and sheet number on the left, the institution's stamp set flush right.
+
+.gs-sheet-footer {
+  border-top: 1px solid var(--gs-rule);
+}
+
+.gs-sheet-footer-inner {
+  box-sizing: content-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  width: calc(100% - 2 * clamp(16px, 3vw, 48px));
+  margin-inline: auto;
+  padding-block: clamp(36px, 6vh, 48px) clamp(40px, 7vh, 56px);
+  font: 400 10.5px/1.75 var(--gs-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+
+  // Quartz's unlayered base `p` rule sets its own line-height; see masthead.scss.
+  p {
+    margin: 0;
+    line-height: 1.75 !important;
+  }
+}
+
+.gs-barcode {
+  display: block;
+  // two whole pixels per narrow element, so every bar lands on the pixel grid
+  width: calc(var(--gs-barcode-units) * 2px);
+  height: 46px;
+  margin-bottom: 18px;
+  fill: var(--gs-ink);
+  shape-rendering: crispEdges;
+}
+
+.gs-sheet-id p {
+  color: var(--gs-ink);
+}
+
+.gs-sheet-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  color: var(--gs-graphite);
+}
+
+@media (max-width: 767px) {
+  .gs-sheet-footer-inner {
+    width: calc(100% - 44px);
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .gs-sheet-stamp {
+    align-items: flex-start;
+    text-align: left;
+  }
+}

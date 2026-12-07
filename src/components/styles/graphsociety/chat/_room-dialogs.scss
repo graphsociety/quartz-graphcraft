@@ -1,0 +1,198 @@
+// Small modals: keyboard shortcuts, editing a room.
+#gsn-app dialog.gsn-cm-settings.gsn-cm-modal {
+  width: min(480px, calc(100vw - 32px));
+  // fit-content, not auto: a modal dialog is inset on all sides, so auto fills the screen.
+  height: fit-content;
+  max-height: calc(100dvh - 48px);
+  .gsn-cm-settings-body {
+    padding: 16px 24px 22px;
+  }
+}
+#gsn-app .gsn-cm-inquiry-unread {
+  flex: none;
+  color: var(--gsn-accent-ink);
+  font: 500 11px/1 var(--gsn-sans);
+}
+#gsn-app .gsn-cm-inquiry-search {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-bg);
+  color: var(--gsn-fg);
+  font: inherit;
+  &:focus {
+    outline: 1px solid var(--gsn-accent-ink);
+    outline-offset: -1px;
+  }
+}
+#gsn-app .gsn-cm-inquiry-index {
+  position: relative;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  > li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gsn-line);
+  }
+  > li.lifted {
+    position: relative;
+    z-index: 1;
+    border-radius: var(--gsn-radius);
+    border-bottom-color: transparent;
+    background: var(--gsn-raise);
+    box-shadow:
+      0 0 0 1px var(--gsn-line),
+      0 6px 20px rgb(0 0 0 / 0.2);
+    will-change: translate;
+  }
+  &.dragging {
+    user-select: none;
+    cursor: grabbing;
+    button {
+      cursor: inherit;
+    }
+  }
+  .gsn-cm-inquiry-grip {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 24px;
+    block-size: 26px;
+    touch-action: none;
+    cursor: grab;
+    border-radius: var(--gsn-radius);
+    color: var(--gsn-muted);
+    svg {
+      width: 12px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7px;
+      stroke-linecap: round;
+    }
+    &:hover,
+    &:focus-visible {
+      background: var(--gsn-soft);
+      color: var(--gsn-fg);
+    }
+  }
+  &.dragging .gsn-cm-inquiry-grip {
+    cursor: grabbing;
+  }
+  .gsn-cm-inquiry-open {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: left;
+    color: var(--gsn-fg);
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  .gsn-cm-inquiry-pin {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 28px;
+    min-block-size: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--gsn-radius);
+    background: none;
+    color: var(--gsn-muted);
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background: var(--gsn-soft);
+      color: var(--gsn-fg);
+    }
+    &:focus-visible {
+      outline-offset: -1px;
+    }
+    svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &[aria-pressed="true"] {
+      color: var(--gsn-accent-ink);
+    }
+  }
+}
+#gsn-app .gsn-cm-keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 18px;
+  margin: 0 0 14px;
+  dt {
+    white-space: nowrap;
+    color: var(--gsn-muted);
+  }
+  dd {
+    margin: 0;
+  }
+}
+#gsn-app .gsn-cm-modal kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 1px solid var(--gsn-line);
+  border-bottom-width: 2px;
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-raise);
+  text-align: center;
+  font: 500 11.5px/1.5 var(--gsn-sans);
+  color: var(--gsn-fg);
+}
+#gsn-app .gsn-cm-edit-room {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    > span {
+      font: 500 12.5px var(--gsn-sans);
+      em {
+        margin-left: 6px;
+        font-style: normal;
+        font-weight: 400;
+        color: var(--gsn-muted);
+      }
+    }
+  }
+}
+
+// In place of the composer for a guest who may only read (scripts/gsn-comms.ts).
+#gsn-app .gsn-cm-readonly {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px clamp(8px, 1.5vw, 16px) 16px;
+  padding: 9px 9px 9px 16px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-raise);
+  p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: 400 13.5px/1.4 var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+  .gsn-cm-set-btn {
+    flex: none;
+    padding: 7px 16px;
+    border-radius: var(--gsn-radius);
+  }
+}

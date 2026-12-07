@@ -1,0 +1,99 @@
+@use "../dimensions";
+
+// ---- Chat in the notes' frame ----
+// The rooms list and the participants aside are the same panels a note sits between: the
+// side panel and the right aside on the side tone, parted from the room by grooves, their
+// sections running edge to edge with the notes' insets. Chat is a page of the site, not an app
+// floating on it.
+
+@media (min-width: dimensions.$wide + 1) {
+  #gsn-app .gsn-comms {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+// The aside, as .gsn-aside is beside a note.
+#gsn-app .gsn-comms .gsn-cm-aside {
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--gsn-line);
+  border-radius: 0;
+  background: var(--gsn-side);
+  padding-bottom: 0;
+  > section {
+    margin-inline: 0;
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: dimensions.$wide) {
+  // Stacked under the room, the aside is part of the page.
+  #gsn-app .gsn-comms .gsn-cm-aside {
+    border-left: 0;
+  }
+}
+
+#gsn-app.comms .gsn-side > .gsn-comms-me {
+  padding: 8px;
+  border-top: 1px solid var(--gsn-line);
+}
+
+// The side panel's lists inset as the explorer's are.
+#gsn-app.comms .gsn-comms-side {
+  padding-inline: 14px;
+  .gsn-cm-sec {
+    margin: 0;
+    padding: 12px 0 10px;
+  }
+  .gsn-cm-rooms,
+  .gsn-cm-list {
+    padding: 0;
+  }
+}
+
+// The status strip has nothing to say in a room: once the workspace is up, it slides down
+// out of view and its row folds shut, the room taking the height.
+#gsn-app.comms {
+  grid-template-rows: minmax(0, 1fr) 0px;
+  > .gsn-status {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(100%);
+    border-top-color: transparent;
+    transition:
+      transform 0.42s cubic-bezier(0.65, 0, 0.25, 1),
+      opacity 0.3s ease,
+      border-color 0.3s ease,
+      visibility 0s 0.42s;
+  }
+}
+#gsn-app > .gsn-status {
+  transition:
+    transform 0.42s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.3s ease 0.1s,
+    border-color 0.3s ease;
+}
+// Mobile drawers stop at the status strip; in a room they reach the bottom.
+@media (max-width: dimensions.$narrow) {
+  #gsn-app.comms .gsn-rail,
+  #gsn-app.comms .gsn-side {
+    bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+// The room's header is the notes' tab strip: the strip a step back, the open room as the tab
+// that takes the page's surface, its label set as tab labels are.
+#gsn-app .gsn-comms .gsn-cm-tabs {
+  align-items: center;
+  min-height: 32px;
+  background: var(--gsn-strip);
+  h2 {
+    align-self: stretch;
+    min-width: 200px;
+    padding: 0 16px;
+    background: var(--gsn-bg);
+    border-bottom: 1px solid var(--gsn-bg);
+    font: 400 13px/1 var(--gsn-sans);
+    color: var(--gsn-fg);
+  }
+}

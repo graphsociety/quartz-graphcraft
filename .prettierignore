@@ -1,0 +1,5 @@
+dist
+yellow_green_vortex_grid_more_spherical.html
+# Hairline kernel is vendored verbatim; figures follow the hairline-create skill's format
+src/components/hairline
+src/components/scripts/hairline

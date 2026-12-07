@@ -1,0 +1,412 @@
+// Clearance — the user popover (scripts/clearance.inline.ts) and the buttons that open it.
+// It lives on <body>, outside both the home page and the notes frame, so it carries its own
+// copy of the palette, keyed off `saved-theme` like everything else.
+
+$mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;
+$serif: "Cormorant Garamond", "Cormorant", Garamond, serif;
+$sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+$ease: cubic-bezier(0.65, 0, 0.25, 1);
+
+@mixin k {
+  font: 400 10px/1.3 $mono;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+// ── The user button: a ring in the home masthead; the rail's own button in the frame ──
+// The ring draws only on hover, on keyboard focus, and while its popover is open.
+.gs-user {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: var(--gs-ink, var(--gsn-fg, #181714));
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// In the landing ledger the ring folds into the one line of type, like the theme toggle,
+// sized to clear both rules: the ledger is 11px + 12.6px + 11px between them, so a 26px
+// ring keeps ~4px off each.
+.gs-ledger-tools .gs-user {
+  width: 26px;
+  height: 26px;
+  margin: calc((12.6px - 26px) / 2) 0;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// ── The popover ──
+.gs-clr {
+  --clr-bg: #f8f7f3;
+  --clr-fg: #181714;
+  --clr-muted: #6e6c67;
+  --clr-line: #d3cfc6;
+  --clr-field: #f3f1ec;
+  --clr-red: #b0412e;
+  // The access card's own tones (the dark set is measured off the reference).
+  --clr-card-bg: #f1efe9;
+  --clr-card-line: #d3cfc6;
+  --clr-card-k: #77746d;
+  --clr-card-title: #2b2a28;
+  --clr-card-foot: #a8a59d;
+  --clr-card-dot: #a8a59d;
+  --clr-card-bars: #cfcbc2;
+  --clr-card-bars-on: #4a4844;
+
+  position: fixed;
+  z-index: 1200;
+  width: min(372px, calc(100vw - 16px));
+  padding: 22px 18px 14px;
+  border: 1px solid var(--clr-line);
+  border-radius: 8px;
+  background: var(--clr-bg);
+  color: var(--clr-fg);
+  font: 400 14px/1.5 $sans;
+  box-sizing: border-box;
+  animation: gs-clr-in 0.32s $ease;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  h2,
+  p {
+    margin: 0;
+  }
+  // Zero specificity, so the button classes below set their own type.
+  :where(button) {
+    font: inherit;
+    color: inherit;
+  }
+  // The input's focus shows on its field's border instead.
+  button:focus-visible {
+    outline: 1px solid var(--clr-fg);
+    outline-offset: 2px;
+  }
+
+  &[data-side="beside"] {
+    animation-name: gs-clr-in-side;
+  }
+
+  // The notch: a square turned 45°, in the popover's paper, its two outer sides ruled so
+  // it reads as part of the outline. It points at the button (--clr-notch, set on open).
+  &::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--clr-line);
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 3px;
+    background: var(--clr-bg);
+  }
+  &[data-side="below"]::before {
+    top: -7px;
+    left: calc(var(--clr-notch, 50%) - 6px);
+    transform: rotate(45deg);
+  }
+  &[data-side="beside"]::before {
+    left: -7px;
+    top: calc(var(--clr-notch, 50%) - 6px);
+    transform: rotate(-45deg);
+  }
+}
+
+html[saved-theme="dark"] .gs-clr {
+  --clr-bg: #272726;
+  --clr-fg: #efece7;
+  --clr-muted: #9c998f;
+  --clr-line: #3d3d3a;
+  --clr-field: #212120;
+  --clr-red: #d0644d;
+  --clr-card-bg: #212120;
+  --clr-card-line: #3d3d3a;
+  --clr-card-k: #88857f;
+  --clr-card-title: #ccc9c2;
+  --clr-card-foot: #585652;
+  --clr-card-dot: #5e5c57;
+  --clr-card-bars: #41413f;
+  --clr-card-bars-on: #8a8780;
+}
+
+.gs-clr-k {
+  @include k;
+  color: var(--clr-muted);
+}
+
+.gs-clr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.gs-clr-title {
+  font: 400 30px/1.05 $serif;
+  color: var(--clr-fg);
+}
+
+.gs-clr-lede {
+  margin-top: 6px !important;
+  color: var(--clr-muted);
+  line-height: 1.55;
+}
+
+// The access card, drawn to the reference: a well darker than the popover, a hairline
+// rim, a dashed orbit centred off its top-right corner, and three tones of type — the
+// label, the bright status, the dim serial line — over bars set barely above the rim.
+.gs-clr-card {
+  position: relative;
+  margin-top: 16px;
+  padding: 14px 14px 13px;
+  border: 1px solid var(--clr-card-line);
+  border-radius: 6px;
+  background: var(--clr-card-bg);
+  overflow: hidden;
+}
+
+// The ring is centred 29px in from the card's right edge and 27px down from its top.
+.gs-clr-orbit {
+  position: absolute;
+  top: calc(27px - 110px);
+  right: calc(29px - 110px);
+  width: 220px;
+  height: 220px;
+  color: var(--clr-card-line);
+  pointer-events: none;
+}
+
+.gs-clr-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  > * {
+    white-space: nowrap;
+  }
+  .gs-clr-k {
+    font-size: 10px;
+    line-height: 13px;
+    letter-spacing: 0.14em;
+    color: var(--clr-card-k);
+  }
+  // The serial line under the bars sits a tone below the label above them.
+  &:last-child .gs-clr-k {
+    color: var(--clr-card-foot);
+  }
+}
+
+.gs-clr-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.gs-clr-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--clr-card-dot);
+}
+
+.gs-clr-status {
+  position: relative;
+  margin: 12px 0 8px !important;
+  font: 500 16px/1.2 $mono;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--clr-card-title);
+}
+
+.gs-clr-bars {
+  position: relative;
+  height: 26px;
+  margin-bottom: 10px;
+  color: var(--clr-card-bars);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.gs-clr[data-state="on"] {
+  .gs-clr-dot {
+    background: var(--clr-red);
+    animation: gs-clr-pulse 3.2s ease-in-out infinite;
+  }
+  .gs-clr-state .gs-clr-k {
+    color: var(--clr-card-title);
+  }
+  .gs-clr-bars {
+    color: var(--clr-card-bars-on);
+  }
+}
+
+// The key field.
+.gs-clr-form {
+  margin-top: 18px;
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+  }
+}
+
+.gs-clr-field {
+  display: flex;
+  border: 1px solid var(--clr-line);
+  border-radius: 4px;
+  background: var(--clr-field);
+  transition: border-color 0.3s;
+
+  // Hover lifts the rim to the light tone; focus turns it the accent.
+  &:hover:not(:focus-within) {
+    border-color: var(--clr-muted);
+  }
+  &:focus-within {
+    border-color: var(--clr-red);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 0;
+    background: none;
+    outline: none;
+    color: var(--clr-fg);
+    font: 400 14px/1.3 $mono;
+    letter-spacing: 0.02em;
+
+    &::placeholder {
+      color: var(--clr-muted);
+      opacity: 0.8;
+    }
+  }
+}
+
+.gs-clr-show {
+  @include k;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--clr-line);
+  background: none;
+  color: var(--clr-muted) !important;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--clr-fg) !important;
+  }
+}
+
+.gs-clr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.gs-clr-btn {
+  @include k;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--clr-muted) !important;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+
+  &.is-solid {
+    background: var(--clr-fg);
+    color: var(--clr-bg) !important;
+  }
+  &.gs-clr-revoke:not(:disabled):hover {
+    color: var(--clr-red) !important;
+    border-color: var(--clr-line);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.gs-clr-msg {
+  &:empty {
+    display: none;
+  }
+
+  margin-top: 8px !important;
+  font: italic 400 15px/1.3 $serif;
+  color: var(--clr-muted);
+}
+
+.gs-clr-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+@keyframes gs-clr-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gs-clr-in-side {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gs-clr-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-clr,
+  .gs-clr-dot {
+    animation: none !important;
+  }
+}

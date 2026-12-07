@@ -1,0 +1,1363 @@
+// The specimen index — notes set to `view: links` (see src/links.ts). A drawing sheet in the
+// Graph Society hand: hairlines and corner brackets, the sans for names and notes, the mono
+// for marks and numbers. Red is construction: the selected specimen and the active filter.
+// Scoped under #gsn-app .gsn-note like the reading room, so the frame's article styles
+// don't restyle its buttons, lists and headings; FIG 2.0 (docked in the right sidebar) is
+// scoped by its own class.
+
+$ease: cubic-bezier(0.1, 0.9, 0.28, 1);
+
+@mixin bare-button {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+@mixin mono($size: 10.5px, $track: 0.14em) {
+  font: 400 #{$size}/ 1.5 var(--lk-mono);
+  letter-spacing: $track;
+  text-transform: uppercase;
+}
+
+.gs-links {
+  --lk-bg: var(--gsn-bg, #dedbd4);
+  --lk-fg: var(--gsn-fg, #161616);
+  --lk-fg-2: color-mix(in srgb, var(--lk-fg) 80%, var(--lk-bg));
+  --lk-muted: var(--gsn-muted, #5a5853);
+  --lk-visited: var(--lk-muted);
+  --lk-faint: color-mix(in srgb, var(--lk-muted) 58%, var(--lk-bg));
+  --lk-line: color-mix(in srgb, var(--gsn-line, #c3bfb6) 80%, var(--lk-bg));
+  --lk-line-2: var(--gsn-line, #c3bfb6);
+  --lk-panel: color-mix(in srgb, var(--gsn-raise, #ece9e4) 70%, var(--lk-bg));
+  --lk-raise: var(--gsn-raise, #ece9e4);
+  --lk-soft: var(--gsn-soft, #d2cfc7);
+  --lk-grid: color-mix(in srgb, var(--lk-fg) 5%, transparent);
+  --lk-accent: var(--gsn-accent-ink, #ff973f);
+  --lk-accent-soft: color-mix(in srgb, var(--lk-accent) 9%, transparent);
+  --lk-accent-line: color-mix(in srgb, var(--lk-accent) 45%, transparent);
+  --lk-serif: var(--gsn-serif, "Cormorant Garamond", Garamond, serif);
+  --lk-sans: var(--gsn-sans, "DM Sans", sans-serif);
+  --lk-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;
+  --lk-shadow: 0 24px 60px -24px rgba(40, 30, 20, 0.35);
+  // Tag colours: each tag carries its hue (--tag-h, set at build time); lightness and chroma
+  // are the theme's, so the constellation (which reads these too) and the chips agree.
+  --lk-tag-l: 0.55;
+  --lk-tag-c: 0.11;
+}
+
+:root[saved-theme="dark"] .gs-links {
+  --lk-line: color-mix(in srgb, var(--gsn-line, #2d2b28) 88%, var(--lk-bg));
+  --lk-line-2: color-mix(in srgb, var(--gsn-line, #2d2b28) 70%, var(--lk-fg) 10%);
+  --lk-panel: color-mix(in srgb, var(--lk-bg) 92%, var(--lk-fg) 3%);
+  --lk-grid: color-mix(in srgb, var(--lk-fg) 3.4%, transparent);
+  --lk-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.85);
+  --lk-tag-l: 0.72;
+  --lk-tag-c: 0.11;
+}
+
+// The index spans the whole article pane, not just the note column's measure.
+#gsn-app .gsn-scroll:has(.gs-links) {
+  container: gsn-pane / inline-size;
+}
+
+@container gsn-pane (min-width: 0px) {
+  // Edge to edge across the article pane (the note column is centred in it), with a gutter
+  // just wide enough to keep its boxes off the explorer's and sidebar's borders.
+  #gsn-app .gsn-note .gs-links[data-gs-links] {
+    box-sizing: border-box;
+    width: 100cqi;
+    margin-inline: calc(50% - 50cqi);
+    padding-inline: 24px;
+  }
+}
+
+// On the links page the sidebar is given to FIG 2.0: the table of contents and backlinks
+// step aside from first paint, before the script docks it.
+#gsn-app .gsn-scroll:has([data-gs-links]) ~ .gsn-aside > :is(.toc, .backlinks) {
+  display: none;
+}
+
+#gsn-app .gsn-note .gs-links-error,
+.gs-links-error {
+  @include mono(10px, 0.12em);
+  padding: 12px 14px;
+  border: 1px solid var(--gsn-line, currentColor);
+  color: var(--gsn-muted, inherit);
+}
+
+// ── Mount ───────────────────────────────────────────────────────────────────────────────
+
+// The index starts right under the tabs: the note's top padding is for prose.
+#gsn-app .gsn-note:has([data-gs-links]) {
+  padding-top: 16px;
+}
+
+#gsn-app .gsn-note .gs-links[data-gs-links] {
+  container: lk / inline-size;
+  position: relative;
+  margin-top: 0;
+  color: var(--lk-fg);
+  font: 400 15px/1.6 var(--lk-sans);
+}
+
+// Resets sit at (1,1,1) so the frame's article styles yield, and every component below
+// (1,2,0 and up) still wins over them.
+#gsn-app .gs-links {
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  dl,
+  dd,
+  ol,
+  ul {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+  }
+  button {
+    @include bare-button;
+  }
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 1px solid var(--lk-accent);
+    outline-offset: 3px;
+  }
+}
+
+#gsn-app .gs-links {
+  .lk-mono {
+    @include mono;
+  }
+  .lk-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .lk-ico {
+    display: inline-flex;
+  }
+
+  // Corner brackets, like the changelog's icons.
+  .lk-brk::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    pointer-events: none;
+    z-index: 2;
+    --c: var(--lk-line-2);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / 1px 9px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / 1px 9px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / 1px 9px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 9px 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / 1px 9px no-repeat;
+  }
+
+  .lk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--lk-line-2);
+    border-radius: var(--gsn-radius, 0px);
+    padding: 8px 14px;
+    font: 500 10.5px/1.2 var(--lk-mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--lk-fg);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      opacity 0.15s,
+      color 0.15s;
+    &:hover {
+      border-color: var(--lk-fg-2);
+    }
+    &.is-solid {
+      background: var(--lk-fg);
+      color: var(--lk-bg);
+      border-color: var(--lk-fg);
+      &:hover {
+        opacity: 0.86;
+      }
+    }
+    &.is-ghost {
+      border-color: transparent;
+      color: var(--lk-muted);
+      &:hover {
+        color: var(--lk-accent);
+      }
+    }
+    &.is-sm {
+      padding: 5px 9px;
+      font-size: 9.5px;
+    }
+  }
+
+  .lk-kbd {
+    font: 10px/1.4 var(--lk-mono);
+    border: 1px solid var(--lk-line-2);
+    border-radius: var(--gsn-radius, 0px);
+    padding: 1px 6px;
+    color: var(--lk-muted);
+    background: none;
+    box-shadow: none;
+    flex: none;
+  }
+
+  .lk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--lk-line-2);
+    border-radius: var(--gsn-radius, 0px);
+    padding: 1px 10px;
+    font: 10.5px/1.7 var(--lk-mono);
+    color: var(--lk-muted);
+    letter-spacing: 0.05em;
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color 0.14s,
+      border-color 0.14s,
+      background 0.14s,
+      box-shadow 0.14s;
+    &:hover {
+      color: var(--lk-fg);
+      border-color: var(--lk-fg-2);
+    }
+    // On: pressed in like the pin button (.lk-pin-toggle:hover), its orange border kept. The
+    // pin's 4% black over the page bg, as a veil, so a chip on a tinted row darkens that row's
+    // colour instead of punching a page-coloured hole in it.
+    &.is-on {
+      color: var(--lk-accent);
+      border-color: var(--lk-accent-line);
+      background: rgba(0, 0, 0, 0.04);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.22),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.025);
+    }
+    em {
+      font-style: normal;
+      color: var(--lk-faint);
+      font-size: 9.5px;
+    }
+  }
+}
+
+// ── Work: desk, toolbar, index ──────────────────────────────────────────────────────────
+
+#gsn-app .gsn-note .gs-links {
+  .lk-work {
+    padding-bottom: 80px;
+  }
+}
+
+#gsn-app .lk-return-top {
+  position: fixed;
+  z-index: 10;
+  transform: translate(-100%, 7px) scale(0.98);
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.3s $ease,
+    visibility 0.3s,
+    color 0.15s,
+    border-color 0.15s;
+  &.is-visible {
+    transform: translate(-100%, 0) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  padding: 10px 14px;
+  border: 1px solid var(--lk-line-2);
+  border-radius: var(--gsn-radius, 0px);
+  background: var(--lk-bg);
+  color: var(--lk-fg-2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  font: 11px/1.4 var(--lk-mono);
+  white-space: nowrap;
+  cursor: pointer;
+  &[hidden] {
+    display: none;
+  }
+  &:hover {
+    color: var(--lk-accent);
+    border-color: var(--lk-accent-line);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lk-accent);
+    outline-offset: 3px;
+  }
+}
+
+#gsn-app .gsn-note .gs-links {
+  .lk-pin-drop-slot {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows 0.28s $ease,
+      opacity 0.2s ease;
+    &.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  .lk-pin-drop-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .lk-pin-drop {
+    margin: 8px 0 4px;
+    padding: 8px 16px;
+    border: 1px dashed var(--lk-accent-line);
+    border-radius: var(--gsn-radius, 0px);
+    background: var(--lk-accent-soft);
+    color: var(--lk-accent);
+    text-align: center;
+    @include mono(10px);
+    &[hidden] {
+      display: none;
+    }
+    &.is-over {
+      border-color: var(--lk-accent);
+      background: color-mix(in srgb, var(--lk-accent) 18%, var(--lk-bg));
+    }
+  }
+  .lk-personal > .lk-day {
+    color: var(--lk-accent);
+  }
+  .lk-pin-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--lk-muted);
+    // The same 7px round the icon as the pinned rows' ✕.
+    padding: 7px;
+    border: 1px solid transparent;
+    border-radius: var(--gsn-radius, 0px);
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      transform 0.22s $ease,
+      color 0.2s ease,
+      text-shadow 0.2s ease,
+      box-shadow 0.22s ease,
+      background 0.22s ease;
+    &:hover {
+      transform: translateY(0.5px) scale(0.96);
+      background: color-mix(in srgb, var(--lk-bg) 96%, #000);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.22),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.025);
+    }
+    &:active {
+      transform: translateY(1px) scale(0.91);
+      background: color-mix(in srgb, var(--lk-bg) 92%, #000);
+      box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.32),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.035);
+    }
+    &:focus-visible {
+      outline: 1px solid var(--lk-muted);
+      outline-offset: 2px;
+    }
+    // The number's old-style figures sit low in their line box (x-height digits, descending
+    // 3/4/5/7/9), so the whole button drops to their optical middle; the pin stays centred in it.
+    &:not([aria-pressed="true"]) {
+      position: relative;
+      top: 4px;
+      svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+      }
+    }
+    &:not([aria-pressed="true"]):hover {
+      color: var(--lk-accent);
+    }
+    &[aria-pressed="true"] {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: inline-grid;
+      place-items: center;
+      font-size: 20px;
+      line-height: 1;
+      min-width: 30px;
+      min-height: 30px;
+      padding: 7px;
+      box-sizing: border-box;
+      border-radius: var(--gsn-radius, 0px);
+      text-align: center;
+      color: var(--lk-muted);
+      background: var(--lk-bg);
+      svg {
+        position: relative;
+        z-index: 1;
+        width: 20px;
+        height: 20px;
+      }
+      &::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 18px;
+        height: 18px;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0;
+        background: linear-gradient(
+          110deg,
+          transparent 25%,
+          rgba(176, 48, 14, 0.4) 40%,
+          #d9612a 49%,
+          #e47e45 52%,
+          rgba(194, 66, 22, 0.5) 58%,
+          transparent 72%
+        );
+        background-size: 300% 100%;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        transform: translate(-50%, -50%);
+      }
+      &:hover {
+        color: var(--gsn-accent-ink, #9d4600);
+        background: color-mix(in srgb, var(--lk-bg) 96%, #000);
+        &::before {
+          animation: lk-unpin-heat 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+        svg {
+          animation: lk-unpin-burn 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+      }
+      &:active {
+        color: var(--gsn-accent-ink, #9d4600);
+        background: color-mix(in srgb, var(--lk-bg) 93%, #000);
+      }
+    }
+  }
+  .lk-spec:hover .lk-pin-toggle,
+  .lk-spec:focus-within .lk-pin-toggle,
+  .lk-spec.is-sel .lk-pin-toggle {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .lk-pin-toggle {
+      opacity: 1;
+    }
+  }
+
+  // Toolbar and tag index
+  .lk-tools {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    isolation: isolate;
+    margin: 0 -24px;
+    padding: 10px 24px 0;
+    // Rows scrolling under the band are frosted out: the blur sits on its own layer behind
+    // the toolbar (where browsers render it reliably), over a near-opaque wash of the page
+    // colour so the toolbar stays legible even where backdrop blur is unsupported.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 -10px;
+      z-index: -1;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--lk-bg) 92%, transparent);
+      backdrop-filter: blur(16px) saturate(1.1);
+      -webkit-backdrop-filter: blur(16px) saturate(1.1);
+      // The last 10px fade out, so rows soften into the band instead of meeting an edge.
+      mask: linear-gradient(to bottom, #000 calc(100% - 10px), transparent);
+    }
+  }
+  .lk-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--lk-line-2);
+    flex-wrap: wrap;
+  }
+  .lk-count {
+    color: var(--lk-fg-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .lk-search {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    margin: 0;
+    .lk-ico svg,
+    > svg {
+      width: 14px;
+      height: 14px;
+      color: var(--lk-faint);
+      flex: none;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 0;
+      background: none;
+      outline: 0;
+      padding: 0;
+      font: italic 18px var(--lk-serif);
+      &::placeholder {
+        color: var(--lk-faint);
+      }
+      &::-webkit-search-cancel-button {
+        filter: grayscale(1);
+      }
+    }
+  }
+  .lk-seg {
+    display: flex;
+    gap: 14px;
+    button {
+      padding: 4px 0;
+      color: var(--lk-muted);
+      @include mono;
+      border-bottom: 1px solid transparent;
+      &:hover {
+        color: var(--lk-fg);
+      }
+      &[aria-pressed="true"] {
+        color: var(--lk-fg);
+        border-bottom-color: var(--lk-accent);
+      }
+    }
+  }
+  // One row of chips that scrolls sideways (the wheel drives it, see the script). Each edge
+  // fades out while there are more chips past it: the script sets --lk-fade-l/-r.
+  .lk-tagindex {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 12px 0 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    > .lk-chip {
+      flex: none;
+    }
+    --lk-fade-l: 0px;
+    --lk-fade-r: 0px;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--lk-fade-l),
+      #000 calc(100% - var(--lk-fade-r)),
+      transparent
+    );
+  }
+  @container lk (max-width: 560px) {
+    .lk-search {
+      min-width: 0;
+      flex-basis: 100%;
+      order: 3;
+    }
+  }
+
+  // Days and specimens
+  .lk-group[hidden] {
+    display: none;
+  }
+  .lk-day {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    // Its count lines up with the rows' totals below it (the rows pad 14px on the right).
+    padding-right: 14px;
+    margin: 30px 0 2px;
+    color: var(--lk-fg-2);
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--lk-line);
+      order: 2;
+    }
+    .lk-dia {
+      width: 8px;
+      height: 8px;
+      background: var(--lk-accent);
+      transform: rotate(45deg);
+      flex: none;
+    }
+    .lk-wk {
+      color: var(--lk-faint);
+    }
+    .lk-n {
+      color: var(--lk-faint);
+      order: 3;
+    }
+    .lk-mark {
+      font-size: 15px;
+      line-height: 1;
+    }
+    &.is-pinned {
+      color: var(--lk-accent);
+      .lk-pin {
+        width: 11px;
+        height: 11px;
+      }
+    }
+  }
+  .lk-group:first-child > .lk-day {
+    margin-top: 18px;
+  }
+  .lk-remark {
+    margin: 10px 0 4px;
+    padding: 0 0 0 22px;
+    font: italic 400 18px/1.4 var(--lk-serif);
+    color: var(--lk-fg-2);
+    max-width: 62ch;
+    strong {
+      font-weight: 600;
+      color: var(--lk-fg);
+    }
+    a {
+      color: var(--lk-accent);
+    }
+    p + p {
+      margin-top: 0.4em;
+    }
+  }
+
+  .lk-spec {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) 104px;
+    gap: 18px;
+    padding: 0px 14px 4px 0;
+    position: relative;
+    border-bottom: 1px dashed var(--lk-line);
+    cursor: pointer;
+    transition: background 0.18s;
+    outline-offset: -1px;
+    &[hidden] {
+      display: none;
+    }
+    &.is-hot {
+      background: linear-gradient(90deg, var(--lk-soft), transparent);
+    }
+    &.is-sel {
+      background: linear-gradient(90deg, var(--lk-accent-soft), transparent 75%);
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 7px;
+        bottom: 7px;
+        width: 2px;
+        background: var(--lk-accent);
+      }
+      .lk-spec-no b {
+        color: var(--lk-accent);
+      }
+    }
+  }
+  // Hover: one wash per group glides to the row under the pointer (the explorer's
+  // .gsn-glide), so moving down a list slides the light along instead of blinking row to row.
+  .lk-glide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 0;
+    background: linear-gradient(90deg, var(--lk-soft), transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
+      height 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.16s ease;
+    &.on {
+      opacity: 1;
+    }
+    // Arriving from outside the group: no travel, just a fade.
+    &.jump {
+      transition: opacity 0.16s ease;
+    }
+  }
+  .lk-group-in > .lk-spec {
+    z-index: 1;
+  }
+  .lk-ghost {
+    pointer-events: none;
+  }
+  .lk-spec-no {
+    padding: 1px 0 0 16px;
+    font-variant-numeric: tabular-nums;
+    b {
+      display: block;
+      font: 500 11px/1.1 var(--lk-mono);
+      color: rgba(82, 82, 82, 1);
+      letter-spacing: 0.02em;
+    }
+    .lk-pin {
+      width: 11px;
+      height: 11px;
+      margin-top: 6px;
+      color: var(--lk-accent);
+    }
+  }
+  .lk-spec-body {
+    min-width: 0;
+  }
+  a.lk-spec-title {
+    font: 500 16px/1.4 var(--lk-sans);
+    color: var(--lk-fg);
+    text-decoration: none;
+    word-break: break-word;
+    padding: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--lk-accent), var(--lk-accent)) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s $ease;
+    &:visited,
+    &.is-visited {
+      color: var(--lk-visited);
+    }
+    &:hover {
+      background-size: 100% 1px;
+      color: var(--lk-fg);
+    }
+    .external-icon {
+      width: 0.62em;
+      height: 0.62em;
+      margin-left: 5px;
+      vertical-align: 1px;
+      fill: var(--lk-muted);
+    }
+  }
+  .lk-spec-note {
+    margin: 7px 0 0;
+    font: 400 14px/1.55 var(--lk-sans);
+    color: var(--lk-fg-2);
+    max-width: 68ch;
+  }
+  .lk-spec-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 0px;
+    .lk-chip {
+      font-size: 9px;
+      padding: 0px 6px;
+      color: #9b948dee;
+      background: var(--gsn-bg);
+      border-color: #92471500;
+      transition:
+        color ease-in-out 100ms,
+        box-shadow ease-in-out 100ms;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0),
+        inset 0 -1px 1px rgba(255, 255, 255, 0);
+      &:hover {
+        color: #e4e4e4;
+        background: color-mix(in srgb, var(--gsn-bg) 94%, #000);
+        box-shadow:
+          inset 0 2px 3px rgba(0, 0, 0, 0.22),
+          inset 0 -2px 2px rgba(255, 255, 255, 0.015);
+        border-color: #9247152d;
+      }
+      &.is-on {
+        color: color-mix(in srgb, var(--gsn-accent) 94%, #fff);
+        background: color-mix(in srgb, var(--gsn-bg) 90%, #000);
+        box-shadow:
+          inset 0 2px 3px rgba(0, 0, 0, 0.3),
+          inset 0 -1px 2px rgba(255, 255, 255, 0.04);
+      }
+    }
+  }
+  // Right column: the link's place in the whole index, counted down from the top.
+  // The pin sits to the right of the number, centred on it.
+  .lk-sig {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: start;
+    gap: 4px;
+    padding-top: 4px;
+    text-align: right;
+  }
+  .lk-sig-no {
+    font: 500 25px/0.9 var(--lk-serif);
+    color: var(--lk-fg-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .lk-personal .lk-spec {
+    grid-template-columns: 62px minmax(0, 1fr) 108px;
+  }
+  .lk-personal .lk-sig {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: center;
+    padding-top: 0;
+    gap: 6px;
+    .lk-pin-toggle {
+      flex: none;
+    }
+  }
+  .lk-spec.is-sel .lk-sig-no {
+    color: var(--lk-accent);
+  }
+
+  // The made-up arrangements (source, kind, kinship) wear lighter group heads.
+  // Every group folds, days included: the chevron turns a quarter, and the rows' grid track
+  // eases from 1fr to 0fr, so the group closes from its own height with no measuring.
+  .lk-group[data-fold] > .lk-day {
+    cursor: pointer;
+    user-select: none;
+    // A faint dark-orange wash runs along the rule, left to right, while the head is hovered.
+    &::after {
+      background:
+        linear-gradient(rgba(176, 72, 18, 0.35), rgba(176, 72, 18, 0.35)) 0 0 / 0% 100% no-repeat,
+        var(--lk-line);
+      transition: background-size 0.45s $ease;
+    }
+    &:hover::after {
+      background-size:
+        100% 100%,
+        auto;
+      // In only after a second's dwell, and a touch slower; out at once.
+      transition: background-size 3.48s $ease 900ms;
+    }
+    &:hover .lk-fold {
+      color: var(--lk-accent);
+      border-color: var(--lk-accent-line);
+    }
+  }
+  .lk-fold {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-left: -4px;
+    border: 1px solid var(--lk-line-2);
+    border-radius: var(--gsn-radius, 0px);
+    color: var(--lk-muted);
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+    svg {
+      width: 10px;
+      height: 10px;
+      transform: rotate(90deg);
+      transition: transform 0.32s $ease;
+    }
+  }
+  .lk-group.is-folded .lk-fold svg {
+    transform: rotate(0deg);
+  }
+  .lk-group-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.38s $ease,
+      opacity 0.3s ease;
+  }
+  .lk-group-in {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .lk-group.is-folded .lk-group-body {
+    grid-template-rows: 0fr;
+    opacity: 0.25;
+  }
+  .lk-group.is-made > .lk-day > .lk-mono:nth-child(2) {
+    text-transform: none;
+    letter-spacing: 0.04em;
+  }
+
+  .lk-empty {
+    padding: 70px 0;
+    text-align: center;
+    color: var(--lk-muted);
+    font: italic 24px var(--lk-serif);
+    &[hidden] {
+      display: none;
+    }
+    .lk-mono {
+      display: block;
+      margin-top: 10px;
+      color: var(--lk-faint);
+      font-style: normal;
+    }
+  }
+
+  @container lk (max-width: 560px) {
+    .lk-spec {
+      grid-template-columns: minmax(0, 1fr) 84px;
+      padding-left: 12px;
+    }
+    .lk-personal .lk-spec {
+      grid-template-columns: minmax(0, 1fr) 108px;
+    }
+    .lk-spec-no {
+      display: none;
+    }
+    .lk-spec.is-sel::before {
+      top: 6px;
+      bottom: 6px;
+    }
+  }
+}
+
+// The specimens rise into place once, as the page arrives. Any later rearrangement (pins,
+// search, a new view) re-inserts the groups, which would replay it: `is-settled` stops that.
+@media (prefers-reduced-motion: no-preference) {
+  #gsn-app .gsn-note .gs-links.is-ready:not(.is-settled) .lk-list > .lk-group {
+    animation: lk-rise 0.55s $ease both;
+  }
+  @for $i from 1 through 8 {
+    #gsn-app .gsn-note .gs-links.is-ready:not(.is-settled) .lk-list > .lk-group:nth-child(#{$i}) {
+      animation-delay: #{$i * 50}ms;
+    }
+  }
+  #gsn-app .lk-fig.is-docked:not([hidden]) {
+    animation: lk-fade 0.9s ease both;
+  }
+}
+
+// ── FIG 2.0 ─────────────────────────────────────────────────────────────────────────────
+// The constellation stands in for the graph view at the foot of the right sidebar (the
+// script docks it there); with no sidebar it sits in the note above the index.
+
+#gsn-app .gsn-scroll:has([data-gs-links]) ~ .gsn-aside > .graph {
+  display: none;
+}
+
+#gsn-app .lk-fig {
+  &[hidden] {
+    display: none;
+  }
+  button {
+    @include bare-button;
+  }
+  & {
+    position: relative;
+    margin: 0;
+    min-height: 480px;
+    border: 1px solid var(--lk-line-2);
+    border-radius: var(--gsn-radius, 0px);
+    overflow: visible;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 52%, var(--lk-accent-soft), transparent 70%),
+      linear-gradient(var(--lk-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, var(--lk-grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--lk-panel);
+  }
+  .lk-cv {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: var(--gsn-radius, 0px);
+    touch-action: pan-y;
+    cursor: grab;
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  .lk-hud {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+    @include mono(10px);
+    color: var(--lk-muted);
+    &.lk-hud-t {
+      top: 13px;
+    }
+    &.lk-hud-t2 {
+      top: 32px;
+      color: var(--lk-faint);
+      font-size: 9px;
+    }
+    &.lk-hud-b {
+      bottom: 13px;
+    }
+    .lk-hi {
+      color: var(--lk-fg-2);
+    }
+    button {
+      pointer-events: auto;
+      color: var(--lk-muted);
+      padding: 2px 0;
+      border-bottom: 1px solid transparent;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      &:hover {
+        color: var(--lk-fg);
+      }
+      &[aria-pressed="true"] {
+        color: var(--lk-fg);
+        border-bottom-color: var(--lk-accent);
+      }
+    }
+  }
+  .lk-ctrls,
+  .lk-legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .lk-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lk-lg {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .lk-lg-spec {
+    background: var(--lk-fg);
+  }
+  .lk-lg-tag {
+    border: 1px solid var(--lk-muted);
+  }
+  .lk-lg-src {
+    border: 1px solid var(--lk-muted);
+    border-radius: 0;
+    width: 7px;
+    height: 7px;
+  }
+  .lk-lg-sel {
+    background: var(--lk-accent);
+    box-shadow:
+      0 0 0 2px var(--lk-panel),
+      0 0 0 3px var(--lk-accent);
+  }
+
+  &:not(.is-docked) {
+    margin: 0 0 8px;
+  }
+}
+
+#gsn-app .lk-similar {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 18px 20px;
+  color: var(--lk-fg);
+  h2 {
+    margin: 0 0 10px;
+    font: 500 19px/1.2 var(--lk-serif);
+  }
+  .lk-similar-context {
+    margin: 0 0 14px;
+    color: var(--lk-muted);
+    font: 12px/1.5 var(--lk-sans);
+    overflow-wrap: anywhere;
+  }
+  .lk-similar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px dashed var(--lk-line);
+    overflow-wrap: anywhere;
+  }
+  .lk-similar-link {
+    display: block;
+    color: var(--lk-fg);
+    font: 400 13px/1.5 var(--lk-sans);
+    text-decoration: none;
+    &.is-visited {
+      color: var(--lk-visited);
+    }
+    &:hover {
+      color: var(--lk-accent);
+    }
+    &:focus-visible {
+      outline: 1px solid var(--lk-accent);
+      outline-offset: 3px;
+    }
+  }
+  .lk-similar-source,
+  .lk-similar-tags {
+    display: block;
+    margin-top: 5px;
+    color: var(--lk-muted);
+    font: 10px/1.5 var(--lk-mono);
+  }
+  .lk-similar-tags {
+    color: var(--lk-accent);
+  }
+}
+
+#gsn-app .gsn-aside > .lk-similar {
+  flex: 1 1 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 1180px) {
+  #gsn-app .gsn-aside > .lk-similar {
+    flex: auto;
+    max-height: 420px;
+  }
+}
+
+// A square as wide as the sidebar, pinned to its foot like the graph view it replaces: it
+// never stretches to the column's height.
+#gsn-app .gsn-aside > .lk-fig.is-docked {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  height: auto;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--gsn-line);
+  border-radius: 0;
+  .lk-cv {
+    border-radius: 0;
+  }
+  .lk-hud {
+    left: 14px;
+    right: 14px;
+  }
+  .lk-hud-t2 > span:first-child {
+    display: none;
+  }
+  .lk-hud-b {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .lk-legend {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 8.5px;
+  }
+  .lk-ctrls {
+    margin-left: auto;
+  }
+}
+@media (max-width: 1180px) {
+  // Where the sidebar drops under the note it runs the note's width; the square is capped.
+  #gsn-app .gsn-aside > .lk-fig.is-docked {
+    width: min(100%, 520px);
+    margin-inline: auto;
+  }
+}
+
+// A note's marks: bold, italic, underline, strikethrough, code and links (src/links.ts noteInline).
+#gsn-app .gs-links .lk-spec-note {
+  a {
+    color: var(--lk-accent);
+    font-weight: 500;
+    padding: 0;
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: var(--lk-accent-line);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+    &:hover {
+      text-decoration-color: var(--lk-accent);
+    }
+    .external-icon {
+      width: 0.62em;
+      height: 0.62em;
+      margin-left: 3px;
+      vertical-align: 1px;
+      fill: currentColor;
+    }
+  }
+  strong {
+    font-weight: 600;
+    color: var(--lk-fg);
+  }
+  u {
+    text-decoration: underline;
+    text-decoration-color: var(--lk-accent-line);
+    text-underline-offset: 3px;
+  }
+  del {
+    color: var(--lk-muted);
+    text-decoration-color: var(--lk-accent);
+  }
+  code {
+    font: 400 0.74em/1 var(--lk-mono);
+    font-style: normal;
+    padding: 2px 5px;
+    border: 1px solid var(--lk-line);
+    border-radius: var(--gsn-radius, 0px);
+    background: var(--lk-soft);
+    color: var(--lk-fg-2);
+    vertical-align: 0.1em;
+  }
+}
+
+// Toast
+#gsn-app .gs-links .lk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 52px;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  background: var(--lk-fg);
+  color: var(--lk-bg);
+  padding: 10px 16px 10px 14px;
+  border-radius: var(--gsn-radius, 0px);
+  font: 11px var(--lk-mono);
+  letter-spacing: 0.07em;
+  transition:
+    opacity 0.22s,
+    transform 0.22s;
+  pointer-events: none;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--lk-shadow);
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--lk-accent);
+    transform: rotate(45deg);
+  }
+  &.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  &.is-err {
+    background: var(--lk-accent);
+    color: #fff;
+    &::before {
+      background: #fff;
+    }
+  }
+}
+
+@keyframes lk-unpin-heat {
+  0% {
+    opacity: 0;
+    background-position: 150% 50%;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    background-position: -50% 50%;
+  }
+}
+
+@keyframes lk-unpin-burn {
+  0% {
+    color: var(--lk-muted);
+  }
+  18% {
+    color: color-mix(in srgb, var(--lk-muted) 88%, #000);
+  }
+  58% {
+    color: #b33a1c;
+  }
+  100% {
+    color: var(--gsn-accent-ink, #9d4600);
+  }
+}
+
+@keyframes lk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes lk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .lk-return-top,
+  .gs-links *,
+  .gs-links *::before,
+  .gs-links *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
+
+// A chip leads with a dot in its tag's colour.
+#gsn-app .gs-links .lk-chip[style*="--tag-h"] {
+  --lk-tag: oklch(var(--lk-tag-l) var(--lk-tag-c) var(--tag-h));
+  &::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--lk-tag);
+    flex: none;
+  }
+}
+#gsn-app .lk-fig .lk-lg-tag {
+  border-color: oklch(var(--lk-tag-l) var(--lk-tag-c) 28);
+}

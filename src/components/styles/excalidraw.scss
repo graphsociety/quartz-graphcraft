@@ -1,0 +1,41 @@
+// Excalidraw drawings inline in notes (src/excalidraw.ts). Each drawing is two SVGs with no
+// background of their own — Excalidraw's light and dark renderings — so the page's paper
+// is always the drawing's paper; the one matching the site theme is shown.
+
+.gs-excalidraw {
+  display: block;
+  margin: 1.8em auto;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  .gs-excalidraw-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .gs-excalidraw-art[data-theme="dark"] {
+    display: none;
+  }
+
+  .gs-excalidraw-missing {
+    margin: 0;
+    font:
+      400 12px var(--codeFont, ui-monospace),
+      monospace;
+    letter-spacing: 0.06em;
+    color: var(--gsn-muted, var(--gray));
+  }
+}
+
+:root[saved-theme="dark"] .gs-excalidraw {
+  .gs-excalidraw-art[data-theme="light"] {
+    display: none;
+  }
+
+  .gs-excalidraw-art[data-theme="dark"] {
+    display: block;
+  }
+}

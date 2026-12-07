@@ -1,0 +1,219 @@
+@use "./dimensions";
+
+// ---------- status bar ----------
+
+.gsn-status {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  border-top: 1px solid var(--gsn-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--gsn-muted);
+  gap: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+
+  > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gsn-status-r {
+    display: flex;
+    gap: 22px;
+  }
+}
+
+// ---------- popovers (when enabled) ----------
+
+html:has(#gsn-app) .popover > .popover-inner {
+  width: 340px;
+  max-height: 260px;
+  background: var(--gsn-bg);
+  border: 1px solid var(--gsn-line-strong);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--gsn-muted);
+
+  h1 {
+    font: 400 22px/1.15 var(--gsn-serif);
+    color: var(--gsn-fg);
+    margin: 4px 0 8px;
+  }
+}
+
+// ---------- reader mode ----------
+
+:root[reader-mode="on"] #gsn-app:not([data-gsn-comms-page]) {
+  .gsn-side,
+  .gsn-aside,
+  .gsn-tabs {
+    opacity: 0;
+    transition: opacity 0.2s;
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// ---------- responsive ----------
+
+@media (max-width: dimensions.$wide) {
+  // Panels stack under the note, so the whole stage scrolls again.
+  .gsn-stage {
+    grid-template-columns: minmax(0, 1fr);
+    display: block;
+    overflow: auto;
+  }
+  .gsn-scroll {
+    overflow: visible;
+  }
+  .gsn-aside {
+    position: static;
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid var(--gsn-line);
+    overflow: visible;
+    max-width: dimensions.$note-width;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+// The burger is the narrow-screen way into the drawer; desktop has the rail.
+.gsn-burger {
+  display: none;
+}
+
+@media (max-width: dimensions.$narrow) {
+  // The note takes the whole width: no rail, no tabs. The rail and explorer slide in together
+  // as a drawer, from the burger or a swipe in from the left edge.
+  #gsn-app,
+  html.gsn-noside #gsn-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gsn-work {
+    grid-column: 1;
+  }
+  #gsn-app .gsn-tabs,
+  #gsn-app .gsn-side-resize {
+    display: none;
+  }
+  #gsn-app .gsn-side > * {
+    width: auto;
+  }
+  // `left` rather than transform: a transformed ancestor would trap the fixed search overlay.
+  #gsn-app .gsn-rail,
+  #gsn-app .gsn-side {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    bottom: calc(#{dimensions.$status-height} + env(safe-area-inset-bottom, 0px));
+    visibility: hidden;
+    transition:
+      left 0.25s,
+      visibility 0s 0.25s;
+  }
+  #gsn-app .gsn-rail {
+    left: -60px;
+    width: 52px;
+  }
+  #gsn-app .gsn-side {
+    // Up to the burger, which closes it.
+    --gsn-drawer: min(300px, 100vw - 52px - #{dimensions.$burger});
+    left: calc(-1 * var(--gsn-drawer) - 60px);
+    width: var(--gsn-drawer);
+    z-index: 30;
+    background: var(--gsn-bg);
+  }
+  #gsn-app.drawer {
+    .gsn-rail,
+    .gsn-side {
+      visibility: visible;
+      transition:
+        left 0.25s,
+        visibility 0s;
+    }
+    .gsn-rail {
+      left: 0;
+    }
+    .gsn-side {
+      left: 52px;
+      box-shadow: 0 0 0 100vw color-mix(in srgb, var(--gsn-bg) 55%, transparent);
+    }
+  }
+
+  #gsn-app .gsn-burger {
+    position: fixed;
+    // Flush in the corner, so its edges are the page's own.
+    top: env(safe-area-inset-top, 0px);
+    right: env(safe-area-inset-right, 0px);
+    z-index: 40;
+    width: dimensions.$burger;
+    height: dimensions.$burger;
+    display: grid;
+    place-items: center;
+    color: var(--gsn-fg);
+    background: var(--gsn-bg);
+    border: 0 solid var(--gsn-line);
+    border-width: 0 0 1px 1px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--gsn-soft);
+    }
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+    &[aria-expanded="true"] {
+      background: var(--gsn-accent);
+      color: var(--gsn-on-accent);
+    }
+
+    > svg {
+      grid-area: 1 / 1;
+      transition:
+        opacity 0.2s,
+        transform 0.2s;
+    }
+    > svg:last-child,
+    &[aria-expanded="true"] > svg:first-child {
+      opacity: 0;
+      transform: rotate(-90deg);
+    }
+    &[aria-expanded="true"] > svg:last-child {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  // In Chat it is the header's last cell, over the header's own hairline.
+  #gsn-app.comms .gsn-burger {
+    height: dimensions.$burger - 1px;
+    border-bottom: 0;
+  }
+  .gsn-status .gsn-status-r span:not(:first-child) {
+    display: none;
+  }
+}
+
+// The search overlay lives inside the side panel; lift it above the rail while it is open.
+#gsn-app .gsn-side:has(.search-container.active) {
+  position: relative;
+  z-index: 60;
+}
+@media (max-width: dimensions.$narrow) {
+  #gsn-app .gsn-side:has(.search-container.active) {
+    position: fixed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app * {
+    transition: none !important;
+  }
+}

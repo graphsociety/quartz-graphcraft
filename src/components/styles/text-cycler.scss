@@ -1,0 +1,81 @@
+// Text cycler (TextCycler.tsx, scripts/text-cycler.inline.ts): both text layers share one grid
+// cell so they overlap while the outgoing one blurs away. Type comes from wherever the cycler
+// sits; `--tc-align` places the layers in their cell (start by default, centre in a card).
+
+.tc {
+  display: inline-grid;
+  font: inherit;
+  color: inherit;
+}
+
+.tc-layer {
+  grid-area: 1 / 1;
+  justify-self: var(--tc-align, start);
+  white-space: pre;
+}
+
+.tc-char {
+  display: inline-block;
+  white-space: pre;
+}
+
+// The current text for assistive tech; the layers themselves are aria-hidden.
+.tc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tc-in .tc-char {
+  animation: tc-in var(--tc-duration, 420ms) cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+
+.tc-out .tc-char {
+  animation: tc-out var(--tc-duration, 420ms) cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+
+@keyframes tc-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--tc-blur, 8px));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes tc-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(var(--tc-blur, 8px));
+  }
+}
+
+// Reduced motion: a plain, quick cross-fade (the script also drops the stagger).
+@keyframes tc-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tc-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-in .tc-char {
+    animation-name: tc-fade-in;
+  }
+  .tc-out .tc-char {
+    animation-name: tc-fade-out;
+  }
+}

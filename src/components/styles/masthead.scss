@@ -1,0 +1,310 @@
+// Graph Society palette + masthead: near-black and warm light grey, one orange.
+// Shared by the home hero and every archive view; tokens hang off `html:has(.gs-masthead)`
+// because Quartz ships component CSS site-wide. Quartz also wraps component CSS in
+// `@layer quartz-base`, so its unlayered base rules (body, a, h1, .page) beat ours on
+// specificity alone; the `!important`s below are the only way a layered rule wins those.
+
+html:has(.gs-masthead) {
+  // Palette (the same one as the notes shell, graphsociety/_shell.scss): one warm
+  // neutral ramp, every step at OKLCH hue 86 with a little chroma, so paper, rules and ink are
+  // one material; and one signal orange (hue 57), analogous to it, for what is live.
+  // Paper / Ink / Graphite / Rule, plus plate-only tints.
+  --gs-paper: #dedbd4;
+  --gs-ink: #181714;
+  --gs-graphite: #5d5a55;
+  --gs-rule: #c3bfb6;
+  --gs-annot: #7f7b75;
+  --gs-guide: #95928a;
+  --gs-dot: #b0aca4;
+  --gs-carrot: #ff973f; // the signal: fills and marks
+  --gs-carrot-ink: #ca5b00; // signal strokes and large type (3:1 on paper)
+  --gs-signal-text: #9d4600; // signal as body text (4.6:1 on paper)
+  --gs-steel: #ccc8c0;
+  --gs-serif: var(--headerFont, "Cormorant Garamond"), Georgia, serif;
+  --gs-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;
+  --gs-gutter: clamp(16px, 2.6vw, 48px);
+  --gs-ease: cubic-bezier(0.65, 0, 0.25, 1);
+
+  color-scheme: light;
+  background: var(--gs-paper);
+}
+
+html[saved-theme="dark"]:has(.gs-masthead) {
+  --gs-paper: #12110f;
+  --gs-ink: #efece7;
+  --gs-graphite: #a19e98;
+  --gs-rule: #2d2b28;
+  --gs-annot: #888680;
+  --gs-guide: #575550;
+  --gs-dot: #3e3d3a;
+  --gs-carrot-ink: #ff973f;
+  --gs-signal-text: #ff973f;
+  --gs-steel: #1f1e1b;
+  color-scheme: dark;
+}
+
+html:has(.gs-masthead) body {
+  background: var(--gs-paper) !important;
+  color: var(--gs-ink) !important;
+}
+
+// Ink washes between themes only while the toggle is flipping (theme.inline.ts adds the
+// class), so first paint and SPA navigations never animate. :where keeps this below the
+// toggle's own transform transitions.
+html.gs-theming:has(.gs-masthead),
+html.gs-theming:has(.gs-masthead) body,
+:where(html.gs-theming:has(.gs-masthead)) body :where(*) {
+  transition:
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease,
+    fill 0.45s ease,
+    stroke 0.45s ease;
+}
+
+.gs-masthead {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit !important;
+    font-weight: inherit !important;
+    text-decoration: none;
+  }
+
+  :is(a, button):focus-visible {
+    outline: 1px solid var(--gs-ink);
+    outline-offset: 4px;
+  }
+}
+
+.gs-skip {
+  position: absolute;
+  top: 8px;
+  left: var(--gs-gutter);
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--gs-ink);
+  color: var(--gs-paper) !important;
+  font: 11px/1 var(--gs-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+.gs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ── Masthead ────────────────────────────────────────────────────────────────
+
+.gs-masthead {
+  padding-inline: var(--gs-gutter);
+}
+
+.gs-masthead-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 36px);
+  padding-block: clamp(18px, 2.4vw, 28px);
+}
+
+.gs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-right: auto;
+  height: 26px;
+  font-size: 22px; // drives the glyph/wordline proportion via em
+}
+
+.gs-glyph {
+  height: 1.12em;
+  width: auto;
+  flex: none;
+  transform: translateY(-0.03em);
+}
+
+.gs-wordline {
+  height: 0.98em;
+  width: auto;
+  fill: currentColor;
+}
+
+.gs-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.6vw, 38px);
+
+  a {
+    position: relative;
+    font: 400 11px/1 var(--gs-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gs-graphite) !important;
+    transition: color 0.2s ease;
+
+    // A drafting-pen underline that inks in from the left.
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0.14em;
+      bottom: -6px;
+      height: 2px;
+      background: var(--gs-carrot);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--gs-ease);
+    }
+
+    &:hover {
+      color: var(--gs-ink) !important;
+
+      &::after {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+.gs-ledger {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 13px;
+  border-bottom: 2px solid transparent;
+  // The ticker: a rule with a lit run.
+  border-image: linear-gradient(
+      90deg,
+      var(--gs-carrot) 0 72px,
+      var(--gs-ink) 72px 92px,
+      var(--gs-rule) 92px
+    )
+    0 0 2 0;
+  font: 400 10.5px/1.2 var(--gs-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gs-graphite);
+
+  span {
+    white-space: nowrap;
+  }
+}
+
+// ── Theme toggle: sun ↔ moon ────────────────────────────────────────────────
+
+.gs-theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0 -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--gs-graphite);
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--gs-ink);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    overflow: visible;
+    transition: transform 0.6s var(--gs-ease);
+  }
+
+  .gs-theme-core {
+    fill: currentColor;
+    transform: scale(0.52);
+    transform-origin: 12px 12px;
+    transition: transform 0.6s var(--gs-ease);
+  }
+
+  .gs-theme-cutout {
+    transform: translate(13px, -11px);
+    transition: transform 0.6s var(--gs-ease);
+  }
+
+  .gs-theme-rays {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    transform-origin: 12px 12px;
+    transition:
+      transform 0.6s var(--gs-ease),
+      opacity 0.35s ease;
+  }
+
+  &[aria-pressed="true"] {
+    // The crescent's mass sits 0.6 × 3 viewBox units below-left of the icon's centre once
+    // rotated; shift it back (in px at the 20px icon size) so the moon reads as centred.
+    svg {
+      transform: translate(0.5px, -2.5px) rotate(-40deg);
+    }
+    .gs-theme-core {
+      transform: scale(1);
+    }
+    .gs-theme-cutout {
+      transform: translate(5px, -4px);
+    }
+    .gs-theme-rays {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.4);
+    }
+  }
+}
+
+@media (max-width: 1080px) {
+  .gs-ledger span:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .gs-masthead-bar {
+    flex-wrap: wrap;
+    row-gap: 18px;
+  }
+  .gs-brand {
+    font-size: 19px;
+  }
+  .gs-ledger span:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .gs-nav a {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .gs-ledger span:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.gs-masthead) *,
+  html:has(.gs-masthead) {
+    transition: none !important;
+  }
+}

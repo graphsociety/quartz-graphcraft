@@ -1,0 +1,135 @@
+// ---- mentions (scripts/gsn-comms.ts, gsn-comms-markdown.ts) ----
+
+// In the editor the "@user_id" stays as text (caret offsets count it), drawn as a quiet pill.
+#gsn-app .gsn-cm-editor .md-mention {
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-soft);
+  box-shadow: 0 0 0 2px var(--gsn-soft);
+  color: var(--gsn-fg);
+  font-weight: 500;
+  &.me {
+    background: color-mix(in srgb, var(--gsn-accent) 14%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gsn-accent) 14%, transparent);
+    color: var(--gsn-accent-ink);
+  }
+}
+
+// In a message: the person's current name; me in the accent.
+#gsn-app .gsn-comms .gsn-cm-mention {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-soft);
+  color: var(--gsn-fg);
+  font-weight: 500;
+  line-height: 1.35;
+  &.me {
+    background: color-mix(in srgb, var(--gsn-accent) 14%, transparent);
+    color: var(--gsn-accent-ink);
+  }
+}
+
+// A message that mentions me: a hairline in the accent at its edge, a breath of tint.
+#gsn-app .gsn-comms .gsn-cm-msg.mentions-me {
+  background: color-mix(in srgb, var(--gsn-accent) 5%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--gsn-accent) 70%, transparent);
+}
+
+// The suggestions, over the feed just above the composer.
+#gsn-app .gsn-cm-mentions {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  width: min(360px, 100%);
+  max-height: min(320px, 45vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-raise);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  scrollbar-width: thin;
+  animation: gsn-cm-srv-in 0.12s ease-out;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 5px 8px;
+    border-radius: var(--gsn-radius);
+    cursor: pointer;
+    font: 400 13.5px/1.2 var(--gsn-sans);
+    color: var(--gsn-fg);
+    &:hover {
+      background: var(--gsn-soft);
+    }
+    &[aria-selected="true"] {
+      background: var(--gsn-soft);
+      box-shadow: inset 0 0 0 1px var(--gsn-line);
+    }
+  }
+  .gsn-cm-av {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    font-size: 11px;
+  }
+  b {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .gsn-cm-emoji-suggestion-icon {
+    flex: 0 0 24px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1;
+  }
+  small {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font: 400 12px var(--cm-mono, ui-monospace, monospace);
+    color: var(--gsn-muted);
+  }
+  kbd {
+    margin-left: auto;
+    padding: 1px 6px;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    font: 500 10.5px/1.4 var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-mentions {
+    animation: none;
+  }
+}
+
+// A role badge beside a name (admin, mod, …): the same quiet pill as a mention
+// (.gsn-cm-mention), with admin in the accent tint like a mention of me.
+#gsn-app .gsn-cm-role {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-soft);
+  font: 500 11px/1.5 var(--gsn-sans);
+  color: var(--gsn-fg);
+  white-space: nowrap;
+  & + & {
+    margin-inline-start: 4px;
+  }
+  &[data-role="admin"] {
+    background: color-mix(in srgb, var(--gsn-accent) 14%, transparent);
+    color: var(--gsn-accent-ink);
+  }
+}
+#gsn-app .gsn-cm-people .gsn-cm-role {
+  margin-inline-start: 6px;
+  vertical-align: 1px;
+}

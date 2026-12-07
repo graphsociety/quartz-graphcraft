@@ -1,0 +1,452 @@
+// ---- attachments (scripts/gsn-comms.ts): the composer's tray, and files in messages ----
+
+#gsn-app .gsn-cm-composer.dropping {
+  border-style: dashed;
+  border-color: var(--gsn-accent);
+}
+
+// Pending files float just above the composer, over the feed, so the box keeps its size.
+#gsn-app .gsn-cm-composer {
+  position: relative;
+}
+#gsn-app .gsn-cm-attachment-trays {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: -10px;
+  right: -10px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(50dvh, 400px);
+  overflow: auto;
+  padding: 10px;
+  pointer-events: none;
+
+  &:not(:has(.gsn-cm-draft-link, .gsn-cm-att, .gsn-cm-restore)) {
+    display: none;
+  }
+  .gsn-cm-tray {
+    position: static;
+  }
+  .gsn-cm-link-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .gsn-cm-draft-link {
+    position: relative;
+    width: min(360px, 100%);
+    pointer-events: auto;
+    .gsn-cm-og {
+      margin: 0;
+      box-shadow: 0 6px 20px color-mix(in srgb, #000 30%, transparent);
+    }
+    .gsn-cm-att-x {
+      opacity: 1;
+    }
+  }
+}
+#gsn-app .gsn-cm-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
+}
+
+#gsn-app .gsn-cm-att {
+  position: relative;
+  display: grid;
+  width: 150px;
+  padding: 0 0 8px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-raise);
+  box-shadow: 0 6px 20px color-mix(in srgb, #000 30%, transparent);
+  font: 400 12px/1.3 var(--gsn-sans);
+
+  .gsn-cm-att-thumb {
+    display: grid;
+    place-items: center;
+    height: 84px;
+    margin-bottom: 7px;
+    overflow: hidden;
+    border-radius: 0;
+    background: var(--gsn-soft);
+    color: var(--gsn-muted);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    svg.gsn-cm-i {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  > b,
+  > input,
+  .gsn-cm-att-meta {
+    margin: 0 9px;
+  }
+  > b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--gsn-fg);
+  }
+  > input {
+    min-width: 0;
+    padding: 2px 5px;
+    border: 1px solid var(--gsn-accent);
+    border-radius: var(--gsn-radius);
+    background: var(--gsn-raise);
+    color: var(--gsn-fg);
+    font: 500 12px/1.3 var(--gsn-sans);
+    outline: none;
+  }
+  .gsn-cm-att-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    color: var(--gsn-muted);
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--gsn-muted);
+      font: inherit;
+      &:hover {
+        color: var(--gsn-fg);
+      }
+    }
+    svg.gsn-cm-i {
+      width: 11px;
+      height: 11px;
+    }
+  }
+}
+
+// An image thumbnail in the tray is a button that opens the lightbox.
+#gsn-app button.gsn-cm-att-thumb {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  &:focus-visible {
+    outline: 2px solid var(--gsn-accent-ink);
+    outline-offset: -2px;
+  }
+}
+
+// An attached image at full size (viewImage in scripts/gsn-comms.ts).
+#gsn-app dialog.gsn-cm-lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+  animation: gsn-settings-fade 0.2s ease-out;
+
+  &:not([open]) {
+    display: none;
+  }
+  &::backdrop {
+    background: color-mix(in srgb, #000 70%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  overflow: hidden;
+  overscroll-behavior: contain;
+  // Fitted with 10% of the screen clear at each side and 15% at top and bottom, scaled up
+  // to fit when smaller; then moved and zoomed by hand (viewImage).
+  > img {
+    // Until it loads and is sized to fit (viewImage), it stays within the same bounds.
+    max-width: 80vw;
+    max-height: 70vh;
+    min-width: 0;
+    border-radius: var(--gsn-radius);
+    filter: drop-shadow(0 24px 48px color-mix(in srgb, #000 45%, transparent));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    transform-origin: center;
+    will-change: transform;
+    &.grabbing {
+      cursor: grabbing;
+    }
+    &.easing {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+  .gsn-cm-lightbox-x {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--gsn-line);
+    border-radius: 50%;
+    background: var(--gsn-raise);
+    color: var(--gsn-fg);
+    cursor: pointer;
+    svg.gsn-cm-i {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+    &:hover {
+      background: var(--gsn-soft);
+    }
+  }
+}
+// A posted image's lightbox also links to its original, left of the x.
+#gsn-app dialog.gsn-cm-lightbox .gsn-cm-lightbox-open {
+  right: 60px;
+  text-decoration: none;
+}
+// The room's other posted images, either side of this one, at the screen's edges, in the
+// padding the fit leaves clear.
+#gsn-app dialog.gsn-cm-lightbox {
+  .gsn-cm-lightbox-nav {
+    position: fixed;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--gsn-line);
+    border-radius: 50%;
+    background: var(--gsn-raise);
+    color: var(--gsn-fg);
+    cursor: pointer;
+    transition: background 0.15s ease;
+    &.prev {
+      left: max(16px, 5vw - 22px);
+    }
+    &.next {
+      right: max(16px, 5vw - 22px);
+    }
+    &[hidden] {
+      display: none;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &:hover {
+      background: var(--gsn-soft);
+    }
+    &:focus-visible {
+      outline: 1px solid var(--gsn-accent);
+      outline-offset: 2px;
+    }
+  }
+  .gsn-cm-lightbox-count {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, 7.5vh - 10px);
+    translate: -50% 0;
+    margin: 0;
+    font: 400 10.5px/1 var(--codeFont, ui-monospace, monospace);
+    letter-spacing: 0.14em;
+    color: var(--gsn-muted);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+// A posted image opens larger: it says so on hover.
+#gsn-app a.gsn-cm-shot {
+  cursor: zoom-in;
+}
+
+#gsn-app .gsn-cm-att-x {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--gsn-line);
+  border-radius: 50%;
+  background: var(--gsn-bg);
+  color: var(--gsn-muted);
+  // Shown only while the file's card is hovered or focused.
+  opacity: 0;
+  transition: opacity 0.12s;
+  &:hover {
+    color: var(--gsn-fg);
+    border-color: var(--gsn-muted);
+  }
+  svg.gsn-cm-i {
+    width: 12px;
+    height: 12px;
+  }
+}
+#gsn-app .gsn-cm-att:is(:hover, :focus-within) .gsn-cm-att-x {
+  opacity: 1;
+}
+
+#gsn-app .gsn-cm-embeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+
+  &:has(> .gsn-cm-og:first-child) {
+    margin-top: 4px;
+  }
+}
+
+#gsn-app .gsn-cm-shot {
+  display: block;
+  max-width: min(420px, 100%);
+  line-height: 0;
+  // Sized from its known width and ratio (inline, scripts/gsn-comms.ts) before it loads, so
+  // the feed does not grow under the reader when it arrives; max-height narrows it to fit.
+  img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    max-height: 320px;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    background: var(--gsn-soft);
+  }
+  &:hover img {
+    border-color: var(--gsn-muted);
+  }
+}
+
+#gsn-app .gsn-cm-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(360px, 100%);
+  padding: 8px 12px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  font: 400 13px var(--gsn-sans);
+  color: var(--gsn-fg);
+  text-decoration: none;
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  svg.gsn-cm-i {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: var(--gsn-muted);
+  }
+  &:hover {
+    border-color: var(--gsn-muted);
+  }
+  &.pending {
+    color: var(--gsn-muted);
+    border-style: dashed;
+  }
+}
+
+// A wiped draft, offered back: a small bar at the foot of the trays, just over the composer.
+#gsn-app .gsn-cm-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 4px 4px;
+  border: 1px solid var(--gsn-line-strong);
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-raise);
+  box-shadow: 0 6px 20px color-mix(in srgb, #000 30%, transparent);
+  font-size: 12.5px;
+  color: var(--gsn-muted);
+  pointer-events: auto;
+  &.enter {
+    animation: gsn-cm-restore-in 0.16s ease-out;
+  }
+  .gsn-cm-restore-go {
+    padding: 5px 12px;
+    border: 1px solid var(--gsn-line-strong);
+    border-radius: var(--gsn-radius);
+    font: inherit;
+    font-weight: 500;
+    color: var(--gsn-fg);
+    transition: background-color 0.15s;
+    &:hover {
+      background: color-mix(in srgb, var(--gsn-fg) 8%, transparent);
+    }
+  }
+  .gsn-cm-restore-x {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: var(--gsn-radius);
+    color: var(--gsn-muted);
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+    svg.gsn-cm-i {
+      width: 13px;
+      height: 13px;
+    }
+    &:hover {
+      color: var(--gsn-fg);
+      background: color-mix(in srgb, var(--gsn-fg) 8%, transparent);
+    }
+  }
+}
+#gsn-app .gsn-cm-restore-slot:empty {
+  display: none;
+}
+@keyframes gsn-cm-restore-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-restore.enter {
+    animation-duration: 0.01s;
+  }
+}

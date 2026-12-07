@@ -1,0 +1,144 @@
+// The emoji picker (emoji-picker-element, loaded from jsDelivr by scripts/gsn-comms.ts),
+// floating over the room and dressed in the site's tokens in both themes.
+#gsn-app .gsn-cm-msg:is(:hover, :focus-within) .gsn-cm-react-add {
+  opacity: 1;
+}
+
+#gsn-app .gsn-cm-emoji-pop {
+  position: fixed;
+  z-index: 60;
+  overflow: hidden;
+  border: 1px solid var(--gsn-line);
+  border-radius: 8px;
+  background: var(--gsn-bg);
+  box-shadow: 0 12px 40px color-mix(in srgb, #000 45%, transparent);
+  animation: gsn-emoji-in 0.14s ease-out;
+
+  .gsn-cm-quiet {
+    margin: 0;
+    padding: 18px 20px;
+    font: 400 13px/1.4 var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+}
+
+// Everything inside the popup, drawn at three-quarter size. The popup itself stays unzoomed so
+// its fixed position (gsn-comms.ts, place) is in plain viewport pixels.
+#gsn-app .gsn-cm-emoji-zoom {
+  zoom: 0.75;
+  // lengths in here are zoomed too, so the viewport cap is divided back out
+  width: min(470px, calc((100vw - 16px) / 0.75));
+}
+
+#gsn-app .gsn-cm-emoji-body {
+  position: relative;
+  height: min(420px, calc(100vh - 64px));
+}
+
+// The hovered emoji and its shortcodes (scripts/gsn-comms-emoji.ts, showEmojiShortcodes).
+#gsn-app .gsn-cm-emoji-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border-top: 1px solid var(--gsn-line);
+  background: color-mix(in srgb, #000 18%, transparent);
+  font: 600 14px/1.2 var(--gsn-sans);
+  color: var(--gsn-fg);
+  white-space: nowrap;
+  overflow: hidden;
+
+  .gsn-cm-emoji-foot-glyph {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    font-size: 26px;
+    line-height: 1;
+    img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+  }
+  .gsn-cm-emoji-foot-code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+#gsn-app .gsn-cm-emoji-standard {
+  height: 100%;
+}
+
+#gsn-app .gsn-cm-emoji-head {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  max-width: 440px;
+  margin: 0;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--gsn-line);
+  font: 400 12.5px/1.3 var(--gsn-sans);
+  color: var(--gsn-fg);
+  white-space: nowrap;
+
+  b {
+    font-weight: 500;
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--gsn-muted);
+  }
+}
+
+#gsn-app emoji-picker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--gsn-sans);
+  --background: var(--gsn-bg);
+  --border-color: var(--gsn-line);
+  --border-size: 0;
+  --button-active-background: var(--gsn-rule);
+  --button-hover-background: var(--gsn-soft);
+  --category-font-color: var(--gsn-muted);
+  --category-font-size: 12.5px;
+  --input-border-color: var(--gsn-line);
+  --input-border-radius: 6px;
+  --input-padding: 0.55rem 0.7rem;
+  --input-font-color: var(--gsn-fg);
+  --input-placeholder-color: var(--gsn-muted);
+  --input-font-size: 14px;
+  --outline-color: var(--gsn-muted);
+  --outline-size: 1px;
+  --skintone-border-radius: var(--gsn-radius);
+  // The search field's magnifier (gsn-comms-emoji.ts draws it as a mask in the shadow root).
+  --gsn-search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0'/%3E%3Cpath d='M21 21l-6 -6'/%3E%3C/svg%3E");
+  // Discord's proportions: big emoji, nine to a row.
+  --emoji-size: 1.9rem;
+  --emoji-padding: 0.3rem;
+  --num-columns: 9;
+  // The category rail keeps its own, smaller icons (it would otherwise take the grid's size).
+  --category-emoji-size: 1.3rem;
+  --category-emoji-padding: 0.4rem;
+
+  @media (max-width: 480px) {
+    --num-columns: 8;
+    --emoji-size: 1.6rem;
+  }
+  @media (max-width: 360px) {
+    --num-columns: 7;
+    --emoji-size: 1.45rem;
+  }
+}
+
+@keyframes gsn-emoji-in {
+  from {
+    opacity: 0;
+    transform: translateX(6px) scale(0.98);
+  }
+}

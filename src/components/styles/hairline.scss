@@ -1,0 +1,69 @@
+// Hairline figure plates — tiles of the board, drawn in its ink. The kernel's
+// strokes read their colours from --hairline-*, so the figure follows the site's theme
+// (saved-theme on <html>) rather than the kernel's own light/dark pick.
+
+.gs-plate {
+  --hairline-plate: var(--gs-steel);
+  // The lit path is the orange one.
+  --hairline-hi: var(--gs-carrot-ink);
+  --hairline-edge: var(--gs-graphite);
+  --hairline-mid: var(--gs-guide);
+  --hairline-lo: var(--gs-rule);
+
+  position: relative;
+  width: 100%;
+  margin: 0;
+  background: var(--gs-steel);
+}
+
+.gs-plate-stage {
+  // the kernel sizes [data-hairline] at 5:4; reserve it before the script mounts
+  aspect-ratio: 5 / 4;
+}
+
+.gs-plate-tag {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--gs-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--gs-graphite);
+  pointer-events: none;
+}
+
+.gs-plate-tl,
+.gs-plate-tr {
+  top: clamp(14px, 3.4%, 20px);
+}
+// The figure number, in the signal colour as the page's other figure numbers are.
+.gs-plate > .gs-plate-tl {
+  color: var(--gs-signal-text);
+}
+.gs-plate-bl,
+.gs-plate-br {
+  bottom: clamp(14px, 3.4%, 20px);
+}
+.gs-plate-tl,
+.gs-plate-bl {
+  left: clamp(14px, 3%, 20px);
+}
+.gs-plate-tr,
+.gs-plate-br {
+  right: clamp(14px, 3%, 20px);
+}
+// the read-out: the one corner that answers the pointer
+.gs-plate-br {
+  color: var(--gs-ink);
+  text-transform: none;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 479px) {
+  .gs-plate-tag {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+}

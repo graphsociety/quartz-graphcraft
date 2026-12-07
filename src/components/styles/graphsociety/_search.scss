@@ -1,0 +1,412 @@
+@use "./dimensions";
+
+// ---------- search button ----------
+
+#gsn-app .search {
+  max-width: none;
+  min-width: 0;
+  width: 100%;
+
+  // Search lives in the rail (its button and ⌘K both open the overlay); the plugin's button
+  // stays in the DOM for the rail to click.
+  > .search-button {
+    display: none;
+  }
+}
+
+// Reader mode is toggled from the rail; the plugin's own button stays in the DOM (the rail
+// clicks it, so the plugin keeps its state) but leaves the search bar the whole toolbar.
+#gsn-app .gsn-side .readermode {
+  display: none;
+}
+
+// ---------- search overlay ----------
+
+#gsn-app .search > .search-container {
+  background: color-mix(in srgb, var(--gsn-bg) 70%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+
+  // Stays usable while the side panel that contains it is hidden or off-canvas.
+  &.active {
+    visibility: visible;
+  }
+
+  > .search-space {
+    position: relative;
+    width: min(640px, 92vw);
+    margin: 12vh auto 0;
+    background: var(--gsn-bg);
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    // The plugin now lays the space out as a grid (input over results, a preview beside);
+    // our dressing stacks in plain flow, so the space is a block. Its .search-prompt wrapper
+    // is display: contents, so the input and results still sit in that flow.
+    display: block;
+
+    // The plugin's full-note preview pane: never shown here. The result cards carry the match.
+    > .search-preview {
+      display: none !important;
+    }
+
+    // Transparent, so square children never paint over the rounded corners.
+    > :not(.ghost-text):not(.tag-suggestions):not(.search-prompt),
+    > .search-prompt > :not(.ghost-text):not(.tag-suggestions) {
+      background: none;
+      border-radius: 0;
+      box-shadow: none;
+      margin-bottom: 0;
+    }
+
+    > input,
+    > .ghost-text,
+    > .search-prompt > input,
+    > .search-prompt > .ghost-text {
+      box-sizing: border-box;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+      border: 0;
+      border-bottom: 1px solid var(--gsn-line);
+      background: none;
+      color: var(--gsn-fg);
+      font: 300 26px/32px var(--gsn-serif);
+      height: 69px;
+      padding: 18px 22px;
+      outline: none;
+      width: 100%;
+    }
+    &.gsn-search-dressed > input,
+    &.gsn-search-dressed > .ghost-text,
+    &.gsn-search-dressed > .search-prompt > input,
+    &.gsn-search-dressed > .search-prompt > .ghost-text {
+      padding: 18px 104px 18px 52px;
+    }
+    > .ghost-text,
+    > .search-prompt > .ghost-text {
+      border-bottom-color: transparent;
+      color: var(--gsn-muted);
+    }
+    > input::placeholder,
+    > .search-prompt > input::placeholder {
+      color: var(--gsn-muted);
+    }
+
+    > .tag-suggestions,
+    > .search-prompt > .tag-suggestions {
+      top: 74px;
+      border: 1px solid var(--gsn-line);
+      border-radius: 0;
+      background: var(--gsn-bg);
+      box-shadow: none;
+    }
+
+    > .search-layout,
+    > .search-prompt > .search-layout {
+      border: 0;
+      display: none;
+
+      &.display-results {
+        display: block;
+      }
+      > div {
+        height: auto;
+        border-radius: 0;
+      }
+      > .preview-container {
+        display: none !important;
+      }
+      > .results-container {
+        max-height: 56vh;
+        overflow: auto;
+        padding: 6px;
+        border: 0 !important;
+      }
+
+      .result-card {
+        position: relative;
+        display: block;
+        width: 100%;
+        padding: 12px 16px 12px 44px;
+        border: 0;
+        background: none;
+        color: var(--gsn-fg);
+
+        // A ruled sheet, as on the loupe's figure: the card is a note.
+        &::before {
+          content: "";
+          position: absolute;
+          left: 17px;
+          top: 15px;
+          width: 11px;
+          height: 14px;
+          box-sizing: border-box;
+          border: 1px solid var(--gsn-muted);
+          border-radius: var(--gsn-radius);
+          background:
+            linear-gradient(var(--gsn-muted), var(--gsn-muted)) 2px 4px / 5px 1px no-repeat,
+            linear-gradient(var(--gsn-muted), var(--gsn-muted)) 2px 7px / 3px 1px no-repeat;
+        }
+        // The rule under each row.
+        &::after {
+          content: "";
+          position: absolute;
+          left: 16px;
+          right: 16px;
+          bottom: 0;
+          border-bottom: 1px solid var(--gsn-line);
+          transform-origin: left;
+        }
+        &:last-child::after {
+          display: none;
+        }
+        // The plugin's "No results." card; the dressed overlay shows the loupe instead.
+        &.no-match {
+          display: none;
+        }
+        // Cards a keystroke brings in rise into place and rule their line, in turn.
+        &.gsn-enter {
+          animation: gsn-result-in 700ms cubic-bezier(0.32, 0.72, 0, 1) var(--gsn-delay, 0ms) both;
+          &::after {
+            animation: gsn-rule-in 900ms cubic-bezier(0.32, 0.72, 0, 1)
+              calc(var(--gsn-delay, 0ms) + 80ms) both;
+          }
+        }
+
+        &:hover,
+        &:focus,
+        &.focus {
+          background: var(--gsn-soft);
+        }
+
+        > h3 {
+          font: 400 19px var(--gsn-serif);
+          color: var(--gsn-fg);
+          margin: 0;
+        }
+        > p,
+        > p.card-description {
+          display: block;
+          color: var(--gsn-muted);
+          font-size: 12px;
+          margin-top: 3px;
+          line-height: 1.5;
+        }
+        > ul.tags > li > p {
+          background: none;
+          border-radius: 0;
+          padding: 0;
+          font-weight: 400;
+          font-size: 12px;
+          color: var(--gsn-muted);
+          &.match-tag {
+            color: var(--gsn-fg);
+          }
+        }
+      }
+
+      .highlight {
+        background: none;
+        color: var(--gsn-fg);
+        border-radius: 0;
+        border-bottom: 1px solid var(--gsn-fg);
+      }
+    }
+
+    // ----- dressing (scripts/gsn-search.ts) -----
+    // Under .gsn-search-dressed so it outranks the `> :not(.ghost-text)` reset above.
+    &.gsn-search-dressed {
+      > .gsn-search-icon,
+      > .gsn-search-count {
+        position: absolute;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        height: 68px;
+        width: auto;
+        margin: 0;
+        background: none;
+        pointer-events: none;
+      }
+      > .gsn-search-icon {
+        left: 22px;
+        color: var(--gsn-muted);
+        > svg {
+          width: 18px;
+          height: 18px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.4;
+          stroke-linecap: round;
+        }
+      }
+      > .gsn-search-count {
+        right: 22px;
+        font: 400 10.5px/1 var(--codeFont, ui-monospace, monospace);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gsn-accent-ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      // The hairline from the end of the query to the loupe, drawn once on "no results".
+      > .gsn-search-thread {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        width: auto;
+        margin: 0;
+        background: none;
+        pointer-events: none;
+        > svg {
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+        }
+        path {
+          fill: none;
+          stroke: var(--gsn-fg);
+          stroke-width: 1;
+          vector-effect: non-scaling-stroke;
+          stroke-dasharray: 1 1;
+          stroke-dashoffset: 1;
+        }
+        &.run path {
+          animation: gsn-thread 2200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+        }
+      }
+
+      > .gsn-search-state {
+        display: none;
+        padding: 8px 24px 26px;
+        text-align: center;
+
+        > .gsn-search-figure {
+          width: min(320px, 100%);
+          margin: 0 auto;
+          // The hairline palette, on the notes' tokens: one stroke in four weights.
+          --hairline-plate: var(--gsn-bg);
+          --hairline-hi: var(--gsn-fg);
+          --hairline-edge: color-mix(in srgb, var(--gsn-fg) 52%, var(--gsn-bg));
+          --hairline-mid: color-mix(in srgb, var(--gsn-fg) 34%, var(--gsn-bg));
+          --hairline-lo: color-mix(in srgb, var(--gsn-fg) 16%, var(--gsn-bg));
+          --hairline-stroke: 1;
+        }
+        > .gsn-search-title {
+          margin: 0;
+          font: 300 24px/1.2 var(--gsn-serif);
+          color: var(--gsn-fg);
+          overflow-wrap: anywhere;
+        }
+        > .gsn-search-hint {
+          margin: 6px 0 0;
+          font-size: 12px;
+          color: var(--gsn-muted);
+        }
+        > .gsn-search-clear {
+          display: none;
+          margin: 16px auto 0;
+          padding: 7px 14px;
+          font: 400 10.5px/1 var(--codeFont, ui-monospace, monospace);
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--gsn-fg);
+          background: none;
+          border: 1px solid var(--gsn-fg);
+          border-radius: 0;
+          cursor: pointer;
+          transition:
+            background 0.2s ease,
+            color 0.2s ease;
+          &:hover,
+          &:focus-visible {
+            background: var(--gsn-fg);
+            color: var(--gsn-bg);
+          }
+        }
+        > .gsn-search-title,
+        > .gsn-search-hint,
+        > .gsn-search-clear {
+          animation: gsn-result-in 700ms cubic-bezier(0.32, 0.72, 0, 1) 360ms both;
+        }
+      }
+      &[data-gsn-mode="idle"] > .gsn-search-state,
+      &[data-gsn-mode="empty"] > .gsn-search-state {
+        display: block;
+      }
+      &[data-gsn-mode="empty"] > .gsn-search-state > .gsn-search-clear {
+        display: block;
+      }
+      // The plugin shows its layout for any query; on "no results" the loupe stands in for it.
+      &[data-gsn-mode="empty"] > .search-layout,
+      &[data-gsn-mode="empty"] > .search-prompt > .search-layout {
+        display: none;
+      }
+
+      > .gsn-search-foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 18px;
+        border-top: 1px solid var(--gsn-line);
+        font: 400 10px/1.4 var(--codeFont, ui-monospace, monospace);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gsn-muted);
+        > .gsn-search-read {
+          color: var(--gsn-fg);
+          font-variant-numeric: tabular-nums;
+        }
+        kbd {
+          font: inherit;
+          color: var(--gsn-fg);
+          margin: 0 2px 0 8px;
+        }
+      }
+      &[data-gsn-mode="results"] > .gsn-search-foot > .gsn-search-read {
+        visibility: hidden;
+      }
+    }
+  }
+}
+
+@keyframes gsn-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes gsn-rule-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+// Draw in from the query, hold, then let go from the query's end toward the loupe.
+@keyframes gsn-thread {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  62% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .search > .search-container > .search-space {
+    .gsn-enter,
+    .gsn-enter::after,
+    > .gsn-search-state > *,
+    > .gsn-search-thread path {
+      animation: none !important;
+    }
+  }
+}
+@media (max-width: dimensions.$narrow) {
+  #gsn-app .search > .search-container > .search-space > .gsn-search-foot > .gsn-search-keys {
+    display: none;
+  }
+}

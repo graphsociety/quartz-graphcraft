@@ -1,0 +1,137 @@
+// ---- admin and moderator controls (scripts/gsn-comms.ts, gsn-comms-settings.ts) ----
+
+// Remove someone from the room: a quiet x at the row's end, shown on hover or focus.
+#gsn-app .gsn-comms .gsn-cm-people li .gsn-cm-kick {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: auto;
+  border-radius: var(--gsn-radius);
+  color: var(--gsn-muted);
+  opacity: 0;
+  transition: opacity 0.12s;
+  svg.gsn-cm-i {
+    width: 13px;
+    height: 13px;
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--gsn-soft);
+    color: var(--gsn-accent-ink);
+  }
+}
+#gsn-app .gsn-comms .gsn-cm-people li:is(:hover, :focus-within) .gsn-cm-kick {
+  opacity: 1;
+}
+@media (hover: none) {
+  #gsn-app .gsn-comms .gsn-cm-people li .gsn-cm-kick {
+    opacity: 1;
+  }
+}
+
+#gsn-app .gsn-cm-set-link.danger {
+  color: var(--gsn-accent-ink);
+}
+
+// Add or replace a custom emoji: an image, its :name:, and the button, on one line.
+#gsn-app .gsn-cm-set-emoji-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  input[type="text"] {
+    flex: 1 1 180px;
+    font-family: var(--cm-mono, monospace);
+  }
+}
+#gsn-app .gsn-cm-set-file {
+  position: relative;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+#gsn-app .gsn-cm-set-emoji-filter {
+  max-width: 260px;
+}
+
+// The server's custom emoji: image, key, and what may be done to it.
+#gsn-app .gsn-cm-set-emoji {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+  }
+  img {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  code {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .gsn-cm-set-link {
+    margin-top: 0;
+  }
+}
+
+// Delete in a message's actions: a trash can, muted until pointed at, then the accent; the
+// confirming second step, "Yes", stays in the accent.
+#gsn-app .gsn-cm-acts button.danger {
+  &:hover,
+  &:focus-visible,
+  &.confirm {
+    color: var(--gsn-accent-ink);
+  }
+}
+
+// Editing one of my messages: the composer says so, with its keys, and the message being
+// edited is marked in the feed by a quiet edge (scripts/gsn-comms.ts).
+#gsn-app .gsn-cm-replying.editing {
+  color: var(--gsn-fg);
+  .gsn-cm-hint {
+    margin-inline-start: 4px;
+    color: var(--gsn-muted);
+    font-size: 11.5px;
+  }
+  kbd {
+    padding: 0 4px;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    font: 500 10.5px/15px var(--gsn-sans);
+    color: var(--gsn-muted);
+  }
+}
+#gsn-app .gsn-cm-msg.editing {
+  background: color-mix(in srgb, var(--gsn-fg) 4%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--gsn-fg) 35%, transparent);
+}
+#gsn-app .gsn-cm-edited {
+  font: 400 11px var(--gsn-sans);
+  color: var(--gsn-muted);
+  white-space: nowrap;
+}

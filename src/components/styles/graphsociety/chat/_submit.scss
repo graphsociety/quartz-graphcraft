@@ -1,0 +1,314 @@
+@use "../dimensions";
+
+// Submitting an inquiry (scripts/gsn-comms.ts, openNewInquiry): a title, the page it is about,
+// some context, and the row it will make in the forum. Set as a record sheet (DESIGN.md):
+// numbered mono field labels, hairline fields, full ink on focus, the forum row as its figure.
+// Orange only for what is wrong.
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin label($size: 10px) {
+  font: 400 #{$size}/ 1.4 var(--codeFont, ui-monospace, monospace);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+#gsn-app dialog.gsn-cm-settings.gsn-cm-modal.gsn-cm-submit {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  // A sheet on the desk: its edge, not a glow under it.
+  border-color: var(--gsn-line-strong);
+  box-shadow: 0 12px 32px color-mix(in srgb, #000 22%, transparent);
+
+  > header {
+    padding: 20px 18px 18px 28px;
+    border-bottom: 1px solid var(--gsn-line);
+    h2 {
+      display: grid;
+      gap: 9px;
+      font-size: 26px;
+    }
+    small {
+      color: var(--gsn-muted);
+      @include label(10px);
+    }
+  }
+  .gsn-cm-settings-x {
+    align-self: start;
+  }
+  .gsn-cm-settings-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+#gsn-app .gsn-cm-submit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 28px 0;
+  counter-reset: gsn-field;
+
+  // A field: its number and name in mono capitals, what it needs on the right.
+  label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 10px 12px;
+    counter-increment: gsn-field;
+    > span:first-child {
+      color: var(--gsn-fg);
+      @include label(10px);
+      &::before {
+        content: counter(gsn-field, decimal-leading-zero);
+        margin-inline-end: 10px;
+        color: var(--gsn-muted);
+      }
+    }
+    em {
+      margin-inline-start: 8px;
+      color: var(--gsn-muted);
+      font-style: normal;
+      &::before {
+        content: "/ ";
+      }
+    }
+    > :is(input, textarea, small, .gsn-cm-submit-link) {
+      grid-column: 1 / -1;
+    }
+    small {
+      color: var(--gsn-muted);
+      font: 400 11.5px/1.4 var(--gsn-sans);
+    }
+  }
+  output {
+    min-height: 1em;
+    color: var(--gsn-muted);
+    @include label(10px);
+    &.over {
+      color: var(--gsn-accent-ink);
+    }
+  }
+
+  // Hairline fields on the page's own ground; full ink while written in.
+  input[type="text"],
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--gsn-rule);
+    border-radius: var(--gsn-radius);
+    background: none;
+    color: var(--gsn-fg);
+    font: 400 14px/1.5 var(--gsn-sans);
+    outline: none;
+    transition: border-color 0.28s $ease;
+    &::placeholder {
+      color: var(--gsn-muted);
+      opacity: 0.7;
+    }
+    &:hover {
+      border-color: var(--gsn-line-strong);
+    }
+    &:focus {
+      border-color: var(--gsn-fg);
+    }
+    &[aria-invalid="true"] {
+      border-color: var(--gsn-accent);
+    }
+    // 16px keeps iOS from zooming in on focus.
+    @media (pointer: coarse) {
+      font-size: 16px;
+    }
+  }
+  // The title is written as it will read: the serif on a rule.
+  .gsn-cm-submit-title input[type="text"] {
+    padding: 2px 0 8px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    font: 400 26px/1.25 var(--gsn-serif);
+  }
+  textarea {
+    min-height: 104px;
+    max-height: 34dvh;
+    // Grows with its words, where the browser can.
+    field-sizing: content;
+    resize: vertical;
+  }
+  .gsn-cm-submit-link {
+    position: relative;
+    display: block;
+    svg.gsn-cm-i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      color: var(--gsn-muted);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    input[type="text"] {
+      padding-inline-start: 34px;
+      font-family: var(--codeFont, ui-monospace, monospace);
+      font-size: 13px;
+    }
+  }
+
+  // The figure: the row it will make, set as the forum sets it, under a dashed rule.
+  .gsn-cm-submit-preview {
+    margin-inline: -28px;
+    padding: 16px 28px 18px;
+    border-top: 1px dashed color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+    h3 {
+      margin: 0 0 12px;
+      color: var(--gsn-muted);
+      @include label(10px);
+      &::before {
+        content: "Fig. ";
+      }
+    }
+    [data-preview] {
+      display: grid;
+      gap: 4px;
+    }
+    svg.gsn-cm-i {
+      width: 11px;
+      height: 11px;
+      margin-inline-start: 3px;
+    }
+  }
+  .gsn-cm-submit-row-title {
+    margin: 0;
+    line-height: 1.3;
+    color: var(--gsn-fg);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    b {
+      font: 400 19px/1.25 var(--gsn-serif);
+      font-variant-numeric: lining-nums;
+      &.empty {
+        color: var(--gsn-muted);
+        opacity: 0.6;
+      }
+    }
+    span {
+      margin-inline-start: 4px;
+      color: var(--gsn-muted);
+      white-space: nowrap;
+    }
+  }
+  .gsn-cm-submit-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    color: var(--gsn-muted);
+    font: 400 11px/1.4 var(--gsn-sans);
+    > span + span::before {
+      content: "·";
+      margin-inline: 6px 5px;
+      opacity: 0.6;
+    }
+    b {
+      color: color-mix(in srgb, var(--gsn-fg) 85%, var(--gsn-muted));
+      font-weight: 500;
+    }
+  }
+
+  > .gsn-cm-error {
+    margin: -8px 0;
+    color: var(--gsn-accent-ink);
+    font-size: 12.5px;
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  > .gsn-cm-submit-foot {
+    // Stays in reach while the form scrolls under it.
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -24px -28px 0;
+    padding: 14px 28px 16px;
+    border-top: 1px solid var(--gsn-line);
+    background: var(--gsn-bg);
+    p {
+      margin-inline-end: auto;
+      color: var(--gsn-muted);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+    kbd {
+      border-color: var(--gsn-rule);
+      border-bottom-width: 1px;
+      background: none;
+      color: var(--gsn-muted);
+      @include label(9.5px);
+      letter-spacing: 0.08em;
+    }
+    .gsn-cm-set-btn {
+      min-width: 92px;
+      padding: 9px 18px;
+      border-color: var(--gsn-rule);
+      background: none;
+      font-size: 13px;
+      transition:
+        border-color 0.28s $ease,
+        background-color 0.28s $ease,
+        opacity 0.28s $ease;
+      &:hover:not(:disabled) {
+        border-color: var(--gsn-line-strong);
+        background: color-mix(in srgb, #000 12%, transparent);
+      }
+    }
+    // Ink, as "Create it" and "Jump to present" are: the one way forward.
+    .primary {
+      min-width: 124px;
+      &:not(:disabled) {
+        border-color: var(--gsn-fg);
+        background: var(--gsn-fg);
+        color: var(--gsn-bg);
+        &:hover {
+          border-color: var(--gsn-fg);
+          background: var(--gsn-fg);
+          opacity: 0.85;
+        }
+      }
+    }
+  }
+  > .gsn-cm-error:not([hidden]) + .gsn-cm-submit-foot {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: dimensions.$narrow), (pointer: coarse) {
+  #gsn-app .gsn-cm-submit-form > .gsn-cm-submit-foot {
+    p {
+      display: none;
+    }
+    .gsn-cm-set-btn {
+      flex: 1;
+    }
+  }
+}
+@media (max-width: dimensions.$narrow) {
+  #gsn-app dialog.gsn-cm-settings.gsn-cm-modal.gsn-cm-submit > header {
+    padding-inline: 18px 12px;
+  }
+  #gsn-app .gsn-cm-submit-form {
+    gap: 20px;
+    padding: 20px 18px 0;
+    .gsn-cm-submit-preview,
+    > .gsn-cm-submit-foot {
+      margin-inline: -18px;
+      padding-inline: 18px;
+    }
+  }
+}

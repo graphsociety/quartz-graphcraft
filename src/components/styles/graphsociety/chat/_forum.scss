@@ -1,0 +1,768 @@
+@use "../dimensions";
+
+// The forum: a room's inquiries as a ranked ledger, under one header that is the room's and the
+// forum's both (scripts/gsn-comms.ts, forumTools and forumList).
+
+// ---- the header ----
+
+#gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-head {
+  container: gsn-forum-head / inline-size;
+}
+#gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-tabs {
+  gap: 0 14px;
+  // As tall as the chat's header (chat/_floating-panels.scss): switching views, it holds still.
+  h2 {
+    flex: none;
+    gap: 9px;
+    max-width: 40%;
+    padding-inline-end: 0;
+    // The order in use is what the header underlines here.
+    border-bottom-color: transparent;
+  }
+  .gsn-cm-room-views {
+    margin-inline-start: 0;
+  }
+  // The orders sit by the title they sort; search, submit and the views go to the far end.
+  .gsn-cm-forum-sorts {
+    margin-inline: 0 auto;
+  }
+}
+
+#gsn-app .gsn-cm-forum-sorts {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  gap: 14px;
+  // Over the header's hairline, as the title's tab is.
+  margin-block-end: -1px;
+  button {
+    padding: 0 1px;
+    border-bottom: 1px solid transparent;
+    color: var(--gsn-muted);
+    font: 400 13px/1 var(--gsn-sans);
+    transition:
+      color 0.15s,
+      border-color 0.2s;
+    &:hover {
+      color: var(--gsn-fg);
+    }
+    &[aria-pressed="true"] {
+      border-bottom-color: var(--gsn-accent);
+      color: var(--gsn-fg);
+    }
+  }
+}
+
+#gsn-app .gsn-cm-forum-search {
+  // Wide enough for a real query; it gives way before the orders and Submit do.
+  flex: 0 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 136px;
+  height: 28px;
+  padding-inline: 10px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  color: var(--gsn-muted);
+  transition: border-color 0.2s;
+  &:hover {
+    border-color: var(--gsn-muted);
+  }
+  &:focus-within {
+    border-color: var(--gsn-accent);
+  }
+  svg.gsn-cm-i {
+    width: 13px;
+    height: 13px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--gsn-fg);
+    font: 400 12.5px/1.2 var(--gsn-sans);
+    @media (pointer: coarse) {
+      font-size: 16px;
+    }
+    &::placeholder {
+      color: var(--gsn-muted);
+    }
+  }
+}
+
+#gsn-app .gsn-cm-forum-submit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: var(--gsn-radius);
+  background: var(--gsn-fg);
+  color: var(--gsn-bg);
+  font: 500 12.5px/1 var(--gsn-sans);
+  transition: opacity 0.15s;
+  &:hover {
+    opacity: 0.85;
+  }
+  svg.gsn-cm-i {
+    width: 13px;
+    height: 13px;
+    stroke-width: 1.8;
+  }
+}
+
+// Narrower: the title, what it holds and the views, then the order and its tools on a line of
+// their own.
+@container gsn-forum-head (max-width: 900px) {
+  #gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-tabs {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    &::after {
+      content: "";
+      order: 1;
+      flex: 0 0 100%;
+    }
+    h2 {
+      max-width: 50%;
+    }
+    .gsn-cm-forum-sorts,
+    .gsn-cm-forum-search,
+    .gsn-cm-forum-submit {
+      order: 2;
+    }
+    .gsn-cm-forum-sorts {
+      height: 42px;
+      margin-inline: 0 auto;
+      padding-inline-start: 14px;
+    }
+    .gsn-cm-forum-submit,
+    .gsn-cm-room-views {
+      margin-inline-end: 8px;
+    }
+  }
+}
+@container gsn-forum-head (max-width: 560px) {
+  #gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-tabs {
+    .gsn-cm-forum-sorts {
+      gap: 11px;
+      margin-inline-end: 0;
+    }
+    .gsn-cm-forum-search {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+    // Its plus alone.
+    .gsn-cm-forum-submit {
+      width: 28px;
+      padding: 0;
+      justify-content: center;
+      span {
+        display: none;
+      }
+    }
+  }
+}
+@media (max-width: dimensions.$narrow) {
+  // Clear of the fixed burger at the top right.
+  #gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-tabs .gsn-cm-room-views {
+    margin-block: 10px;
+    margin-inline-end: dimensions.$burger + 8px;
+  }
+}
+
+// ---- the ledger ----
+
+#gsn-app .gsn-cm-forum {
+  container: gsn-forum / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 40px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gsn-rule) transparent;
+  font-family: var(--gsn-sans);
+
+  > .gsn-cm-topic-results > .gsn-cm-quiet {
+    padding: 48px 16px;
+    text-align: center;
+  }
+  .gsn-cm-posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gsn-cm-post {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px 26px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0 10px;
+    margin: 0;
+    padding: 6px clamp(12px, 2vw, 22px);
+    // The chat's day-divider tone (_identity.scss, .gsn-cm-day).
+    border-bottom: 1px solid color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+    // The chat message's hover (chat/_workspace.scss): a shade, eased. With a pointer the
+    // shade is one fill gliding between rows, as the explorer's does (scripts/gsn-explorer.ts);
+    // a row lights on its own only before the list hosts the glide (touch, first move).
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    &:hover,
+    &:focus-within {
+      background: color-mix(in srgb, #000 12%, transparent);
+    }
+  }
+  .gsn-cm-posts.gsn-glide-host {
+    position: relative;
+    > .gsn-cm-post {
+      z-index: 1;
+      background: none;
+    }
+    // The explorer's glide (_explorer.scss .gsn-glide), in the forum's shade and square.
+    > .gsn-glide {
+      border-radius: 0;
+      background: color-mix(in srgb, #000 12%, transparent);
+    }
+  }
+  // What a row does of its own, over the title's link, which covers the row.
+  .gsn-cm-post-votes,
+  .gsn-cm-post-site,
+  .gsn-cm-post-meta button,
+  .gsn-cm-post-comments {
+    position: relative;
+    z-index: 1;
+  }
+
+  .gsn-cm-post-rank {
+    color: var(--gsn-muted);
+    font: 400 10.5px/1 var(--cm-mono);
+    opacity: 0.75;
+    text-align: end;
+  }
+
+  // The caret beside the title's line, as on a link aggregator.
+  .gsn-cm-post-votes {
+    display: grid;
+    justify-items: center;
+  }
+  .gsn-cm-post > .gsn-cm-post-votes,
+  .gsn-cm-post > .gsn-cm-post-rank {
+    align-self: start;
+    margin-top: 7px;
+  }
+  // The points lead the small print ("12 points by ada"); lit once I have voted.
+  .gsn-cm-post-score {
+    font-variant-numeric: tabular-nums;
+  }
+  .voted .gsn-cm-post-score {
+    color: var(--gsn-accent-ink);
+  }
+  .gsn-cm-post-vote {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 13px;
+    border-radius: var(--gsn-radius);
+    color: var(--gsn-muted);
+    opacity: 0.65;
+    transition:
+      color 0.15s,
+      opacity 0.15s,
+      background-color 0.15s;
+    // A filled caret, its corners eased by a stroke of the same colour.
+    svg {
+      width: 10px;
+      height: 6px;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+    &:not([aria-disabled="true"]):hover {
+      color: var(--gsn-fg);
+      background: color-mix(in srgb, var(--gsn-fg) 8%, transparent);
+      opacity: 1;
+    }
+    &[aria-pressed="true"] {
+      color: var(--gsn-accent-ink);
+      opacity: 1;
+    }
+    &[aria-disabled="true"]:not([aria-pressed="true"]) {
+      opacity: 0.25;
+      cursor: default;
+    }
+  }
+
+  .gsn-cm-post-main {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .gsn-cm-post-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font: 500 17px/1.25 var(--gsn-serif);
+    font-variant-numeric: lining-nums;
+    text-wrap: pretty;
+    > a:first-child {
+      color: var(--gsn-fg);
+      text-decoration: none;
+    }
+    // Opening the inquiry, the title's link covers the row. Going out to a page, it is only
+    // the title: a stray click on the row does not leave the site.
+    > a:first-child[data-cm-topic] {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      &:focus-visible {
+        outline: none;
+        &::after {
+          outline: 1px solid var(--gsn-accent-ink);
+          outline-offset: -2px;
+        }
+      }
+    }
+    > a:first-child[target]:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--gsn-accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+  }
+  .gsn-cm-post:hover .gsn-cm-post-title > a:first-child[data-cm-topic] {
+    text-decoration: underline;
+    text-decoration-color: var(--gsn-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .gsn-cm-post-site {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    margin-inline-start: 4px;
+    color: var(--gsn-muted);
+    font: 400 12px/1 var(--gsn-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    svg.gsn-cm-i {
+      align-self: center;
+      width: 11px;
+      height: 11px;
+    }
+    &:hover {
+      color: var(--gsn-fg);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+  .gsn-cm-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    color: var(--gsn-muted);
+    font: 400 11px/1.4 var(--gsn-sans);
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      + span::before {
+        content: "·";
+        margin-inline: 6px 1px;
+        opacity: 0.6;
+      }
+    }
+    b {
+      color: color-mix(in srgb, var(--gsn-fg) 85%, var(--gsn-muted));
+      font-weight: 500;
+    }
+    button {
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      &:hover,
+      &[aria-pressed="true"] {
+        color: var(--gsn-fg);
+      }
+      &:hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  .gsn-cm-av.sm {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    overflow: hidden;
+    border: 0;
+    background: color-mix(in oklab, hsl(var(--cm-h) 4% 46%) 46%, var(--gsn-bg));
+    color: var(--gsn-fg);
+    font: 500 8px/1 var(--gsn-sans);
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      object-fit: cover;
+    }
+  }
+  .gsn-cm-post-thumb {
+    width: 60px;
+    height: 40px;
+    margin: 0;
+    border: 1px solid var(--gsn-line);
+    border-radius: var(--gsn-radius);
+    object-fit: cover;
+  }
+
+  .gsn-cm-post-talk {
+    display: grid;
+    // A fixed column, so each row's time starts on the same line ("58 minutes ago" fits).
+    grid-template-columns: 100px;
+    // Down at the row's foot, by the meta line, not centred on the row.
+    align-self: end;
+    align-items: center;
+    justify-items: start;
+    gap: 3px 12px;
+    color: var(--gsn-muted);
+    > small {
+      font: 400 10.5px/1 var(--gsn-sans);
+    }
+  }
+  // Plain words in the small print, lit and underlined on hover as "pin" is.
+  .gsn-cm-post-comments {
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    white-space: nowrap;
+    &:hover,
+    &:focus-visible {
+      color: var(--gsn-fg);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+  .gsn-cm-post-new {
+    color: var(--gsn-accent-ink);
+    font-weight: 500;
+  }
+}
+
+// Narrower: the talk goes under the words, its people left out.
+// Too narrow for the figure beside the words: the words alone.
+@container gsn-forum (max-width: 560px) {
+  #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-guest {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+    > .gsn-cm-sealed-figure {
+      display: none;
+    }
+  }
+}
+@container gsn-forum (max-width: 640px) {
+  #gsn-app .gsn-cm-forum {
+    .gsn-cm-post {
+      grid-template-columns: 26px minmax(0, 1fr);
+      align-items: start;
+      gap: 6px 8px;
+      padding: 8px 12px 8px 6px;
+    }
+    .gsn-cm-post-rank,
+    .gsn-cm-post-thumb {
+      display: none;
+    }
+    .gsn-cm-post-votes {
+      grid-row: span 2;
+    }
+    .gsn-cm-post-title {
+      font-size: 16.5px;
+    }
+    .gsn-cm-post-talk {
+      grid-column: 2;
+      grid-template-columns: auto auto;
+      justify-content: start;
+    }
+  }
+}
+
+// ---- an inquiry's page ----
+// Hacker News's item page in the forum's type: the story and its box, then the comments,
+// each indented under the one it answers (scripts/gsn-comms.ts, itemHtml).
+
+#gsn-app .gsn-cm-forum.gsn-cm-item {
+  --item-pad: clamp(14px, 2.4vw, 28px);
+  --item-indent: clamp(14px, 2.2vw, 26px);
+
+  .gsn-cm-item-story,
+  .gsn-cm-item-comment {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 10px;
+    max-width: 980px;
+  }
+  // A guest's stand-in for the comment box (itemHtml): the same width and frame, the latch
+  // on the left, what to do on the right.
+  .gsn-cm-item-guest {
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr);
+    align-items: center;
+    gap: 0 20px;
+    max-width: 720px;
+    margin: 12px 0 0;
+    padding: 4px 20px 4px 4px;
+    border: 1px solid var(--gsn-rule);
+    border-radius: var(--gsn-radius);
+    text-align: start;
+    > .gsn-cm-sealed-figure {
+      width: 100%;
+    }
+    > .gsn-cm-item-guest-text {
+      display: grid;
+      justify-items: start;
+      gap: 6px;
+    }
+    .gsn-cm-sealed-hint {
+      margin: 0 0 4px;
+    }
+  }
+  .gsn-cm-item-story {
+    padding: 22px var(--item-pad) 26px;
+    // The caret beside the title's line, as in the ledger.
+    > .gsn-cm-post-votes {
+      margin-top: 11px;
+    }
+  }
+  .gsn-cm-item-main {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  // The title is a link out, not a cover over the row as in the ledger.
+  .gsn-cm-post-title {
+    font-size: 24px;
+    > a:first-child {
+      text-decoration: none;
+      &::after {
+        content: none;
+      }
+      &:hover {
+        text-decoration: underline;
+        text-decoration-color: var(--gsn-accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+    }
+  }
+  .gsn-cm-post-meta {
+    a {
+      color: inherit;
+      &:hover {
+        color: var(--gsn-fg);
+      }
+    }
+    // Who asked: full ink and a mono mark; orange is kept for where the reader is.
+    b.op {
+      color: var(--gsn-fg);
+      &::after {
+        content: "op";
+        margin-inline-start: 6px;
+        color: var(--gsn-muted);
+        font: 400 9.5px/1 var(--cm-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+    }
+  }
+  .gsn-cm-item-story > .gsn-cm-item-main > .gsn-cm-text {
+    max-width: 76ch;
+    margin-top: 4px;
+  }
+
+  // The reply box.
+  .gsn-cm-item-form {
+    display: grid;
+    gap: 8px;
+    max-width: 720px;
+    margin-top: 12px;
+    // A hairline field on the page's ground, as the submit form's: a step stronger on
+    // hover, full ink while written in.
+    textarea {
+      width: 100%;
+      min-height: 5.5em;
+      padding: 10px 12px;
+      resize: vertical;
+      border: 1px solid var(--gsn-rule);
+      border-radius: var(--gsn-radius);
+      outline: none;
+      background: none;
+      color: var(--gsn-fg);
+      font: 400 13.5px/1.5 var(--gsn-sans);
+      transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      @media (pointer: coarse) {
+        font-size: 16px;
+      }
+      &:hover {
+        border-color: var(--gsn-line-strong);
+      }
+      &:focus {
+        border-color: var(--gsn-fg);
+      }
+      &::placeholder {
+        color: var(--gsn-muted);
+        opacity: 0.7;
+      }
+    }
+  }
+  .gsn-cm-item-error {
+    margin: 0;
+    color: var(--gsn-accent-ink);
+    font: 400 12px/1.4 var(--gsn-sans);
+  }
+  .gsn-cm-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2px 0 0;
+    color: var(--gsn-muted);
+    font: 400 12px/1 var(--gsn-sans);
+    button {
+      padding: 0;
+      color: var(--gsn-muted);
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      &:hover {
+        color: var(--gsn-fg);
+      }
+    }
+    .gsn-cm-item-send {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: var(--gsn-radius);
+      background: var(--gsn-fg);
+      color: var(--gsn-bg);
+      font-weight: 500;
+      text-decoration: none;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      &:hover {
+        color: var(--gsn-bg);
+        opacity: 0.85;
+      }
+      &[aria-busy="true"] {
+        opacity: 0.5;
+        cursor: progress;
+      }
+    }
+    // The shortcut, in the mono of technical marks.
+    small {
+      font: 400 9.5px/1 var(--cm-mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+  }
+
+  // The comments.
+  // The comments, under a mono section label with its count.
+  .gsn-cm-item-comments {
+    padding: 0 0 8px;
+    > h4 {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 980px;
+      margin: 0;
+      padding: 18px var(--item-pad) 10px;
+      color: var(--gsn-fg);
+      font: 400 10px/1.4 var(--cm-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      span {
+        margin-inline-start: -8px;
+        color: var(--gsn-muted);
+      }
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+      }
+    }
+    > .gsn-cm-quiet {
+      margin: 0;
+      padding: 6px var(--item-pad) 24px;
+      text-align: start;
+    }
+  }
+  .gsn-cm-item-comment {
+    position: relative;
+    padding: 8px var(--item-pad) 10px calc(var(--item-pad) + var(--depth, 0) * var(--item-indent));
+    // A hairline down the indent, so a reply's place under its parent reads at a glance.
+    background: repeating-linear-gradient(
+        to right,
+        transparent 0 calc(var(--item-indent) - 1px),
+        color-mix(in srgb, var(--gsn-rule) 80%, transparent) calc(var(--item-indent) - 1px)
+          var(--item-indent)
+      )
+      calc(var(--item-pad) + 16px) 0 / calc(var(--depth, 0) * var(--item-indent)) 100% no-repeat;
+    scroll-margin-top: 12px;
+    // The chat message's hover: a shade, eased.
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    &:hover,
+    &:focus-within {
+      background-color: color-mix(in srgb, #000 12%, transparent);
+    }
+    .gsn-cm-post-votes {
+      gap: 0;
+    }
+    .gsn-cm-post-vote {
+      width: 26px;
+      height: 16px;
+    }
+    .gsn-cm-item-main {
+      gap: 4px;
+    }
+    .gsn-cm-text {
+      max-width: 80ch;
+    }
+    &.folded .gsn-cm-post-meta {
+      opacity: 0.7;
+    }
+  }
+  .gsn-cm-item-fold {
+    font-family: var(--cm-mono);
+    font-size: 11px;
+    &:hover {
+      text-decoration: none;
+    }
+  }
+  > .gsn-cm-quiet {
+    padding: 32px var(--item-pad);
+    text-align: start;
+  }
+}
+
+@container gsn-forum (max-width: 640px) {
+  #gsn-app .gsn-cm-forum.gsn-cm-item {
+    --item-indent: 12px;
+    .gsn-cm-item-story,
+    .gsn-cm-item-comment {
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 0 6px;
+    }
+    .gsn-cm-post-title {
+      font-size: 20px;
+    }
+  }
+}

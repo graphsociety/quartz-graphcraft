@@ -1,0 +1,119 @@
+@use "../dimensions";
+
+// The room's aside: participants at the top, linked notes anchored to the bottom.
+#gsn-app .gsn-cm-aside {
+  display: flex;
+  flex-direction: column;
+  > section.gsn-cm-linked {
+    margin-top: auto;
+    border-top: 1px solid var(--gsn-line);
+    border-bottom: 0;
+  }
+  // An inquiry's linked notes follow its figures at the bottom, not split from them.
+  > section.gsn-cm-linked + section.gsn-cm-linked {
+    margin-top: 0;
+  }
+  // Participants already end in a rule; the linked notes bring their own.
+  > section:has(+ section.gsn-cm-linked) {
+    border-bottom: 0;
+  }
+}
+
+// A PDF's colour mark, on file cards and in the composer's tray (scripts/gsn-comms.ts).
+#gsn-app svg.gsn-cm-pdf {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+#gsn-app .gsn-cm-file.pdf svg.gsn-cm-pdf {
+  width: 20px;
+  height: 20px;
+}
+#gsn-app .gsn-cm-att-thumb svg.gsn-cm-pdf {
+  width: 38px;
+  height: 38px;
+}
+
+// The aside's toggle in the room header, shown where the aside is a drawer.
+#gsn-app .gsn-cm-tabs {
+  align-items: center;
+}
+#gsn-app .gsn-cm-aside-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--gsn-line);
+  border-radius: var(--gsn-radius);
+  font: 400 12.5px/1 var(--gsn-sans);
+  color: var(--gsn-muted);
+  &:hover,
+  &[aria-expanded="true"] {
+    color: var(--gsn-fg);
+    border-color: var(--gsn-muted);
+  }
+}
+#gsn-app .gsn-comms svg.gsn-cm-i.gsn-cm-people,
+#gsn-app .gsn-cm-aside-toggle svg.gsn-cm-i {
+  width: 17px;
+  height: 17px;
+}
+#gsn-app .gsn-cm-scrim {
+  display: none;
+}
+
+// Narrower than the three columns: participants and linked notes slide in from the right.
+@media (max-width: dimensions.$wide) {
+  #gsn-app .gsn-cm-aside-toggle {
+    display: inline-flex;
+  }
+  #gsn-app .gsn-comms .gsn-cm-aside {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    right: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 46;
+    width: min(320px, 86vw);
+    padding-top: 6px;
+    background: var(--gsn-bg);
+    box-shadow: -12px 0 32px color-mix(in srgb, #000 28%, transparent);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.25s cubic-bezier(0.65, 0, 0.25, 1),
+      visibility 0s 0.25s;
+  }
+  #gsn-app .gsn-comms.aside-open .gsn-cm-aside {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.25s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  #gsn-app .gsn-comms.aside-open .gsn-cm-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: color-mix(in srgb, var(--gsn-bg) 55%, transparent);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    animation: gsn-settings-fade 0.2s ease-out;
+  }
+}
+@media (max-width: dimensions.$narrow) {
+  // Clear of the fixed burger at the top right.
+  // In the drawer the rooms line up under the server's name, clear of its edges.
+  #gsn-app .gsn-comms-side .gsn-cm-sec {
+    margin: 0 14px;
+    padding-inline: 0;
+  }
+  #gsn-app .gsn-cm-room-more {
+    margin-right: dimensions.$burger;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-comms .gsn-cm-aside {
+    transition: none;
+  }
+}

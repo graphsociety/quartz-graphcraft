@@ -1,0 +1,497 @@
+@use "./dimensions";
+
+// The identity's recurring marks, over every part of the shell, set as the homepage is: a
+// research document. Hairlines, mono capitals for labels and numbers, the serif for titles.
+// Emphasis is contrast, never hue: orange is left only where it means something, the current
+// page (explorer, graph) and live things in Chat. The type is the shell's own.
+
+// A hairline with a short run of ink at its start, as under a plate title.
+@mixin ticker($y: 1px) {
+  height: $y;
+  background: linear-gradient(90deg, var(--gsn-fg) 0 48px, var(--gsn-rule) 48px);
+}
+
+@mixin hatch($fg: var(--gsn-fg), $w: 5px) {
+  background: repeating-linear-gradient(-45deg, #{$fg} 0 #{$w}, transparent #{$w} #{$w * 2});
+}
+
+// Corner brackets: four short L's at a box's corners, in place of a whole border, as on a
+// viewfinder or a drawing's frame.
+@mixin brackets($c: var(--gsn-muted), $len: 6px, $w: 1px) {
+  background:
+    linear-gradient(#{$c}, #{$c}) left top / #{$len} #{$w} no-repeat,
+    linear-gradient(#{$c}, #{$c}) left top / #{$w} #{$len} no-repeat,
+    linear-gradient(#{$c}, #{$c}) right top / #{$len} #{$w} no-repeat,
+    linear-gradient(#{$c}, #{$c}) right top / #{$w} #{$len} no-repeat,
+    linear-gradient(#{$c}, #{$c}) left bottom / #{$len} #{$w} no-repeat,
+    linear-gradient(#{$c}, #{$c}) left bottom / #{$w} #{$len} no-repeat,
+    linear-gradient(#{$c}, #{$c}) right bottom / #{$len} #{$w} no-repeat,
+    linear-gradient(#{$c}, #{$c}) right bottom / #{$w} #{$len} no-repeat;
+}
+
+// The notch: two opposite corners cut off, as a machined plate or a ticket is.
+@mixin notch($n: 7px) {
+  clip-path: polygon(
+    0 0,
+    calc(100% - #{$n}) 0,
+    100% #{$n},
+    100% 100%,
+    #{$n} 100%,
+    0 calc(100% - #{$n})
+  );
+}
+
+// The label: drawing text, in spaced mono capitals.
+@mixin label($size: 10.5px) {
+  font: 400 #{$size}/ 1.4 var(--codeFont, ui-monospace, monospace);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+// A dotted hairline, across (x) or down (y).
+@function dotted($dir: x, $c: var(--gsn-rule)) {
+  $angle: 90deg;
+  @if $dir == y {
+    $angle: 180deg;
+  }
+  @return repeating-linear-gradient($angle, #{$c} 0 2px, transparent 2px 5px);
+}
+
+// ---------- the shell ----------
+
+#gsn-app {
+  .gsn-side-head::after {
+    content: "";
+    display: block;
+    margin-top: 16px;
+    @include ticker;
+  }
+  .gsn-aside {
+    background: var(--gsn-side);
+  }
+  .gsn-status > span:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 9px;
+    border: 1px solid var(--gsn-fg);
+    vertical-align: 0.05em;
+  }
+  // The status strip reads as a readout: spaced capitals, its fields parted by //.
+  .gsn-status {
+    @include label(9.5px);
+    .gsn-status-r {
+      gap: 0;
+      > span + span::before {
+        content: "//";
+        margin-inline: 12px;
+        opacity: 0.45;
+      }
+    }
+  }
+}
+
+// ---------- notes ----------
+// A note is set like a section of the homepage: a § label on a short ink rule, the title in the
+// serif with a 48px rule under it, a record line in mono capitals, the lede, then the body,
+// whose sections each open on a hairline with their number.
+
+#gsn-app .gsn-note {
+  // The breadcrumb is the section label: mono capitals on a short ink rule.
+  .breadcrumb-container {
+    display: inline-flex;
+    padding-top: 0.9em;
+    border-top: 1px solid var(--gsn-fg);
+    @include label(10.5px);
+  }
+  h1.article-title::after,
+  .gsn-lede::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 1px;
+    margin-top: 0.55em;
+    background: var(--gsn-fg);
+  }
+  .gsn-lede::after {
+    margin-top: 26px;
+  }
+  // With a description under it, the title gives its rule to the description.
+  .popover-hint:has(> .gsn-lede) > h1.article-title::after {
+    content: none;
+  }
+  &[data-hide~="description"] .popover-hint > h1.article-title::after {
+    content: "";
+  }
+  // Dates, read time and tags: one record line under the title.
+  .content-meta {
+    @include label(10px);
+    gap: 4px 0;
+    > * + *::before {
+      content: "·";
+      margin-inline: 12px;
+      opacity: 0.6;
+    }
+  }
+  .page-header ul.tags {
+    gap: 6px 18px;
+    margin-top: 14px;
+  }
+  .page-header ul.tags a {
+    padding: 0 0 3px;
+    border: 0;
+    border-bottom: 1px solid var(--gsn-rule);
+    background: none;
+    @include label(10px);
+    color: var(--gsn-muted);
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+    &:hover {
+      color: var(--gsn-fg);
+      border-color: var(--gsn-fg);
+    }
+  }
+
+  > article {
+    counter-reset: section;
+    // Each ## section carries its number in the left margin, level with the heading's top, as a
+    // hanging marginal note; no rule crosses above it. A # heading is a title over the
+    // sections, so it is not numbered.
+    > h2,
+    > .markdown-preview-view > h2,
+    > .markdown-preview-view > .el-h2 > h2 {
+      counter-increment: section;
+      &::before {
+        content: "§ " counter(section) / "";
+        // A fixed box pulled back by its width plus the gap, then given the gap back, so it
+        // hangs at the title's top left without moving the title's own first letter.
+        display: inline-block;
+        width: 36px;
+        margin-inline: -50px 14px;
+        text-align: right;
+        // Level with the top of the title's letters, not its baseline.
+        vertical-align: text-top;
+        margin-top: 0.35em;
+        white-space: nowrap;
+        color: var(--gsn-muted);
+        @include label(10.5px);
+      }
+      // The note's side padding is 5vw, so below 1000px there is no 50px margin to hang in:
+      // the number sits above the title instead.
+      @media (max-width: 999px) {
+        &::before {
+          display: block;
+          width: auto;
+          margin: 0 0 0.6em;
+          text-align: left;
+        }
+      }
+    }
+    // A section break is a hairline.
+    hr {
+      height: 0;
+      border: 0;
+      border-top: 1px solid var(--gsn-line);
+    }
+    // Sections open on space and their number alone, never on a rule across the top.
+    hr:has(+ h2),
+    .el-hr:has(+ .el-h2) {
+      display: none;
+    }
+    pre {
+      position: relative;
+      background: var(--gsn-panel);
+    }
+    img {
+      border-radius: 0;
+    }
+  }
+}
+
+// Callouts keep their icons, and their colour, which says what kind each is: a hairline box
+// with a rule of that colour down its side. What breaks is hatched in it.
+#gsn-app .gsn-note article .callout {
+  // Five kinds, five of the palette's semantic hues (_shell.scss), in place of Quartz's stock
+  // saturated set: what to know, what helps, what to ask, what to watch, what breaks.
+  --gsn-callout: var(--gsn-info);
+  &:is([data-callout="tip"], [data-callout="success"]) {
+    --gsn-callout: var(--gsn-tip);
+  }
+  &:is([data-callout="question"], [data-callout="example"]) {
+    --gsn-callout: var(--gsn-question);
+  }
+  &[data-callout="warning"] {
+    --gsn-callout: var(--gsn-caution);
+  }
+  &:is([data-callout="failure"], [data-callout="danger"], [data-callout="bug"]) {
+    --gsn-callout: var(--gsn-danger);
+  }
+  &[data-callout="quote"] {
+    --gsn-callout: var(--gsn-muted);
+  }
+  background: transparent;
+  border: 1px solid var(--gsn-line);
+  border-left: 1px solid var(--gsn-callout);
+  &:is([data-callout="danger"], [data-callout="failure"], [data-callout="bug"]) {
+    border-left: 6px solid transparent;
+    border-image: repeating-linear-gradient(-45deg, var(--gsn-danger) 0 1px, transparent 1px 4px) 0
+      0 0 6 / 0 0 0 6px;
+  }
+  &[data-callout="quote"] {
+    border-left-color: var(--gsn-muted);
+  }
+}
+
+// ---------- controls ----------
+
+#gsn-app {
+  // The one thing to do is a plate of ink: emphasis by contrast, never by hue.
+  .gsn-cm-forum-submit {
+    background: var(--gsn-fg);
+    color: var(--gsn-bg);
+    &:hover {
+      background: color-mix(in srgb, var(--gsn-fg) 86%, var(--gsn-bg));
+      opacity: 1;
+    }
+  }
+  // The forum's readouts: what it holds and its orders. Each row's time stays in plain words.
+  .gsn-cm-facts li,
+  .gsn-cm-forum-sorts button {
+    @include label(10px);
+  }
+  // People are tiles, not portraits.
+  .gsn-cm-av,
+  .gsn-cm-av.sm {
+    border-radius: 0;
+  }
+}
+
+// ---------- chat as a record ----------
+// The feed reads as a log: days are section labels on a hairline, joins and leaves are mono
+// annotations under the text column, replies spawned into threads are references, not
+// buttons. Orange marks only what is live (unread, mentions, the room being read).
+
+#gsn-app .gsn-comms {
+  .gsn-cm-day {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0 10px;
+    padding: 0 var(--gsn-feed-x, 16px);
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      // The same tone as the dashed border on a missing note's card.
+      background: color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
+    }
+    span {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--gsn-muted);
+      @include label(10px);
+    }
+  }
+  // Under the text column, like a margin note in the record.
+  .gsn-cm-event {
+    margin: 2px 0;
+    padding: 2px var(--gsn-feed-x, 16px) 2px calc(var(--gsn-feed-x, 16px) + 48px);
+    text-align: left;
+    font: 400 11px/1.6 var(--cm-mono, ui-monospace, monospace);
+    letter-spacing: 0.02em;
+    b {
+      font-weight: 400;
+      opacity: 1;
+      color: var(--gsn-fg);
+    }
+  }
+  .gsn-cm-msg {
+    .gsn-cm-av {
+      font-family: var(--cm-mono, ui-monospace, monospace);
+    }
+  }
+
+  // A reply spawned into a thread: a reference line, its title underlined like a link.
+  .gsn-cm-thread-chip {
+    gap: 8px;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: var(--gsn-muted);
+    b {
+      font-weight: 400;
+      color: var(--gsn-fg);
+      border-bottom: 1px solid var(--gsn-rule);
+      transition: border-color 0.2s;
+    }
+    .gsn-cm-thread-new {
+      color: var(--gsn-accent-ink);
+      @include label(9.5px);
+    }
+    time {
+      @include label(9.5px);
+    }
+    &:hover,
+    &:focus-visible {
+      background: none;
+      b {
+        border-color: var(--gsn-fg);
+      }
+    }
+  }
+
+  // A link to a message: ink on a hairline, like the notes' links.
+  a.gsn-cm-msglink {
+    padding: 0 0 1px;
+    background: none;
+    color: var(--gsn-fg);
+    font-weight: 400;
+    border-bottom: 1px solid var(--gsn-rule);
+    border-radius: 0;
+    transition: border-color 0.2s;
+    .gsn-cm-ml-msg {
+      background: none;
+    }
+    &:hover,
+    &:focus-visible {
+      background: none;
+      color: var(--gsn-fg);
+      border-color: var(--gsn-fg);
+    }
+  }
+
+  // The description: a plain note under the header, no tint.
+  .gsn-cm-desc {
+    border-color: var(--gsn-rule);
+    background: none;
+    > svg.gsn-cm-i {
+      color: var(--gsn-muted);
+    }
+  }
+
+  // The composer is a field on the page: a visible hairline, ink while it has the focus.
+  .gsn-cm-composer {
+    border-color: var(--gsn-rule);
+    background: none;
+    &:focus-within,
+    &:has([data-cm-editor]:focus) {
+      border-color: var(--gsn-line-strong);
+      box-shadow: none;
+    }
+    .gsn-cm-row > .gsn-cm-send {
+      background: var(--gsn-fg);
+      color: var(--gsn-bg);
+      transition: background 0.2s;
+      &:hover {
+        filter: none;
+        background: color-mix(in srgb, var(--gsn-fg) 86%, var(--gsn-bg));
+      }
+    }
+  }
+}
+
+// Rooms and threads in the side panel: a rail like "On this page", the thread being read on
+// it in orange; no filled blocks or boxes.
+#gsn-app .gsn-comms-side {
+  .gsn-cm-room.active {
+    background: none;
+    padding: 0;
+  }
+  .gsn-cm-room.active .gsn-cm-room-row > .gsn-cm-item {
+    font-weight: 400;
+  }
+  .gsn-cm-item.on {
+    background: none;
+  }
+  .gsn-cm-inquiries {
+    margin-inline-start: 8px;
+    padding: 2px 0 2px 0;
+    border: 0;
+    background: none;
+    .gsn-cm-item {
+      position: relative;
+      padding-inline-start: 14px;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 1px;
+        background: var(--gsn-rule);
+        transition: background-color 0.2s;
+      }
+      &:hover::before {
+        background: var(--gsn-line-strong);
+      }
+    }
+    .gsn-cm-item.on {
+      margin-inline-start: 0;
+      width: 100%;
+      padding-inline-start: 14px;
+      background: none;
+      &::before {
+        background: var(--gsn-accent);
+      }
+      .gsn-cm-inquiry-mark {
+        display: none;
+      }
+    }
+    .gsn-cm-inquiry-mark {
+      display: none;
+    }
+  }
+  // A new inquiry's title: no box, just the rail in orange, on the same line as the threads'
+  // rail below it, the text where their names start.
+  .gsn-cm-room-contents .gsn-cm-adder {
+    position: relative;
+    margin-inline-start: 8px;
+    margin-block-end: 2px;
+    padding-block-end: 0;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 1px;
+      background: var(--gsn-accent);
+      transform-origin: top;
+    }
+    &.opening::before {
+      animation: gsn-cm-rail-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    input {
+      min-height: 30px;
+      padding: 4px 8px 4px 14px;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      &:is(:focus, :focus-visible) {
+        outline: none;
+      }
+    }
+  }
+}
+
+@keyframes gsn-cm-rail-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-comms-side .gsn-cm-adder.opening::before {
+    animation: none;
+  }
+}
+
+// Empty places are hatched, not blank.
+#gsn-app .gsn-cm-forum > .gsn-cm-topic-results > .gsn-cm-quiet::before {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 44px;
+  margin: 0 auto 18px;
+  @include hatch(var(--gsn-rule), 6px);
+}

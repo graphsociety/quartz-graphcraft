@@ -1,0 +1,8 @@
+$wide: 1180px;
+$narrow: 760px;
+// The burger, a block in the top corner on narrow screens; Chat's header is as tall.
+$burger: 48px;
+// The note column's measure; panels stacked under it on narrow layouts share it.
+$note-width: 900px;
+// Status bar height; the narrow-screen drawer stops above it.
+$status-height: 24px;
