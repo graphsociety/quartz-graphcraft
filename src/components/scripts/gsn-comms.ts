@@ -1082,9 +1082,25 @@ export function mountComms(opts: CommsOptions): () => void {
     );
     const ogTitle = (id: string) =>
       m.embeds.find((e) => e.url && youtube(e.url)?.id === id)?.og?.title;
+    // Each embed in a box carrying, on my own messages, a hover × that removes it (removeEmbed).
+    const me = comms.me?.id;
+    const removable = !readOnly() && !!me && m.from.id === me && !m.notice;
+    const boxed = (html: string, embedId?: string) =>
+      `<div class="gsn-cm-embed">${html}${
+        removable && embedId
+          ? `<button type="button" class="gsn-cm-embed-x" data-cm-embed-remove="${esc(m.id)}" data-embed="${esc(embedId)}" aria-label="Remove embed" data-tip="Remove embed">${icon("close")}</button>`
+          : ""
+      }</div>`;
     const html =
-      videos.map((v) => videoHtml(v, ogTitle(v.id))).join("") +
-      embeds.map((e) => embedHtml(e, m)).join("");
+      videos
+        .map((v) =>
+          boxed(
+            videoHtml(v, ogTitle(v.id)),
+            m.embeds.find((e) => e.kind === "link" && e.url && youtube(e.url)?.id === v.id)?.id,
+          ),
+        )
+        .join("") +
+      embeds.map((e) => boxed(embedHtml(e, m), e.url ? e.id : undefined)).join("");
     return html ? `<div class="gsn-cm-embeds">${html}</div>` : "";
   };
 
@@ -4800,7 +4816,7 @@ export function mountComms(opts: CommsOptions): () => void {
       return;
     }
     const t = (e.target as Element | null)?.closest<HTMLElement>(
-      "[data-cm], [data-cm-room], [data-cm-thread], [data-cm-reply], [data-cm-thread-from], [data-cm-react], [data-cm-react-open], [data-cm-att-remove], [data-cm-link-remove], [data-cm-att-rename], [data-cm-att-view], [data-cm-yt], [data-cm-term], [data-cm-more], [data-cm-select], [data-cm-pick-from], [data-cm-link], [data-cm-add], [data-cm-pick], [data-cm-copy], [data-cm-delete], [data-cm-edit], [data-cm-goto], [data-cm-found], [data-cm-notice-dismiss], [data-cm-profile]",
+      "[data-cm], [data-cm-room], [data-cm-thread], [data-cm-reply], [data-cm-thread-from], [data-cm-react], [data-cm-react-open], [data-cm-att-remove], [data-cm-link-remove], [data-cm-att-rename], [data-cm-att-view], [data-cm-yt], [data-cm-term], [data-cm-more], [data-cm-select], [data-cm-pick-from], [data-cm-link], [data-cm-add], [data-cm-pick], [data-cm-copy], [data-cm-delete], [data-cm-edit], [data-cm-goto], [data-cm-found], [data-cm-notice-dismiss], [data-cm-profile], [data-cm-embed-remove]",
     );
     if (!t || t.getAttribute("aria-disabled") === "true") return;
     const d = t.dataset;
@@ -5057,6 +5073,16 @@ export function mountComms(opts: CommsOptions): () => void {
       endEdit();
       render();
       focusComposer();
+    } else if (d.cmEmbedRemove) {
+      const id = d.cmEmbedRemove;
+      const m = comms.findMessage(id);
+      comms.removeEmbed(id, d.embed ?? "").catch((err: Error) => {
+        if (m)
+          comms.notice(
+            m.room,
+            `Couldn't remove that embed: ${err?.message || "the server refused"}`,
+          );
+      });
     } else if (d.cmDelete) {
       // The first press asks; the second deletes.
       const id = d.cmDelete;

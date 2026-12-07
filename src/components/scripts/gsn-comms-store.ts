@@ -1701,6 +1701,29 @@ class CommsStore {
     await this.writeFiles(uploads, result);
   }
 
+  // Removes one embed from one of my messages: a save that leaves it out (§4.8.2). A link card
+  // goes through editMessage, which also drops its hosted preview image and updates the
+  // card metadata in `ext`; any other embed is cut from the body as the server sent it.
+  async removeEmbed(messageId: string, embedId: string) {
+    const m = this.findMessage(messageId);
+    if (!m || m.notice) return;
+    const e = m.embeds.find((x) => x.id === embedId);
+    if (!e) return;
+    if (e.kind === "link")
+      return this.editMessage(
+        messageId,
+        m.text,
+        m.embeds.filter((x) => x.kind === "link" && x.id !== embedId),
+      );
+    const { og: _, ...body } = m.body ?? { text: m.text };
+    body.embeds = (Array.isArray(m.body?.embeds) ? m.body.embeds : []).filter(
+      (raw: any, i: number) => String(raw?.embed_id ?? i) !== embedId,
+    );
+    const params: Record<string, unknown> = { message_id: messageId, room_id: m.room, body };
+    if (m.replyTo) params.reply_to = { message_id: m.replyTo };
+    await this.call("message", params);
+  }
+
   // Moves one of my messages to another room or thread: a save naming it. A save replaces every
   // client field, so the body goes back as the server sent it (embeds by embed_id) with the
   // reply; `ext` left out is kept, and reactions follow the message.

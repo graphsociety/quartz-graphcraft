@@ -1,3 +1,5 @@
+@use "./tooltip";
+
 // ---- attachments (scripts/gsn-comms.ts): the composer's tray, and files in messages ----
 
 #gsn-app .gsn-cm-composer.dropping {
@@ -336,6 +338,73 @@
 
   &:has(> .gsn-cm-og:first-child) {
     margin-top: 4px;
+  }
+}
+
+// One embed and, on my own messages, its remove button (scripts/gsn-comms.ts, embedsHtml):
+// a small × in the embed's top-right corner, shown while the embed is hovered or the button
+// has focus.
+#gsn-app .gsn-cm-embed {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+
+  // Cards at a fixed width, so the box fits them exactly and the × lands inside the corner
+  // (their own min(432px, 100%) resolved against this shrink-wrapped box, leaving a gap).
+  > :is(.gsn-cm-og, .gsn-cm-yt) {
+    width: 432px;
+    max-width: 100%;
+  }
+
+  > .gsn-cm-embed-x {
+    // The message menu's tooltip (_tooltip.scss), which sets position: relative first.
+    @include tooltip.tip;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--gsn-radius);
+    background: var(--gsn-raise);
+    color: var(--gsn-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity 0.15s,
+      color 0.15s,
+      background-color 0.15s;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+    }
+    &:hover {
+      color: var(--gsn-fg);
+      background: color-mix(in srgb, var(--gsn-fg) 10%, var(--gsn-raise));
+    }
+    &:focus-visible {
+      opacity: 1;
+      outline: 1px solid var(--gsn-fg);
+      outline-offset: 1px;
+    }
+  }
+  &:hover > .gsn-cm-embed-x {
+    opacity: 1;
+  }
+  // No hover on touch screens: the button stays faintly visible.
+  @media (hover: none) {
+    > .gsn-cm-embed-x {
+      opacity: 0.8;
+    }
   }
 }
 
