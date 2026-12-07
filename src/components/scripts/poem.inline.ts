@@ -87,3 +87,6 @@ document.addEventListener("nav", () => {
     lines.forEach((line) => (line.style.visibility = ""))
   })
 })
+
+// Own scope for tsc; the loader strips `export`.
+export {};

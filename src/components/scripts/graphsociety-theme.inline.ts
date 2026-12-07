@@ -26,3 +26,6 @@ root.classList.toggle("gsn-noside", read("gsn-side") === "closed");
 // Likewise the explorer's dragged width (graphsociety.inline.ts clamps what it stores).
 const sideWidth = Number(read("gsn-side-w"));
 if (sideWidth >= 200 && sideWidth <= 560) root.style.setProperty("--gsn-side-w", `${sideWidth}px`);
+
+// Own scope for tsc; the loader strips `export`.
+export {};

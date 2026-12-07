@@ -35,3 +35,6 @@ document.addEventListener("nav", () => {
   observer.observe(bench)
   window.addCleanup?.(() => observer.disconnect())
 })
+
+// Own scope for tsc; the loader strips `export`.
+export {};

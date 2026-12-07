@@ -33355,12 +33355,17 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
   color: var(--gsn-muted);
   transition: color 0.15s, transform 0.3s;
 }
-#gsn-app .gsn-cm-me .gsn-sr {
+
+#gsn-app .gsn-sr {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 #gsn-app .gsn-cm-me-av {

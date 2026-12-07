@@ -73,3 +73,6 @@ if (typeof document !== "undefined") {
   document.addEventListener("nav", mountAll);
   window.addCleanup?.(() => document.removeEventListener("nav", mountAll));
 }
+
+// Own scope for tsc; the loader strips `export`.
+export {};

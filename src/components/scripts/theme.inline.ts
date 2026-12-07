@@ -56,3 +56,6 @@ document.addEventListener("nav", () => {
   media.addEventListener("change", follow);
   window.addCleanup?.(() => media.removeEventListener("change", follow));
 });
+
+// Own scope for tsc; the loader strips `export`.
+export {};
