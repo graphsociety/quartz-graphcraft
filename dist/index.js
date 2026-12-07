@@ -34750,6 +34750,19 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
     transform: translate(-50%, 0);
   }
 }
+@media (max-width: 760px) {
+  #gsn-app .gsn-cm-present-bar {
+    gap: 0;
+    padding: 3px;
+    font-size: 12px;
+  }
+  #gsn-app .gsn-cm-present-bar span {
+    display: none;
+  }
+  #gsn-app .gsn-cm-present-bar button {
+    padding: 5px 12px;
+  }
+}
 #gsn-app .gsn-cm-main:has(.gsn-cm-restore) .gsn-cm-present-bar {
   bottom: 54px;
 }
@@ -37833,6 +37846,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
 }
@@ -37874,6 +37888,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-text {
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-text :is(ul, ol) {
   font-size: inherit;
@@ -38090,17 +38105,21 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 
 @container gsn-forum (max-width: 640px) {
-  #gsn-app .gsn-cm-forum.gsn-cm-item {
+  #gsn-app .gsn-cm-forum.gsn-cm-item > * {
+    --item-pad: 8px;
     --item-indent: 12px;
     --item-sorts: 0px;
   }
-  #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-sorts {
+  #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-text {
+    font-size: 14px;
+  }
+  #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts {
     width: auto;
   }
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story,
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {
     grid-template-columns: 12px minmax(0, 1fr);
-    gap: 0 8px;
+    gap: 0 6px;
   }
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story > .gsn-cm-post-votes {
     justify-self: center;

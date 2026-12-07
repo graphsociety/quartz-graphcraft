@@ -1545,6 +1545,35 @@ export function mountComms(opts: CommsOptions): () => void {
     if (!still && end - feed.scrollTop > feed.clientHeight * 3)
       feed.scrollTop = end - feed.clientHeight * 1.5;
     feed.scrollTo({ top: end, behavior: still ? "auto" : "smooth" });
+    // The feed can change under the glide (a phone's keyboard, images loading): follow the end
+    // for a moment, unless the reader takes the scroll back.
+    const until = performance.now() + 1500;
+    const viewport = window.visualViewport;
+    let done = false;
+    const stop = () => {
+      done = true;
+      feed.removeEventListener("scrollend", follow);
+      feed.removeEventListener("touchstart", stop);
+      feed.removeEventListener("wheel", stop);
+      viewport?.removeEventListener("resize", follow);
+    };
+    const follow = () => {
+      if (done || !feed.isConnected || performance.now() > until) return stop();
+      const bottom = feed.scrollHeight - feed.clientHeight;
+      if (bottom - feed.scrollTop > 2) feed.scrollTo({ top: bottom, behavior: "auto" });
+    };
+    feed.addEventListener("scrollend", follow);
+    feed.addEventListener("touchstart", stop, { passive: true });
+    feed.addEventListener("wheel", stop, { passive: true });
+    viewport?.addEventListener("resize", follow);
+    // A last look once it should have settled, then let go.
+    setTimeout(() => {
+      if (!done && feed.isConnected) {
+        const bottom = feed.scrollHeight - feed.clientHeight;
+        if (bottom - feed.scrollTop > 2) feed.scrollTo({ top: bottom, behavior: "auto" });
+      }
+      stop();
+    }, 1500);
   };
 
   // ---- selecting messages ----
@@ -1853,6 +1882,8 @@ export function mountComms(opts: CommsOptions): () => void {
   // Shift+press would stretch the page's text selection to the message.
   const onSelectDown = (e: MouseEvent) => {
     if (e.shiftKey && picks(e)) e.preventDefault();
+    // Jump to present takes no focus: a press leaves the keyboard as it was.
+    if ((e.target as Element).closest?.('[data-cm="present"]')) e.preventDefault();
   };
 
   // A guest on a server where guests only read: a bar in place of the composer.

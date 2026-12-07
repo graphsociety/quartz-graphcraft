@@ -546,8 +546,11 @@
       margin-top: 11px;
     }
   }
+  // One column the row's width: a fixed-width child (a 432px link card) would otherwise widen
+  // it, and the title and text with it, past a phone's edge.
   .gsn-cm-item-main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     min-width: 0;
   }
@@ -594,6 +597,7 @@
   // The post's and comments' text, lists included, a step smaller than chat's.
   .gsn-cm-text {
     font-size: 15px;
+    overflow-wrap: anywhere;
     :is(ul, ol) {
       font-size: inherit;
     }
@@ -835,9 +839,16 @@
 
 @container gsn-forum (max-width: 640px) {
   #gsn-app .gsn-cm-forum.gsn-cm-item {
-    --item-indent: 12px;
-    --item-sorts: 0px;
-    .gsn-cm-item-sorts {
+    // On its children: a container query does not reach the container itself.
+    > * {
+      --item-pad: 8px;
+      --item-indent: 12px;
+      --item-sorts: 0px;
+    }
+    .gsn-cm-text {
+      font-size: 14px;
+    }
+    .gsn-cm-item-comments .gsn-cm-item-sorts {
       width: auto;
     }
     // The narrow caret column comments have, for the opening post too: its text gets the
@@ -845,7 +856,7 @@
     .gsn-cm-item-story,
     .gsn-cm-item-comment {
       grid-template-columns: 12px minmax(0, 1fr);
-      gap: 0 8px;
+      gap: 0 6px;
     }
     .gsn-cm-item-story > .gsn-cm-post-votes {
       justify-self: center;

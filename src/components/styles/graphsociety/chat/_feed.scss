@@ -1,3 +1,5 @@
+@use "../dimensions";
+
 // The top of a feed: earlier messages loading, or the start of the timeline.
 // One fixed height whatever it says (or if it says nothing), so the messages under it never
 // move when "Loading earlier messages…" comes and goes. A load that ends quickly does not show
@@ -419,6 +421,20 @@ html.gsn-keyboard:has(#gsn-app.comms) {
   #gsn-app .gsn-cm-present-bar {
     transition: opacity 0.18s;
     transform: translate(-50%, 0);
+  }
+}
+// On a phone: the button alone, small, so the feed keeps its view.
+@media (max-width: dimensions.$narrow) {
+  #gsn-app .gsn-cm-present-bar {
+    gap: 0;
+    padding: 3px;
+    font-size: 12px;
+    span {
+      display: none;
+    }
+    button {
+      padding: 5px 12px;
+    }
   }
 }
 // The restore bar sits over the composer's left end: the jump bar rises above it.
