@@ -37,10 +37,10 @@ function code39(text: string) {
   return { bars, width: x - 1 };
 }
 
-const SHEET = "GS-0001";
+export const SHEET = "GS-0001";
 const { bars, width } = code39(SHEET);
 
-const Barcode = () => (
+export const Barcode = () => (
   <svg
     class="gs-barcode"
     viewBox={`0 0 ${width} 32`}

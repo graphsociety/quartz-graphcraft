@@ -214,18 +214,19 @@
 
     hr {
       border: 0;
-      border-top: 1px solid var(--gsn-line);
+      border-top: 1px solid var(--gsn-line-strong);
       margin: 2.4em 0;
     }
 
-    // A quote is set off by a hairline and the serif, in full ink, with no panel behind it.
+    // A quote is set off by a hairline and the serif, in full ink, on the callouts' shade
+    // (_identity.scss), its open side rounded as theirs is.
     blockquote:not(.callout) {
       max-width: 60ch;
       margin: 2em 0;
-      padding: 0.2em 0 0.2em 1.6em;
-      background: none;
+      padding: 0.9em 1.5em 0.9em 1.6em;
+      background: color-mix(in srgb, #000 12%, transparent);
       border-left: 1px solid var(--gsn-fg);
-      border-radius: 0;
+      border-radius: 0 6px 6px 0;
       color: var(--gsn-fg);
       font: 400 22px/1.45 var(--gsn-serif);
 
@@ -335,42 +336,108 @@
     }
   }
 
-  // Site footer links, quiet at the end of the column.
-  > footer {
+  // The colophon closing the column, under one gray rule: the site footer's credits and links
+  // beside the homepage's barcode (footer.scss, .gs-sheet-footer) with its sheet number under it,
+  // in the drawing's mono caps.
+  > .gsn-colophon {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "links barcode"
+      "links id";
+    align-items: start;
+    gap: 0 32px;
     margin-top: 56px;
-    padding-top: 18px;
-    border-top: 1px solid var(--gsn-line);
-    font-size: 12.5px;
-    color: var(--gsn-muted);
-    opacity: 1;
-    text-align: left;
+    padding: 18px 0 48px;
+    border-top: 1px solid var(--gsn-line-strong);
 
-    p {
-      margin: 0 0 8px;
-      color: var(--gsn-muted);
-    }
-    ul {
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 18px;
+    // Site footer links, quiet.
+    > footer {
+      grid-area: links;
+      align-self: start;
       margin: 0;
       padding: 0;
-    }
-    li {
-      margin: 0;
-    }
-    a {
+      font-size: 12.5px;
       color: var(--gsn-muted);
-      background: none;
-      padding: 0;
-      border-bottom: 1px solid var(--gsn-rule);
-      transition:
-        color 0.2s,
-        border-color 0.2s;
-      &:hover {
-        color: var(--gsn-fg);
-        border-color: var(--gsn-fg);
+      opacity: 1;
+      text-align: left;
+
+      p {
+        margin: 0 0 8px;
+        color: var(--gsn-muted);
+      }
+      ul {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        margin: 0;
+      }
+      a {
+        color: var(--gsn-muted);
+        background: none;
+        padding: 0;
+        border-bottom: 1px solid var(--gsn-rule);
+        transition:
+          color 0.2s,
+          border-color 0.2s;
+        &:hover {
+          color: var(--gsn-fg);
+          border-color: var(--gsn-fg);
+        }
+      }
+    }
+
+    > .gs-barcode {
+      grid-area: barcode;
+      align-self: start;
+      justify-self: end;
+      display: block;
+      // two whole pixels per narrow element, so every bar lands on the pixel grid
+      width: calc(var(--gs-barcode-units) * 2px);
+      height: 46px;
+      // the muted gray sunk a step toward the page, a quiet mark beside the credits
+      fill: color-mix(in srgb, var(--gsn-muted) 75%, var(--gsn-bg));
+      shape-rendering: crispEdges;
+    }
+
+    > .gsn-sheet-id {
+      grid-area: id;
+      justify-self: end;
+      margin: 2px 0 0;
+      font: 400 10.5px/1.75 var(--codeFont, "IBM Plex Mono"), ui-monospace, monospace;
+      line-height: 1.75 !important; // Quartz's base `p` rule sets its own
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gsn-fg);
+
+      // Home, underlined as the footer's links are.
+      a {
+        color: inherit;
+        background: none;
+        padding: 0;
+        border-bottom: 1px solid var(--gsn-rule);
+        transition: border-color 0.2s;
+        &:hover {
+          border-color: var(--gsn-fg);
+        }
+      }
+    }
+
+    // One column on a phone: credits, barcode, sheet number, all flush left.
+    @media (max-width: 767px) {
+      grid-template-columns: 1fr;
+      grid-template-areas: "links" "barcode" "id";
+      > .gs-barcode {
+        justify-self: start;
+        margin-top: 28px;
+      }
+      > .gsn-sheet-id {
+        justify-self: start;
       }
     }
   }

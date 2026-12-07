@@ -191,16 +191,12 @@
         }
       }
     }
-    // A section break is a hairline.
+    // A section break is a visible gray hairline. Not --gsn-line: in the dark theme that is
+    // darker than the page and vanishes.
     hr {
       height: 0;
       border: 0;
-      border-top: 1px solid var(--gsn-line);
-    }
-    // Sections open on space and their number alone, never on a rule across the top.
-    hr:has(+ h2),
-    .el-hr:has(+ .el-h2) {
-      display: none;
+      border-top: 1px solid var(--gsn-line-strong);
     }
     pre {
       position: relative;
@@ -233,8 +229,13 @@
   &[data-callout="quote"] {
     --gsn-callout: var(--gsn-muted);
   }
-  background: transparent;
-  border: 1px solid var(--gsn-line);
+  // The chat wikilink card's shade (chat/_workspace.scss, .gsn-cm-card), a touch lighter (12%
+  // against its 18%) and kept off the translucent border. Quotes share it (_note.scss).
+  background: color-mix(in srgb, #000 12%, transparent);
+  background-clip: padding-box;
+  border-radius: 0 6px 6px 0;
+  // The outline is a faint shade of the kind's own colour, so the box and its side rule agree.
+  border: 1px solid color-mix(in srgb, var(--gsn-callout) 25%, transparent);
   border-left: 1px solid var(--gsn-callout);
   &:is([data-callout="danger"], [data-callout="failure"], [data-callout="bug"]) {
     border-left: 6px solid transparent;

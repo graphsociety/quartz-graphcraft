@@ -23,7 +23,7 @@ const TAG_ICON =
 const GRAPH_TAB = "gsn:graph";
 // Same drawing as the `graph` icon in frames/GraphSocietyFrame.tsx (the rail button).
 const GRAPH_ICON =
-  '<svg class="gsn-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7l12-1M6 7l6 11M18 6l-6 12"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="18" cy="6" r="2.2" fill="currentColor"/><circle cx="12" cy="18" r="2.2" fill="currentColor"/></svg>';
+  '<svg class="gsn-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M9 17l5 -1.5"/><path d="M6.5 8.5l7.81 5.37"/><path d="M7 7l8 -1"/></svg>';
 const isTagSlug = (slug: string) => slug === "tags" || slug.startsWith("tags/");
 // A git merge: changelogs (`view: git`) carry it in the tab strip and the explorer.
 const GIT_ICON =

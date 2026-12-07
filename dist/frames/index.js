@@ -26,6 +26,52 @@ function u2(e2, t2, n2, o2, i2, u3) {
   return l.vnode && l.vnode(l2), l2;
 }
 
+// src/components/SheetFooter.tsx
+var CODE39 = {
+  "0": "000110100",
+  "1": "100100001",
+  "2": "001100001",
+  "3": "101100000",
+  "4": "000110001",
+  "5": "100110000",
+  "6": "001110000",
+  "7": "000100101",
+  "8": "100100100",
+  "9": "001100100",
+  G: "000001101",
+  S: "001000110",
+  "-": "010000101",
+  "*": "010010100"
+};
+var WIDE = 3;
+function code39(text) {
+  const bars2 = [];
+  let x2 = 0;
+  for (const ch of `*${text}*`) {
+    [...CODE39[ch]].forEach((bit, k) => {
+      const w2 = bit === "1" ? WIDE : 1;
+      if (k % 2 === 0) bars2.push([x2, w2]);
+      x2 += w2;
+    });
+    x2 += 1;
+  }
+  return { bars: bars2, width: x2 - 1 };
+}
+var SHEET = "GS-0001";
+var { bars, width } = code39(SHEET);
+var Barcode = () => /* @__PURE__ */ u2(
+  "svg",
+  {
+    class: "gs-barcode",
+    viewBox: `0 0 ${width} 32`,
+    preserveAspectRatio: "none",
+    style: `--gs-barcode-units: ${width}`,
+    role: "img",
+    "aria-label": `Barcode: ${SHEET}`,
+    children: bars.map(([x2, w2]) => /* @__PURE__ */ u2("rect", { x: x2, width: w2, height: 32 }))
+  }
+);
+
 // src/frames/GraphSocietyFrame.tsx
 var Header = ({ children }) => children.length > 0 ? /* @__PURE__ */ u2("header", { children }) : null;
 var endsWith = (s2, suffix) => s2 === suffix || s2.endsWith("/" + suffix);
@@ -71,13 +117,17 @@ var SPRITE = `
 var FONTS = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,400;0,500;1,400;1,500&display=swap";
 var ICONS = {
   copy: `<path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/>`,
-  search: `<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>`,
-  graph: `<path d="M6 7l12-1M6 7l6 11M18 6l-6 12"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="18" cy="6" r="2.2" fill="currentColor"/><circle cx="12" cy="18" r="2.2" fill="currentColor"/>`,
+  // Tabler file-search.
+  search: `<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M12 21h-5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v4.5"/><path d="M14 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M18.5 19.5l2.5 2.5"/>`,
+  graph: `<path d="M3 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M9 17l5 -1.5"/><path d="M6.5 8.5l7.81 5.37"/><path d="M7 7l8 -1"/>`,
   skills: `<path d="M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M5.058 18.306l2.88 -4.606"/><path d="M10.061 10.303l2.877 -4.604"/><path d="M10.065 13.705l2.876 4.6"/><path d="M15.063 5.7l2.881 4.61"/>`,
-  explorer: `<path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8.5 13h7M8.5 16.5h5"/>`,
+  // Tabler layout-sidebar-left-collapse / -expand: the Explorer toggle shows the one it would do.
+  sideCollapse: `<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="M9 4v16"/><path d="M15 10l-2 2l2 2"/>`,
+  sideExpand: `<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="M9 4v16"/><path d="M14 10l2 2l-2 2"/>`,
   theme: `<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>`,
+  // Tabler book.
+  reader: `<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>`,
   // Kept in step with TAG_ICON in components/scripts/graphsociety.inline.ts, which redraws the tabs.
-  reader: `<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6.6v13"/>`,
   tag: `<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.4"/>`,
   // Kept in step with FOLDER_ICON in components/scripts/graphsociety.inline.ts.
   folder: `<path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/>`,
@@ -189,7 +239,10 @@ var GraphSocietyFrame = {
                 "aria-label": "Toggle explorer",
                 "aria-pressed": "true",
                 title: "Explorer",
-                children: /* @__PURE__ */ u2(Icon, { name: "explorer" })
+                children: [
+                  /* @__PURE__ */ u2("span", { class: "gsn-side-open", children: /* @__PURE__ */ u2(Icon, { name: "sideCollapse" }) }),
+                  /* @__PURE__ */ u2("span", { class: "gsn-side-closed", children: /* @__PURE__ */ u2(Icon, { name: "sideExpand" }) })
+                ]
               }
             ),
             /* @__PURE__ */ u2(
@@ -319,7 +372,15 @@ var GraphSocietyFrame = {
                 ] }),
                 /* @__PURE__ */ u2(Content, { ...componentData }),
                 /* @__PURE__ */ u2("div", { class: "page-footer", children: afterBody.map((BodyComponent) => /* @__PURE__ */ u2(BodyComponent, { ...componentData })) }),
-                footer.map((FooterComponent) => /* @__PURE__ */ u2(FooterComponent, { ...componentData }))
+                /* @__PURE__ */ u2("div", { class: "gsn-colophon", children: [
+                  footer.map((FooterComponent) => /* @__PURE__ */ u2(FooterComponent, { ...componentData })),
+                  /* @__PURE__ */ u2(Barcode, {}),
+                  /* @__PURE__ */ u2("p", { class: "gsn-sheet-id", children: [
+                    SHEET,
+                    " \xB7 ",
+                    /* @__PURE__ */ u2("a", { href: "/", children: "graphsociety.org" })
+                  ] })
+                ] })
               ] }) }),
               /* @__PURE__ */ u2("section", { class: "gsn-comms", id: "gsn-comms", "aria-label": "Chat", hidden: true }),
               right.length > 0 && /* @__PURE__ */ u2("aside", { class: "gsn-aside", children: right.map((BodyComponent) => /* @__PURE__ */ u2(BodyComponent, { ...componentData })) })

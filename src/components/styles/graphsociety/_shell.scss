@@ -339,13 +339,21 @@ html.gsn-resizing {
       color: var(--gsn-fg);
       background: var(--gsn-soft);
     }
-    // On: a block of orange at the rail's edge.
-    &[aria-pressed="true"]::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 -9px;
-      width: 3px;
-      background: var(--gsn-accent);
+    // On: the icon itself turns orange.
+    &[aria-pressed="true"] {
+      color: var(--gsn-accent);
+    }
+  }
+
+  // Explorer toggle: "collapse" while the explorer is open, "expand" while it is closed.
+  button.gsn-r[data-gsn-action="side"] {
+    .gsn-side-open,
+    .gsn-side-closed {
+      display: contents;
+    }
+    &[aria-pressed="true"] .gsn-side-closed,
+    &[aria-pressed="false"] .gsn-side-open {
+      display: none;
     }
   }
 

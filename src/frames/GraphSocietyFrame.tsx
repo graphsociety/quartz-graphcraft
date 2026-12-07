@@ -2,6 +2,7 @@ import type { PageFrame, PageFrameProps, SimpleSlug } from "@quartz-community/ty
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { readFileSync } from "node:fs";
 import LOGO from "../assets/logo.svg";
+import { Barcode, SHEET } from "../components/SheetFooter";
 
 // Quartz's own Header component, which the core frames wrap the header slot in.
 const Header = ({ children }: { children: ComponentChildren[] }) =>
@@ -78,13 +79,17 @@ const FONTS =
 
 const ICONS = {
   copy: `<path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/>`,
-  search: `<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>`,
-  graph: `<path d="M6 7l12-1M6 7l6 11M18 6l-6 12"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="18" cy="6" r="2.2" fill="currentColor"/><circle cx="12" cy="18" r="2.2" fill="currentColor"/>`,
+  // Tabler file-search.
+  search: `<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M12 21h-5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v4.5"/><path d="M14 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M18.5 19.5l2.5 2.5"/>`,
+  graph: `<path d="M3 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M9 17l5 -1.5"/><path d="M6.5 8.5l7.81 5.37"/><path d="M7 7l8 -1"/>`,
   skills: `<path d="M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M5.058 18.306l2.88 -4.606"/><path d="M10.061 10.303l2.877 -4.604"/><path d="M10.065 13.705l2.876 4.6"/><path d="M15.063 5.7l2.881 4.61"/>`,
-  explorer: `<path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8.5 13h7M8.5 16.5h5"/>`,
+  // Tabler layout-sidebar-left-collapse / -expand: the Explorer toggle shows the one it would do.
+  sideCollapse: `<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="M9 4v16"/><path d="M15 10l-2 2l2 2"/>`,
+  sideExpand: `<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="M9 4v16"/><path d="M14 10l2 2l-2 2"/>`,
   theme: `<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>`,
+  // Tabler book.
+  reader: `<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>`,
   // Kept in step with TAG_ICON in components/scripts/graphsociety.inline.ts, which redraws the tabs.
-  reader: `<path d="M12 6.6C10 5.1 7 4.6 4 5.1v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6.6v13"/>`,
   tag: `<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.4"/>`,
   // Kept in step with FOLDER_ICON in components/scripts/graphsociety.inline.ts.
   folder: `<path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/>`,
@@ -217,7 +222,8 @@ export const GraphSocietyFrame: PageFrame = {
             aria-pressed="true"
             title="Explorer"
           >
-            <Icon name="explorer" />
+            <span class="gsn-side-open"><Icon name="sideCollapse" /></span>
+            <span class="gsn-side-closed"><Icon name="sideExpand" /></span>
           </button>
           {/* Opens /chat, and leaves it again (components/scripts/graphsociety.inline.ts). */}
           <button
@@ -372,9 +378,16 @@ export const GraphSocietyFrame: PageFrame = {
                     <BodyComponent {...componentData} />
                   ))}
                 </div>
-                {footer.map((FooterComponent) => (
-                  <FooterComponent {...componentData} />
-                ))}
+                {/* The site footer beside the homepage's barcode and sheet number (SheetFooter.tsx). */}
+                <div class="gsn-colophon">
+                  {footer.map((FooterComponent) => (
+                    <FooterComponent {...componentData} />
+                  ))}
+                  <Barcode />
+                  <p class="gsn-sheet-id">
+                    {SHEET} · <a href="/">graphsociety.org</a>
+                  </p>
+                </div>
               </div>
             </div>
             {/* Shown while Chat is open; the note and its panels step aside. */}

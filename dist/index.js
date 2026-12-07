@@ -27979,12 +27979,15 @@ html.gsn-resizing #gsn-app .gsn-work {
   color: var(--gsn-fg);
   background: var(--gsn-soft);
 }
-.gsn-rail button.gsn-r[aria-pressed=true]::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -9px;
-  width: 3px;
-  background: var(--gsn-accent);
+.gsn-rail button.gsn-r[aria-pressed=true] {
+  color: var(--gsn-accent);
+}
+.gsn-rail button.gsn-r[data-gsn-action=side] .gsn-side-open,
+.gsn-rail button.gsn-r[data-gsn-action=side] .gsn-side-closed {
+  display: contents;
+}
+.gsn-rail button.gsn-r[data-gsn-action=side][aria-pressed=true] .gsn-side-closed, .gsn-rail button.gsn-r[data-gsn-action=side][aria-pressed=false] .gsn-side-open {
+  display: none;
 }
 .gsn-rail .gsn-sp {
   flex: 1;
@@ -28565,12 +28568,7 @@ html.gsn-resizing #gsn-app .gsn-work {
 }
 #gsn-app .explorer li > a::before,
 #gsn-app .gsn-pins li > a::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.2px solid currentColor;
-  flex: none;
+  display: none;
 }
 #gsn-app .explorer li > a:hover,
 #gsn-app .gsn-pins li > a:hover {
@@ -28579,119 +28577,7 @@ html.gsn-resizing #gsn-app .gsn-work {
 }
 #gsn-app .explorer li > a.active,
 #gsn-app .gsn-pins li > a.active {
-  color: var(--gsn-fg);
-}
-#gsn-app .explorer li > a.active::before,
-#gsn-app .gsn-pins li > a.active::before {
-  background: var(--gsn-accent);
-  border-color: var(--gsn-accent);
-}
-#gsn-app .explorer li > a.gsn-construction::before,
-#gsn-app .gsn-pins li > a.gsn-construction::before {
-  width: 12px;
-  height: 12px;
-  margin-inline: -1.5px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22 width=%22128%22 height=%22128%22 fill=%22%23FFFFFF%22%3E%3Cdefs%3E%3Cpattern id=%22stripes%22 width=%2216%22 height=%2216%22 patternUnits=%22userSpaceOnUse%22 patternTransform=%22rotate(-45)%22%3E%3Crect width=%228%22 height=%2216%22 fill=%22%23FFFFFF%22 /%3E%3C/pattern%3E%3CclipPath id=%22board%22%3E%3Crect x=%2210%22 y=%2238%22 width=%22108%22 height=%2232%22 rx=%224%22 /%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx=%2232%22 cy=%2222%22 r=%228%22 /%3E%3Ccircle cx=%2296%22 cy=%2222%22 r=%228%22 /%3E%3Crect x=%2229%22 y=%2228%22 width=%226%22 height=%2210%22 /%3E%3Crect x=%2293%22 y=%2228%22 width=%226%22 height=%2210%22 /%3E%3Crect x=%2210%22 y=%2238%22 width=%22108%22 height=%2232%22 fill=%22url(%23stripes)%22 clip-path=%22url(%23board)%22 /%3E%3Crect x=%2212.5%22 y=%2240.5%22 width=%22103%22 height=%2227%22 rx=%223%22 fill=%22none%22 stroke=%22%23FFFFFF%22 stroke-width=%225%22 /%3E%3Crect x=%2225%22 y=%2270%22 width=%2210%22 height=%2238%22 /%3E%3Crect x=%2293%22 y=%2270%22 width=%2210%22 height=%2238%22 /%3E%3Crect x=%2214%22 y=%22106%22 width=%2232%22 height=%228%22 rx=%223%22 /%3E%3Crect x=%2282%22 y=%22106%22 width=%2232%22 height=%228%22 rx=%223%22 /%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-construction.active::before,
-#gsn-app .gsn-pins li > a.gsn-construction.active::before {
-  background: currentColor;
-}
-#gsn-app .explorer li > a.gsn-construction.gsn-construction-live::before,
-#gsn-app .gsn-pins li > a.gsn-construction.gsn-construction-live::before {
-  transition: background-color 1s ease-in-out;
-}
-#gsn-app .explorer li > a.gsn-construction.gsn-caution::before,
-#gsn-app .gsn-pins li > a.gsn-construction.gsn-caution::before {
-  background-color: var(--gsn-caution);
-}
-#gsn-app .explorer li > a.gsn-git::before,
-#gsn-app .gsn-pins li > a.gsn-git::before {
-  width: 15px;
-  height: 15px;
-  margin-inline: -3px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23FFFFFF%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%227%22 cy=%2218%22 r=%222%22/%3E%3Ccircle cx=%227%22 cy=%226%22 r=%222%22/%3E%3Ccircle cx=%2217%22 cy=%2212%22 r=%222%22/%3E%3Cpath d=%22M7 8v8M7 8a4 4 0 0 0 4 4h4%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-git.active::before,
-#gsn-app .gsn-pins li > a.gsn-git.active::before {
-  background: var(--gsn-accent);
-}
-#gsn-app .explorer li > a.gsn-skill-tree::before,
-#gsn-app .gsn-pins li > a.gsn-skill-tree::before {
-  width: 15px;
-  height: 15px;
-  margin-inline: -3px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke=%22none%22 d=%22M0 0h24v24H0z%22 fill=%22none%22/%3E%3Cpath d=%22M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0%22/%3E%3Cpath d=%22M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0%22/%3E%3Cpath d=%22M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0%22/%3E%3Cpath d=%22M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0%22/%3E%3Cpath d=%22M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0%22/%3E%3Cpath d=%22M5.058 18.306l2.88 -4.606%22/%3E%3Cpath d=%22M10.061 10.303l2.877 -4.604%22/%3E%3Cpath d=%22M10.065 13.705l2.876 4.6%22/%3E%3Cpath d=%22M15.063 5.7l2.881 4.61%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-skill-tree.active::before,
-#gsn-app .gsn-pins li > a.gsn-skill-tree.active::before {
-  background: var(--gsn-accent);
-}
-#gsn-app .explorer li > a.gsn-quotes::before,
-#gsn-app .gsn-pins li > a.gsn-quotes::before {
-  width: 15px;
-  height: 15px;
-  margin-inline: -3px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke=%22none%22 d=%22M0 0h24v24H0z%22 fill=%22none%22/%3E%3Cpath d=%22M14 13h4a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-6q 0 -4 4 -5%22/%3E%3Cpath d=%22M5 13h4a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-6q 0 -4 4 -5%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-quotes.active::before,
-#gsn-app .gsn-pins li > a.gsn-quotes.active::before {
-  background: var(--gsn-accent);
-}
-#gsn-app .explorer li > a.gsn-links::before,
-#gsn-app .gsn-pins li > a.gsn-links::before {
-  width: 15px;
-  height: 15px;
-  margin-inline: -3px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke=%22none%22 d=%22M0 0h24v24H0z%22 fill=%22none%22/%3E%3Cpath d=%22M9 15l6 -6%22/%3E%3Cpath d=%22M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464%22/%3E%3Cpath d=%22M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-links.active::before,
-#gsn-app .gsn-pins li > a.gsn-links.active::before {
-  background: var(--gsn-accent);
-}
-#gsn-app .explorer li > a.gsn-about::before,
-#gsn-app .gsn-pins li > a.gsn-about::before {
-  width: 15px;
-  height: 15px;
-  margin-inline: -3px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke=%22none%22 d=%22M0 0h24v24H0z%22 fill=%22none%22/%3E%3Cpath d=%22M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0%22/%3E%3Cpath d=%22M12 9h.01%22/%3E%3Cpath d=%22M11 12h1v4h1%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-about.active::before,
-#gsn-app .gsn-pins li > a.gsn-about.active::before {
-  background: var(--gsn-accent);
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22currentColor%22%3E%3Cpath stroke=%22none%22 d=%22M0 0h24v24H0z%22 fill=%22none%22/%3E%3Cpath d=%22M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z%22/%3E%3C/svg%3E");
-}
-#gsn-app .explorer li > a.gsn-now::before,
-#gsn-app .gsn-pins li > a.gsn-now::before {
-  width: 15px;
-  height: 15px;
-  margin-inline: -3px;
-  border: 0;
-  border-radius: 0;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath stroke=%22none%22 d=%22M0 0h24v24H0z%22 fill=%22none%22/%3E%3Cpath d=%22M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2%22/%3E%3Cpath d=%22M12 8l0 13%22/%3E%3Cpath d=%22M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7%22/%3E%3Cpath d=%22M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5%22/%3E%3C/svg%3E") center/contain no-repeat;
-}
-#gsn-app .explorer li > a.gsn-now.active::before,
-#gsn-app .gsn-pins li > a.gsn-now.active::before {
-  background: var(--gsn-accent);
+  color: var(--gsn-accent);
 }
 #gsn-app .explorer .folder-container,
 #gsn-app .gsn-pins .folder-container {
@@ -29412,16 +29298,16 @@ html.gsn-dragging * {
 }
 #gsn-app .gsn-note > article hr {
   border: 0;
-  border-top: 1px solid var(--gsn-line);
+  border-top: 1px solid var(--gsn-line-strong);
   margin: 2.4em 0;
 }
 #gsn-app .gsn-note > article blockquote:not(.callout) {
   max-width: 60ch;
   margin: 2em 0;
-  padding: 0.2em 0 0.2em 1.6em;
-  background: none;
+  padding: 0.9em 1.5em 0.9em 1.6em;
+  background: color-mix(in srgb, #000 12%, transparent);
   border-left: 1px solid var(--gsn-fg);
-  border-radius: 0;
+  border-radius: 0 6px 6px 0;
   color: var(--gsn-fg);
   font: 400 22px/1.45 var(--gsn-serif);
 }
@@ -29520,20 +29406,31 @@ html.gsn-dragging * {
 #gsn-app .gsn-note > .page-footer:empty {
   display: none;
 }
-#gsn-app .gsn-note > footer {
+#gsn-app .gsn-note > .gsn-colophon {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "links barcode" "links id";
+  align-items: start;
+  gap: 0 32px;
   margin-top: 56px;
-  padding-top: 18px;
-  border-top: 1px solid var(--gsn-line);
+  padding: 18px 0 48px;
+  border-top: 1px solid var(--gsn-line-strong);
+}
+#gsn-app .gsn-note > .gsn-colophon > footer {
+  grid-area: links;
+  align-self: start;
+  margin: 0;
+  padding: 0;
   font-size: 12.5px;
   color: var(--gsn-muted);
   opacity: 1;
   text-align: left;
 }
-#gsn-app .gsn-note > footer p {
+#gsn-app .gsn-note > .gsn-colophon > footer p {
   margin: 0 0 8px;
   color: var(--gsn-muted);
 }
-#gsn-app .gsn-note > footer ul {
+#gsn-app .gsn-note > .gsn-colophon > footer ul {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
@@ -29541,19 +29438,62 @@ html.gsn-dragging * {
   margin: 0;
   padding: 0;
 }
-#gsn-app .gsn-note > footer li {
+#gsn-app .gsn-note > .gsn-colophon > footer li {
   margin: 0;
 }
-#gsn-app .gsn-note > footer a {
+#gsn-app .gsn-note > .gsn-colophon > footer a {
   color: var(--gsn-muted);
   background: none;
   padding: 0;
   border-bottom: 1px solid var(--gsn-rule);
   transition: color 0.2s, border-color 0.2s;
 }
-#gsn-app .gsn-note > footer a:hover {
+#gsn-app .gsn-note > .gsn-colophon > footer a:hover {
   color: var(--gsn-fg);
   border-color: var(--gsn-fg);
+}
+#gsn-app .gsn-note > .gsn-colophon > .gs-barcode {
+  grid-area: barcode;
+  align-self: start;
+  justify-self: end;
+  display: block;
+  width: calc(var(--gs-barcode-units) * 2px);
+  height: 46px;
+  fill: color-mix(in srgb, var(--gsn-muted) 75%, var(--gsn-bg));
+  shape-rendering: crispEdges;
+}
+#gsn-app .gsn-note > .gsn-colophon > .gsn-sheet-id {
+  grid-area: id;
+  justify-self: end;
+  margin: 2px 0 0;
+  font: 400 10.5px/1.75 var(--codeFont, "IBM Plex Mono"), ui-monospace, monospace;
+  line-height: 1.75 !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gsn-fg);
+}
+#gsn-app .gsn-note > .gsn-colophon > .gsn-sheet-id a {
+  color: inherit;
+  background: none;
+  padding: 0;
+  border-bottom: 1px solid var(--gsn-rule);
+  transition: border-color 0.2s;
+}
+#gsn-app .gsn-note > .gsn-colophon > .gsn-sheet-id a:hover {
+  border-color: var(--gsn-fg);
+}
+@media (max-width: 767px) {
+  #gsn-app .gsn-note > .gsn-colophon {
+    grid-template-columns: 1fr;
+    grid-template-areas: "links" "barcode" "id";
+  }
+  #gsn-app .gsn-note > .gsn-colophon > .gs-barcode {
+    justify-self: start;
+    margin-top: 28px;
+  }
+  #gsn-app .gsn-note > .gsn-colophon > .gsn-sheet-id {
+    justify-self: start;
+  }
 }
 
 #gsn-app .gsn-copy-actions {
@@ -38368,11 +38308,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-note > article hr {
   height: 0;
   border: 0;
-  border-top: 1px solid var(--gsn-line);
-}
-#gsn-app .gsn-note > article hr:has(+ h2),
-#gsn-app .gsn-note > article .el-hr:has(+ .el-h2) {
-  display: none;
+  border-top: 1px solid var(--gsn-line-strong);
 }
 #gsn-app .gsn-note > article pre {
   position: relative;
@@ -38401,8 +38337,10 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   --gsn-callout: var(--gsn-muted);
 }
 #gsn-app .gsn-note article .callout {
-  background: transparent;
-  border: 1px solid var(--gsn-line);
+  background: color-mix(in srgb, #000 12%, transparent);
+  background-clip: padding-box;
+  border-radius: 0 6px 6px 0;
+  border: 1px solid color-mix(in srgb, var(--gsn-callout) 25%, transparent);
   border-left: 1px solid var(--gsn-callout);
 }
 #gsn-app .gsn-note article .callout:is([data-callout=danger], [data-callout=failure], [data-callout=bug]) {
