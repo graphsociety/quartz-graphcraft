@@ -28,3 +28,7 @@ npm test
 ```
 
 After changing this plugin, rebuild it before running `npm run quartz -- build` from the parent site. Keep generated `dist/` out of source control.
+
+---
+ 
+<p align="center"><sub>STRANGE SYSTEMS DEPARTMENT • <i>Do NOT let the network escape.</i></sub></p>

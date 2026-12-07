@@ -372,7 +372,7 @@ var GraphSocietyFrame = {
                 ] }),
                 /* @__PURE__ */ u2(Content, { ...componentData }),
                 /* @__PURE__ */ u2("div", { class: "page-footer", children: afterBody.map((BodyComponent) => /* @__PURE__ */ u2(BodyComponent, { ...componentData })) }),
-                /* @__PURE__ */ u2("div", { class: "gsn-colophon", children: [
+                fileData.frontmatter?.view !== "skills-fullscreen" && /* @__PURE__ */ u2("div", { class: "gsn-colophon", children: [
                   footer.map((FooterComponent) => /* @__PURE__ */ u2(FooterComponent, { ...componentData })),
                   /* @__PURE__ */ u2(Barcode, {}),
                   /* @__PURE__ */ u2("p", { class: "gsn-sheet-id", children: [

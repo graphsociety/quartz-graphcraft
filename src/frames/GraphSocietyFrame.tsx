@@ -378,16 +378,19 @@ export const GraphSocietyFrame: PageFrame = {
                     <BodyComponent {...componentData} />
                   ))}
                 </div>
-                {/* The site footer beside the homepage's barcode and sheet number (SheetFooter.tsx). */}
-                <div class="gsn-colophon">
-                  {footer.map((FooterComponent) => (
-                    <FooterComponent {...componentData} />
-                  ))}
-                  <Barcode />
-                  <p class="gsn-sheet-id">
-                    {SHEET} · <a href="/">graphsociety.org</a>
-                  </p>
-                </div>
+                {/* The site footer beside the homepage's barcode and sheet number (SheetFooter.tsx).
+                    Not under the fullscreen skill tree, which fills the column itself. */}
+                {fileData.frontmatter?.view !== "skills-fullscreen" && (
+                  <div class="gsn-colophon">
+                    {footer.map((FooterComponent) => (
+                      <FooterComponent {...componentData} />
+                    ))}
+                    <Barcode />
+                    <p class="gsn-sheet-id">
+                      {SHEET} · <a href="/">graphsociety.org</a>
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
             {/* Shown while Chat is open; the note and its panels step aside. */}
