@@ -37787,14 +37787,12 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   grid-template-columns: 34px minmax(0, 1fr);
   align-items: start;
   gap: 0 10px;
-  max-width: 980px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-guest {
   display: grid;
   grid-template-columns: 204px minmax(0, 1fr);
   align-items: center;
   gap: 0 20px;
-  max-width: 720px;
   margin: 12px 0 0;
   padding: 4px 20px 4px 4px;
   border: 1px solid var(--gsn-rule);
@@ -37862,7 +37860,6 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-form {
   display: grid;
   gap: 8px;
-  max-width: 720px;
   margin-top: 12px;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-form textarea {
@@ -37943,22 +37940,56 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments {
   padding: 0 0 8px;
 }
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > .gsn-cm-item-comments-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px var(--item-pad) 10px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > .gsn-cm-item-comments-head > h4 {
+  flex: 1;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts {
+  flex: none;
+  display: flex;
+  gap: 14px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts button {
+  padding: 0 1px 3px;
+  border-bottom: 1px solid transparent;
+  color: var(--gsn-muted);
+  font: 400 10px/1.4 var(--cm-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 0.15s, border-color 0.2s;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts button:hover {
+  color: var(--gsn-fg);
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments .gsn-cm-item-sorts button[aria-pressed=true] {
+  border-bottom-color: var(--gsn-accent);
+  color: var(--gsn-fg);
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > h4 {
+  padding: 18px var(--item-pad) 10px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > .gsn-cm-item-comments-head > h4,
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > h4 {
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: 980px;
   margin: 0;
-  padding: 18px var(--item-pad) 10px;
   color: var(--gsn-fg);
   font: 400 10px/1.4 var(--cm-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > .gsn-cm-item-comments-head > h4 span,
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > h4 span {
   margin-inline-start: -8px;
   color: var(--gsn-muted);
 }
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > .gsn-cm-item-comments-head > h4::after,
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comments > h4::after {
   content: "";
   flex: 1;
@@ -37972,8 +38003,22 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {
   position: relative;
+  --thread-line: color-mix(in srgb, var(--gsn-rule) 80%, transparent);
+  --caret-x: calc(var(--item-pad) + 5.5px);
   padding: 8px var(--item-pad) 10px calc(var(--item-pad) + var(--depth, 0) * var(--item-indent));
-  background: repeating-linear-gradient(to right, transparent 0 calc(var(--item-indent) - 1px), color-mix(in srgb, var(--gsn-rule) 80%, transparent) calc(var(--item-indent) - 1px) var(--item-indent)) calc(var(--item-pad) + 16px) 0/calc(var(--depth, 0) * var(--item-indent)) 100% no-repeat;
+  background: repeating-linear-gradient(to right, var(--thread-line) 0 1px, transparent 1px var(--item-indent)) var(--caret-x) 0/calc(var(--depth, 0) * var(--item-indent)) 100% no-repeat;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment:is(.nested, .has-replies)::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: calc(var(--caret-x) + var(--depth, 0) * var(--item-indent));
+  width: 1px;
+  background: var(--thread-line);
+  pointer-events: none;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {
   scroll-margin-top: 12px;
   transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -37982,6 +38027,13 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-post-votes {
   gap: 0;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 0 8px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment > .gsn-cm-post-votes {
+  justify-self: center;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-post-vote {
   width: 26px;
@@ -37992,6 +38044,12 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-text {
   max-width: 80ch;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-text > p {
+  margin: 0;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment .gsn-cm-text > * + * {
+  margin-top: 0.55em;
 }
 #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment.folded .gsn-cm-post-meta {
   opacity: 0.7;

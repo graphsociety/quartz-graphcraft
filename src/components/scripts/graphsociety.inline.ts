@@ -839,8 +839,11 @@ document.addEventListener("keydown", (e) => {
     syncSideButton();
     // A modal (Preferences) takes its own Escape.
     if (document.querySelector("dialog[open]")) return;
+    // Escape in chat, once chat has nothing left to close: one step back in history, as the
+    // browser's Back. With nothing to go back to (chat opened in a new tab), it leaves chat.
     if (el.classList.contains("comms") && !el.querySelector(".search-container.active")) {
-      leaveCommsPage();
+      if (window.history.length > 1) window.history.back();
+      else leaveCommsPage();
       return;
     }
     // The graph tab: Escape lets go of the selected node first, then leaves the tab.

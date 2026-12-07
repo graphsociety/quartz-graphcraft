@@ -18,6 +18,11 @@ export const withVote = (emojis: string[], vote: number) => [
 export const FORUM_SORTS = ["top", "new", "active", "a–z"] as const;
 export type ForumSort = (typeof FORUM_SORTS)[number];
 
+// An inquiry's comments, each order applied among siblings: by points, newest, oldest, or
+// most replies under them.
+export const COMMENT_SORTS = ["top", "new", "old", "replies"] as const;
+export type CommentSort = (typeof COMMENT_SORTS)[number];
+
 const num = (v: unknown) => (typeof v === "string" || typeof v === "number" ? Number(v) || 0 : 0);
 
 interface Tallied {
@@ -236,12 +241,14 @@ export interface PlacedComment<T> {
 }
 
 // The comments in reading order: each under the one it answers (an answer to the inquiry's
-// opening message, or to one not loaded, sits at the top), siblings by points, then oldest
-// first. A folded comment keeps its row; what is under it is left out.
+// opening message, or to one not loaded, sits at the top), siblings in the chosen order (by
+// default by points, then oldest first). A folded comment keeps its row; what is under it is
+// left out.
 export function commentTree<T extends Comment>(
   comments: T[],
   story: string,
   folded: Set<string>,
+  sort: CommentSort = "top",
 ): PlacedComment<T>[] {
   const ids = new Set(comments.map((c) => c.id));
   const under = new Map<string, T[]>();
@@ -250,12 +257,22 @@ export function commentTree<T extends Comment>(
       c.replyTo && c.replyTo !== story && c.replyTo !== c.id && ids.has(c.replyTo) ? c.replyTo : "";
     under.set(parent, [...(under.get(parent) ?? []), c]);
   }
-  for (const list of under.values()) list.sort((a, b) => b.points - a.points || a.at - b.at);
   const count = (id: string, seen: Set<string>): number =>
     (under.get(id) ?? []).reduce(
       (n, c) => (seen.has(c.id) ? n : (seen.add(c.id), n + 1 + count(c.id, seen))),
       0,
     );
+  const replyCount = new Map(comments.map((c) => [c.id, count(c.id, new Set([c.id]))]));
+  const order: Record<CommentSort, (a: T, b: T) => number> = {
+    top: (a, b) => b.points - a.points || a.at - b.at,
+    new: (a, b) => b.at - a.at,
+    old: (a, b) => a.at - b.at,
+    replies: (a, b) =>
+      (replyCount.get(b.id) ?? 0) - (replyCount.get(a.id) ?? 0) ||
+      b.points - a.points ||
+      a.at - b.at,
+  };
+  for (const list of under.values()) list.sort(order[sort]);
   const out: PlacedComment<T>[] = [];
   const seen = new Set<string>();
   const walk = (parent: string, root: string, depth: number) => {

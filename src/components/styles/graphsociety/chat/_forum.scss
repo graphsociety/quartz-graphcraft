@@ -500,6 +500,8 @@
 // each indented under the one it answers (scripts/gsn-comms.ts, itemHtml).
 
 #gsn-app .gsn-cm-forum.gsn-cm-item {
+  // Rows, the comments' heading and the comment box span the column; text keeps its own
+  // measure (76ch / 80ch) so lines stay readable.
   --item-pad: clamp(14px, 2.4vw, 28px);
   --item-indent: clamp(14px, 2.2vw, 26px);
 
@@ -509,7 +511,6 @@
     grid-template-columns: 34px minmax(0, 1fr);
     align-items: start;
     gap: 0 10px;
-    max-width: 980px;
   }
   // A guest's stand-in for the comment box (itemHtml): the same width and frame, the latch
   // on the left, what to do on the right.
@@ -518,7 +519,6 @@
     grid-template-columns: 204px minmax(0, 1fr);
     align-items: center;
     gap: 0 20px;
-    max-width: 720px;
     margin: 12px 0 0;
     padding: 4px 20px 4px 4px;
     border: 1px solid var(--gsn-rule);
@@ -593,7 +593,6 @@
   .gsn-cm-item-form {
     display: grid;
     gap: 8px;
-    max-width: 720px;
     margin-top: 12px;
     // A hairline field on the page's ground, as the submit form's: a step stronger on
     // hover, full ink while written in.
@@ -677,13 +676,51 @@
   // The comments, under a mono section label with its count.
   .gsn-cm-item-comments {
     padding: 0 0 8px;
+    // The label and its rule, then the orders at the far end.
+    > .gsn-cm-item-comments-head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px var(--item-pad) 10px;
+      > h4 {
+        flex: 1;
+      }
+    }
+    // The orders, in the label's mono caps; the chosen one underlined in the accent, as the
+    // forum's tabs.
+    .gsn-cm-item-sorts {
+      flex: none;
+      display: flex;
+      gap: 14px;
+      button {
+        padding: 0 1px 3px;
+        border-bottom: 1px solid transparent;
+        color: var(--gsn-muted);
+        font: 400 10px/1.4 var(--cm-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        transition:
+          color 0.15s,
+          border-color 0.2s;
+        &:hover {
+          color: var(--gsn-fg);
+        }
+        &[aria-pressed="true"] {
+          border-bottom-color: var(--gsn-accent);
+          color: var(--gsn-fg);
+        }
+      }
+    }
+    // With no comments the label stands alone and carries the row's padding itself.
+    > h4 {
+      padding: 18px var(--item-pad) 10px;
+    }
+    > .gsn-cm-item-comments-head > h4,
     > h4 {
       display: flex;
       align-items: center;
       gap: 14px;
-      max-width: 980px;
       margin: 0;
-      padding: 18px var(--item-pad) 10px;
       color: var(--gsn-fg);
       font: 400 10px/1.4 var(--cm-mono);
       letter-spacing: 0.14em;
@@ -707,15 +744,30 @@
   }
   .gsn-cm-item-comment {
     position: relative;
+    --thread-line: color-mix(in srgb, var(--gsn-rule) 80%, transparent);
+    // Where a caret's centre falls: the row's padding, half the 12px caret column, a step per level.
+    --caret-x: calc(var(--item-pad) + 5.5px);
     padding: 8px var(--item-pad) 10px calc(var(--item-pad) + var(--depth, 0) * var(--item-indent));
-    // A hairline down the indent, so a reply's place under its parent reads at a glance.
+    // A thread line: each comment's line drops from its caret and runs on down through every
+    // reply under it. Here, the lines of this row's ancestors, one under each of their carets.
     background: repeating-linear-gradient(
         to right,
-        transparent 0 calc(var(--item-indent) - 1px),
-        color-mix(in srgb, var(--gsn-rule) 80%, transparent) calc(var(--item-indent) - 1px)
-          var(--item-indent)
+        var(--thread-line) 0 1px,
+        transparent 1px var(--item-indent)
       )
-      calc(var(--item-pad) + 16px) 0 / calc(var(--depth, 0) * var(--item-indent)) 100% no-repeat;
+      var(--caret-x) 0 / calc(var(--depth, 0) * var(--item-indent)) 100% no-repeat;
+    // And this row's own line, from under its caret to the row's foot: on a reply, and on
+    // any comment whose replies show. A top-level comment without replies has none.
+    &:is(.nested, .has-replies)::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 0;
+      left: calc(var(--caret-x) + var(--depth, 0) * var(--item-indent));
+      width: 1px;
+      background: var(--thread-line);
+      pointer-events: none;
+    }
     scroll-margin-top: 12px;
     // The chat message's hover: a shade, eased.
     transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -726,6 +778,13 @@
     .gsn-cm-post-votes {
       gap: 0;
     }
+    // A narrow caret column: the caret starts flush with the comments' label and sits close
+    // to its author's name. Its 26px button overhangs the column on both sides.
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 0 8px;
+    > .gsn-cm-post-votes {
+      justify-self: center;
+    }
     .gsn-cm-post-vote {
       width: 26px;
       height: 16px;
@@ -733,8 +792,17 @@
     .gsn-cm-item-main {
       gap: 4px;
     }
+    // The text tight under its byline and over its actions: Quartz's base `p` puts 16px
+    // above and below each paragraph. Paragraphs keep a short gap between them, and lines
+    // their 1.6 leading, so a long comment still reads easily.
     .gsn-cm-text {
       max-width: 80ch;
+      > p {
+        margin: 0;
+      }
+      > * + * {
+        margin-top: 0.55em;
+      }
     }
     &.folded .gsn-cm-post-meta {
       opacity: 0.7;

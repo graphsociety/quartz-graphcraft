@@ -53,11 +53,13 @@ import {
   agoWords,
   bareUrl,
   commentTree,
+  COMMENT_SORTS,
   FORUM_SORTS,
   linkSite,
   linkUrl,
   UPVOTE,
   voteIn,
+  type CommentSort,
   type ForumSort,
 } from "./gsn-comms-forum";
 import { rangeBetween, spanOf, threadTitle, transcript } from "./gsn-comms-select";
@@ -427,8 +429,10 @@ export function mountComms(opts: CommsOptions): () => void {
     forumQuery: "",
     forumSort: "top" as ForumSort,
     itemReply: "", // the comment whose reply box is open on an inquiry's page
+    itemEdit: "", // my comment being edited in place on an inquiry's page
     itemDrafts: new Map<string, string>(), // reply drafts by the comment answered ("" the inquiry)
     itemFolded: new Set<string>(), // comments folded on inquiry pages
+    commentSort: "top" as CommentSort, // the order of an inquiry's comments
     itemError: "",
     peopleMore: false,
     picker: false,
@@ -2557,6 +2561,7 @@ export function mountComms(opts: CommsOptions): () => void {
     collapsedRooms.delete(roomKey(id));
     ui.timeline = id;
     ui.itemReply = "";
+    ui.itemEdit = "";
     ui.asideOpen = false;
     ui.replyTo = "";
     ui.search = null;
@@ -2608,6 +2613,7 @@ export function mountComms(opts: CommsOptions): () => void {
     ui.room = comms.rooms.has(t.parent) ? t.parent : t.id;
     ui.timeline = id;
     ui.itemReply = "";
+    ui.itemEdit = "";
     ui.itemError = "";
     ui.replyTo = "";
     ui.asideOpen = false;
@@ -3563,6 +3569,30 @@ export function mountComms(opts: CommsOptions): () => void {
     </div>`;
   };
 
+  // Closes the comment being edited, dropping its draft, and gives focus back to its edit link.
+  const closeItemEdit = () => {
+    const id = ui.itemEdit;
+    ui.itemEdit = "";
+    ui.itemError = "";
+    ui.itemDrafts.delete(`edit:${id}`);
+    renderPanel();
+    panel
+      .querySelector<HTMLElement>(`[data-cm-fk="edit:${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: true });
+  };
+
+  // One of my comments, edited in place: its text in a box like the reply box. Drafts are
+  // kept under `edit:<id>`, beside the reply drafts.
+  const itemEditForm = (m: Message) => {
+    const id = esc(m.id);
+    const draft = ui.itemDrafts.get(`edit:${m.id}`) ?? m.text;
+    return `<div class="gsn-cm-item-form">
+      <textarea name="item-edit:${id}" rows="4" aria-label="Edit your comment">${esc(draft)}</textarea>
+      ${ui.itemError && ui.itemEdit === m.id ? `<p class="gsn-cm-item-error" role="alert">${esc(ui.itemError)}</p>` : ""}
+      <p class="gsn-cm-item-actions"><button type="button" class="gsn-cm-item-send" data-cm="item-save" data-id="${id}">save</button><button type="button" data-cm="item-edit-cancel">cancel</button><small>${navigator.platform.startsWith("Mac") ? "⌘" : "Ctrl"}+Enter</small></p>
+    </div>`;
+  };
+
   const itemHtml = (room: Room) => {
     const t = comms.rooms.get(ui.timeline);
     const quiet = (text: string) => `<p class="gsn-cm-quiet">${text}</p>`;
@@ -3634,6 +3664,7 @@ export function mountComms(opts: CommsOptions): () => void {
       comments.map((m) => ({ id: m.id, replyTo: m.replyTo, at: m.at, points: pointsOf(m), m })),
       opening?.id ?? "",
       ui.itemFolded,
+      ui.commentSort,
     ).map(({ comment: { m, points }, depth, parent, root, prev, next, folded, replies }) => {
       const id = esc(m.id);
       const name = userName(m.from.id, m.from.name);
@@ -3644,6 +3675,8 @@ export function mountComms(opts: CommsOptions): () => void {
       const meta = [
         `<span><b${m.from.id === author ? ' class="op" title="Asked this"' : ""}>${esc(name)}</b></span>`,
         `<span>${agoTime(m.at)}</span>`,
+        // Edited shows here, beside the time, not at the end of the comment's text.
+        m.edited ? `<span class="gsn-cm-edited" title="Edited">(edited)</span>` : "",
         points ? `<span>${pointWords(points)}</span>` : "",
         jump(depth > 1 ? root : "", "root"),
         jump(parent, "parent"),
@@ -3651,19 +3684,24 @@ export function mountComms(opts: CommsOptions): () => void {
         jump(next, "next"),
         `<span><button type="button" class="gsn-cm-item-fold" data-cm="item-fold" data-id="${id}" data-cm-fk="fold:${id}" aria-expanded="${!folded}" title="${folded ? "Show" : "Hide"} this comment${replies ? " and its replies" : ""}">${folded ? `[+${replies + 1}]` : "[–]"}</button></span>`,
       ].filter(Boolean);
-      return `<div class="gsn-cm-item-comment${folded ? " folded" : ""}" data-cm-item="${id}" style="--depth:${Math.min(depth, 12)}">
+      return `<div class="gsn-cm-item-comment${folded ? " folded" : ""}${depth ? " nested" : ""}${replies && !folded ? " has-replies" : ""}" data-cm-item="${id}" style="--depth:${Math.min(depth, 12)}">
         ${folded ? "<span></span>" : `<div class="gsn-cm-post-votes">${itemVote(m, `${name}'s comment`)}</div>`}
         <div class="gsn-cm-item-main">
           <p class="gsn-cm-post-meta">${meta.join("")}</p>
           ${
             folded
               ? ""
-              : `${m.text ? textHtml(m.text, m) : ""}${embedsHtml(m)}
+              : `${ui.itemEdit === m.id ? itemEditForm(m) : m.text ? textHtml(m.text) : ""}${embedsHtml(m)}
           ${
             ui.itemReply === m.id
               ? itemForm(m.id, `Reply to ${name}`)
-              : comms.status === "connected" && !readOnly()
-                ? `<p class="gsn-cm-item-actions"><button type="button" data-cm="item-reply" data-id="${id}" data-cm-fk="reply:${id}">reply</button></p>`
+              : ui.itemEdit !== m.id && comms.status === "connected" && !readOnly()
+                ? `<p class="gsn-cm-item-actions"><button type="button" data-cm="item-reply" data-id="${id}" data-cm-fk="reply:${id}">reply</button>${
+                    // As the message menu's Edit: only the author, and only text.
+                    comms.me && m.from.id === comms.me.id && m.text
+                      ? `<button type="button" data-cm="item-edit" data-id="${id}" data-cm-fk="edit:${id}">edit</button>`
+                      : ""
+                  }</p>`
                 : ""
           }`
           }
@@ -3673,7 +3711,10 @@ export function mountComms(opts: CommsOptions): () => void {
     return wrap(
       story +
         (rows.length
-          ? `<section class="gsn-cm-item-comments" aria-label="Comments"><h4>Comments <span>/ ${comments.length}</span></h4>${rows.join("")}</section>`
+          ? `<section class="gsn-cm-item-comments" aria-label="Comments"><div class="gsn-cm-item-comments-head"><h4>Comments <span>/ ${comments.length}</span></h4><div class="gsn-cm-item-sorts" role="group" aria-label="Order comments">${COMMENT_SORTS.map(
+            (sort) =>
+              `<button type="button" data-cm="comment-sort" data-sort="${sort}" data-cm-fk="comment-sort:${sort}" aria-pressed="${ui.commentSort === sort}">${sort}</button>`,
+          ).join("")}</div></div>${rows.join("")}</section>`
           : `<section class="gsn-cm-item-comments" aria-label="Comments"><h4>Comments <span>/ 0</span></h4>${quiet(`None yet.${readOnly() ? "" : " Add the first one above."}`)}</section>`),
     );
   };
@@ -4893,6 +4934,7 @@ export function mountComms(opts: CommsOptions): () => void {
     }
     if (d.cm === "item-reply") {
       ui.itemReply = d.id ?? "";
+      ui.itemEdit = "";
       ui.itemError = "";
       renderPanel();
       panel
@@ -4900,6 +4942,52 @@ export function mountComms(opts: CommsOptions): () => void {
           `textarea[name="item-reply:${CSS.escape(ui.itemReply)}"]`,
         )
         ?.focus();
+      return;
+    }
+    if (d.cm === "item-edit") {
+      ui.itemEdit = d.id ?? "";
+      ui.itemReply = "";
+      ui.itemError = "";
+      renderPanel();
+      const box = panel.querySelector<HTMLTextAreaElement>(
+        `textarea[name="item-edit:${CSS.escape(ui.itemEdit)}"]`,
+      );
+      box?.focus();
+      box?.setSelectionRange(box.value.length, box.value.length);
+      return;
+    }
+    if (d.cm === "item-edit-cancel") {
+      closeItemEdit();
+      return;
+    }
+    if (d.cm === "item-save") {
+      const id = d.id ?? "";
+      const m = comms.findMessage(id);
+      const text = (ui.itemDrafts.get(`edit:${id}`) ?? m?.text ?? "").trim();
+      if (!m || t.getAttribute("aria-busy") === "true") return;
+      if (!text && !m.embeds.length) {
+        ui.itemError = "A comment needs some text. To remove it, use Delete in its menu.";
+        renderPanel();
+        return;
+      }
+      if (text === m.text.trim()) {
+        closeItemEdit();
+        return;
+      }
+      t.setAttribute("aria-busy", "true");
+      ui.itemError = "";
+      comms
+        .editMessage(id, text)
+        .then(() => {
+          ui.itemDrafts.delete(`edit:${id}`);
+          if (ui.itemEdit === id) closeItemEdit();
+          else renderPanel();
+        })
+        .catch((err: Error) => {
+          ui.itemEdit = id;
+          ui.itemError = `Couldn't save that edit: ${err?.message || "the server refused"}`;
+          renderPanel();
+        });
       return;
     }
     if (d.cm === "item-cancel") {
@@ -4937,6 +5025,14 @@ export function mountComms(opts: CommsOptions): () => void {
           ui.itemError = err.message || "That comment did not go through.";
           renderPanel();
         });
+      return;
+    }
+    if (d.cm === "comment-sort") {
+      ui.commentSort = d.sort as CommentSort;
+      renderPanel();
+      panel
+        .querySelector<HTMLElement>(`[data-cm-fk="comment-sort:${CSS.escape(ui.commentSort)}"]`)
+        ?.focus({ preventScroll: true });
       return;
     }
     if (d.cm === "forum-sort") {
@@ -5320,6 +5416,8 @@ export function mountComms(opts: CommsOptions): () => void {
       if (room && results) results.innerHTML = forumList(room);
     } else if (input.name?.startsWith("item-reply:"))
       ui.itemDrafts.set(input.name.slice("item-reply:".length), input.value);
+    else if (input.name?.startsWith("item-edit:"))
+      ui.itemDrafts.set(`edit:${input.name.slice("item-edit:".length)}`, input.value);
     else if (input.name === "title" && input.closest(".gsn-cm-adder")) ui.addDraft = input.value;
     else if (input.name === "search" && input.closest(".gsn-cm-search")) {
       ui.search = input.value;
@@ -5551,20 +5649,23 @@ export function mountComms(opts: CommsOptions): () => void {
       return;
     }
     if (
-      t.name?.startsWith("item-reply:") &&
+      (t.name?.startsWith("item-reply:") || t.name?.startsWith("item-edit:")) &&
       e.key === "Enter" &&
       (e.ctrlKey || e.metaKey) &&
       !e.altKey
     ) {
       e.preventDefault();
-      t.closest(".gsn-cm-item-form")?.querySelector<HTMLElement>('[data-cm="item-send"]')?.click();
+      t.closest(".gsn-cm-item-form")
+        ?.querySelector<HTMLElement>('[data-cm="item-send"], [data-cm="item-save"]')
+        ?.click();
       return;
     }
     if (e.key !== "Escape") return;
     // An inquiry's page: Escape closes an open reply box, then goes back to the forum.
     if (ui.view === "item" && !ui.roomMenu) {
       e.stopPropagation();
-      if (ui.itemReply) {
+      if (ui.itemEdit) closeItemEdit();
+      else if (ui.itemReply) {
         const id = ui.itemReply;
         ui.itemReply = "";
         ui.itemError = "";
