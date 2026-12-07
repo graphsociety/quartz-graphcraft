@@ -4848,14 +4848,20 @@ export function mountComms(opts: CommsOptions): () => void {
       return;
     }
     // A posted image opens in the lightbox; a modified click still follows the link (new tab,
-    // and Shift to select the message).
+    // and Shift to select the message). Kept from Quartz's router too: it ignores
+    // preventDefault, and would load the same-origin /files/… address over the page.
     const shot = (e.target as Element | null)?.closest<HTMLAnchorElement>("a.gsn-cm-shot");
     if (shot && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       const img = shot.querySelector("img");
       e.preventDefault();
+      e.stopPropagation();
       viewImage(shot.href, img?.alt || shot.title, shot);
       return;
     }
+    // Any other link out of a message (files, link cards) opens in its new tab as the browser
+    // does: Quartz's router reads target="_blank" off the clicked element only, so a click on
+    // a link's text or icon would load a same-origin /files/… address over the page instead.
+    if ((e.target as Element | null)?.closest('a[target="_blank"]')) e.stopPropagation();
     const t = (e.target as Element | null)?.closest<HTMLElement>(
       "[data-cm], [data-cm-room], [data-cm-thread], [data-cm-reply], [data-cm-thread-from], [data-cm-react], [data-cm-react-open], [data-cm-att-remove], [data-cm-link-remove], [data-cm-att-rename], [data-cm-att-view], [data-cm-yt], [data-cm-term], [data-cm-more], [data-cm-select], [data-cm-pick-from], [data-cm-link], [data-cm-add], [data-cm-pick], [data-cm-copy], [data-cm-delete], [data-cm-edit], [data-cm-goto], [data-cm-found], [data-cm-notice-dismiss], [data-cm-profile], [data-cm-embed-remove]",
     );
