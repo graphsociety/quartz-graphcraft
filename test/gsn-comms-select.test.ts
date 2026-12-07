@@ -38,7 +38,11 @@ test("ranges follow the feed's order either way, and a span fills the gaps", () 
 });
 
 test("a thread's title is its first message's first words", () => {
-  assert.equal(threadTitle("one two three four five six"), "one two three four five…");
+  assert.equal(threadTitle("one two three four five six"), "one two three four five six");
+  assert.equal(threadTitle("- first line\nsecond line"), "first line");
+  const long = `Hmm, I wonder ${"what molecules ".repeat(24)}compose fluid...`;
+  const title = threadTitle(long);
+  assert.ok(title.length <= 256 && title.endsWith("…") && !title.includes("molec…"), title);
   assert.equal(threadTitle("see [[notes/gel|the gel]]"), "see the gel");
   assert.equal(threadTitle("  "), "Thread");
 });

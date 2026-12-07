@@ -17,13 +17,24 @@ export function spanOf(order: string[], picked: ReadonlySet<string>): string[] {
   return at.length ? order.slice(at[0], at[at.length - 1] + 1) : [];
 }
 
-// A thread's title from the message it starts with: its first words, note links by name.
+// The longest title the client offers or accepts, for rooms, threads and inquiries. The
+// protocol sets none (§4.2); a server may still refuse a longer one (invalid_params/too_large).
+export const TITLE_MAX = 228;
+
+// A thread's title from the message it starts with: its first line, note links by name and
+// markdown markers dropped. A longer line is cut at a word and ends in "…".
 export function threadTitle(text: string): string {
-  const words = text
-    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b ?? a)
-    .trim()
-    .split(/\s+/);
-  return (words.slice(0, 5).join(" ") + (words.length > 5 ? "…" : "")).slice(0, 80) || "Thread";
+  const first =
+    text
+      .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b ?? a)
+      .split("\n")
+      .map((l) => l.replace(/^\s*(?:#{1,6}\s+|>\s*|[-*+]\s+|\d{1,9}[.)]\s+)/, "").trim())
+      .find(Boolean) ?? "";
+  const line = first.replace(/\s+/g, " ");
+  if (line.length <= TITLE_MAX) return line || "Thread";
+  const cut = line.slice(0, TITLE_MAX - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > TITLE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?…-]+$/, "")}…`;
 }
 
 const two = (n: number) => String(n).padStart(2, "0");

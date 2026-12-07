@@ -62,7 +62,7 @@ import {
   type CommentSort,
   type ForumSort,
 } from "./gsn-comms-forum";
-import { rangeBetween, spanOf, threadTitle, transcript } from "./gsn-comms-select";
+import { rangeBetween, spanOf, threadTitle, TITLE_MAX, transcript } from "./gsn-comms-select";
 import {
   copyTerminal,
   disposeTerminals,
@@ -679,7 +679,7 @@ export function mountComms(opts: CommsOptions): () => void {
     const adder = (kind: "room" | "thread") => {
       const label = kind === "room" ? "Room" : "Inquiry";
       return ui.adding === kind
-        ? `<form class="gsn-cm-adder" data-cm-form="add"><input name="title" placeholder="${label} title" aria-label="New ${label.toLowerCase()} title" value="${esc(ui.addDraft)}" maxlength="80" /></form>`
+        ? `<form class="gsn-cm-adder" data-cm-form="add"><input name="title" placeholder="${label} title" aria-label="New ${label.toLowerCase()} title" value="${esc(ui.addDraft)}" maxlength="${TITLE_MAX}" /></form>`
         : "";
     };
     const roomContents = (room: Room) => {
@@ -1785,7 +1785,7 @@ export function mountComms(opts: CommsOptions): () => void {
       "New thread",
       `<form class="gsn-cm-edit-room">
       <p>${n === 1 ? "1 message moves" : `${n} messages move`} into a new thread in <b>${esc(room.title)}</b>.</p>
-      <label><span>Title</span><input type="text" name="title" required maxlength="80" value="${esc(threadTitle(picked[0].text))}" /></label>
+      <label><span>Title</span><input type="text" name="title" required maxlength="${TITLE_MAX}" value="${esc(threadTitle(picked[0].text))}" /></label>
       <p class="gsn-cm-error" role="alert" hidden></p>
       <div class="gsn-cm-set-actions"><button type="submit" class="gsn-cm-set-btn primary">Create thread</button><button type="button" class="gsn-cm-set-btn" data-modal="close">Cancel</button></div>
     </form>`,
@@ -2630,7 +2630,6 @@ export function mountComms(opts: CommsOptions): () => void {
   // A title, the page it is about, and some words. They are the inquiry's description, the page
   // first, and its opening message, which carries the page's preview and takes the votes; with
   // neither, the title opens it. What was typed is kept, per room, until it is submitted.
-  const TITLE_MAX = 120;
   const TEXT_MAX = 2000;
   const submissions = new Map<string, { title: string; link: string; text: string }>();
 
@@ -3175,7 +3174,7 @@ export function mountComms(opts: CommsOptions): () => void {
     modal(
       room.parent ? "Edit thread" : "Edit room",
       `<form class="gsn-cm-edit-room">
-        <label><span>Title</span><input type="text" name="title" maxlength="80" required value="${esc(room.title)}" /></label>
+        <label><span>Title</span><input type="text" name="title" maxlength="${TITLE_MAX}" required value="${esc(room.title)}" /></label>
         <label><span>Description <em>Markdown: **bold**, *italic*, [[note]], links, "- " lists</em></span><textarea name="description" rows="6" maxlength="2000">${esc(room.description)}</textarea></label>
         <p class="gsn-cm-error" role="alert" hidden></p>
         <div class="gsn-cm-set-actions"><button type="submit" class="gsn-cm-set-btn primary">Save</button><button type="button" class="gsn-cm-set-btn" data-modal="close">Cancel</button></div>

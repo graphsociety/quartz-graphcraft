@@ -824,10 +824,15 @@
 @container gsn-forum (max-width: 640px) {
   #gsn-app .gsn-cm-forum.gsn-cm-item {
     --item-indent: 12px;
+    // The narrow caret column comments have, for the opening post too: its text gets the
+    // width. The 26px button overhangs the column on both sides.
     .gsn-cm-item-story,
     .gsn-cm-item-comment {
-      grid-template-columns: 28px minmax(0, 1fr);
-      gap: 0 6px;
+      grid-template-columns: 12px minmax(0, 1fr);
+      gap: 0 8px;
+    }
+    .gsn-cm-item-story > .gsn-cm-post-votes {
+      justify-self: center;
     }
     .gsn-cm-post-title {
       font-size: 20px;

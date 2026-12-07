@@ -38072,8 +38072,11 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   }
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story,
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-comment {
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 0 6px;
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 0 8px;
+  }
+  #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story > .gsn-cm-post-votes {
+    justify-self: center;
   }
   #gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-post-title {
     font-size: 20px;
