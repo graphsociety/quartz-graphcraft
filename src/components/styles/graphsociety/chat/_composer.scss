@@ -56,6 +56,16 @@
   .gsn-cm-pop {
     position: relative;
   }
+  // The note picker, opened from Linked notes' + (scripts/gsn-comms.ts, asideHtml), rises
+  // over the composer's left end; its slot takes no room in the row.
+  .gsn-cm-row {
+    position: relative;
+  }
+  .gsn-cm-picker-slot {
+    position: absolute;
+    top: 0;
+    left: 8px;
+  }
   // The message editor (scripts/gsn-comms.ts): grows with its text up to half the
   // window, then scrolls. The placeholder is in the text's own upright sans.
   .gsn-cm-editor {

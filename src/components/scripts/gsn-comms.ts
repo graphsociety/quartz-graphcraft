@@ -25,6 +25,7 @@ import {
   codeFileName,
   line as mdLine,
   setEmojiRenderer,
+  setEditUrlRenderer,
   setMentionResolver,
   MENTION,
   messageParagraphs,
@@ -176,6 +177,9 @@ const PATHS = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  // Tabler terminal: a terminal replied to, in the reply's quote.
+  terminal: '<path d="M5 7l5 5l-5 5"/><path d="M12 19h7"/>',
+  eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.75"/>',
   // Tabler at: a profile's Mention.
   at: '<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0v-1.5a9 9 0 1 0 -5.5 8.28"/>',
   // The room's views (Tabler messages, archive).
@@ -193,10 +197,11 @@ const PDF_ICON = `<svg class="gsn-cm-pdf" viewBox="0 0 512 512" aria-hidden="tru
 const isPdf = (name: string, type = "") => type === "application/pdf" || /\.pdf$/i.test(name);
 const fileIcon = (name: string, type = "") => (isPdf(name, type) ? PDF_ICON : icon("doc"));
 
-const icon = (name: IconName) =>
+// `key`, for the face: its place, unique in the page (gsn-comms-face.ts, faceIcon).
+const icon = (name: IconName, key?: string) =>
   // Add reaction is the shapeshifting face (gsn-comms-face.ts), not an outline.
   name === "addReaction"
-    ? faceIcon()
+    ? faceIcon(false, key)
     : `<svg class="gsn-cm-i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
 
 const esc = (s: string) =>
@@ -261,7 +266,8 @@ const online = (status: string | undefined) => status === "online" || status ===
 // A contenteditable box showing the draft's markdown as it is typed (gsn-comms-markdown.ts).
 // The draft string is the truth: each change is read back as text, the box repainted, and
 // the caret put back by its offset in the text. Inline emoji images count as their
-// original shortcode, and newlines stay as text.
+// original shortcode, an atom (a link to a message shown as its pill) as the text it stands
+// for, and newlines stay as text.
 
 const SENTINEL = '<br data-s="">'; // lets a trailing newline (or nothing) take a line
 
@@ -270,6 +276,70 @@ const editorInner = (text: string) =>
 
 const editorEmojiKey = (node: Node) =>
   node.nodeName === "IMG" ? (node as Element).getAttribute("data-cm-editor-emoji") : null;
+// The text an element drawn in place of some of the draft stands for: a custom emoji's
+// shortcode, or an atom's (data-cm-editor-atom, uneditable, its text the attribute).
+const editorAtomText = (node: Node) =>
+  editorEmojiKey(node) ??
+  (node.nodeType === Node.ELEMENT_NODE
+    ? (node as Element).getAttribute("data-cm-editor-atom")
+    : null);
+
+// A caret beside an uneditable atom (a message link's pill, a custom emoji) with no text on
+// that side, at the box's start or end, is not drawn: there is no text for it to sit in. A
+// caret hold there gives it some: a zero-width space that stands for nothing in the draft.
+const HOLD = "\u200b";
+// The same character in the draft, right after a link to a message or room, ends it: the
+// pill stands alone, as one letter, and text typed beside it is text (see serialize).
+// URLs are matched up to it (gsn-comms-markdown.ts), so a sent message keeps the split.
+const BOUND = HOLD;
+// A link to a message or room at the end of some text: the text before a caret beside its pill.
+const MSG_LINK_END =
+  /https?:\/\/[^\s\u200b]*\/(?:chat|communications)(?:\.html)?\/?#(?:m\/[^/\s\u200b]+\/|r\/)[^/\s\u200b]+$/;
+// The draft with text put in place of [start, end), and the offset after it, keeping a
+// boundary between a link to a message and what is put right beside it (as serialize does
+// for what is typed). A caret right after a pill may sit before its boundary: the text then
+// goes after the boundary, beside the pill.
+function spliceDraft(draft: string, start: number, end: number, text: string) {
+  let before = draft.slice(0, start);
+  let after = draft.slice(end);
+  if (text && after.startsWith(BOUND) && MSG_LINK_END.test(before)) {
+    before += BOUND;
+    after = after.slice(1);
+  }
+  const lead = text && !/^\s/.test(text) && MSG_LINK_END.test(before) ? BOUND : "";
+  const tail =
+    after && !/^[\s\u200b]/.test(after) && MSG_LINK_END.test(before + lead + text) ? BOUND : "";
+  const at = before.length + lead.length + text.length;
+  return { draft: before + lead + text + tail + after, at };
+}
+
+const isCaretHold = (node: Node) =>
+  node.nodeType === Node.ELEMENT_NODE && (node as Element).hasAttribute("data-cm-caret");
+
+// The box's first (or last) leaf, or the atom it is in; null for an empty element.
+function edgeOf(box: HTMLElement, last: boolean): Node | null {
+  let n = last ? box.lastChild : box.firstChild;
+  while (n?.nodeType === Node.ELEMENT_NODE && n.nodeName !== "BR" && editorAtomText(n) === null)
+    n = last ? n.lastChild : n.firstChild;
+  return n;
+}
+
+// Puts a caret hold at each end of the box that is an atom; returns the holds.
+function holdCaret(box: HTMLElement): { first: Text | null; last: Text | null } {
+  const hold = (last: boolean): Text | null => {
+    const end = last ? box.lastChild : box.firstChild;
+    if (end && isCaretHold(end)) return end.firstChild as Text | null;
+    const edge = edgeOf(box, last);
+    if (!edge || editorAtomText(edge) === null) return null;
+    const span = document.createElement("span");
+    span.setAttribute("data-cm-caret", "");
+    span.textContent = HOLD;
+    if (last) box.append(span);
+    else box.prepend(span);
+    return span.firstChild as Text;
+  };
+  return { first: hold(false), last: hold(true) };
+}
 
 // The text of the box, or of a fragment of it, as the browser may have left it mid-edit.
 // A <br> that ends the box takes no line of its own: it is the browser's filler, such as the
@@ -282,13 +352,17 @@ function serialize(root: Node): string {
     while (last?.lastChild && last.nodeName !== "BR") last = last.lastChild;
     if (last?.nodeName === "BR") filler = last;
   }
+  // Where each link atom's text ends in `out`.
+  const ends: number[] = [];
   const walk = (n: Node) => {
     for (const c of n.childNodes) {
-      if (c.nodeType === Node.TEXT_NODE) out += (c as Text).data;
+      // Boundaries (and caret holds) are dropped, and written afresh below where they belong.
+      if (c.nodeType === Node.TEXT_NODE) out += (c as Text).data.replaceAll(BOUND, "");
       else if (c.nodeName === "BR") {
         if (c !== filler && !(c as Element).hasAttribute("data-s")) out += "\n";
-      } else if (c.nodeName === "IMG") {
-        out += editorEmojiKey(c) ?? "";
+      } else if (c.nodeName === "IMG" || editorAtomText(c) !== null) {
+        out += editorAtomText(c) ?? "";
+        if (c.nodeName !== "IMG") ends.push(out.length);
       } else {
         if (/^(DIV|P)$/.test(c.nodeName) && out && !out.endsWith("\n")) out += "\n";
         walk(c);
@@ -296,6 +370,10 @@ function serialize(root: Node): string {
     }
   };
   walk(root);
+  // A link atom is one thing: text right after it gets a boundary, so it does not run on
+  // into the URL. Whitespace ends a URL anyway, and the end of the text needs none.
+  for (const at of ends.reverse())
+    if (at < out.length && !/\s/.test(out[at])) out = out.slice(0, at) + BOUND + out.slice(at);
   return out;
 }
 
@@ -317,25 +395,32 @@ function selectionIn(box: HTMLElement): { start: number; end: number } | null {
 }
 
 function setCaret(box: HTMLElement, start: number, end = start) {
+  const holds = holdCaret(box);
+  const total = holds.last ? serialize(box).length : -1;
   const at = (target: number): [Node, number] => {
+    if (target <= 0 && holds.first) return [holds.first, 0];
+    if (target >= total && holds.last) return [holds.last, 0];
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      // An atom counts as its text; what is drawn inside it is not the draft's.
       acceptNode: (node) =>
-        node.nodeType === Node.TEXT_NODE || editorEmojiKey(node)
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_SKIP,
+        node.parentElement?.closest("[data-cm-editor-atom]")
+          ? NodeFilter.FILTER_REJECT
+          : node.nodeType === Node.TEXT_NODE || editorAtomText(node)
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_SKIP,
     });
     let left = target;
     let last: [Node, number] = [box, 0];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) {
-        const length = (node as Text).data.length;
+        const length = isCaretHold(node.parentNode!) ? 0 : (node as Text).data.length;
         if (left <= length) return [node, left];
         left -= length;
         last = [node, length];
       } else {
         const parent = node.parentNode!;
         const position = Array.from(parent.childNodes).indexOf(node as ChildNode);
-        const length = editorEmojiKey(node)!.length;
+        const length = editorAtomText(node)!.length;
         if (left <= length) return [parent, position + Number(left > length / 2)];
         left -= length;
         last = [parent, position + 1];
@@ -406,7 +491,7 @@ function siteSlug(url: string): string | null {
 }
 
 const LINKS =
-  /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g;
+  /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|(https?:\/\/[^\s<\u200b]+[^\s<\u200b.,;:!?)\]'"])/g;
 
 // Every note a message names, in order of first mention.
 function slugsIn(text: string): string[] {
@@ -452,7 +537,8 @@ export function mountComms(opts: CommsOptions): () => void {
     editing: "", // the message of mine whose text the composer holds, or ""
     // What the composer held before an edit began, given back when it ends.
     stash: null as null | { draft: string; replyTo: string },
-    jump: null as { room: string; id: string; tries: number } | null, // a #m/… link to follow
+    // A #m/… link to follow; `glide`: clicked in the feed, so it glides there (glideTo).
+    jump: null as { room: string; id: string; tries: number; glide?: boolean } | null,
     renaming: "", // the key of the attachment being renamed
     descOpen: false, // the timeline's description, opened out under the header
     roomMenu: "" as "" | "open" | "mute" | "leave", // the header's "…" menu (and its submenu / confirm)
@@ -811,16 +897,20 @@ export function mountComms(opts: CommsOptions): () => void {
   };
 
   // Markdown, with links; each paragraph is followed by cards for the notes it names.
-  // A link to a message (…/chat#m/<room>/<id>, from any host the site is served
-  // on) as a pill naming where it points: room › thread › message, like Discord's.
-  const msgLinkHtml = (url: string) => {
-    const m = /\/(?:chat|communications)(?:\.html)?\/?#m\/([^/\s]+)\/([^/\s]+)$/.exec(url);
+  // A link to a message (…/chat#m/<room>/<id>) or to a room or thread (…/chat#r/<room>),
+  // from any host the site is served on, as a pill naming where it points: room › thread,
+  // and › message for a message, like Discord's. No card: the pill is the link.
+  // In the editor (`inEditor`) it is an atom: uneditable, standing for the URL (serialize),
+  // and not a link, so a click puts the caret by it rather than going there.
+  const msgLinkHtml = (url: string, inEditor = false) => {
+    const m =
+      /\/(?:chat|communications)(?:\.html)?\/?#(?:m\/([^/\s]+)\/([^/\s]+)|r\/([^/\s]+))$/.exec(url);
     if (!m) return "";
     let roomId = "",
       id = "";
     try {
-      roomId = decodeURIComponent(m[1]);
-      id = decodeURIComponent(m[2]);
+      roomId = decodeURIComponent(m[1] ?? m[3]);
+      id = m[2] ? decodeURIComponent(m[2]) : "";
     } catch {
       return "";
     }
@@ -832,31 +922,62 @@ export function mountComms(opts: CommsOptions): () => void {
         ? `${icon("hash")}<span>${esc(parent.title)}</span>${sep}${icon("thread")}<span>${esc(room.title)}</span>`
         : `${icon("hash")}<span>${esc(room.title)}</span>`
       : `${icon("hash")}<span>unknown room</span>`;
-    const target = comms.findMessage(id);
-    const tip = target
-      ? `${userName(target.from.id, target.from.name)}: ${target.text.replace(/\s+/g, " ").slice(0, 120)}`
-      : "Jump to message";
-    const local = `${href("chat")}#m/${encodeURIComponent(roomId)}/${encodeURIComponent(id)}`;
-    return `<a class="gsn-cm-msglink" href="${esc(local)}" data-cm-goto="${esc(roomId)}" data-id="${esc(id)}" title="${esc(tip)}">${where}${sep}<span class="gsn-cm-ml-msg" aria-label="message">${icon("reply")}</span></a>`;
+    const target = id ? comms.findMessage(id) : undefined;
+    const tip = !id
+      ? room
+        ? `Go to ${parent ? `${parent.title} › ${room.title}` : room.title}`
+        : "Go to room"
+      : target
+        ? `${userName(target.from.id, target.from.name)}: ${target.text.replace(/\s+/g, " ").slice(0, 120)}`
+        : "Jump to message";
+    const inner = id
+      ? `${where}${sep}<span class="gsn-cm-ml-msg" aria-label="message">${icon("reply")}</span>`
+      : where;
+    if (inEditor)
+      return `<span class="gsn-cm-msglink" contenteditable="false" data-cm-editor-atom="${esc(url)}" title="${esc(tip)}">${inner}</span>`;
+    const local = id
+      ? `${href("chat")}#m/${encodeURIComponent(roomId)}/${encodeURIComponent(id)}`
+      : `${href("chat")}#r/${encodeURIComponent(roomId)}`;
+    return `<a class="gsn-cm-msglink" href="${esc(local)}" data-cm-goto="${esc(roomId)}"${id ? ` data-id="${esc(id)}"` : ""} title="${esc(tip)}">${inner}</a>`;
   };
 
   // The start of a replied-to message, on one line: note links as their names and links
   // to messages as their pills.
+  // A message replied to with no text, in the reply's quote: its first embed, named. A
+  // terminal by its icon, title and status; anything else by its title (an upload's file
+  // name, a link's page), or as an attachment.
+  const quoteEmbedHtml = (m: Message) => {
+    const e = m.embeds[0];
+    if (!e) return "";
+    if (e.kind === "terminal")
+      return `<span class="gsn-cm-quote-embed">${icon("terminal")}${esc(e.title || "Terminal")}<span class="gsn-cm-quote-meta">${terminalStatus(e, !!e.url && serverOrigin(e.url))}</span></span>`;
+    const name = e.og?.title || e.title;
+    return name ? esc(name) : "<i>Attachment</i>";
+  };
   const quoteHtml = (text: string, max = 90) => {
-    const flat = text
-      .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b ?? a)
-      .replace(/\s+/g, " ")
-      .trim();
+    const flat = text.replace(/\s+/g, " ").trim();
     let out = "";
     let left = max;
     let last = 0;
-    for (const m of flat.matchAll(/https?:\/\/\S+/g)) {
+    for (const m of flat.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|https?:\/\/[^\s\u200b]+/g)) {
       if (left <= 0) break;
       const plain = flat.slice(last, m.index);
       out += esc(plain.slice(0, left));
       left -= plain.length;
       last = m.index! + m[0].length;
       if (left <= 0) break;
+      if (m[1]) {
+        // A [[note]] as the message shows it: muted brackets, the name in the link's colour
+        // (not a link: the quote itself goes to the message).
+        const name = (m[2] ?? m[1]).slice(0, left);
+        const mark = (t: string) => `<span class="gsn-cm-wiki-mark">${t}</span>`;
+        out +=
+          notes === null || resolveNote(m[1])
+            ? `<span class="gsn-cm-wiki">${mark("[[")}${esc(name)}${mark("]]")}</span>`
+            : `<span class="gsn-cm-broken">${esc(`[[${name}]]`)}</span>`;
+        left -= name.length + 4;
+        continue;
+      }
       const pill = msgLinkHtml(m[0]);
       out += pill || esc(m[0].slice(0, left));
       left -= pill ? 12 : m[0].length;
@@ -878,6 +999,8 @@ export function mountComms(opts: CommsOptions): () => void {
     return `<img class="gsn-cm-ce" src="${esc(still ? e.staticUrl! : e.url)}" alt="${esc(key)}" title="${esc(e.alt ?? key)}" loading="lazy" referrerpolicy="no-referrer" draggable="false"${ratio}${editorData} />`;
   };
   setEmojiRenderer((key, mode) => customEmojiHtml(key, mode === "edit"));
+  // A link to a message in the draft reads as its pill, as it will once sent.
+  setEditUrlRenderer((url) => msgLinkHtml(url, true) || null);
   // "@user_id" of a user this client knows reads as their current name.
   setMentionResolver((id) => {
     const u = comms.users.get(id);
@@ -975,7 +1098,7 @@ export function mountComms(opts: CommsOptions): () => void {
   const videosIn = (text: string) => {
     const seen = new Set<string>();
     const out: { id: string; start: number }[] = [];
-    for (const [url] of text.matchAll(/https?:\/\/[^\s<>()\]]+/g)) {
+    for (const [url] of text.matchAll(/https?:\/\/[^\s<>()\]\u200b]+/g)) {
       const v = youtube(url);
       if (v && !seen.has(v.id)) {
         seen.add(v.id);
@@ -1126,7 +1249,7 @@ export function mountComms(opts: CommsOptions): () => void {
     const status = terminalStatus(e, !!e.url && serverOrigin(e.url));
     return `<div class="gsn-cm-term${status === "Live" ? " live" : ""}">
       <header><b>${esc(e.title || "Terminal")}</b><span class="gsn-cm-term-status" data-term-status="${esc(key)}">${status}</span><button type="button" data-cm-term="copy" data-key="${esc(key)}" aria-label="Copy the output" title="Copy">${icon("copy")}</button><button type="button" data-cm-term="expand" data-key="${esc(key)}" data-title="${esc(e.title)}" aria-label="Show full screen" title="Expand">${icon("expand")}</button></header>
-      <div class="gsn-cm-term-screen" data-term-key="${esc(key)}"></div>
+      <div class="gsn-cm-term-scroll"><div class="gsn-cm-term-screen" data-term-key="${esc(key)}"></div></div>
     </div>`;
   };
 
@@ -1319,8 +1442,8 @@ export function mountComms(opts: CommsOptions): () => void {
   };
 
   // An icon-only item of the opened menu, named by its tooltip (data-tip) and its label.
-  const menuIcon = (label: string, name: IconName, attrs: string) =>
-    `<button type="button" role="menuitem" class="gsn-cm-act-icon" ${attrs} aria-label="${esc(label)}" data-tip="${esc(label)}">${icon(name)}</button>`;
+  const menuIcon = (label: string, name: IconName, attrs: string, key?: string) =>
+    `<button type="button" role="menuitem" class="gsn-cm-act-icon" ${attrs} aria-label="${esc(label)}" data-tip="${esc(label)}">${icon(name, key)}</button>`;
 
   // A message's action bar: the hover toolbar, or opened out into its full menu.
   const actsHtml = (m: Message) => {
@@ -1333,7 +1456,7 @@ export function mountComms(opts: CommsOptions): () => void {
         ${
           readOnly()
             ? ""
-            : `${menuIcon("Add reaction", "addReaction", `data-cm-react-open="${esc(m.id)}" aria-haspopup="dialog"`)}
+            : `${menuIcon("Add reaction", "addReaction", `data-cm-react-open="${esc(m.id)}" aria-haspopup="dialog"`, `${m.id}-menu`)}
         ${menuIcon("Start thread", "threadFrom", `data-cm-thread-from="${esc(m.id)}"`)}`
         }
         ${menuIcon("Select messages", "selectMessages", `data-cm-pick-from="${esc(m.id)}"`)}
@@ -1364,7 +1487,7 @@ export function mountComms(opts: CommsOptions): () => void {
       </div>`
         : `<div class="gsn-cm-acts" role="toolbar" aria-label="Message actions">
         ${reactionShortcuts(m, me)}
-        <button type="button" class="gsn-cm-add-reaction" data-cm-react-open="${esc(m.id)}" aria-haspopup="dialog" aria-label="Add reaction" data-tip="Add reaction">${icon("addReaction")}</button>
+        <button type="button" class="gsn-cm-add-reaction" data-cm-react-open="${esc(m.id)}" aria-haspopup="dialog" aria-label="Add reaction" data-tip="Add reaction">${icon("addReaction", `${m.id}-bar`)}</button>
         <button type="button" class="gsn-cm-act-icon" data-cm-reply="${esc(m.id)}" aria-label="${esc(replyLabel)}" data-tip="${esc(replyLabel)}">${icon("replyTo")}</button>
         <button type="button" class="gsn-cm-act-icon" data-cm-thread-from="${esc(m.id)}" aria-label="Create thread" data-tip="Create thread">${icon("threadFrom")}</button>
         <button type="button" data-cm-more="${esc(m.id)}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" data-tip="More">${icon("more")}</button>
@@ -1422,6 +1545,7 @@ export function mountComms(opts: CommsOptions): () => void {
     <article class="gsn-cm-msg notice" data-msg="${esc(m.id)}">
       <header><b>System message to you (~private)</b><span class="gsn-cm-notice-end"><time datetime="${new Date(m.at).toISOString()}">${esc(clock(m.at))}</time><button type="button" class="gsn-cm-notice-dismiss" data-cm-notice-dismiss="${esc(m.id)}" aria-label="Dismiss system message" title="Dismiss">${icon("close")}</button></span></header>
       ${m.text ? textHtml(m.text) : ""}
+      <footer class="gsn-cm-notice-foot">${icon("eye")}<span>Only you can see this</span><span aria-hidden="true">·</span><button type="button" data-cm-notice-dismiss="${esc(m.id)}">Dismiss message</button></footer>
     </article>`;
     const me = comms.me?.id ?? "";
     const counts = new Map<string, number>();
@@ -1440,7 +1564,9 @@ export function mountComms(opts: CommsOptions): () => void {
       <div class="gsn-cm-msg-main">
         ${
           target
-            ? `<p class="gsn-cm-quote">${avatarHtml({ id: target.from.id, name: userName(target.from.id, target.from.name), avatar: comms.users.get(target.from.id)?.avatar }, "sm")}<b>${esc(userName(target.from.id, target.from.name))}</b><span class="gsn-cm-quote-text">${quoteHtml(target.text) || (target.embeds.length ? "<i>Attachment</i>" : "")}</span></p>`
+            ? // Clicked, it goes to the message replied to, as a message link does (data-cm-goto);
+              // a link in its text is nearer the click and goes where it points.
+              `<p class="gsn-cm-quote" data-cm-goto="${esc(target.room)}" data-id="${esc(target.id)}" title="Go to the message">${avatarHtml({ id: target.from.id, name: userName(target.from.id, target.from.name), avatar: comms.users.get(target.from.id)?.avatar }, "sm")}<b>${esc(userName(target.from.id, target.from.name))}</b><span class="gsn-cm-quote-text">${quoteHtml(target.text) || quoteEmbedHtml(target)}</span></p>`
             : ""
         }
         ${
@@ -1459,7 +1585,7 @@ export function mountComms(opts: CommsOptions): () => void {
                 )
                 .join(
                   "",
-                )}${readOnly() ? "" : `<button type="button" class="gsn-cm-react-add" data-cm-react-open="${esc(m.id)}" aria-haspopup="dialog" aria-label="Add reaction" title="Add reaction">${icon("addReaction")}</button>`}</p>`
+                )}${readOnly() ? "" : `<button type="button" class="gsn-cm-react-add" data-cm-react-open="${esc(m.id)}" aria-haspopup="dialog" aria-label="Add reaction" title="Add reaction">${icon("addReaction", `${m.id}-reacts`)}</button>`}</p>`
             : ""
         }
       </div>
@@ -1536,42 +1662,60 @@ export function mountComms(opts: CommsOptions): () => void {
     bar.classList.toggle("shown", away);
     bar.toggleAttribute("inert", !away);
   };
+  // Glides a feed to `top`: from far off (over three screens) it cuts to a screen and a half
+  // short of it, from the side it comes from, as Discord does, then glides the rest. Called
+  // again mid-glide it retargets the glide, never cutting it short.
+  const glideTo = (feed: HTMLElement, top: number) => {
+    const to = Math.max(0, Math.min(top, feed.scrollHeight - feed.clientHeight));
+    const gap = to - feed.scrollTop;
+    if (Math.abs(gap) < 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      feed.scrollTop = to;
+      return;
+    }
+    if (Math.abs(gap) > feed.clientHeight * 3)
+      feed.scrollTop = to - Math.sign(gap) * feed.clientHeight * 1.5;
+    feed.scrollTo({ top: to, behavior: "smooth" });
+  };
+  // To the end, the latest message last.
+  const glideToEnd = (feed: HTMLElement) => glideTo(feed, feed.scrollHeight);
+  // Ends jumpToPresent's following of the end, when something else takes the scroll.
+  let stopFollowingEnd: (() => void) | null = null;
   const jumpToPresent = () => {
     const feed = panel.querySelector<HTMLElement>(".gsn-cm-feed");
     if (!feed) return;
-    const end = feed.scrollHeight - feed.clientHeight;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // From far back, cut to a screen and a half short of the end, then glide the rest.
-    if (!still && end - feed.scrollTop > feed.clientHeight * 3)
-      feed.scrollTop = end - feed.clientHeight * 1.5;
-    feed.scrollTo({ top: end, behavior: still ? "auto" : "smooth" });
+    glideToEnd(feed);
     // The feed can change under the glide (a phone's keyboard, images loading): follow the end
-    // for a moment, unless the reader takes the scroll back.
+    // for a moment, unless the reader takes the scroll back. Following glides too: the cut's
+    // own scrollend arrives mid-glide, and an instant scroll there skipped the glide.
     const until = performance.now() + 1500;
     const viewport = window.visualViewport;
     let done = false;
     const stop = () => {
       done = true;
+      if (stopFollowingEnd === stop) stopFollowingEnd = null;
       feed.removeEventListener("scrollend", follow);
       feed.removeEventListener("touchstart", stop);
       feed.removeEventListener("wheel", stop);
+      feed.removeEventListener("pointerdown", stop);
       viewport?.removeEventListener("resize", follow);
     };
+    stopFollowingEnd?.();
+    stopFollowingEnd = stop;
     const follow = () => {
       if (done || !feed.isConnected || performance.now() > until) return stop();
-      const bottom = feed.scrollHeight - feed.clientHeight;
-      if (bottom - feed.scrollTop > 2) feed.scrollTo({ top: bottom, behavior: "auto" });
+      if (feed.scrollHeight - feed.clientHeight - feed.scrollTop > 2) glideToEnd(feed);
     };
     feed.addEventListener("scrollend", follow);
     feed.addEventListener("touchstart", stop, { passive: true });
     feed.addEventListener("wheel", stop, { passive: true });
+    // A press in the feed (a reply's quote, a message link, the scrollbar) takes it back too.
+    feed.addEventListener("pointerdown", stop, { passive: true });
     viewport?.addEventListener("resize", follow);
     // A last look once it should have settled, then let go.
     setTimeout(() => {
-      if (!done && feed.isConnected) {
-        const bottom = feed.scrollHeight - feed.clientHeight;
-        if (bottom - feed.scrollTop > 2) feed.scrollTo({ top: bottom, behavior: "auto" });
-      }
+      if (!done && feed.isConnected && feed.scrollHeight - feed.clientHeight - feed.scrollTop > 2)
+        glideToEnd(feed);
       stop();
     }, 1500);
   };
@@ -2149,7 +2293,14 @@ export function mountComms(opts: CommsOptions): () => void {
 
   const dismissedLinks = new Set<string>();
   const draftLinks = () => {
-    const urls = isCommand(ui.draft) && !ui.editing ? [] : previewLinks(ui.draft);
+    // A link to a message is its pill (msgLinkHtml), not a card: no preview, no embed sent.
+    // Taken out before previewLinks, which drops the #m/… that makes it one.
+    const urls =
+      isCommand(ui.draft) && !ui.editing
+        ? []
+        : previewLinks(
+            ui.draft.replace(/https?:\/\/[^\s\u200b]+/g, (u) => (msgLinkHtml(u) ? "" : u)),
+          );
     for (const url of dismissedLinks) if (!urls.includes(url)) dismissedLinks.delete(url);
     return urls.filter((url) => !dismissedLinks.has(url));
   };
@@ -2217,10 +2368,7 @@ export function mountComms(opts: CommsOptions): () => void {
       <div class="gsn-cm-row">
         <button type="button" data-cm="attach" aria-label="Attach files" title="Attach files (or paste an image)">${icon("clip")}</button>
         <input type="file" multiple hidden data-cm-files />
-        <span class="gsn-cm-pop">
-          <button type="button" data-cm="picker" aria-label="Link a note" title="Link a note" aria-expanded="${ui.picker}">${icon("plus")}</button>
-          ${pickerHtml()}
-        </span>
+        <span class="gsn-cm-pop gsn-cm-picker-slot">${pickerHtml()}</span>
         <span class="gsn-cm-cmd-tag" aria-hidden="true">Command</span>
         <div class="gsn-cm-editor${ui.draft ? "" : " empty"}" data-cm-editor contenteditable="${disabled ? "false" : "true"}" role="textbox" aria-autocomplete="list" aria-multiline="true" aria-disabled="${disabled}" spellcheck="true" autocapitalize="sentences" enterkeyhint="${coarse() ? "enter" : "send"}" data-placeholder="Compose a message…" aria-label="Message ${esc(lineName)}">${editorInner(ui.draft)}</div>
         <span class="gsn-cm-pop">
@@ -3281,6 +3429,28 @@ export function mountComms(opts: CommsOptions): () => void {
   // did not change: a redraw for a reply, a menu or a new message then leaves loaded
   // images and everything else on screen untouched (rebuilding them flashed the feed).
   const rowSource = new WeakMap<Element, string>();
+  // Until then, each redraw puts the feed at its end: set by Send, so what I sent comes into
+  // view when it arrives, from wherever I was reading. Scrolling myself ends it.
+  const SENT_END_MS = 4000;
+  let sentEndUntil = 0;
+  // A message glided to (a reply's quote or a message link clicked): for a moment each
+  // redraw aims the glide at it again, as a page of history loaded above on the way moves
+  // it (and stops the glide). Scrolling myself ends it, as it ends sentEndUntil.
+  const GLIDE_FOLLOW_MS = 1500;
+  let glideFor: { id: string; until: number } | null = null;
+  const releaseSentEnd = () => {
+    sentEndUntil = 0;
+    glideFor = null;
+  };
+  // The scrollTop that centres `el` in `feed`, or, for one taller than the feed can centre
+  // with room to spare, puts its top just under the feed's top: a message is read from its
+  // start, so its start is always in view.
+  const centredTop = (feed: HTMLElement, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const f = feed.getBoundingClientRect();
+    const top = feed.scrollTop + r.top - f.top;
+    return top - Math.max((feed.clientHeight - r.height) / 2, 16);
+  };
   const keepFeedNodes = (old: HTMLElement | null, next: HTMLElement) => {
     const pool = new Map<string, Element[]>();
     for (const el of old?.children ?? []) {
@@ -3809,9 +3979,13 @@ export function mountComms(opts: CommsOptions): () => void {
         : null;
     const editorTop = oldEditor?.scrollTop ?? 0;
     const feed = panel.querySelector<HTMLElement>(".gsn-cm-feed");
-    // A feed drawn while hidden measured nothing, so it counts as at the bottom.
+    // A feed drawn while hidden measured nothing, so it counts as at the bottom; so does one
+    // I have just sent from (sentEndUntil).
     const pinned =
-      !feed || !feed.clientHeight || feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+      !feed ||
+      !feed.clientHeight ||
+      performance.now() < sentEndUntil ||
+      feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
     // Not at the bottom: keep the first visible message where it is, so a page prepended
     // above (or anything else redrawn) does not move what the reader is looking at.
     let anchor: { id: string; offset: number } | null = null;
@@ -3911,7 +4085,9 @@ export function mountComms(opts: CommsOptions): () => void {
       serverOrigin,
     );
     if (next) {
-      if (!sameLine || pinned) next.scrollTop = next.scrollHeight;
+      // After Send, the feed glides down to what I sent rather than jumping.
+      if (sameLine && performance.now() < sentEndUntil) glideToEnd(next);
+      else if (!sameLine || pinned) next.scrollTop = next.scrollHeight;
       else {
         // A kept feed is already where it was (the browser anchors it); a new one starts at 0.
         if (!kept) next.scrollTop = top;
@@ -3936,7 +4112,12 @@ export function mountComms(opts: CommsOptions): () => void {
         const el = next.querySelector<HTMLElement>(`[data-msg="${CSS.escape(jump.id)}"]`);
         if (el) {
           ui.jump = null;
-          el.scrollIntoView({ block: "center" });
+          // Clicked in this feed: a glide to it, centred. A link opened (or another
+          // timeline): there at once.
+          if (jump.glide && sameLine) {
+            glideFor = { id: jump.id, until: performance.now() + GLIDE_FOLLOW_MS };
+            glideTo(next, centredTop(next, el));
+          } else next.scrollTop = centredTop(next, el);
           // A kept row may still carry an earlier flash: restart it.
           el.classList.remove("flash");
           void el.offsetWidth;
@@ -3952,6 +4133,12 @@ export function mountComms(opts: CommsOptions): () => void {
             void comms.loadOlder(jump.room);
           }
         } else ui.jump = null;
+      } else if (glideFor) {
+        const el = sameLine
+          ? next.querySelector<HTMLElement>(`[data-msg="${CSS.escape(glideFor.id)}"]`)
+          : null;
+        if (!el || performance.now() > glideFor.until) glideFor = null;
+        else glideTo(next, centredTop(next, el));
       }
     }
     if (focusKey) {
@@ -3973,6 +4160,7 @@ export function mountComms(opts: CommsOptions): () => void {
     const newEditor = editor();
     if (newEditor) {
       newEditor.scrollTop = editorTop;
+      holdCaret(newEditor);
       if (editorSel) {
         newEditor.focus({ preventScroll: true });
         setCaret(
@@ -4166,10 +4354,11 @@ export function mountComms(opts: CommsOptions): () => void {
     if (!box) return;
     const sel = selectionIn(box) ?? lastSel ?? { start: ui.draft.length, end: ui.draft.length };
     const before = ui.draft;
-    ui.draft = ui.draft.slice(0, sel.start) + text + ui.draft.slice(sel.end);
+    const next = spliceDraft(ui.draft, sel.start, sel.end, text);
+    ui.draft = next.draft;
     ui.sendError = "";
-    paint(sel.start + text.length);
-    remember(sel.start + text.length, coalesce);
+    paint(next.at);
+    remember(next.at, coalesce);
     noteWipe(before);
   };
 
@@ -4500,12 +4689,13 @@ export function mountComms(opts: CommsOptions): () => void {
       return;
     }
     const at = Math.min(caret, ui.draft.length);
-    ui.draft = ui.draft.slice(0, at) + emoji + ui.draft.slice(at);
+    const next = spliceDraft(ui.draft, at, at, emoji);
+    ui.draft = next.draft;
     renderPanel();
     const box = editor();
     box?.focus({ preventScroll: true });
-    if (box) paint(at + emoji.length);
-    remember(at + emoji.length, false);
+    if (box) paint(next.at);
+    remember(next.at, false);
   };
 
   const toggleEmoji = (opener: HTMLElement, target: string) => {
@@ -5143,10 +5333,19 @@ export function mountComms(opts: CommsOptions): () => void {
       // Follow the link here (whatever host it was copied on) without a page load.
       e.preventDefault();
       e.stopPropagation();
-      const hash = `#m/${encodeURIComponent(d.cmGoto)}/${encodeURIComponent(d.id ?? "")}`;
+      // Going to a message: no longer following the end after "Jump to present".
+      stopFollowingEnd?.();
+      // A room link (no data-id) opens the room, as #r/… does (readHash).
+      const hash =
+        d.id === undefined
+          ? `#r/${encodeURIComponent(d.cmGoto)}`
+          : `#m/${encodeURIComponent(d.cmGoto)}/${encodeURIComponent(d.id)}`;
       if (window.location.hash !== hash) window.history.pushState(window.history.state, "", hash);
       ui.view = "chat";
-      ui.jump = { room: d.cmGoto, id: d.id ?? "", tries: 0 };
+      if (d.id === undefined) {
+        ui.jump = null;
+        pendingRoom = d.cmGoto;
+      } else ui.jump = { room: d.cmGoto, id: d.id, tries: 0, glide: true };
       ui.asideOpen = false;
       schedule();
     } else if (d.cm === "toggle-room" && d.room) {
@@ -5543,6 +5742,7 @@ export function mountComms(opts: CommsOptions): () => void {
           } else done();
           fail(err);
         });
+      sentEndUntil = performance.now() + SENT_END_MS;
       render();
       focusComposer();
     } else if (kind === "add") {
@@ -5828,8 +6028,8 @@ export function mountComms(opts: CommsOptions): () => void {
       return;
     const range = selection.getRangeAt(0);
     if (
-      !Array.from(box.querySelectorAll("[data-cm-editor-emoji]")).some((emoji) =>
-        range.intersectsNode(emoji),
+      !Array.from(box.querySelectorAll("[data-cm-editor-emoji], [data-cm-editor-atom]")).some(
+        (emoji) => range.intersectsNode(emoji),
       )
     )
       return;
@@ -5918,6 +6118,8 @@ export function mountComms(opts: CommsOptions): () => void {
   panel.addEventListener("mousedown", onSelectDown);
   panel.addEventListener("copy", onEditorCopy);
   panel.addEventListener("cut", onEditorCopy);
+  panel.addEventListener("wheel", releaseSentEnd, { passive: true });
+  panel.addEventListener("touchstart", releaseSentEnd, { passive: true });
   window.addEventListener("hashchange", readHash);
   readHash();
   comms.ensure();
@@ -5935,6 +6137,8 @@ export function mountComms(opts: CommsOptions): () => void {
     panel.removeEventListener("mousedown", onSelectDown);
     panel.removeEventListener("copy", onEditorCopy);
     panel.removeEventListener("cut", onEditorCopy);
+    panel.removeEventListener("wheel", releaseSentEnd);
+    panel.removeEventListener("touchstart", releaseSentEnd);
     setEmojiRenderer(null);
     setMentionResolver(null);
     comms.typing("", false);

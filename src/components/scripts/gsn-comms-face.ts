@@ -30,9 +30,14 @@ const d = (f: Feature, n: number[]) => {
 
 let uid = 0;
 
-/** The face's markup, as one of the chat's icons (class gsn-cm-i). */
-export function faceIcon(winking = false) {
-  const id = `gsn-face-${++uid}`;
+/**
+ * The face's markup, as one of the chat's icons (class gsn-cm-i). `key` names its place (a
+ * message and where on it), so the same face is the same markup on every redraw: the feed
+ * keeps rows whose markup did not change (gsn-comms.ts, keepFeedNodes), and a fresh mask id
+ * each time rebuilt every row, terminals and all. Without one, a fresh id is drawn.
+ */
+export function faceIcon(winking = false, key?: string) {
+  const id = key ? `gsn-face-${key.replace(/[^\w-]/g, "_")}` : `gsn-face-${++uid}`;
   const face = FACES[winking ? "wink" : "empty"];
   // Inline styles: the stylesheets draw icons as unfilled strokes, which would hollow the disc.
   const cut =

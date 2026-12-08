@@ -1,6 +1,7 @@
-// A link to a message, as a pill naming where it points: # room › thread › ↩
-// (scripts/gsn-comms.ts, msgLinkHtml). Clicking jumps to the message in place.
-#gsn-app .gsn-comms a.gsn-cm-msglink {
+// A link to a message or room, as an orange pill naming where it points: # room › thread › ↩
+// (scripts/gsn-comms.ts, msgLinkHtml). Clicking jumps to the message in place. In the
+// message editor the same pill is a span, an atom standing for the URL, and goes nowhere.
+#gsn-app .gsn-comms .gsn-cm-msglink {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -38,10 +39,15 @@
     border-radius: var(--gsn-radius);
     background: color-mix(in srgb, var(--gsn-accent) 22%, transparent);
   }
-  &:hover,
-  &:focus-visible {
+  // Orange in a sent message too, visited or not, never underlined (.gsn-cm-text a).
+  &:is(a):visited {
+    color: var(--gsn-accent-ink);
+  }
+  &:is(a):hover,
+  &:is(a):focus-visible {
     background: color-mix(in srgb, var(--gsn-accent) 26%, transparent);
     color: var(--gsn-accent-ink);
+    text-decoration: none;
   }
 }
 // Inside a reply's one-line quote: smaller, and no taller than the line.

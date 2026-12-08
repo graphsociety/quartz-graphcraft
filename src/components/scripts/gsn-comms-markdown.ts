@@ -3,7 +3,9 @@
 //   Custom emoji keep their shortcode on the image for draft serialization.
 // - view: for sent messages. Markers go; what they mark becomes the element.
 // Inline: ***bold italic***, **bold**, *italic* or _italic_, __underline__, ~~strike~~,
-// `code`, [label](https://…), bare URLs, and [[note]] / [[note|label]].
+// `code`, [label](https://…), bare URLs, and [[note]] / [[note|label]]. A backslash before
+// any ASCII punctuation keeps that character as text, as Discord does: "\:name:" is not an
+// emoji, "\*a*" not italic. The editor shows the backslash as a marker; the view drops it.
 // Lines: "# ", "## ", "### " headings and "> " quotes.
 // Mentions: "@user_id" (Apron Appendix A.3) of a user this client knows: a pill with their
 // name in the view, the ID kept as text in the editor. Who is notified is the message's
@@ -28,17 +30,20 @@ const esc = (s: string) =>
 // The ID after an "@" (Appendix A.3): the longest run of [A-Za-z0-9_.+@:-] that starts and
 // ends with a letter, a digit or "_", so "@ada@example.com." names ada@example.com.
 export const TEXT_ID = "[A-Za-z0-9_](?:[A-Za-z0-9_.+@:-]*[A-Za-z0-9_])?";
-// "@id" not right after a letter or digit (so an email address is not a mention).
-export const MENTION = new RegExp(`(?<![A-Za-z0-9])@(${TEXT_ID})`, "g");
+// "@id" not right after a letter or digit (so an email address is not a mention), nor after
+// a backslash ("\@id" is escaped, so it is text and notifies no one).
+export const MENTION = new RegExp(`(?<![A-Za-z0-9\\\\])@(${TEXT_ID})`, "g");
 
-// Order matters: code first (nothing inside it is markup), links before mentions and
-// emphasis (an ID may hold "_"), longer markers before shorter ones.
+// Order matters: code first (nothing inside it is markup, a backslash included), then an
+// escape, links before mentions and emphasis (an ID may hold "_"), longer markers before
+// shorter ones.
 const INLINE = new RegExp(
   [
     "(?<code>`)(?<codeText>[^`\\n]+)`",
+    "\\\\(?<escaped>[!-/:-@\\[-`{-~])",
     "\\[\\[(?<wiki>[^\\]|#\\n]+)(?<wikiHash>#[^\\]|\\n]*)?(?:\\|(?<alias>[^\\]\\n]+))?\\]\\]",
     "\\[(?<label>[^\\]\\n]+)\\]\\((?<href>https?:\\/\\/[^\\s)]+)\\)",
-    "(?<url>https?:\\/\\/[^\\s<]+[^\\s<.,;:!?)\\]'\"])",
+    "(?<url>https?:\\/\\/[^\\s<\\u200b]+[^\\s<\\u200b.,;:!?)\\]'\"])",
     "(?<emoji>:[A-Za-z0-9_+-]+:)",
     `(?<![A-Za-z0-9])@(?<mention>${TEXT_ID})`,
     "(?<bi>\\*\\*\\*)(?=\\S)(?<biText>[^\\n]*?\\S)\\*\\*\\*",
@@ -56,6 +61,13 @@ const INLINE = new RegExp(
 let emojiRenderer: ((key: string, mode: Mode) => string | null) | null = null;
 export const setEmojiRenderer = (fn: typeof emojiRenderer) => {
   emojiRenderer = fn;
+};
+
+// How the editor draws a bare URL in place of its plain text (gsn-comms.ts: a link to a
+// message as its pill, an uneditable atom standing for the URL); null keeps the text.
+let editUrlRenderer: ((url: string) => string | null) | null = null;
+export const setEditUrlRenderer = (fn: typeof editUrlRenderer) => {
+  editUrlRenderer = fn;
 };
 
 // Who an "@id" names: a known user's display name and whether it is me, else null (the
@@ -85,6 +97,8 @@ export function inline(text: string, mode: Mode, link?: LinkRenderer): string {
         mode === "edit"
           ? `<span class="md-code">${mark("`")}${esc(g.codeText)}${mark("`")}</span>`
           : `<code>${esc(g.codeText)}</code>`;
+    } else if (g.escaped) {
+      out += mode === "edit" ? `${mark("\\")}${esc(g.escaped)}` : esc(g.escaped);
     } else if (g.wiki) {
       out +=
         mode === "edit"
@@ -100,7 +114,7 @@ export function inline(text: string, mode: Mode, link?: LinkRenderer): string {
     } else if (g.url) {
       out +=
         mode === "edit"
-          ? `<span class="md-url">${esc(g.url)}</span>`
+          ? (editUrlRenderer?.(g.url) ?? `<span class="md-url">${esc(g.url)}</span>`)
           : link
             ? link({ url: g.url, raw: m[0] })
             : `<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.url)}</a>`;

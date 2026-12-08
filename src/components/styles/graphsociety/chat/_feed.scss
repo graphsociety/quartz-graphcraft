@@ -288,9 +288,11 @@ html.gsn-keyboard:has(#gsn-app.comms) {
 // A `~private` notice (a command's reply or error): only I see it, this session. A box
 // across the feed, no avatar, its label and time on one line.
 #gsn-app .gsn-cm-msg.notice {
+  position: relative;
   display: block;
-  margin: 8px clamp(8px, 1.5vw, 16px);
-  padding: 10px 12px 12px;
+  margin: 8px clamp(8px, 1.5vw, 16px) 16px;
+  // room for the footer set into the bottom rule
+  padding: 10px 12px 18px;
   // the gray rule: --gsn-line is darker than the dark-mode field and vanishes there
   border: 1px dashed var(--gsn-line-strong);
   border-radius: var(--gsn-radius);
@@ -331,6 +333,41 @@ html.gsn-keyboard:has(#gsn-app.comms) {
   }
   p {
     max-width: none;
+  }
+}
+// Who sees it and how it goes, set into the dashed rule at the foot: the feed's own
+// background behind it cuts the border.
+#gsn-app .gsn-cm-notice-foot {
+  position: absolute;
+  left: 10px;
+  bottom: 0;
+  transform: translateY(50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  background: var(--gsn-bg);
+  font: 400 12px/1.5 var(--gsn-sans);
+  color: var(--gsn-muted);
+  white-space: nowrap;
+  svg.gsn-cm-i {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--gsn-link);
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
   }
 }
 

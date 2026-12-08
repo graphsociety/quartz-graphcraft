@@ -1547,7 +1547,7 @@ class CommsStore {
   // outside code and links, where it does not read as a mention either. A command's
   // mentions are its arguments (such as /kick @user) and notify no one.
   private mentionsIn(text: string, named: string[] = []) {
-    const prose = text.replace(/```[\s\S]*?(```|$)|`[^`\n]+`|https?:\/\/\S+/g, " ");
+    const prose = text.replace(/```[\s\S]*?(```|$)|`[^`\n]+`|https?:\/\/[^\s\u200b]+/g, " ");
     return [
       ...new Set([
         ...named,

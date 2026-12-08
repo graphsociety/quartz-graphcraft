@@ -196,13 +196,13 @@
 }
 
 // A terminal embed (scripts/gsn-comms-terminal.ts): a title bar with its status, Copy and
-// Expand, over an 80-column xterm screen cut to the rows written.
+// Expand, over an 80-column xterm screen cut to the rows written, across the message.
 #gsn-app {
   --gsn-term-bg: color-mix(in srgb, var(--gsn-bg) 85%, #000);
 }
 #gsn-app .gsn-cm-term {
   flex: 0 1 auto;
-  width: min(652px, 100%);
+  width: 100%;
   border: 1px solid var(--gsn-line);
   border-radius: var(--gsn-radius);
   overflow: hidden;
@@ -267,18 +267,25 @@
       animation: gsn-term-pulse 1.4s ease-in-out infinite;
     }
   }
+  // The screen, cut to the rows written, scrolls within a shorter box.
+  .gsn-cm-term-scroll {
+    max-height: 240px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gsn-line-strong) transparent;
+    background: var(--gsn-term-bg);
+  }
   .gsn-cm-term-screen {
     min-height: 16px;
     padding: 8px 0 8px 10px;
     box-sizing: content-box;
     overflow: hidden;
-    background: var(--gsn-term-bg);
     &.failed {
       padding: 10px 12px;
       font: 400 12.5px/1.4 var(--gsn-sans);
       color: var(--gsn-muted);
     }
-    // The screen only shows; the page scrolls over it.
+    // The screen only shows; its box (and past its ends, the page) scrolls over it.
     .xterm-viewport {
       overflow: hidden !important;
       background: transparent !important;

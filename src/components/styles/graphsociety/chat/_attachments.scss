@@ -355,6 +355,13 @@
     width: 432px;
     max-width: 100%;
   }
+  // A terminal fits its 80-column font to its own width (scripts/gsn-comms-terminal.ts):
+  // shrink-wrapped, it would fit the title bar and draw the screen tiny. It takes the
+  // message's width less the avatar column and its gap (30px + 18px, _workspace.scss), so
+  // the gap on its right matches the one on its left.
+  &:has(> .gsn-cm-term) {
+    width: calc(100% - 48px);
+  }
 
   > .gsn-cm-embed-x {
     // The message menu's tooltip (_tooltip.scss), which sets position: relative first.

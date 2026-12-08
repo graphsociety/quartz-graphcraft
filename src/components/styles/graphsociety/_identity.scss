@@ -346,26 +346,6 @@
     }
   }
 
-  // A link to a message: ink on a hairline, like the notes' links.
-  a.gsn-cm-msglink {
-    padding: 0 0 1px;
-    background: none;
-    color: var(--gsn-fg);
-    font-weight: 400;
-    border-bottom: 1px solid var(--gsn-rule);
-    border-radius: 0;
-    transition: border-color 0.2s;
-    .gsn-cm-ml-msg {
-      background: none;
-    }
-    &:hover,
-    &:focus-visible {
-      background: none;
-      color: var(--gsn-fg);
-      border-color: var(--gsn-fg);
-    }
-  }
-
   // The description: a plain note under the header, no tint.
   .gsn-cm-desc {
     border-color: var(--gsn-rule);

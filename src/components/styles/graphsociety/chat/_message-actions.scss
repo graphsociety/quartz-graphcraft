@@ -15,6 +15,14 @@
     line-height: 18px;
     color: var(--gsn-muted);
     white-space: nowrap;
+    // It goes to the message replied to (scripts/gsn-comms.ts, data-cm-goto).
+    cursor: pointer;
+    &:hover {
+      color: var(--gsn-fg);
+      b {
+        opacity: 1;
+      }
+    }
     // The curve: from above this message's avatar (its centre, 15px into the 30px column,
     // 18px of gap before this column) up and across to the small avatar.
     &::before {
@@ -47,6 +55,21 @@
       font-weight: 500;
       color: var(--gsn-fg);
       opacity: 0.9;
+    }
+    // A terminal replied to: its icon, title and status (scripts/gsn-comms.ts, quoteEmbedHtml).
+    .gsn-cm-quote-embed svg.gsn-cm-i {
+      width: 14px;
+      height: 14px;
+      margin-right: 4px;
+      vertical-align: -2px;
+    }
+    .gsn-cm-quote-meta {
+      margin-left: 8px;
+      opacity: 0.7;
+    }
+    // A [[note]] in the quote, coloured as in the message (scripts/gsn-comms.ts, quoteHtml).
+    .gsn-cm-wiki {
+      color: var(--gsn-link);
     }
     // Block, not flex: text-overflow only ellipsizes a block's own line.
     .gsn-cm-quote-text {

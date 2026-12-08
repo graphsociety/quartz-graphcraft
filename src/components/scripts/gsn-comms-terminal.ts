@@ -7,9 +7,13 @@
 // it shows until the snapshot with `output` arrives, which is then drawn afresh. Live text
 // loads only from the chat server's origin.
 //
-// The screen is 80 columns by 40 rows and only reads: no input, no replies, no title,
-// clipboard or link actions. Its font fits the 80 columns to the message's width, and rows
-// below the last one written are hidden. Expand shows it full screen, live too, with
+// The screen is 40 rows and at least 80 columns (the size the program is told), and only
+// reads: no input, no replies, no title, clipboard or link actions. Its font fits the 80
+// columns to the message's width; where the message is wider than 80 columns at the
+// largest font, the screen takes the columns that fit, so a line a program writes past
+// the 80th (fastfetch does) shows whole, as in the wide terminal it was written in,
+// rather than wrapped over the next row. Rows below the last one written are hidden, and
+// a tall screen scrolls in a shorter box. Expand shows it full screen, live too, with
 // scrollback; Copy copies what the screen shows as plain text.
 //
 // The feed is redrawn from strings but keeps rows whose markup did not change
@@ -42,11 +46,14 @@ interface IBuffer {
   getLine(y: number): IBufferLine | undefined;
 }
 interface Terminal {
+  readonly cols: number;
   readonly buffer: { readonly active: IBuffer };
   readonly textarea: HTMLTextAreaElement | undefined;
+  readonly element: HTMLElement | undefined;
   options: { fontSize?: number };
   open(parent: HTMLElement): void;
-  write(data: string): void;
+  resize(cols: number, rows: number): void;
+  write(data: string, callback?: () => void): void;
   reset(): void;
   dispose(): void;
   onWriteParsed(listener: () => void): { dispose(): void };
@@ -56,10 +63,11 @@ type TerminalCtor = new (options: Record<string, unknown>) => Terminal;
 const XTERM_JS = "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/+esm";
 const XTERM_CSS = "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css";
 
+// The columns the program is told (stty cols 80, §4.8.6): the fewest a screen has.
 const COLS = 80;
 const ROWS = 40;
 // In a message: as large as fits, up to a size comfortable for a log.
-const FONT_MAX = 13;
+const FONT_MAX = 12;
 const FONT_MIN = 4;
 // Full screen: never smaller than readable (a narrow screen scrolls sideways instead).
 const VIEWER_FONT_MIN = 9;
@@ -70,17 +78,32 @@ const KEEP = 2 * 1024 * 1024;
 
 type Xterm = { Terminal: TerminalCtor };
 let xtermReady: Promise<Xterm> | null = null;
-const loadXterm = () => {
-  if (!document.querySelector(`link[href="${XTERM_CSS}"]`)) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = XTERM_CSS;
-    document.head.append(link);
-  }
-  return (xtermReady ??= (import(/* @vite-ignore */ XTERM_JS) as Promise<Xterm>).catch((e) => {
+// xterm's stylesheet, applied: a screen opened before it draws unstyled for a moment (its
+// measuring elements showing, the rows laid out wrong), then jumps when it arrives. A sheet
+// that fails to load does not hold the screen back.
+let cssReady: Promise<void> | null = null;
+const loadCss = () =>
+  (cssReady ??= new Promise<void>((done) => {
+    let link = document.querySelector<HTMLLinkElement>(`link[href="${XTERM_CSS}"]`);
+    if (link?.sheet) return done();
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = XTERM_CSS;
+      document.head.append(link);
+    }
+    link.addEventListener("load", () => done(), { once: true });
+    link.addEventListener("error", () => done(), { once: true });
+  }));
+// xterm.js, its stylesheet, and the page's monospace face (`font`), so the screen measures
+// its cells once, in the face it draws with, rather than in a fallback that is swapped out.
+const loadXterm = (font: string) => {
+  const js = (xtermReady ??= (import(/* @vite-ignore */ XTERM_JS) as Promise<Xterm>).catch((e) => {
     xtermReady = null;
     throw e;
   }));
+  const face = document.fonts.load(`${FONT_MAX}px ${font}`).catch(() => {});
+  return Promise.all([js, loadCss(), face]).then(([xterm]) => xterm);
 };
 
 // What the feed knows of one terminal embed.
@@ -104,13 +127,26 @@ interface State {
 const states = new Map<string, State>();
 // The screen in each message's host.
 const inline = new WeakMap<HTMLElement, Terminal>();
+// Each embed's screen in the feed, with the host and card it is in now: a row drawn afresh
+// gets the screen moved into its new host rather than a new one drawn, which would flash.
+interface Mounted {
+  host: HTMLElement;
+  card: HTMLElement;
+  term: Terminal;
+  resize: ResizeObserver;
+  clip: () => void;
+}
+const mounted = new Map<string, Mounted>();
 // Each screen's last cut height, so a host drawn again starts at it rather than at nothing:
 // a terminal that grew after its row was laid out would push the chat feed under the reader.
 const heights = new Map<string, number>();
-// Before a screen has been measured: its text's lines (at most a screen) at a typical row.
-const ROW_GUESS = 15;
+// Before a screen has been measured: its text's lines (at most a screen) at the last row
+// height a screen measured, or a typical one before any has.
+const ROW_GUESS = 17;
+let rowMeasured = 0;
 const guessHeight = (text: string) =>
-  Math.max(1, Math.min(ROWS, text.replace(/\n+$/, "").split("\n").length)) * ROW_GUESS;
+  Math.max(1, Math.min(ROWS, text.replace(/\n+$/, "").split("\n").length)) *
+  (rowMeasured || ROW_GUESS);
 
 // The status an embed shows, from its own fields: what the markup is drawn with.
 export function terminalStatus(e: TerminalEmbed, allowed: boolean): Status {
@@ -226,8 +262,30 @@ function advance(host: HTMLElement, font: string) {
   return w > 0 ? w / 4000 : 0.6;
 }
 
-const fitSize = (width: number, ratio: number, min: number, max: number) =>
-  Math.max(min, Math.min(max, Math.floor((width / (COLS * ratio)) * 4) / 4));
+// The font that fits COLS columns in `width`, and the columns that font fits there (one
+// spare, as cells round to device pixels).
+function fit(width: number, ratio: number, min: number, max: number) {
+  const size = Math.max(min, Math.min(max, Math.floor((width / (COLS * ratio)) * 4) / 4));
+  return { size, cols: Math.max(COLS, Math.floor(width / (size * ratio)) - 1) };
+}
+
+// Sizes a screen to `width`. A change of columns draws the text again from the start at
+// the new width: xterm's reflow only rejoins lines that wrapped, and output that moved the
+// cursor over a wrapped row (fastfetch's columns) would stay broken.
+function refit(
+  term: Terminal,
+  state: State,
+  { size, cols }: { size: number; cols: number },
+  done?: () => void,
+) {
+  if (term.options.fontSize !== size) term.options.fontSize = size;
+  if (term.cols === cols) return false;
+  term.resize(cols, ROWS);
+  // The reset (RIS) goes in the same write as the text, so they are parsed together and no
+  // frame shows the screen empty between them.
+  term.write(`\x1bc${state.text}`, done);
+  return true;
+}
 
 // The rows to show: all 40 on the alternate screen or once it has scrolled, else down to
 // the last row written (text or a coloured blank), at least one.
@@ -259,9 +317,14 @@ function bufferText(buffer: IBuffer) {
   return lines.join("\n");
 }
 
-function makeScreen(xterm: Xterm, host: HTMLElement, fontSize: number, scrollback: number) {
+function makeScreen(
+  xterm: Xterm,
+  host: HTMLElement,
+  { size: fontSize, cols }: { size: number; cols: number },
+  scrollback: number,
+) {
   const term = new xterm.Terminal({
-    cols: COLS,
+    cols,
     rows: ROWS,
     disableStdin: true,
     cursorBlink: false,
@@ -300,48 +363,86 @@ export function mountTerminals(
     live.add(key);
     const state = sync(key, e, !!e.url && allowed(e.url));
     if (inline.has(host)) continue;
+    // The wheel scrolls the box the screen sits in. xterm would take it first: on the
+    // alternate screen it turns the wheel into arrow keys and cancels the scroll.
+    host.addEventListener("wheel", (e) => e.stopPropagation(), { capture: true, passive: true });
+    // Its row redrawn (a reaction, an edit): the screen moves into the new host as it is.
+    const prev = mounted.get(key);
+    if (prev && !prev.host.isConnected && prev.term.element) {
+      host.style.cssText = prev.host.style.cssText;
+      host.append(prev.term.element);
+      inline.set(host, prev.term);
+      prev.resize.unobserve(prev.card);
+      prev.host = host;
+      prev.card = host.closest<HTMLElement>(".gsn-cm-term") ?? host;
+      prev.resize.observe(prev.card);
+      prev.clip();
+      continue;
+    }
     host.style.height = `${heights.get(key) ?? guessHeight(state.text)}px`;
     inline.set(host, null as unknown as Terminal); // claimed while xterm loads
-    void loadXterm()
+    void loadXterm(monoFont(host))
       .then((xterm) => {
         if (!host.isConnected) return;
-        const card = host.closest<HTMLElement>(".gsn-cm-term") ?? host;
         const ratio = advance(host, monoFont(host));
-        const term = makeScreen(
-          xterm,
-          host,
-          fitSize(card.clientWidth - 14, ratio, FONT_MIN, FONT_MAX),
-          0,
-        );
-        inline.set(host, term);
+        // Hidden until its text is parsed and the host cut to it: xterm parses writes later,
+        // so the screen would show empty, then fill, then change height.
+        host.style.visibility = "hidden";
+        let drawn = false;
+        const card = host.closest<HTMLElement>(".gsn-cm-term") ?? host;
+        const sizing = () => fit(screen.card.clientWidth - 14, ratio, FONT_MIN, FONT_MAX);
         // Only the rows written show: the host is cut to them.
         let frame = 0;
         const clip = () => {
           cancelAnimationFrame(frame);
           frame = requestAnimationFrame(() => {
-            const screen = host.querySelector<HTMLElement>(".xterm-screen");
-            const row = screen ? screen.offsetHeight / ROWS : 0;
-            if (!row) return;
-            const h = Math.ceil(row * shownRows(term.buffer.active));
-            heights.set(key, h);
-            host.style.height = `${h}px`;
+            const at = screen.host;
+            const lines = at.querySelector<HTMLElement>(".xterm-screen");
+            const row = lines ? lines.offsetHeight / ROWS : 0;
+            if (row) {
+              rowMeasured = row;
+              const h = Math.ceil(row * shownRows(term.buffer.active));
+              heights.set(key, h);
+              // A feed at its end stays there as the screen changes height (a new message
+              // under a growing terminal, or one just sent, stays in view).
+              const feed = at.closest<HTMLElement>(".gsn-cm-feed");
+              const atEnd = !!feed && feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+              at.style.height = `${h}px`;
+              // Smoothly, so it carries on a glide to the end (a send's) rather than cut it.
+              if (feed && atEnd)
+                feed.scrollTo({
+                  top: feed.scrollHeight,
+                  behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
+                });
+            }
+            if (drawn) at.style.visibility = "";
           });
         };
-        term.onWriteParsed(clip);
         const resize = new ResizeObserver(() => {
-          const size = fitSize(card.clientWidth - 14, ratio, FONT_MIN, FONT_MAX);
-          if (term.options.fontSize !== size) term.options.fontSize = size;
-          clip();
+          if (!refit(term, state, sizing(), clip)) clip();
         });
+        const screen: Mounted = { host, card, term: null as unknown as Terminal, resize, clip };
+        const term = makeScreen(xterm, host, sizing(), 0);
+        screen.term = term;
+        mounted.set(key, screen);
+        inline.set(host, term);
+        term.onWriteParsed(clip);
         resize.observe(card);
         state.screens.add(term);
-        term.write(state.text);
-        clip();
-        // Gone with its row: stop feeding it.
+        term.write(state.text, () => {
+          drawn = true;
+          clip();
+        });
+        // Gone with its row, and not moved into a new one: stop feeding it. (A redraw moves
+        // it in mountTerminals, before this hears of the old row going.)
         const gone = new MutationObserver(() => {
-          if (host.isConnected) return;
+          if (screen.host.isConnected) return;
           gone.disconnect();
           resize.disconnect();
+          cancelAnimationFrame(frame);
+          if (mounted.get(key) === screen) mounted.delete(key);
           states.get(key)?.screens.delete(term);
           term.dispose();
         });
@@ -401,15 +502,15 @@ export function expandTerminal(key: string, title: string, closeIcon: string) {
   dlg.showModal();
   const stage = dlg.querySelector<HTMLElement>(".gsn-cm-termview-stage")!;
   const host = dlg.querySelector<HTMLElement>(".gsn-cm-termview-screen")!;
-  void loadXterm().then((xterm) => {
+  void loadXterm(monoFont(host)).then((xterm) => {
     if (!dlg.open) return;
     const ratio = advance(host, monoFont(host));
-    const size = () => fitSize(stage.clientWidth - 24, ratio, VIEWER_FONT_MIN, VIEWER_FONT_MAX);
-    term = makeScreen(xterm, host, size(), VIEWER_SCROLLBACK);
+    const sizing = () => fit(stage.clientWidth - 24, ratio, VIEWER_FONT_MIN, VIEWER_FONT_MAX);
+    term = makeScreen(xterm, host, sizing(), VIEWER_SCROLLBACK);
     state.screens.add(term);
     term.write(state.text);
     resize = new ResizeObserver(() => {
-      if (term && term.options.fontSize !== size()) term.options.fontSize = size();
+      if (term) refit(term, state, sizing());
     });
     resize.observe(stage);
   });
@@ -419,4 +520,10 @@ export function expandTerminal(key: string, title: string, closeIcon: string) {
 export function disposeTerminals() {
   for (const state of states.values()) state.abort?.abort();
   states.clear();
+  // Its screens too: the panel goes as a whole, which their rows' watchers do not see.
+  for (const screen of mounted.values()) {
+    screen.resize.disconnect();
+    screen.term.dispose();
+  }
+  mounted.clear();
 }
