@@ -19,6 +19,8 @@ import benchScript from "./scripts/bench.inline.ts";
 // @ts-expect-error inline script is bundled as text
 import vennScript from "./scripts/venn.inline.ts";
 // @ts-expect-error inline script is bundled as text
+import statementScript from "./scripts/statement.inline.ts";
+// @ts-expect-error inline script is bundled as text
 import sendScript from "./scripts/send.inline.ts";
 // @ts-expect-error inline script is bundled as text
 import backTopScript from "./scripts/back-top.inline.ts";
@@ -488,6 +490,7 @@ HomeHero.afterDOMLoaded = [
   programmeScript,
   benchScript,
   vennScript,
+  statementScript,
   sendScript,
   backTopScript,
 ].flat() as string[];

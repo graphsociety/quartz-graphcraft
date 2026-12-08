@@ -818,6 +818,13 @@ $gs-draw: cubic-bezier(0.65, 0, 0.35, 1);
   span {
     color: color-mix(in srgb, var(--gs-ink) 42%, var(--gs-paper));
   }
+
+  // Inked word by word on the first scroll in (statement.inline.ts): --ink runs 42% → 100%,
+  // from the grey of the span above to full ink.
+  .gs-ink-word {
+    font-style: normal;
+    color: color-mix(in srgb, var(--gs-ink) var(--ink, 42%), var(--gs-paper));
+  }
 }
 
 // ── Programme ───────────────────────────────────────────────────────────────
