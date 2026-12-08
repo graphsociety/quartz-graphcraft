@@ -22,6 +22,11 @@
   .gsn-cm-room-views {
     margin-inline-start: 0;
   }
+  // The views keep the chat header's 8px to the "…" (whatever this row's gap), so the switch
+  // holds the same spot in either view.
+  .gsn-cm-room-views + .gsn-cm-room-more {
+    margin-inline-start: -6px;
+  }
   // The orders sit by the title they sort; search, submit and the views go to the far end.
   .gsn-cm-forum-sorts {
     margin-inline: 0 auto;
@@ -122,6 +127,9 @@
   #gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-tabs {
     flex-wrap: wrap;
     gap: 0 12px;
+    .gsn-cm-room-views + .gsn-cm-room-more {
+      margin-inline-start: -4px;
+    }
     &::after {
       content: "";
       order: 1;
@@ -171,7 +179,8 @@
 @media (max-width: dimensions.$narrow) {
   // Clear of the fixed burger at the top right.
   #gsn-app .gsn-comms:is([data-view="forum"], [data-view="item"]) .gsn-cm-tabs .gsn-cm-room-views {
-    margin-block: 10px;
+    // (48 - 30) / 2: centred in a row as tall as the burger, as in the chat.
+    margin-block: 9px;
     margin-inline-end: dimensions.$burger + 8px;
   }
 }

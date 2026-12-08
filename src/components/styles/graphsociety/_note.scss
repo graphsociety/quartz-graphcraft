@@ -509,6 +509,27 @@
 
 // Clear of the burger in the corner.
 @media (max-width: dimensions.$narrow) {
+  // Phones: a smaller body, with quotes and callouts a step above it.
+  #gsn-app .gsn-note > article {
+    font-size: 15px;
+
+    p {
+      font-size: 15px;
+    }
+    blockquote:not(.callout) {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .callout > .callout-title > .callout-title-inner {
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .callout > .callout-content,
+    .callout > .callout-content p {
+      font-size: 16px;
+    }
+  }
+
   #gsn-app .gsn-copy-actions {
     top: 8px;
     right: dimensions.$burger + 10px;

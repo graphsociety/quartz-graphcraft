@@ -29599,6 +29599,24 @@ html.gsn-dragging * {
 }
 
 @media (max-width: 760px) {
+  #gsn-app .gsn-note > article {
+    font-size: 15px;
+  }
+  #gsn-app .gsn-note > article p {
+    font-size: 15px;
+  }
+  #gsn-app .gsn-note > article blockquote:not(.callout) {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  #gsn-app .gsn-note > article .callout > .callout-title > .callout-title-inner {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  #gsn-app .gsn-note > article .callout > .callout-content,
+  #gsn-app .gsn-note > article .callout > .callout-content p {
+    font-size: 16px;
+  }
   #gsn-app .gsn-copy-actions {
     top: 8px;
     right: 58px;
@@ -37407,6 +37425,9 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-comms:is([data-view=forum], [data-view=item]) .gsn-cm-tabs .gsn-cm-room-views {
   margin-inline-start: 0;
 }
+#gsn-app .gsn-comms:is([data-view=forum], [data-view=item]) .gsn-cm-tabs .gsn-cm-room-views + .gsn-cm-room-more {
+  margin-inline-start: -6px;
+}
 #gsn-app .gsn-comms:is([data-view=forum], [data-view=item]) .gsn-cm-tabs .gsn-cm-forum-sorts {
   margin-inline: 0 auto;
 }
@@ -37502,6 +37523,9 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
     flex-wrap: wrap;
     gap: 0 12px;
   }
+  #gsn-app .gsn-comms:is([data-view=forum], [data-view=item]) .gsn-cm-tabs .gsn-cm-room-views + .gsn-cm-room-more {
+    margin-inline-start: -4px;
+  }
   #gsn-app .gsn-comms:is([data-view=forum], [data-view=item]) .gsn-cm-tabs::after {
     content: "";
     order: 1;
@@ -37546,7 +37570,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 @media (max-width: 760px) {
   #gsn-app .gsn-comms:is([data-view=forum], [data-view=item]) .gsn-cm-tabs .gsn-cm-room-views {
-    margin-block: 10px;
+    margin-block: 9px;
     margin-inline-end: 56px;
   }
 }
