@@ -3676,6 +3676,8 @@ export function mountComms(opts: CommsOptions): () => void {
       <div class="gsn-cm-item-main">
         <h3 class="gsn-cm-post-title">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${wordsHtml(title)}</a> <a class="gsn-cm-post-site" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(linkSite(url))}${icon("out")}</a>` : `<span>${wordsHtml(title)}</span>`}</h3>
         <p class="gsn-cm-post-meta">${sub.join("")}</p>
+      </div>
+      <div class="gsn-cm-item-main gsn-cm-item-body">
         ${said.map((text) => textHtml(text)).join("")}
         ${opening ? embedsHtml(opening) : ""}
         ${guestNote || itemForm("", `Comment on ${title}`)}
@@ -3862,7 +3864,7 @@ export function mountComms(opts: CommsOptions): () => void {
             room === emptyRoom
               ? ""
               : `<button type="button" class="gsn-cm-aside-toggle" data-cm="aside" aria-controls="gsn-cm-aside" aria-expanded="${ui.asideOpen}" aria-label="Participants and linked notes" title="Participants and linked notes">${icon("people")}<span>${room.members.size}</span></button>`
-          }${room === emptyRoom ? "" : roomViewNav()}${room === emptyRoom || ui.view !== "chat" ? "" : roomMenuHtml()}</div>
+          }${room === emptyRoom ? "" : roomViewNav()}${room === emptyRoom ? "" : roomMenuHtml()}</div>
         </header>
         ${room === emptyRoom || ui.view !== "chat" ? "" : descBanner() + searchHtml()}
         ${
@@ -4748,6 +4750,8 @@ export function mountComms(opts: CommsOptions): () => void {
           ?.focus({ preventScroll: true });
         return;
       case "search":
+        // Search reads the chat's loaded history: from the forum, go to the chat first.
+        if (ui.view !== "chat") openRoomView("chat");
         return openSearch();
       case "shortcuts":
         ui.roomMenu = "";

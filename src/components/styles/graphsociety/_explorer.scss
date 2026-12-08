@@ -7,6 +7,11 @@
   overflow: visible;
   flex: 0 0 auto;
   min-height: 0;
+  // The stock plugin's narrow-screen rules (max-width: 800px) center the explorer vertically
+  // with auto margins and shrink it to its content; here it fills the panel's width, top-down.
+  align-self: stretch;
+  height: auto;
+  margin: 0;
   display: grid;
   grid-template-rows: auto 1fr;
   // Spare height mid-animation (Firefox interpolates the 1fr/0fr row out of step with the

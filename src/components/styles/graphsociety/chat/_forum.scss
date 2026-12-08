@@ -579,7 +579,12 @@
       }
     }
   }
-  .gsn-cm-item-story > .gsn-cm-item-main > .gsn-cm-text {
+  // The story's text, embeds and comment box under the caret too, the row's full width.
+  .gsn-cm-item-story > .gsn-cm-item-body {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+  .gsn-cm-item-story > .gsn-cm-item-body > .gsn-cm-text {
     max-width: 76ch;
     margin-top: 4px;
   }

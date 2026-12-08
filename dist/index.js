@@ -28521,6 +28521,9 @@ html.gsn-resizing #gsn-app .gsn-work {
   overflow: visible;
   flex: 0 0 auto;
   min-height: 0;
+  align-self: stretch;
+  height: auto;
+  margin: 0;
   display: grid;
   grid-template-rows: auto 1fr;
   align-content: start;
@@ -33023,6 +33026,7 @@ html:has(#gsn-app) .popover > .popover-inner h1 {
     left: calc(-1 * var(--gsn-drawer) - 60px);
     width: var(--gsn-drawer);
     z-index: 30;
+    --gsn-side: var(--gsn-bg);
     background: var(--gsn-bg);
   }
   #gsn-app.drawer .gsn-rail,
@@ -37897,7 +37901,11 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story > .gsn-cm-item-main > .gsn-cm-text {
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story > .gsn-cm-item-body {
+  grid-column: 1/-1;
+  margin-top: 6px;
+}
+#gsn-app .gsn-cm-forum.gsn-cm-item .gsn-cm-item-story > .gsn-cm-item-body > .gsn-cm-text {
   max-width: 76ch;
   margin-top: 4px;
 }

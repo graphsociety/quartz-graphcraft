@@ -129,6 +129,8 @@ html:has(#gsn-app) .popover > .popover-inner {
     left: calc(-1 * var(--gsn-drawer) - 60px);
     width: var(--gsn-drawer);
     z-index: 30;
+    // The drawer is painted the page colour; sticky headings inside it must match.
+    --gsn-side: var(--gsn-bg);
     background: var(--gsn-bg);
   }
   #gsn-app.drawer {
