@@ -78,7 +78,7 @@ interface Terminal {
 type TerminalCtor = new (options: Record<string, unknown>) => Terminal;
 
 // Self-hosted (quartz/static/vendor): jsDelivr's ES module build of the release, and its sheet.
-const XTERM_JS = "/static/vendor/xterm-5.5.0/xterm.mjs";
+const XTERM_JS = "/static/vendor/xterm-5.5.0/xterm.js";
 const XTERM_CSS = "/static/vendor/xterm-5.5.0/xterm.css";
 
 // The columns the program is told (stty cols 80, §4.8.6): the fewest a screen has.
