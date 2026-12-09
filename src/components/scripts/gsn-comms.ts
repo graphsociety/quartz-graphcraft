@@ -210,11 +210,11 @@ const esc = (s: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
 
-// emoji-picker-element (a web component) from jsDelivr, fetched the first time a picker opens.
+// emoji-picker-element (a web component), self-hosted in quartz/static/vendor and fetched the
+// first time a picker opens.
 // Its colours come from the site's theme tokens (graphsociety.scss, emoji-picker).
-const PICKER_JS = "https://cdn.jsdelivr.net/npm/emoji-picker-element@1.29.1/index.js";
-const PICKER_DATA =
-  "https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.8.0/en/emojibase/data.json";
+const PICKER_JS = "/static/vendor/emoji-picker-element-1.29.1/index.js";
+const PICKER_DATA = "/static/vendor/emoji-picker-element-data-1.8.0/en/emojibase/data.json";
 type PickerDatabase = {
   getEmojiBySearchQuery(query: string): Promise<
     {
@@ -899,7 +899,7 @@ export function mountComms(opts: CommsOptions): () => void {
   // Markdown, with links; each paragraph is followed by cards for the notes it names.
   // A link to a message (…/chat#m/<room>/<id>) or to a room or thread (…/chat#r/<room>),
   // from any host the site is served on, as a pill naming where it points: room › thread,
-  // and › message for a message, like Discord's. No card: the pill is the link.
+  // then, for a message, the arrow back to it. No card: the pill is the link.
   // In the editor (`inEditor`) it is an atom: uneditable, standing for the URL (serialize),
   // and not a link, so a click puts the caret by it rather than going there.
   const msgLinkHtml = (url: string, inEditor = false) => {
@@ -931,7 +931,7 @@ export function mountComms(opts: CommsOptions): () => void {
         ? `${userName(target.from.id, target.from.name)}: ${target.text.replace(/\s+/g, " ").slice(0, 120)}`
         : "Jump to message";
     const inner = id
-      ? `${where}${sep}<span class="gsn-cm-ml-msg" aria-label="message">${icon("reply")}</span>`
+      ? `${where}<span class="gsn-cm-ml-msg" aria-label="message">${icon("replyTo")}</span>`
       : where;
     if (inEditor)
       return `<span class="gsn-cm-msglink" contenteditable="false" data-cm-editor-atom="${esc(url)}" title="${esc(tip)}">${inner}</span>`;
@@ -962,7 +962,7 @@ export function mountComms(opts: CommsOptions): () => void {
     for (const m of flat.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|https?:\/\/[^\s\u200b]+/g)) {
       if (left <= 0) break;
       const plain = flat.slice(last, m.index);
-      out += esc(plain.slice(0, left));
+      out += wordsHtml(plain.slice(0, left));
       left -= plain.length;
       last = m.index! + m[0].length;
       if (left <= 0) break;
@@ -982,7 +982,7 @@ export function mountComms(opts: CommsOptions): () => void {
       out += pill || esc(m[0].slice(0, left));
       left -= pill ? 12 : m[0].length;
     }
-    if (left > 0) out += esc(flat.slice(last).slice(0, left));
+    if (left > 0) out += wordsHtml(flat.slice(last).slice(0, left));
     return out;
   };
 
@@ -1226,8 +1226,7 @@ export function mountComms(opts: CommsOptions): () => void {
             m.embeds.find((e) => e.kind === "link" && e.url && youtube(e.url)?.id === v.id)?.id,
           ),
         )
-        .join("") +
-      embeds.map((e) => boxed(embedHtml(e, m), e.url ? e.id : undefined)).join("");
+        .join("") + embeds.map((e) => boxed(embedHtml(e, m), e.url ? e.id : undefined)).join("");
     return html ? `<div class="gsn-cm-embeds">${html}</div>` : "";
   };
 
@@ -1543,7 +1542,7 @@ export function mountComms(opts: CommsOptions): () => void {
     if (m.notice)
       return `
     <article class="gsn-cm-msg notice" data-msg="${esc(m.id)}">
-      <header><b>System message to you (~private)</b><span class="gsn-cm-notice-end"><time datetime="${new Date(m.at).toISOString()}">${esc(clock(m.at))}</time><button type="button" class="gsn-cm-notice-dismiss" data-cm-notice-dismiss="${esc(m.id)}" aria-label="Dismiss system message" title="Dismiss">${icon("close")}</button></span></header>
+      <header><b>System message to you</b><span class="gsn-cm-notice-end"><time datetime="${new Date(m.at).toISOString()}">${esc(clock(m.at))}</time><button type="button" class="gsn-cm-notice-dismiss" data-cm-notice-dismiss="${esc(m.id)}" aria-label="Dismiss system message" title="Dismiss">${icon("close")}</button></span></header>
       ${m.text ? textHtml(m.text) : ""}
       <footer class="gsn-cm-notice-foot">${icon("eye")}<span>Only you can see this</span><span aria-hidden="true">·</span><button type="button" data-cm-notice-dismiss="${esc(m.id)}">Dismiss message</button></footer>
     </article>`;
@@ -1644,11 +1643,11 @@ export function mountComms(opts: CommsOptions): () => void {
   };
 
   // ---- back to the present ----
-  // Scrolled well back from the latest message: a bar over the foot of the feed says so and
-  // takes the reader back down. It is drawn with each render and toggled in place on scroll.
+  // Scrolled well back from the latest message: a button over the foot of the feed takes the
+  // reader back down. It is drawn with each render and toggled in place on scroll.
   const AWAY_SCREENS = 2; // feed heights from the latest message
   const presentBar = () =>
-    `<div class="gsn-cm-present${ui.away ? " shown" : ""}"${ui.away ? "" : " inert"}><div class="gsn-cm-present-bar"><span>You're viewing older messages</span><button type="button" data-cm="present">Jump to present</button></div></div>`;
+    `<div class="gsn-cm-present${ui.away ? " shown" : ""}"${ui.away ? "" : " inert"}><div class="gsn-cm-present-bar"><button type="button" data-cm="present">Jump to present</button></div></div>`;
   const syncAway = (feed: HTMLElement) => {
     const away =
       feed.clientHeight > 0 &&
@@ -3914,9 +3913,9 @@ export function mountComms(opts: CommsOptions): () => void {
       story +
         (rows.length
           ? `<section class="gsn-cm-item-comments" aria-label="Comments"><div class="gsn-cm-item-comments-head"><h4>Comments <span>/ ${comments.length}</span></h4><div class="gsn-cm-item-sorts" role="group" aria-label="Order comments">${COMMENT_SORTS.map(
-            (sort) =>
-              `<button type="button" data-cm="comment-sort" data-sort="${sort}" data-cm-fk="comment-sort:${sort}" aria-pressed="${ui.commentSort === sort}">${sort}</button>`,
-          ).join("")}</div></div>${rows.join("")}</section>`
+              (sort) =>
+                `<button type="button" data-cm="comment-sort" data-sort="${sort}" data-cm-fk="comment-sort:${sort}" aria-pressed="${ui.commentSort === sort}">${sort}</button>`,
+            ).join("")}</div></div>${rows.join("")}</section>`
           : `<section class="gsn-cm-item-comments" aria-label="Comments"><h4>Comments <span>/ 0</span></h4>${quiet(`None yet.${readOnly() ? "" : " Add the first one above."}`)}</section>`),
     );
   };

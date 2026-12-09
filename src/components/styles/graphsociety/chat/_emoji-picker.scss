@@ -44,7 +44,7 @@
   margin: 0;
   padding: 0 14px;
   border-top: 1px solid var(--gsn-line);
-  background: color-mix(in srgb, #000 18%, transparent);
+  background: var(--gsn-shade-card);
   font: 600 14px/1.2 var(--gsn-sans);
   color: var(--gsn-fg);
   white-space: nowrap;

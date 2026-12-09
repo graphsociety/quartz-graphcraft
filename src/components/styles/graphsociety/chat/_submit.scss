@@ -265,7 +265,7 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
         opacity 0.28s $ease;
       &:hover:not(:disabled) {
         border-color: var(--gsn-line-strong);
-        background: color-mix(in srgb, #000 12%, transparent);
+        background: var(--gsn-shade-hover);
       }
     }
     // Ink, as "Create it" and "Jump to present" are: the one way forward.

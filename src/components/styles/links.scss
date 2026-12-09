@@ -27,17 +27,17 @@ $ease: cubic-bezier(0.1, 0.9, 0.28, 1);
 }
 
 .gs-links {
-  --lk-bg: var(--gsn-bg, #dedbd4);
+  --lk-bg: var(--gsn-bg, #f3f1ec);
   --lk-fg: var(--gsn-fg, #161616);
   --lk-fg-2: color-mix(in srgb, var(--lk-fg) 80%, var(--lk-bg));
   --lk-muted: var(--gsn-muted, #5a5853);
   --lk-visited: var(--lk-muted);
   --lk-faint: color-mix(in srgb, var(--lk-muted) 58%, var(--lk-bg));
-  --lk-line: color-mix(in srgb, var(--gsn-line, #c3bfb6) 80%, var(--lk-bg));
-  --lk-line-2: var(--gsn-line, #c3bfb6);
-  --lk-panel: color-mix(in srgb, var(--gsn-raise, #ece9e4) 70%, var(--lk-bg));
-  --lk-raise: var(--gsn-raise, #ece9e4);
-  --lk-soft: var(--gsn-soft, #d2cfc7);
+  --lk-line: color-mix(in srgb, var(--gsn-line, #d9d6d1) 80%, var(--lk-bg));
+  --lk-line-2: var(--gsn-line, #d9d6d1);
+  --lk-panel: color-mix(in srgb, var(--gsn-raise, #fcfaf6) 70%, var(--lk-bg));
+  --lk-raise: var(--gsn-raise, #fcfaf6);
+  --lk-soft: var(--gsn-soft, #e9e7e2);
   --lk-grid: color-mix(in srgb, var(--lk-fg) 5%, transparent);
   --lk-accent: var(--gsn-accent-ink, #ff973f);
   --lk-accent-soft: color-mix(in srgb, var(--lk-accent) 9%, transparent);

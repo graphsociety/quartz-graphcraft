@@ -74,9 +74,6 @@ const SPRITE = `
   <g transform="translate(122 0)"><use href="#gsn-graph"/><use href="#gsn-society" transform="translate(-322 84)"/></g>
 </g>`;
 
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,400;0,500;1,400;1,500&display=swap";
-
 const ICONS = {
   copy: `<path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/>`,
   // Tabler file-search.
@@ -163,8 +160,6 @@ export const GraphSocietyFrame: PageFrame = {
         // the workspace mounts and adds `.comms` (components/scripts/graphsociety.inline.ts).
         data-gsn-comms-page={isChat ? "" : undefined}
       >
-        {/* Weights the theme config cannot request (light, italic and semibold serif; medium and italic sans). */}
-        <link rel="stylesheet" href={FONTS} />
         <svg class="gsn-sprite" width="0" height="0" aria-hidden="true">
           <defs dangerouslySetInnerHTML={{ __html: SPRITE }} />
         </svg>

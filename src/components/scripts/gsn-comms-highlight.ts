@@ -1,8 +1,10 @@
 const VERSION = "11.12.0";
 const CORE = `static/highlightjs/core-${VERSION}.min.js`;
-const LANGUAGES = `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@${VERSION}/es/languages`;
+// Root-relative: import() resolves a relative path against this script, not the page.
+const LANGUAGES = `/static/vendor/highlightjs-${VERSION}/languages`;
 
-// Module names and aliases from the pinned CDN release and SUPPORTED_LANGUAGES.md.
+// Module names and aliases from the pinned release (@highlightjs/cdn-assets) and
+// SUPPORTED_LANGUAGES.md.
 const modules = `
 1c abnf accesslog actionscript ada angelscript apache applescript arcade arduino armasm asciidoc
 aspectj autohotkey autoit avrasm awk axapta bash basic bnf brainfuck c cal capnproto ceylon clean

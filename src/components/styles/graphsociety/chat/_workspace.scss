@@ -171,7 +171,7 @@
   &:hover,
   &:focus-within {
     // A shade, like the card's hover, rather than a lighter raise.
-    background: color-mix(in srgb, #000 12%, transparent);
+    background: var(--gsn-shade-hover);
   }
   .gsn-cm-av {
     width: 30px;
@@ -181,7 +181,7 @@
     place-items: center;
     font-size: 13px;
     color: var(--gsn-fg);
-    background: color-mix(in oklab, hsl(var(--cm-h) 4% 46%) 46%, var(--gsn-bg));
+    background: color-mix(in oklab, hsl(var(--cm-h) 4% 46%) var(--gsn-avatar-tint), var(--gsn-bg));
     border: 1px solid var(--gsn-line);
   }
   header {
@@ -214,7 +214,7 @@
   // A shade rather than a fill, so the card sits on the row whether or not the row is lit.
   border: 1px dashed color-mix(in srgb, var(--gsn-line-strong) 35%, transparent);
   border-radius: var(--gsn-radius);
-  background: color-mix(in srgb, #000 18%, transparent);
+  background: var(--gsn-shade-card);
   // Keep the shade off the translucent border, so it reads as light as the dashed one.
   background-clip: padding-box;
   text-decoration: none;
@@ -259,7 +259,7 @@
   &:focus-visible {
     // Darker, not lighter: the grey description keeps its contrast.
     border-color: color-mix(in srgb, var(--gsn-line-strong) 55%, transparent);
-    background: color-mix(in srgb, #000 32%, transparent);
+    background: var(--gsn-shade-press);
     > svg.gsn-cm-i {
       color: var(--gsn-fg);
     }

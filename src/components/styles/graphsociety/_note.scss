@@ -224,7 +224,7 @@
       max-width: 60ch;
       margin: 2em 0;
       padding: 0.9em 1.5em 0.9em 1.6em;
-      background: color-mix(in srgb, #000 12%, transparent);
+      background: var(--gsn-shade-hover);
       border-left: 1px solid var(--gsn-fg);
       border-radius: 0 6px 6px 0;
       color: var(--gsn-fg);
@@ -409,7 +409,10 @@
       grid-area: id;
       justify-self: end;
       margin: 2px 0 0;
-      font: 400 10.5px/1.75 var(--codeFont, "IBM Plex Mono"), ui-monospace, monospace;
+      font:
+        400 10.5px/1.75 var(--codeFont, "IBM Plex Mono"),
+        ui-monospace,
+        monospace;
       line-height: 1.75 !important; // Quartz's base `p` rule sets its own
       letter-spacing: 0.1em;
       text-transform: uppercase;

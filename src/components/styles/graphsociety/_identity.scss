@@ -231,7 +231,7 @@
   }
   // The chat wikilink card's shade (chat/_workspace.scss, .gsn-cm-card), a touch lighter (12%
   // against its 18%) and kept off the translucent border. Quotes share it (_note.scss).
-  background: color-mix(in srgb, #000 12%, transparent);
+  background: var(--gsn-shade-hover);
   background-clip: padding-box;
   border-radius: 0 6px 6px 0;
   // The outline is a faint shade of the kind's own colour, so the box and its side rule agree.

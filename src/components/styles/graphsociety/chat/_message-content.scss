@@ -181,6 +181,7 @@
     .gsn-cm-name,
     .gsn-cm-tabs,
     .gsn-cm-thread-chip,
+    .gsn-cm-quote,
     .gsn-cm-sel-menu,
     .gsn-cm-inquiry-open
   )
@@ -197,9 +198,6 @@
 
 // A terminal embed (scripts/gsn-comms-terminal.ts): a title bar with its status, Copy and
 // Expand, over an 80-column xterm screen cut to the rows written, across the message.
-#gsn-app {
-  --gsn-term-bg: color-mix(in srgb, var(--gsn-bg) 85%, #000);
-}
 #gsn-app .gsn-cm-term {
   flex: 0 1 auto;
   width: 100%;
@@ -269,7 +267,7 @@
   }
   // The screen, cut to the rows written, scrolls within a shorter box.
   .gsn-cm-term-scroll {
-    max-height: 240px;
+    max-height: 328px;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--gsn-line-strong) transparent;
@@ -411,20 +409,21 @@
   li::marker {
     color: var(--gsn-muted);
   }
-  // Code takes the wikilink card's shade (_workspace.scss, .gsn-cm-card), held at the depth it
-  // has over a lit row: 28% at rest, 18% while the row's own 12% shade sits beneath
-  // (_workspace.scss, .gsn-cm-msg:hover), so it reads the same either way.
+  // Code takes a shade a step deeper than the wikilink card's (_workspace.scss, .gsn-cm-card),
+  // held at one depth over a lit row: --gsn-shade-code at rest, --gsn-shade-code-lit while the
+  // row's own shade sits beneath (_workspace.scss, .gsn-cm-msg:hover), so it reads the same
+  // either way (_shell.scss).
   .md-code,
   code,
   .md-code-block {
-    background: color-mix(in srgb, #000 28%, transparent);
+    background: var(--gsn-shade-code);
     transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @at-root #gsn-app
       .gsn-cm-msg:is(:hover, :focus-within)
       .gsn-cm-text
       :is(.md-code, :not(pre) > code, .md-code-block) {
-    background: color-mix(in srgb, #000 18%, transparent);
+    background: var(--gsn-shade-code-lit);
   }
   .md-code-block {
     // The wikilink card's border colour (_workspace.scss, .gsn-cm-card), kept solid; the shade

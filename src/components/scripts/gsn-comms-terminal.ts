@@ -1,6 +1,6 @@
 // `terminal` embeds (Apron capability embed:terminal, PROTOCOL.md §4.8.6): a program's
-// output drawn as a terminal draws it, with xterm.js from jsDelivr, loaded the first time
-// one is shown.
+// output drawn as a terminal draws it, with xterm.js (self-hosted, quartz/static/vendor), loaded
+// the first time one is shown.
 //
 // While an embed has a `url` and no `output`, its output is live text (§4.8.5): `GET url`
 // is decoded as it arrives and written to the screen; when it ends, the screen keeps what
@@ -20,8 +20,8 @@
 // (gsn-comms.ts, keepFeedNodes), so a screen lives in its row's node: mountTerminals,
 // after each redraw, gives every screen host without one its own, from the text kept here.
 
-// The part of xterm.js's API used here (it loads from the CDN, so its package and types
-// are not installed).
+// The part of xterm.js's API used here (it loads from a vendored file, so its package and
+// types are not installed).
 interface ITheme {
   background?: string;
   foreground?: string;
@@ -29,6 +29,22 @@ interface ITheme {
   cursorAccent?: string;
   selectionBackground?: string;
   selectionForeground?: string;
+  black?: string;
+  red?: string;
+  green?: string;
+  yellow?: string;
+  blue?: string;
+  magenta?: string;
+  cyan?: string;
+  white?: string;
+  brightBlack?: string;
+  brightRed?: string;
+  brightGreen?: string;
+  brightYellow?: string;
+  brightBlue?: string;
+  brightMagenta?: string;
+  brightCyan?: string;
+  brightWhite?: string;
 }
 interface IBufferCell {
   isBgDefault(): boolean;
@@ -50,7 +66,7 @@ interface Terminal {
   readonly buffer: { readonly active: IBuffer };
   readonly textarea: HTMLTextAreaElement | undefined;
   readonly element: HTMLElement | undefined;
-  options: { fontSize?: number };
+  options: { fontSize?: number; theme?: ITheme };
   open(parent: HTMLElement): void;
   resize(cols: number, rows: number): void;
   write(data: string, callback?: () => void): void;
@@ -60,8 +76,9 @@ interface Terminal {
 }
 type TerminalCtor = new (options: Record<string, unknown>) => Terminal;
 
-const XTERM_JS = "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/+esm";
-const XTERM_CSS = "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css";
+// Self-hosted (quartz/static/vendor): jsDelivr's ES module build of the release, and its sheet.
+const XTERM_JS = "/static/vendor/xterm-5.5.0/xterm.mjs";
+const XTERM_CSS = "/static/vendor/xterm-5.5.0/xterm.css";
 
 // The columns the program is told (stty cols 80, §4.8.6): the fewest a screen has.
 const COLS = 80;
@@ -69,9 +86,9 @@ const ROWS = 40;
 // In a message: as large as fits, up to a size comfortable for a log.
 const FONT_MAX = 12;
 const FONT_MIN = 4;
-// Full screen: never smaller than readable (a narrow screen scrolls sideways instead).
+// Full screen: the message's font size, so expanding shows more, not bigger; but never
+// smaller than readable (a narrow screen scrolls sideways instead).
 const VIEWER_FONT_MIN = 9;
-const VIEWER_FONT_MAX = 22;
 const VIEWER_SCROLLBACK = 5000;
 // The text kept for redraws and the viewer; past it, the oldest part goes.
 const KEEP = 2 * 1024 * 1024;
@@ -125,6 +142,20 @@ interface State {
 }
 
 const states = new Map<string, State>();
+
+// A theme switch (the toggle sets saved-theme on <html>) recolours every screen in place.
+let watchingTheme = false;
+function watchTheme() {
+  if (watchingTheme) return;
+  watchingTheme = true;
+  new MutationObserver(() => {
+    for (const state of states.values()) {
+      for (const term of state.screens) {
+        if (term.element) term.options.theme = theme(term.element);
+      }
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["saved-theme"] });
+}
 // The screen in each message's host.
 const inline = new WeakMap<HTMLElement, Terminal>();
 // Each embed's screen in the feed, with the host and card it is in now: a row drawn afresh
@@ -230,12 +261,35 @@ function sync(key: string, e: TerminalEmbed, allowed: boolean): State {
   return state;
 }
 
-// The page's colours, so a screen follows light and dark.
+// The page's colours, so a screen follows light and dark. Programs' 16 colours are the
+// theme's semantic hues (_shell.scss, --gsn-ansi-*), legible on the screen in either theme,
+// rather than xterm's defaults, which are made for black and vanish on paper. A bright colour
+// is its plain one: the hues are already as strong as the page allows.
 function theme(el: Element): ITheme {
   const style = getComputedStyle(el);
   const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   const fg = token("--gsn-fg", "#e8e6e1");
+  const ansi = (name: string) => token(`--gsn-ansi-${name}`, fg);
+  const hues = {
+    red: ansi("red"),
+    green: ansi("green"),
+    yellow: ansi("yellow"),
+    blue: ansi("blue"),
+    magenta: ansi("magenta"),
+    cyan: ansi("cyan"),
+  };
   return {
+    ...hues,
+    brightRed: hues.red,
+    brightGreen: hues.green,
+    brightYellow: hues.yellow,
+    brightBlue: hues.blue,
+    brightMagenta: hues.magenta,
+    brightCyan: hues.cyan,
+    black: ansi("black"),
+    white: ansi("white"),
+    brightBlack: ansi("bright-black"),
+    brightWhite: ansi("bright-white"),
     // Transparent: the host's background (--gsn-term-bg, a color-mix xterm can't parse) shows.
     background: "rgba(0, 0, 0, 0)",
     foreground: fg,
@@ -323,6 +377,7 @@ function makeScreen(
   { size: fontSize, cols }: { size: number; cols: number },
   scrollback: number,
 ) {
+  watchTheme();
   const term = new xterm.Terminal({
     cols,
     rows: ROWS,
@@ -505,7 +560,8 @@ export function expandTerminal(key: string, title: string, closeIcon: string) {
   void loadXterm(monoFont(host)).then((xterm) => {
     if (!dlg.open) return;
     const ratio = advance(host, monoFont(host));
-    const sizing = () => fit(stage.clientWidth - 24, ratio, VIEWER_FONT_MIN, VIEWER_FONT_MAX);
+    const size = Math.max(VIEWER_FONT_MIN, mounted.get(key)?.term.options.fontSize ?? FONT_MAX);
+    const sizing = () => fit(stage.clientWidth - 24, ratio, size, size);
     term = makeScreen(xterm, host, sizing(), VIEWER_SCROLLBACK);
     state.screens.add(term);
     term.write(state.text);

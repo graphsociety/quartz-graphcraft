@@ -445,13 +445,13 @@ export function mountGraphView(opts: {
   function palette() {
     const cs = getComputedStyle(stage);
     const v = (name: string, fb: string) => cs.getPropertyValue(name).trim() || fb;
-    const bg = parse(v("--gsn-bg", "#dedbd4"));
+    const bg = parse(v("--gsn-bg", "#f3f1ec"));
     const fg = parse(v("--gsn-fg", "#161616"));
     return {
       bg,
       fg,
       muted: parse(v("--gsn-muted", "#5a5853")),
-      line: parse(v("--gsn-rule", "#c3bfb6")),
+      line: parse(v("--gsn-rule", "#d0cec9")),
       accent: parse(v("--gsn-accent-ink", "#ff973f")),
       sans: v("--gsn-sans", "sans-serif"),
       serif: v("--gsn-serif", "serif"),

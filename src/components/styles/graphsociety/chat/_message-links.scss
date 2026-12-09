@@ -1,4 +1,4 @@
-// A link to a message or room, as an orange pill naming where it points: # room › thread › ↩
+// A link to a message or room, as an orange pill naming where it points: # room › thread ↩
 // (scripts/gsn-comms.ts, msgLinkHtml). Clicking jumps to the message in place. In the
 // message editor the same pill is a span, an atom standing for the URL, and goes nowhere.
 #gsn-app .gsn-comms .gsn-cm-msglink {
@@ -7,7 +7,7 @@
   gap: 3px;
   max-width: 100%;
   margin: 0 1px;
-  padding: 1px 7px 1px 5px;
+  padding: 1px 5px;
   vertical-align: baseline;
   border-radius: var(--gsn-radius);
   background: color-mix(in srgb, var(--gsn-accent) 14%, transparent);
@@ -33,11 +33,10 @@
     opacity: 0.55;
     padding: 0 1px;
   }
+  // The arrow back to the message: part of the pill, set off by a little space, not a box.
   .gsn-cm-ml-msg {
     display: inline-flex;
-    padding: 1px;
-    border-radius: var(--gsn-radius);
-    background: color-mix(in srgb, var(--gsn-accent) 22%, transparent);
+    margin-left: 2px;
   }
   // Orange in a sent message too, visited or not, never underlined (.gsn-cm-text a).
   &:is(a):visited {

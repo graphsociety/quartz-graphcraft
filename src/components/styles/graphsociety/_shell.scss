@@ -19,18 +19,21 @@
 // one low chroma per theme, so they tell kinds apart without outshouting the text. Each holds
 // at least 4.6:1 on the page.
 @mixin light-tokens {
-  --gsn-bg: #dedbd4;
+  // Paper, lit: the reading surface is the brightest plane, as a printed page is, so the eye
+  // settles on the text; the side panels and tab strip sit a step below it, as they do in the
+  // dark theme. Raised things (cards, a terminal's title bar) are lighter still.
+  --gsn-bg: #f3f1ec;
   --gsn-fg: #181714;
   --gsn-muted: #5d5a55;
-  --gsn-line-faint: #cfcbc3;
-  --gsn-line: #c3bfb6;
-  --gsn-line-strong: #a29d93;
-  --gsn-rule: #c3bfb6;
-  --gsn-soft: #d2cfc7;
-  --gsn-raise: #ece9e4;
-  --gsn-panel: #e6e3dc; // a panel floating on the page (Chat), code blocks, callouts
-  --gsn-side: #e6e3dc; // the side panels
-  --gsn-strip: #d8d5ce; // the tab strip behind its tabs
+  --gsn-line-faint: #e4e2dc;
+  --gsn-line: #d9d6d1;
+  --gsn-line-strong: #aba9a4;
+  --gsn-rule: #d0cec9;
+  --gsn-soft: #e9e7e2;
+  --gsn-raise: #fcfaf6;
+  --gsn-panel: #f8f7f2; // a panel floating on the page (Chat), code blocks, callouts
+  --gsn-side: #ece9e4; // the side panels
+  --gsn-strip: #e4e2dc; // the tab strip behind its tabs
   --gsn-rail: #181714; // the rail is the dark block in either theme
   --gsn-accent: #ff973f;
   --gsn-accent-ink: #9d4600;
@@ -46,6 +49,31 @@
   --gsn-code-string: #38612f;
   --gsn-code-number: #754b10;
   --gsn-code-name: #225984;
+  // Shades laid over whatever is beneath: a lit row, a quote, a card, code. On paper a wash of
+  // the warm ink, light enough that text on it keeps its contrast; in the dark theme, black.
+  --gsn-shade-hover: color-mix(in srgb, var(--gsn-fg) 4.5%, transparent);
+  --gsn-shade-card: color-mix(in srgb, var(--gsn-fg) 6%, transparent);
+  --gsn-shade-code: color-mix(in srgb, var(--gsn-fg) 8%, transparent);
+  // Code in a lit row: with the row's shade beneath, as deep as code at rest.
+  --gsn-shade-code-lit: color-mix(in srgb, var(--gsn-fg) 3.7%, transparent);
+  --gsn-shade-press: color-mix(in srgb, var(--gsn-fg) 10%, transparent);
+  // How much of a person's grey goes into their avatar's tile: on paper, a pale tile, so
+  // a column of them reads as initials rather than a row of blanks.
+  --gsn-avatar-tint: 28%;
+  // A terminal's screen: a well a step below the paper. Its 16 colours are the semantic hues
+  // (each at least 4.6:1 on the well); "white" is graphite, since programs write it as plain
+  // text, and bright white is ink.
+  --gsn-term-bg: #edeae5;
+  --gsn-ansi-black: #181714;
+  --gsn-ansi-red: #84473f;
+  --gsn-ansi-green: #1f6a4f;
+  --gsn-ansi-yellow: #725518;
+  --gsn-ansi-blue: #2d5f87;
+  --gsn-ansi-magenta: #694d7e;
+  --gsn-ansi-cyan: #286f76;
+  --gsn-ansi-white: #5d5a55;
+  --gsn-ansi-bright-black: #6b6863;
+  --gsn-ansi-bright-white: #181714;
   color-scheme: light;
 }
 
@@ -78,13 +106,30 @@
   --gsn-code-string: #a6c99f;
   --gsn-code-number: #dbb68d;
   --gsn-code-name: #98c3e8;
+  --gsn-shade-hover: color-mix(in srgb, #000 12%, transparent);
+  --gsn-shade-card: color-mix(in srgb, #000 18%, transparent);
+  --gsn-shade-code: color-mix(in srgb, #000 28%, transparent);
+  --gsn-shade-code-lit: color-mix(in srgb, #000 18%, transparent);
+  --gsn-shade-press: color-mix(in srgb, #000 32%, transparent);
+  --gsn-avatar-tint: 46%;
+  --gsn-term-bg: color-mix(in srgb, var(--gsn-bg) 85%, #000);
+  --gsn-ansi-black: #5a5650;
+  --gsn-ansi-red: #e4a69d;
+  --gsn-ansi-green: #89c7ab;
+  --gsn-ansi-yellow: #d0b380;
+  --gsn-ansi-blue: #8fbde5;
+  --gsn-ansi-magenta: #c6aadc;
+  --gsn-ansi-cyan: #90c9d0;
+  --gsn-ansi-white: #d6d2cb;
+  --gsn-ansi-bright-black: #8a867f;
+  --gsn-ansi-bright-white: #efece7;
   color-scheme: dark;
 }
 
 html:has(#gsn-app) {
   @include light-tokens;
-  --gsn-serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
-  --gsn-sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --gsn-serif: "Cormorant Garamond", "Cormorant Garamond Fallback", serif;
+  --gsn-sans: "DM Sans", "DM Sans Fallback", sans-serif;
   --gsn-on-accent: #181714;
   --gsn-radius: 0px;
 

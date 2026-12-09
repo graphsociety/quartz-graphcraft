@@ -345,6 +345,13 @@ html.gsn-keyboard:has(#gsn-app.comms) {
   display: flex;
   align-items: center;
   gap: 6px;
+  // The site's bare `footer` rules reach this too: the Footer plugin's 4rem bottom margin
+  // (which lifted it off the rule, into the text) and faded opacity, and the page's full
+  // width (whose background hid the rest of the rule).
+  margin: 0;
+  opacity: 1;
+  min-width: 0;
+  max-width: calc(100% - 20px);
   padding: 0 6px;
   background: var(--gsn-bg);
   font: 400 12px/1.5 var(--gsn-sans);
@@ -407,8 +414,8 @@ html.gsn-keyboard:has(#gsn-app.comms) {
   }
 }
 
-// Scrolled well back from the latest message: a bar floats over the foot of the feed, just
-// above the composer, with the way back down. Its holder takes no room, so it moves nothing.
+// Scrolled well back from the latest message: "Jump to present" floats over the foot of the
+// feed, just above the composer, on its own. Its holder takes no room, so it moves nothing.
 #gsn-app .gsn-cm-present {
   position: relative;
   z-index: 3;
@@ -421,27 +428,13 @@ html.gsn-keyboard:has(#gsn-app.comms) {
   left: 50%;
   bottom: 6px;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: calc(100% - 24px);
-  padding: 5px 5px 5px 16px;
-  border: 1px solid var(--gsn-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--gsn-raise) 92%, transparent);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
   font-size: 13px;
   white-space: nowrap;
-  color: var(--gsn-muted);
   opacity: 0;
   transform: translate(-50%, 6px);
   transition:
     opacity 0.18s ease-out,
     transform 0.18s ease-out;
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   button {
     flex: none;
     padding: 6px 14px;
@@ -471,15 +464,10 @@ html.gsn-keyboard:has(#gsn-app.comms) {
     transform: translate(-50%, 0);
   }
 }
-// On a phone: the button alone, small, so the feed keeps its view.
+// On a phone: smaller, so the feed keeps its view.
 @media (max-width: dimensions.$narrow) {
   #gsn-app .gsn-cm-present-bar {
-    gap: 0;
-    padding: 3px;
     font-size: 12px;
-    span {
-      display: none;
-    }
     button {
       padding: 5px 12px;
     }
