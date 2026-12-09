@@ -4068,7 +4068,7 @@ var SpecimenFigure = ({ labelledBy }) => /* @__PURE__ */ u2(
           /* @__PURE__ */ u2("tspan", { x: "20", dy: "20", children: "nanoparticle network" })
         ] }),
         /* @__PURE__ */ u2("text", { x: "712", y: GEL + 94, "text-anchor": "end", children: "gel reservoir" }),
-        /* @__PURE__ */ u2("text", { x: "712", y: f1(signalAt.y - 58), "text-anchor": "end", children: "20-50nm Ag particles" })
+        /* @__PURE__ */ u2("text", { x: "712", y: f1(signalAt.y - 58), "text-anchor": "end", children: "20-50nm Ag nanoparticles" })
       ] })
     ]
   }
@@ -4378,16 +4378,16 @@ var HomeHero = ({ fileData }) => {
         /* @__PURE__ */ u2("p", { class: "gs-statement-text", children: [
           "We study matter that computes: networks of particles that assemble themselves, conduct, and remember.",
           " ",
-          /* @__PURE__ */ u2("span", { children: "The working bet is that some engineering problems are easier to grow than to design. The bet may be wrong. We test it in public, slowly." })
+          /* @__PURE__ */ u2("span", { children: "We suspect that some engineering problems are easier to grow than to design. For better or worse." })
         ] })
       ] }),
       /* @__PURE__ */ u2("section", { class: "gs-section", id: "programme", "aria-labelledby": "gs-programme-title", children: [
         /* @__PURE__ */ u2("header", { class: "gs-section-head", children: [
           /* @__PURE__ */ u2("p", { class: "gs-section-no", children: "\xA7 1 \xB7 Programme" }),
-          /* @__PURE__ */ u2("h2", { id: "gs-programme-title", children: "Every computation has a physics." }),
+          /* @__PURE__ */ u2("h2", { id: "gs-programme-title", children: "Every computation has physics." }),
           /* @__PURE__ */ u2("div", { class: "gs-section-body", children: [
-            /* @__PURE__ */ u2("p", { children: "Conventional computers keep the physics of their materials quiet, so engineers can design the logic elsewhere. We study the reverse: nanoparticle networks, gels, and self-assembled films whose own dynamics do the computing. We train only a readout. Otherwise we try not to interfere." }),
-            /* @__PURE__ */ u2("p", { children: "Little of this is established. Each line of inquiry below shows the strongest evidence it has so far. Sometimes that evidence is only an argument. Each line also names the result that would advance it." })
+            /* @__PURE__ */ u2("p", { children: "Conventional computers operate through transistor switching allowing engineers to design the logic elsewhere. We study the inverse: nanoparticle networks, gels, and continuous voltage whose own dynamics perform computation through self-assembly. We train a readout. Otherwise we try not to interfere." }),
+            /* @__PURE__ */ u2("p", { children: "The following lines of inquiry show the evidence we have as of now and sometimes this is only an argument, idea, or speculative thought which means little of this is established yet." })
           ] })
         ] }),
         /* @__PURE__ */ u2("div", { class: "gs-ladder-key", "aria-hidden": "true", children: [
@@ -4414,7 +4414,7 @@ var HomeHero = ({ fileData }) => {
             /* @__PURE__ */ u2("span", { class: "gs-programme-rung", children: ladder[stage] })
           ] })
         ] })) }),
-        /* @__PURE__ */ u2("p", { class: "gs-note", children: "A line moves up one bar when its work is published." })
+        /* @__PURE__ */ u2("p", { class: "gs-note", children: "Last updated in December 2026." })
       ] }),
       /* @__PURE__ */ u2("section", { class: "gs-section", id: "apparatus", "aria-label": "Apparatus", children: [
         /* @__PURE__ */ u2("div", { class: "gs-bench", children: [
@@ -4459,7 +4459,7 @@ var HomeHero = ({ fileData }) => {
           /* @__PURE__ */ u2("div", { class: "gs-columns", children: [
             /* @__PURE__ */ u2("div", { children: [
               /* @__PURE__ */ u2("h3", { children: "Read" }),
-              /* @__PURE__ */ u2("p", { children: "Working notes and the current log are published as they are written, unfinished ones included. Some of it will prove wrong, and that part stays published too." }),
+              /* @__PURE__ */ u2("p", { children: "We encourage publishing working notes as they are written including unfinished ones. Some things will prove wrong, we expect this to stay published. This lets us fail faster." }),
               /* @__PURE__ */ u2("p", { class: "gs-links", children: /* @__PURE__ */ u2("a", { href: "/now", children: [
                 "Now",
                 " ",
@@ -4468,7 +4468,7 @@ var HomeHero = ({ fileData }) => {
             ] }),
             /* @__PURE__ */ u2("div", { children: [
               /* @__PURE__ */ u2("h3", { children: "Verify" }),
-              /* @__PURE__ */ u2("p", { children: "Code, figures, and notes are open source so any results here can be checked against its method. A claim that cannot be reproduced counts as speculation." }),
+              /* @__PURE__ */ u2("p", { children: "Code, figures, and notes should be open source so any results can be checked against its methods. If it cannot be reproduced please note it down as speculation." }),
               /* @__PURE__ */ u2("p", { class: "gs-links", children: [
                 /* @__PURE__ */ u2("a", { href: "https://github.com/graphsociety", children: [
                   "GitHub",

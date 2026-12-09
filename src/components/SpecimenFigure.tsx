@@ -416,7 +416,7 @@ export const SpecimenFigure = ({ labelledBy }: { labelledBy: string }) => (
         gel reservoir
       </text>
       <text x="712" y={f1(signalAt.y - 58)} text-anchor="end">
-        20-50nm Ag particles
+        20-50nm Ag nanoparticles
       </text>
     </g>
   </svg>

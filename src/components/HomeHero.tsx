@@ -280,8 +280,8 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
             We study matter that computes: networks of particles that assemble themselves, conduct,
             and remember.{" "}
             <span>
-              The working bet is that some engineering problems are easier to grow than to design.
-              The bet may be wrong. We test it in public, slowly.
+              We suspect that some engineering problems are easier to grow than to design. For
+              better or worse.
             </span>
           </p>
         </section>
@@ -290,18 +290,18 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
         <section class="gs-section" id="programme" aria-labelledby="gs-programme-title">
           <header class="gs-section-head">
             <p class="gs-section-no">§ 1 · Programme</p>
-            <h2 id="gs-programme-title">Every computation has a physics.</h2>
+            <h2 id="gs-programme-title">Every computation has physics.</h2>
             <div class="gs-section-body">
               <p>
-                Conventional computers keep the physics of their materials quiet, so engineers can
-                design the logic elsewhere. We study the reverse: nanoparticle networks, gels, and
-                self-assembled films whose own dynamics do the computing. We train only a readout.
-                Otherwise we try not to interfere.
+                Conventional computers operate through transistor switching allowing engineers to
+                design the logic elsewhere. We study the inverse: nanoparticle networks, gels, and
+                continuous voltage whose own dynamics perform computation through self-assembly. We
+                train a readout. Otherwise we try not to interfere.
               </p>
               <p>
-                Little of this is established. Each line of inquiry below shows the strongest
-                evidence it has so far. Sometimes that evidence is only an argument. Each line also
-                names the result that would advance it.
+                The following lines of inquiry show the evidence we have as of now and sometimes
+                this is only an argument, idea, or speculative thought which means little of this is
+                established yet.
               </p>
             </div>
           </header>
@@ -336,7 +336,8 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               </li>
             ))}
           </ol>
-          <p class="gs-note">A line moves up one bar when its work is published.</p>
+          {/* TODO: Fix and get content/index.md updated git time and insert here */}
+          <p class="gs-note">Last updated in December 2026.</p>
         </section>
 
         {/* ── Apparatus ────────────────────────────────────────────────── */}
@@ -390,8 +391,9 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <div>
                 <h3>Read</h3>
                 <p>
-                  Working notes and the current log are published as they are written, unfinished
-                  ones included. Some of it will prove wrong, and that part stays published too.
+                  We encourage publishing working notes as they are written including unfinished
+                  ones. Some things will prove wrong, we expect this to stay published. This lets us
+                  fail faster.
                 </p>
                 <p class="gs-links">
                   <a href="/now">
@@ -405,8 +407,9 @@ const HomeHero: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
               <div>
                 <h3>Verify</h3>
                 <p>
-                  Code, figures, and notes are open source so any results here can be checked
-                  against its method. A claim that cannot be reproduced counts as speculation.
+                  Code, figures, and notes should be open source so any results can be checked
+                  against its methods. If it cannot be reproduced please note it down as
+                  speculation.
                 </p>
                 <p class="gs-links">
                   <a href="https://github.com/graphsociety">
