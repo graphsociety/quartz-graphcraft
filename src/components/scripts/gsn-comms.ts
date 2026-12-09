@@ -1241,17 +1241,46 @@ export function mountComms(opts: CommsOptions): () => void {
     }
   };
 
-  // A terminal: its title, status, Copy, Expand and, when its rows run past the box, the
-  // chevron that opens the box to all of them in the message, over the screen that
-  // mountTerminals fills after the redraw (gsn-comms-terminal.ts, which marks it `tall`).
-  // Which terminals are open outlives the redraws.
-  const openTerms = new Set<string>();
+  // Folds a terminal card to its title bar, or opens it, the screen sliding shut or open
+  // from wherever it is (a second click mid-way turns it back). The `closed` class, which
+  // hides the screen, goes on once it has slid shut. Instant when motion is reduced.
+  const foldTerminal = (card: HTMLElement, closed: boolean) => {
+    const scroll = card.querySelector<HTMLElement>(".gsn-cm-term-scroll");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!scroll || still) {
+      card.classList.toggle("closed", closed);
+      if (closed) card.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const from = scroll.getBoundingClientRect().height;
+    for (const a of scroll.getAnimations()) a.cancel();
+    card.classList.remove("closed");
+    const to = closed ? 0 : scroll.getBoundingClientRect().height;
+    const slide = scroll.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration: Math.min(320, 140 + Math.abs(to - from) * 0.3),
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    });
+    scroll.style.overflow = "hidden";
+    slide.onfinish = () => {
+      scroll.style.overflow = "";
+      if (closed) {
+        card.classList.add("closed");
+        // Folding a long one keeps its title bar in view.
+        card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    };
+  };
+
+  // A terminal: its title, led by the chevron that folds it to its title bar, its status,
+  // Copy and Expand, over the screen (scrolling within its box) that mountTerminals fills
+  // after the redraw (gsn-comms-terminal.ts). Which terminals are folded outlives the redraws.
+  const closedTerms = new Set<string>();
   const terminalHtml = (e: Message["embeds"][number], m: Message) => {
     const key = `${m.id}:${e.id}`;
     const status = terminalStatus(e, !!e.url && serverOrigin(e.url));
-    const open = openTerms.has(key);
-    return `<div class="gsn-cm-term${status === "Live" ? " live" : ""}${open ? " open" : ""}">
-      <header><b>${esc(e.title || "Terminal")}</b><span class="gsn-cm-term-status" data-term-status="${esc(key)}">${status}</span><button type="button" data-cm-term="copy" data-key="${esc(key)}" aria-label="Copy the output" title="Copy">${icon("copy")}</button><button type="button" data-cm-term="expand" data-key="${esc(key)}" data-title="${esc(e.title)}" aria-label="Show full screen" title="Expand">${icon("expand")}</button><button type="button" class="gsn-cm-term-fold" data-cm-term="fold" data-key="${esc(key)}" aria-expanded="${open}" aria-label="${open ? "Show fewer rows" : "Show every row"}" title="${open ? "Show fewer rows" : "Show every row"}">${icon("chevron")}</button></header>
+    const closed = closedTerms.has(key);
+    return `<div class="gsn-cm-term${status === "Live" ? " live" : ""}${closed ? " closed" : ""}">
+      <header><button type="button" class="gsn-cm-term-fold" data-cm-term="fold" data-key="${esc(key)}" aria-expanded="${!closed}" aria-label="${closed ? "Show the output" : "Hide the output"}" title="${closed ? "Show the output" : "Hide the output"}">${icon("chevron")}</button><b>${esc(e.title || "Terminal")}</b><span class="gsn-cm-term-status" data-term-status="${esc(key)}">${status}</span><button type="button" data-cm-term="copy" data-key="${esc(key)}" aria-label="Copy the output" title="Copy">${icon("copy")}</button><button type="button" data-cm-term="expand" data-key="${esc(key)}" data-title="${esc(e.title)}" aria-label="Show full screen" title="Expand">${icon("expand")}</button></header>
       <div class="gsn-cm-term-scroll"><div class="gsn-cm-term-screen" data-term-key="${esc(key)}"></div></div>
     </div>`;
   };
@@ -5548,17 +5577,15 @@ export function mountComms(opts: CommsOptions): () => void {
     } else if (d.cmTerm === "fold") {
       // In place: only the card's class flips, so the screen keeps what it shows.
       const key = d.key ?? "";
-      const open = !openTerms.has(key);
-      if (open) openTerms.add(key);
-      else openTerms.delete(key);
+      const closed = !closedTerms.has(key);
+      if (closed) closedTerms.add(key);
+      else closedTerms.delete(key);
       const card = t.closest<HTMLElement>(".gsn-cm-term");
-      card?.classList.toggle("open", open);
-      const label = open ? "Show fewer rows" : "Show every row";
-      t.setAttribute("aria-expanded", String(open));
+      const label = closed ? "Show the output" : "Hide the output";
+      t.setAttribute("aria-expanded", String(!closed));
       t.setAttribute("aria-label", label);
       t.title = label;
-      // Folding a long one back up keeps its title bar in view.
-      if (!open) card?.scrollIntoView({ block: "nearest" });
+      if (card) foldTerminal(card, closed);
     } else if (d.cmYt) {
       playVideo(t);
     } else if (d.cmAttView) {

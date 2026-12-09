@@ -13,8 +13,9 @@
 // largest font, the screen takes the columns that fit, so a line a program writes past
 // the 80th (fastfetch does) shows whole, as in the wide terminal it was written in,
 // rather than wrapped over the next row. Rows below the last one written are hidden, and
-// a tall screen scrolls in a shorter box. Expand shows it full screen, live too, with
-// scrollback; Copy copies what the screen shows as plain text.
+// a tall screen scrolls in a shorter box; the chevron folds the card to its title bar
+// (gsn-comms.ts). Expand shows it full screen, live too, with scrollback; Copy copies what
+// the screen shows.
 //
 // The feed is redrawn from strings but keeps rows whose markup did not change
 // (gsn-comms.ts, keepFeedNodes), so a screen lives in its row's node: mountTerminals,
@@ -463,14 +464,6 @@ export function mountTerminals(
               const feed = at.closest<HTMLElement>(".gsn-cm-feed");
               const atEnd = !!feed && feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
               at.style.height = `${h}px`;
-              // Rows past the box's height (_message-content.scss, --gsn-term-max): the
-              // chevron that opens it shows.
-              const card = at.closest<HTMLElement>(".gsn-cm-term");
-              if (card) {
-                const max = parseFloat(getComputedStyle(card).getPropertyValue("--gsn-term-max"));
-                // The screen's 8px of padding above and below (_message-content.scss).
-                card.classList.toggle("tall", h + 16 > max);
-              }
               // Smoothly, so it carries on a glide to the end (a send's) rather than cut it.
               if (feed && atEnd)
                 feed.scrollTo({
