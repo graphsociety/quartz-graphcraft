@@ -29768,6 +29768,18 @@ html.gsn-dragging * {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+#gsn-app .gsn-note > article a.internal:not(.broken, .tag-link):not(:has(> img)) {
+  color: color-mix(in srgb, var(--gsn-fg) 72%, var(--gsn-muted));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--gsn-link-line);
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+#gsn-app .gsn-note > article a.internal:not(.broken, .tag-link):not(:has(> img)):is(:hover, :focus-visible) {
+  color: var(--gsn-fg);
+  text-decoration-color: currentColor;
+}
 #gsn-app .gsn-note > article a.external:has(> .external-icon) {
   --gsn-ext-size: 0.5em;
 }

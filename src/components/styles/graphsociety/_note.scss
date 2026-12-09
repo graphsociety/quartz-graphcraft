@@ -639,6 +639,23 @@
     }
   }
 
+  // A link to another note or a tag page reads as one at rest: a hairline underline under
+  // text a shade softer than the prose. Hovered or focused, text and line go to full ink.
+  &.internal:not(.broken, .tag-link):not(:has(> img)) {
+    color: color-mix(in srgb, var(--gsn-fg) 72%, var(--gsn-muted));
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--gsn-link-line);
+    text-underline-offset: 3px;
+    transition:
+      color 0.2s,
+      text-decoration-color 0.2s;
+    &:is(:hover, :focus-visible) {
+      color: var(--gsn-fg);
+      text-decoration-color: currentColor;
+    }
+  }
+
   // External links end in their arrow icon, sized to the text.
   &.external:has(> .external-icon) {
     --gsn-ext-size: 0.5em;
