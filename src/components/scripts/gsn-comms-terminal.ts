@@ -463,6 +463,14 @@ export function mountTerminals(
               const feed = at.closest<HTMLElement>(".gsn-cm-feed");
               const atEnd = !!feed && feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
               at.style.height = `${h}px`;
+              // Rows past the box's height (_message-content.scss, --gsn-term-max): the
+              // chevron that opens it shows.
+              const card = at.closest<HTMLElement>(".gsn-cm-term");
+              if (card) {
+                const max = parseFloat(getComputedStyle(card).getPropertyValue("--gsn-term-max"));
+                // The screen's 8px of padding above and below (_message-content.scss).
+                card.classList.toggle("tall", h + 16 > max);
+              }
               // Smoothly, so it carries on a glide to the end (a send's) rather than cut it.
               if (feed && atEnd)
                 feed.scrollTo({

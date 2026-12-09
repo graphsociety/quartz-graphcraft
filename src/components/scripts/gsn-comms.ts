@@ -1241,13 +1241,17 @@ export function mountComms(opts: CommsOptions): () => void {
     }
   };
 
-  // A terminal: its title, status, Copy and Expand, over the screen that mountTerminals
-  // fills after the redraw (gsn-comms-terminal.ts).
+  // A terminal: its title, status, Copy, Expand and, when its rows run past the box, the
+  // chevron that opens the box to all of them in the message, over the screen that
+  // mountTerminals fills after the redraw (gsn-comms-terminal.ts, which marks it `tall`).
+  // Which terminals are open outlives the redraws.
+  const openTerms = new Set<string>();
   const terminalHtml = (e: Message["embeds"][number], m: Message) => {
     const key = `${m.id}:${e.id}`;
     const status = terminalStatus(e, !!e.url && serverOrigin(e.url));
-    return `<div class="gsn-cm-term${status === "Live" ? " live" : ""}">
-      <header><b>${esc(e.title || "Terminal")}</b><span class="gsn-cm-term-status" data-term-status="${esc(key)}">${status}</span><button type="button" data-cm-term="copy" data-key="${esc(key)}" aria-label="Copy the output" title="Copy">${icon("copy")}</button><button type="button" data-cm-term="expand" data-key="${esc(key)}" data-title="${esc(e.title)}" aria-label="Show full screen" title="Expand">${icon("expand")}</button></header>
+    const open = openTerms.has(key);
+    return `<div class="gsn-cm-term${status === "Live" ? " live" : ""}${open ? " open" : ""}">
+      <header><b>${esc(e.title || "Terminal")}</b><span class="gsn-cm-term-status" data-term-status="${esc(key)}">${status}</span><button type="button" data-cm-term="copy" data-key="${esc(key)}" aria-label="Copy the output" title="Copy">${icon("copy")}</button><button type="button" data-cm-term="expand" data-key="${esc(key)}" data-title="${esc(e.title)}" aria-label="Show full screen" title="Expand">${icon("expand")}</button><button type="button" class="gsn-cm-term-fold" data-cm-term="fold" data-key="${esc(key)}" aria-expanded="${open}" aria-label="${open ? "Show fewer rows" : "Show every row"}" title="${open ? "Show fewer rows" : "Show every row"}">${icon("chevron")}</button></header>
       <div class="gsn-cm-term-scroll"><div class="gsn-cm-term-screen" data-term-key="${esc(key)}"></div></div>
     </div>`;
   };
@@ -5541,6 +5545,20 @@ export function mountComms(opts: CommsOptions): () => void {
       });
     } else if (d.cmTerm === "expand") {
       expandTerminal(d.key ?? "", d.title ?? "", icon("close"));
+    } else if (d.cmTerm === "fold") {
+      // In place: only the card's class flips, so the screen keeps what it shows.
+      const key = d.key ?? "";
+      const open = !openTerms.has(key);
+      if (open) openTerms.add(key);
+      else openTerms.delete(key);
+      const card = t.closest<HTMLElement>(".gsn-cm-term");
+      card?.classList.toggle("open", open);
+      const label = open ? "Show fewer rows" : "Show every row";
+      t.setAttribute("aria-expanded", String(open));
+      t.setAttribute("aria-label", label);
+      t.title = label;
+      // Folding a long one back up keeps its title bar in view.
+      if (!open) card?.scrollIntoView({ block: "nearest" });
     } else if (d.cmYt) {
       playVideo(t);
     } else if (d.cmAttView) {

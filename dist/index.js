@@ -35139,6 +35139,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 }
 
 #gsn-app .gsn-cm-term {
+  --gsn-term-max: 356px;
   flex: 0 1 auto;
   width: 100%;
   border: 1px solid var(--gsn-line);
@@ -35180,6 +35181,12 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
 #gsn-app .gsn-cm-term > header button.done {
   color: var(--gsn-accent-ink);
 }
+#gsn-app .gsn-cm-term > header button.gsn-cm-term-fold svg.gsn-cm-i {
+  transition: rotate 0.2s ease-out;
+}
+#gsn-app .gsn-cm-term > header button.gsn-cm-term-fold[aria-expanded=true] svg.gsn-cm-i {
+  rotate: 180deg;
+}
 #gsn-app .gsn-cm-term > header button svg.gsn-cm-i {
   width: 15px;
   height: 15px;
@@ -35207,7 +35214,7 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   animation: gsn-term-pulse 1.4s ease-in-out infinite;
 }
 #gsn-app .gsn-cm-term .gsn-cm-term-scroll {
-  max-height: 328px;
+  max-height: var(--gsn-term-max);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--gsn-line-strong) transparent;
@@ -35232,6 +35239,19 @@ html.gsn-keyboard:has(#gsn-app.comms) body {
   padding: 0;
 }
 
+#gsn-app .gsn-cm-term:not(.tall, .open) .gsn-cm-term-fold {
+  display: none;
+}
+
+#gsn-app .gsn-cm-term.open .gsn-cm-term-scroll {
+  max-height: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-term .gsn-cm-term-fold svg.gsn-cm-i {
+    transition: none;
+  }
+}
 @keyframes gsn-term-pulse {
   50% {
     opacity: 0.35;

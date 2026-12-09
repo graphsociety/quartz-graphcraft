@@ -199,6 +199,9 @@
 // A terminal embed (scripts/gsn-comms-terminal.ts): a title bar with its status, Copy and
 // Expand, over an 80-column xterm screen cut to the rows written, across the message.
 #gsn-app .gsn-cm-term {
+  // The box's height while folded: the screen scrolls within it (gsn-comms-terminal.ts reads it
+  // to tell whether the chevron shows).
+  --gsn-term-max: 356px;
   flex: 0 1 auto;
   width: 100%;
   border: 1px solid var(--gsn-line);
@@ -237,6 +240,13 @@
       &.done {
         color: var(--gsn-accent-ink);
       }
+      // Open: the chevron points up, to fold it back.
+      &.gsn-cm-term-fold svg.gsn-cm-i {
+        transition: rotate 0.2s ease-out;
+      }
+      &.gsn-cm-term-fold[aria-expanded="true"] svg.gsn-cm-i {
+        rotate: 180deg;
+      }
       svg.gsn-cm-i {
         width: 15px;
         height: 15px;
@@ -267,7 +277,7 @@
   }
   // The screen, cut to the rows written, scrolls within a shorter box.
   .gsn-cm-term-scroll {
-    max-height: 328px;
+    max-height: var(--gsn-term-max);
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--gsn-line-strong) transparent;
@@ -291,6 +301,19 @@
     .xterm {
       padding: 0;
     }
+  }
+}
+// The chevron shows only when the rows run past the box (or it is open, to fold it back);
+// open, the box takes every row the screen shows, in the message.
+#gsn-app .gsn-cm-term:not(.tall, .open) .gsn-cm-term-fold {
+  display: none;
+}
+#gsn-app .gsn-cm-term.open .gsn-cm-term-scroll {
+  max-height: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gsn-app .gsn-cm-term .gsn-cm-term-fold svg.gsn-cm-i {
+    transition: none;
   }
 }
 @keyframes gsn-term-pulse {
