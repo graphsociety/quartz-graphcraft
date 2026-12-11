@@ -84,21 +84,26 @@ describe("skill tree", () => {
     ).toEqual(new Error("duplicate ids: a"));
   });
 
-  it("parses the site's own tree, with every `requires` pointing at a skill", () => {
-    const note = fs.readFileSync(new URL("../../content/skill-tree.md", import.meta.url), "utf8");
-    const json = /```json skill-tree\n([\s\S]*?)\n```/.exec(note)?.[1] ?? "";
-    const tree = parseSkillTree(json);
-    if (tree instanceof Error) throw tree;
-    const ids = new Set<string>();
-    const requires: string[] = [];
-    const walk = (n: { id: string; requires?: string[]; children?: unknown[] }) => {
-      ids.add(n.id);
-      requires.push(...(n.requires ?? []));
-      (n.children as (typeof n)[] | undefined)?.forEach(walk);
-    };
-    walk(tree.trunk);
-    tree.roots?.forEach(walk);
-    expect(requires.filter((id) => !ids.has(id))).toEqual([]);
-    expect(treeData(render(note.replace(/^---[\s\S]*?---\n/, "")))).toBeDefined();
-  });
+  // The note is the site's, which Graphcraft's own CI does not check out.
+  const siteTree = new URL("../../content/skill-tree.md", import.meta.url);
+  it.runIf(fs.existsSync(siteTree))(
+    "parses the site's own tree, with every `requires` pointing at a skill",
+    () => {
+      const note = fs.readFileSync(siteTree, "utf8");
+      const json = /```json skill-tree\n([\s\S]*?)\n```/.exec(note)?.[1] ?? "";
+      const tree = parseSkillTree(json);
+      if (tree instanceof Error) throw tree;
+      const ids = new Set<string>();
+      const requires: string[] = [];
+      const walk = (n: { id: string; requires?: string[]; children?: unknown[] }) => {
+        ids.add(n.id);
+        requires.push(...(n.requires ?? []));
+        (n.children as (typeof n)[] | undefined)?.forEach(walk);
+      };
+      walk(tree.trunk);
+      tree.roots?.forEach(walk);
+      expect(requires.filter((id) => !ids.has(id))).toEqual([]);
+      expect(treeData(render(note.replace(/^---[\s\S]*?---\n/, "")))).toBeDefined();
+    },
+  );
 });
