@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- the mount returns its own teardown, which the caller runs */
 // The server switcher in the Chat sidebar header shows the current address.
 // It opens a card about the server (status, description,
 // who I am there, its address and protocol version) with ways to disconnect or connect to

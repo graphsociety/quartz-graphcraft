@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- page-wide listeners come off when their view or dialog closes; the rest go with their elements */
 // The Chat workspace, mounted while Chat is open (graphsociety.inline.ts).
 // - The side panel gets Rooms and the room's inquiries (into .gsn-comms-side).
 // - The stage gets the room: the
@@ -587,7 +588,9 @@ export function mountComms(opts: CommsOptions): () => void {
             }
           }
         }
-      } catch {}
+      } catch {
+        // Storage is unavailable or its value unreadable: keep the default.
+      }
       inquiryPreferences.set(key, saved);
     }
     return saved;
@@ -635,7 +638,9 @@ export function mountComms(opts: CommsOptions): () => void {
       try {
         const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
         if (Array.isArray(value)) ids = value.filter((id): id is string => typeof id === "string");
-      } catch {}
+      } catch {
+        // Storage is unavailable or its value unreadable: keep the default.
+      }
       recent = { key, ids };
     }
     return recent.ids;
@@ -671,7 +676,9 @@ export function mountComms(opts: CommsOptions): () => void {
     recent = { key: recentKey(), ids: next };
     try {
       localStorage.setItem(recentKey(), JSON.stringify(next));
-    } catch {}
+    } catch {
+      // Storage is unavailable: the choice lasts only for this visit.
+    }
   };
 
   // A #r/… link waiting for its room to be known.
@@ -1176,7 +1183,9 @@ export function mountComms(opts: CommsOptions): () => void {
     if (!site) {
       try {
         site = new URL(e.url!).hostname.replace(/^www\./, "");
-      } catch {}
+      } catch {
+        // Not a URL: the card names no site.
+      }
     }
     let img: typeof e.image;
     if (showImage) {
@@ -3091,7 +3100,9 @@ export function mountComms(opts: CommsOptions): () => void {
     const save = () => {
       try {
         localStorage.setItem(key, JSON.stringify([...saved]));
-      } catch {}
+      } catch {
+        // Storage is unavailable: the choice lasts only for this visit.
+      }
       renderSide();
     };
     const grip = (id: string) =>
@@ -5316,7 +5327,9 @@ export function mountComms(opts: CommsOptions): () => void {
       if (!saved.delete(entry)) saved.add(entry);
       try {
         localStorage.setItem(inquiryKey(), JSON.stringify([...saved]));
-      } catch {}
+      } catch {
+        // Storage is unavailable: the choice lasts only for this visit.
+      }
       render();
       return;
     }

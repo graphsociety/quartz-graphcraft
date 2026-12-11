@@ -50,7 +50,13 @@ export const ReadoutPlate = () => (
 
 /** The feed: six input lines converge on the electrode array; signals run in and hop through it. */
 export const FeedPlate = () => (
-  <Plate name="feed" fig="Fig 1.1" title="Feed" caption="Six-line input" spec="6 × 6 · electrodes" />
+  <Plate
+    name="feed"
+    fig="Fig 1.1"
+    title="Feed"
+    caption="Six-line input"
+    spec="6 × 6 · electrodes"
+  />
 );
 
 const HairlineFigures: QuartzComponent = ReservoirPlate;

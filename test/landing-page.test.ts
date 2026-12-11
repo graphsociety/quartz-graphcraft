@@ -10,6 +10,7 @@ vi.mock("../src/components/scripts/programme.inline.ts", () => ({ default: "" })
 vi.mock("../src/components/scripts/bench.inline.ts", () => ({ default: "" }));
 vi.mock("../src/components/scripts/venn.inline.ts", () => ({ default: "" }));
 vi.mock("../src/components/scripts/send.inline.ts", () => ({ default: "" }));
+vi.mock("../src/components/scripts/statement.inline.ts", () => ({ default: "" }));
 vi.mock("../src/components/scripts/back-top.inline.ts", () => ({ default: "" }));
 import { describe, expect, it, vi } from "vitest";
 import { LandingPage, landingPageMatcher } from "../src/landing-page";

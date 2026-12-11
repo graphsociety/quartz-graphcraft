@@ -38,7 +38,9 @@ document.addEventListener("nav", () => {
   let seen = true;
 
   const draw = () => {
-    const ink = getComputedStyle(canvas).color.match(/[\d.]+/g)!.map(Number);
+    const ink = getComputedStyle(canvas)
+      .color.match(/[\d.]+/g)!
+      .map(Number);
     // On a dark field the dots are light, so they fall where it is lit.
     const dark = ink[0]! + ink[1]! + ink[2]! > 380;
     const image = ctx.createImageData(CELLS, CELLS);
@@ -52,8 +54,11 @@ document.addEventListener("nav", () => {
         if (d > 1) continue;
         const pz = Math.sqrt(1 - d);
         const [qx, qz] = [px * c + pz * s, pz * c - px * s];
-        const rough = noise(qx * 3 + 20, py * 3 + 20, qz * 3 + 20) * 0.6 + noise(qx * 7 + 9, py * 7 + 9, qz * 7 + 9) * 0.4;
-        const lit = Math.max(0, -0.55 * px - 0.6 * py + 0.58 * pz) * 0.95 + (rough - 0.5) * 0.75 + 0.1;
+        const rough =
+          noise(qx * 3 + 20, py * 3 + 20, qz * 3 + 20) * 0.6 +
+          noise(qx * 7 + 9, py * 7 + 9, qz * 7 + 9) * 0.4;
+        const lit =
+          Math.max(0, -0.55 * px - 0.6 * py + 0.58 * pz) * 0.95 + (rough - 0.5) * 0.75 + 0.1;
         if ((dark ? lit : 1 - lit) <= dots[(y & 7) * 8 + (x & 7)]!) continue;
         image.data.set([ink[0]!, ink[1]!, ink[2]!, 255], (y * CELLS + x) * 4);
       }

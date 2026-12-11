@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- listeners are on dialogs and elements removed on close */
 // The sign-in dialog: which server this is (its title, address, description and welcome),
 // then a way in among those it offers — a passkey (sign in, or create an account), a
 // bearer token (such as one from /invite-device), or a guest — over the Apron `auth`

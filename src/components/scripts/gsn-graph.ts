@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- the mount returns its own teardown, which the caller runs */
 // The global graph, opened as a tab (graphsociety.inline.ts): every note, folder and tag on a
 // canvas in the stage, and a details panel in the aside.
 // - The network grows in from the note you were reading, ring by ring (stagger by hop).

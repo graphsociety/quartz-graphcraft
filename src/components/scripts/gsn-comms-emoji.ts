@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- listeners are on elements removed with their dialog */
 const defaultReactions = ["👍", "😂", "🎉"];
 const rankings = new Map<string, [string, number][]>();
 
@@ -57,7 +58,9 @@ function reactionRanking(key: string) {
           )
           .sort((a, b) => b[1] - a[1]);
       }
-    } catch {}
+    } catch {
+      // Storage is unavailable or its value unreadable: keep the default.
+    }
     rankings.set(key, ranking);
   }
   return ranking;
@@ -75,7 +78,9 @@ export function recordReaction(key: string, emoji: string) {
   rankings.set(key, ranked);
   try {
     localStorage.setItem(key, JSON.stringify(ranked));
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
 }
 
 // The pinned picker renders its category tabs inside a shadow root.
@@ -227,7 +232,9 @@ const TAB_KEY = "gsn-emoji-tab";
 let lastTab: string | null = null;
 try {
   lastTab = localStorage.getItem(TAB_KEY);
-} catch {}
+} catch {
+  // Storage is unavailable or its value unreadable: keep the default.
+}
 
 export function rememberEmojiTab(picker: HTMLElement) {
   const root = picker.shadowRoot;
@@ -262,6 +269,8 @@ export function rememberEmojiTab(picker: HTMLElement) {
     lastTab = tab.dataset.groupId;
     try {
       localStorage.setItem(TAB_KEY, lastTab);
-    } catch {}
+    } catch {
+      // Storage is unavailable: the choice lasts only for this visit.
+    }
   });
 }

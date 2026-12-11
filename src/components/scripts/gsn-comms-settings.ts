@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- listeners are on dialogs and elements removed on close */
 // Preferences for the Chat workspace: a modal over a blurred page, opened from the
 // account card at the foot of the side panel (gsn-comms.ts).
 // - Profile: status, display name, avatar and bio, set on the Apron server with `me`; the
@@ -101,7 +102,9 @@ function notifyPrefs(): NotifyPrefs {
 function saveNotifyPrefs(prefs: NotifyPrefs) {
   try {
     localStorage.setItem(NOTIFY_KEY, JSON.stringify(prefs));
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
 }
 
 const canNotify = () => typeof Notification !== "undefined";
@@ -161,7 +164,9 @@ function currentMode(): Mode {
   try {
     const stored = localStorage.getItem("theme");
     if (stored === "light" || stored === "dark") return stored;
-  } catch {}
+  } catch {
+    // Storage is unavailable or its value unreadable: keep the default.
+  }
   return "system";
 }
 
@@ -177,7 +182,9 @@ function setMode(mode: Mode) {
   try {
     if (mode === "system") localStorage.removeItem("theme");
     else localStorage.setItem("theme", mode);
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
   document.documentElement.setAttribute("saved-theme", theme);
   document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
 }
@@ -759,7 +766,9 @@ export function openSettings(section: Section = "profile") {
           localStorage.removeItem("gsn-apron");
           localStorage.removeItem(RECENT_KEY);
           localStorage.removeItem(NOTIFY_KEY);
-        } catch {}
+        } catch {
+          // Storage is unavailable: nothing to forget.
+        }
         return say("Forgotten on this device.");
     }
   });

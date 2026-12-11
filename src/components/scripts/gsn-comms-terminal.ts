@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- listeners are on dialogs and elements removed on close */
 // `terminal` embeds (Apron capability embed:terminal, PROTOCOL.md §4.8.6): a program's
 // output drawn as a terminal draws it, with xterm.js (self-hosted, quartz/static/vendor), loaded
 // the first time one is shown.
@@ -192,6 +193,7 @@ export function terminalStatus(e: TerminalEmbed, allowed: boolean): Status {
 const trimKept = (text: string) => {
   if (text.length <= KEEP) return text;
   const tail = text.slice(-KEEP);
+  // eslint-disable-next-line no-control-regex -- control characters are what it looks for
   const at = tail.search(/[\x00-\x1f]/);
   return at > 0 ? tail.slice(at) : tail;
 };

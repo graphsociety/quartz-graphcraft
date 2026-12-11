@@ -17,8 +17,8 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 var __export = (target, all3) => {
-  for (var name2 in all3)
-    __defProp(target, name2, { get: all3[name2], enumerable: true });
+  for (var name in all3)
+    __defProp(target, name, { get: all3[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -36,240 +36,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   __defProp(target, "default", { value: mod, enumerable: true }) ,
   mod
 ));
-
-// node_modules/inline-style-parser/cjs/index.js
-var require_cjs = __commonJS({
-  "node_modules/inline-style-parser/cjs/index.js"(exports, module) {
-    var COMMENT_REGEX = /\/\*[^*]*\*+([^/*][^*]*\*+)*\//g;
-    var NEWLINE_REGEX = /\n/g;
-    var WHITESPACE_REGEX = /^\s*/;
-    var PROPERTY_REGEX = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/;
-    var COLON_REGEX = /^:\s*/;
-    var VALUE_REGEX = /^((?:'(?:\\'|.)*?'|"(?:\\"|.)*?"|\([^)]*?\)|[^};])+)/;
-    var SEMICOLON_REGEX = /^[;\s]*/;
-    var TRIM_REGEX = /^\s+|\s+$/g;
-    var NEWLINE = "\n";
-    var FORWARD_SLASH = "/";
-    var ASTERISK = "*";
-    var EMPTY_STRING = "";
-    var TYPE_COMMENT = "comment";
-    var TYPE_DECLARATION = "declaration";
-    function index3(style2, options) {
-      if (typeof style2 !== "string") {
-        throw new TypeError("First argument must be a string");
-      }
-      if (!style2) return [];
-      options = options || {};
-      var lineno = 1;
-      var column = 1;
-      function updatePosition(str) {
-        var lines = str.match(NEWLINE_REGEX);
-        if (lines) lineno += lines.length;
-        var i2 = str.lastIndexOf(NEWLINE);
-        column = ~i2 ? str.length - i2 : column + str.length;
-      }
-      function position4() {
-        var start2 = { line: lineno, column };
-        return function(node2) {
-          node2.position = new Position(start2);
-          whitespace2();
-          return node2;
-        };
-      }
-      function Position(start2) {
-        this.start = start2;
-        this.end = { line: lineno, column };
-        this.source = options.source;
-      }
-      Position.prototype.content = style2;
-      function error(msg) {
-        var err = new Error(
-          options.source + ":" + lineno + ":" + column + ": " + msg
-        );
-        err.reason = msg;
-        err.filename = options.source;
-        err.line = lineno;
-        err.column = column;
-        err.source = style2;
-        if (options.silent) ;
-        else {
-          throw err;
-        }
-      }
-      function match(re2) {
-        var m2 = re2.exec(style2);
-        if (!m2) return;
-        var str = m2[0];
-        updatePosition(str);
-        style2 = style2.slice(str.length);
-        return m2;
-      }
-      function whitespace2() {
-        match(WHITESPACE_REGEX);
-      }
-      function comments(rules) {
-        var c2;
-        rules = rules || [];
-        while (c2 = comment()) {
-          if (c2 !== false) {
-            rules.push(c2);
-          }
-        }
-        return rules;
-      }
-      function comment() {
-        var pos = position4();
-        if (FORWARD_SLASH != style2.charAt(0) || ASTERISK != style2.charAt(1)) return;
-        var i2 = 2;
-        while (EMPTY_STRING != style2.charAt(i2) && (ASTERISK != style2.charAt(i2) || FORWARD_SLASH != style2.charAt(i2 + 1))) {
-          ++i2;
-        }
-        i2 += 2;
-        if (EMPTY_STRING === style2.charAt(i2 - 1)) {
-          return error("End of comment missing");
-        }
-        var str = style2.slice(2, i2 - 2);
-        column += 2;
-        updatePosition(str);
-        style2 = style2.slice(i2);
-        column += 2;
-        return pos({
-          type: TYPE_COMMENT,
-          comment: str
-        });
-      }
-      function declaration() {
-        var pos = position4();
-        var prop = match(PROPERTY_REGEX);
-        if (!prop) return;
-        comment();
-        if (!match(COLON_REGEX)) return error("property missing ':'");
-        var val = match(VALUE_REGEX);
-        var ret = pos({
-          type: TYPE_DECLARATION,
-          property: trim2(prop[0].replace(COMMENT_REGEX, EMPTY_STRING)),
-          value: val ? trim2(val[0].replace(COMMENT_REGEX, EMPTY_STRING)) : EMPTY_STRING
-        });
-        match(SEMICOLON_REGEX);
-        return ret;
-      }
-      function declarations() {
-        var decls = [];
-        comments(decls);
-        var decl;
-        while (decl = declaration()) {
-          if (decl !== false) {
-            decls.push(decl);
-            comments(decls);
-          }
-        }
-        return decls;
-      }
-      whitespace2();
-      return declarations();
-    }
-    function trim2(str) {
-      return str ? str.replace(TRIM_REGEX, EMPTY_STRING) : EMPTY_STRING;
-    }
-    module.exports = index3;
-  }
-});
-
-// node_modules/style-to-object/cjs/index.js
-var require_cjs2 = __commonJS({
-  "node_modules/style-to-object/cjs/index.js"(exports) {
-    var __importDefault = exports && exports.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.default = StyleToObject;
-    var inline_style_parser_1 = __importDefault(require_cjs());
-    function StyleToObject(style2, iterator) {
-      let styleObject = null;
-      if (!style2 || typeof style2 !== "string") {
-        return styleObject;
-      }
-      const declarations = (0, inline_style_parser_1.default)(style2);
-      const hasIterator = typeof iterator === "function";
-      declarations.forEach((declaration) => {
-        if (declaration.type !== "declaration") {
-          return;
-        }
-        const { property, value } = declaration;
-        if (hasIterator) {
-          iterator(property, value, declaration);
-        } else if (value) {
-          styleObject = styleObject || {};
-          styleObject[property] = value;
-        }
-      });
-      return styleObject;
-    }
-  }
-});
-
-// node_modules/style-to-js/cjs/utilities.js
-var require_utilities = __commonJS({
-  "node_modules/style-to-js/cjs/utilities.js"(exports) {
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.camelCase = void 0;
-    var CUSTOM_PROPERTY_REGEX = /^--[a-zA-Z0-9_-]+$/;
-    var HYPHEN_REGEX = /-([a-z])/g;
-    var NO_HYPHEN_REGEX = /^[^-]+$/;
-    var VENDOR_PREFIX_REGEX = /^-(webkit|moz|ms|o|khtml)-/;
-    var MS_VENDOR_PREFIX_REGEX = /^-(ms)-/;
-    var skipCamelCase = function(property) {
-      return !property || NO_HYPHEN_REGEX.test(property) || CUSTOM_PROPERTY_REGEX.test(property);
-    };
-    var capitalize = function(match, character) {
-      return character.toUpperCase();
-    };
-    var trimHyphen = function(match, prefix) {
-      return "".concat(prefix, "-");
-    };
-    var camelCase = function(property, options) {
-      if (options === void 0) {
-        options = {};
-      }
-      if (skipCamelCase(property)) {
-        return property;
-      }
-      property = property.toLowerCase();
-      if (options.reactCompat) {
-        property = property.replace(MS_VENDOR_PREFIX_REGEX, trimHyphen);
-      } else {
-        property = property.replace(VENDOR_PREFIX_REGEX, trimHyphen);
-      }
-      return property.replace(HYPHEN_REGEX, capitalize);
-    };
-    exports.camelCase = camelCase;
-  }
-});
-
-// node_modules/style-to-js/cjs/index.js
-var require_cjs3 = __commonJS({
-  "node_modules/style-to-js/cjs/index.js"(exports, module) {
-    var __importDefault = exports && exports.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    var style_to_object_1 = __importDefault(require_cjs2());
-    var utilities_1 = require_utilities();
-    function StyleToJS(style2, options) {
-      var output = {};
-      if (!style2 || typeof style2 !== "string") {
-        return output;
-      }
-      (0, style_to_object_1.default)(style2, function(property, value) {
-        if (property && value) {
-          output[(0, utilities_1.camelCase)(property, options)] = value;
-        }
-      });
-      return output;
-    }
-    StyleToJS.default = StyleToJS;
-    module.exports = StyleToJS;
-  }
-});
 
 // node_modules/extend/index.js
 var require_extend = __commonJS({
@@ -310,18 +76,18 @@ var require_extend = __commonJS({
         target[options.name] = options.newValue;
       }
     };
-    var getProperty = function getProperty2(obj, name2) {
-      if (name2 === "__proto__") {
-        if (!hasOwn.call(obj, name2)) {
+    var getProperty = function getProperty2(obj, name) {
+      if (name === "__proto__") {
+        if (!hasOwn.call(obj, name)) {
           return void 0;
         } else if (gOPD) {
-          return gOPD(obj, name2).value;
+          return gOPD(obj, name).value;
         }
       }
-      return obj[name2];
+      return obj[name];
     };
     module.exports = function extend2() {
-      var options, name2, src, copy, copyIsArray, clone;
+      var options, name, src, copy, copyIsArray, clone;
       var target = arguments[0];
       var i2 = 1;
       var length = arguments.length;
@@ -337,9 +103,9 @@ var require_extend = __commonJS({
       for (; i2 < length; ++i2) {
         options = arguments[i2];
         if (options != null) {
-          for (name2 in options) {
-            src = getProperty(target, name2);
-            copy = getProperty(options, name2);
+          for (name in options) {
+            src = getProperty(target, name);
+            copy = getProperty(options, name);
             if (target !== copy) {
               if (deep && copy && (isPlainObject2(copy) || (copyIsArray = isArray(copy)))) {
                 if (copyIsArray) {
@@ -348,9 +114,9 @@ var require_extend = __commonJS({
                 } else {
                   clone = src && isPlainObject2(src) ? src : {};
                 }
-                setProperty(target, { name: name2, newValue: extend2(deep, clone, copy) });
+                setProperty(target, { name, newValue: extend2(deep, clone, copy) });
               } else if (typeof copy !== "undefined") {
-                setProperty(target, { name: name2, newValue: copy });
+                setProperty(target, { name, newValue: copy });
               }
             }
           }
@@ -365,7 +131,7 @@ var require_extend = __commonJS({
 var require_lz_string = __commonJS({
   "node_modules/lz-string/libs/lz-string.js"(exports, module) {
     var LZString2 = (function() {
-      var f3 = String.fromCharCode;
+      var f4 = String.fromCharCode;
       var keyStrBase64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
       var keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
       var baseReverseDic = {};
@@ -408,7 +174,7 @@ var require_lz_string = __commonJS({
         compressToUTF16: function(input) {
           if (input == null) return "";
           return LZString3._compress(input, 15, function(a2) {
-            return f3(a2 + 32);
+            return f4(a2 + 32);
           }) + " ";
         },
         decompressFromUTF16: function(compressed) {
@@ -440,7 +206,7 @@ var require_lz_string = __commonJS({
             }
             var result = [];
             buf.forEach(function(c2) {
-              result.push(f3(c2));
+              result.push(f4(c2));
             });
             return LZString3.decompress(result.join(""));
           }
@@ -463,7 +229,7 @@ var require_lz_string = __commonJS({
         },
         compress: function(uncompressed) {
           return LZString3._compress(uncompressed, 16, function(a2) {
-            return f3(a2);
+            return f4(a2);
           });
         },
         _compress: function(uncompressed, bitsPerChar, getCharFromInt) {
@@ -696,7 +462,7 @@ var require_lz_string = __commonJS({
                 bits |= (resb > 0 ? 1 : 0) * power;
                 power <<= 1;
               }
-              c2 = f3(bits);
+              c2 = f4(bits);
               break;
             case 1:
               bits = 0;
@@ -712,7 +478,7 @@ var require_lz_string = __commonJS({
                 bits |= (resb > 0 ? 1 : 0) * power;
                 power <<= 1;
               }
-              c2 = f3(bits);
+              c2 = f4(bits);
               break;
             case 2:
               return "";
@@ -752,7 +518,7 @@ var require_lz_string = __commonJS({
                   bits |= (resb > 0 ? 1 : 0) * power;
                   power <<= 1;
                 }
-                dictionary[dictSize++] = f3(bits);
+                dictionary[dictSize++] = f4(bits);
                 c2 = dictSize - 1;
                 enlargeIn--;
                 break;
@@ -770,7 +536,7 @@ var require_lz_string = __commonJS({
                   bits |= (resb > 0 ? 1 : 0) * power;
                   power <<= 1;
                 }
-                dictionary[dictSize++] = f3(bits);
+                dictionary[dictSize++] = f4(bits);
                 c2 = dictSize - 1;
                 enlargeIn--;
                 break;
@@ -817,56 +583,2593 @@ var require_lz_string = __commonJS({
   }
 });
 
-// node_modules/comma-separated-tokens/index.js
-function parse(value) {
-  const tokens = [];
-  const input = String(value || "");
-  let index3 = input.indexOf(",");
-  let start2 = 0;
-  let end = false;
-  while (!end) {
-    if (index3 === -1) {
-      index3 = input.length;
-      end = true;
-    }
-    const token = input.slice(start2, index3).trim();
-    if (token || !end) {
-      tokens.push(token);
-    }
-    start2 = index3 + 1;
-    index3 = input.indexOf(",", start2);
+// node_modules/@quartz-community/recent-notes/dist/index.js
+function formatDate(d2, locale = "en-US") {
+  return d2.toLocaleDateString(locale, {
+    year: "numeric",
+    month: "short",
+    day: "2-digit"
+  });
+}
+function getDate(data2) {
+  const defaultDateType = data2.defaultDateType;
+  if (!defaultDateType) {
+    return void 0;
   }
-  return tokens;
+  const dates = data2.dates;
+  return dates?.[defaultDateType];
 }
-function stringify(values, options) {
-  const settings = {};
-  const input = values[values.length - 1] === "" ? [...values, ""] : values;
-  return input.join(
-    (settings.padRight ? " " : "") + "," + (settings.padLeft === false ? "" : " ")
-  ).trim();
+function byDateAndAlphabetical() {
+  return (f12, f22) => {
+    const f1Date = getDate(f12);
+    const f2Date = getDate(f22);
+    if (f1Date && f2Date) {
+      return f2Date.getTime() - f1Date.getTime();
+    } else if (f1Date && !f2Date) {
+      return -1;
+    } else if (!f1Date && f2Date) {
+      return 1;
+    }
+    const f1Title = (f12.frontmatter?.title ?? "").toLowerCase();
+    const f2Title = (f22.frontmatter?.title ?? "").toLowerCase();
+    return f1Title.localeCompare(f2Title);
+  };
 }
+function endsWith(s22, suffix) {
+  return s22 === suffix || s22.endsWith("/" + suffix);
+}
+function isFolderPath(fplike) {
+  return fplike.endsWith("/") || endsWith(fplike, "index") || endsWith(fplike, "index.md") || endsWith(fplike, "index.html");
+}
+function classNames(...classes) {
+  return classes.filter(Boolean).join(" ");
+}
+var en_US_default = {
+  components: {
+    recentNotes: {
+      title: "Recent Notes",
+      seeRemainingMore: ({ remaining }) => `See ${remaining} more \u2192`
+    }
+  }
+};
+var ar_SA_default = {
+  components: {
+    recentNotes: {
+      title: "\u0622\u062E\u0631 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A",
+      seeRemainingMore: ({ remaining }) => `\u062A\u0635\u0641\u062D ${remaining} \u0623\u0643\u062B\u0631 \u2192`
+    }
+  }
+};
+var ca_ES_default = {
+  components: {
+    recentNotes: {
+      title: "Notes Recents",
+      seeRemainingMore: ({ remaining }) => `Vegi ${remaining} m\xE9s \u2192`
+    }
+  }
+};
+var cs_CZ_default = {
+  components: {
+    recentNotes: {
+      title: "Nejnov\u011Bj\u0161\xED pozn\xE1mky",
+      seeRemainingMore: ({ remaining }) => `Zobraz ${remaining} dal\u0161\xEDch \u2192`
+    }
+  }
+};
+var de_DE_default = {
+  components: {
+    recentNotes: {
+      title: "Zuletzt bearbeitete Seiten",
+      seeRemainingMore: ({ remaining }) => `${remaining} weitere ansehen \u2192`
+    }
+  }
+};
+var en_GB_default = {
+  components: {
+    recentNotes: {
+      title: "Recent Notes",
+      seeRemainingMore: ({ remaining }) => `See ${remaining} more \u2192`
+    }
+  }
+};
+var es_ES_default = {
+  components: {
+    recentNotes: {
+      title: "Notas Recientes",
+      seeRemainingMore: ({ remaining }) => `Vea ${remaining} m\xE1s \u2192`
+    }
+  }
+};
+var fa_IR_default = {
+  components: {
+    recentNotes: {
+      title: "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A\u200C\u0647\u0627\u06CC \u0627\u062E\u06CC\u0631",
+      seeRemainingMore: ({ remaining }) => `${remaining} \u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062F\u06CC\u06AF\u0631 \u2192`
+    }
+  }
+};
+var fi_FI_default = {
+  components: {
+    recentNotes: {
+      title: "Viimeisimm\xE4t muistiinpanot",
+      seeRemainingMore: ({ remaining }) => `N\xE4yt\xE4 ${remaining} lis\xE4\xE4 \u2192`
+    }
+  }
+};
+var fr_FR_default = {
+  components: {
+    recentNotes: {
+      title: "Notes R\xE9centes",
+      seeRemainingMore: ({ remaining }) => `Voir ${remaining} de plus \u2192`
+    }
+  }
+};
+var he_IL_default = {
+  components: {
+    recentNotes: {
+      title: "\u05D4\u05E2\u05E8\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05E0\u05D5\u05EA",
+      seeRemainingMore: ({ remaining }) => `\u05E2\u05D9\u05D9\u05DF \u05D1 ${remaining} \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD \u2192`
+    }
+  }
+};
+var hu_HU_default = {
+  components: {
+    recentNotes: {
+      title: "Legut\xF3bbi jegyzetek",
+      seeRemainingMore: ({ remaining }) => `${remaining} tov\xE1bbi megtekint\xE9se \u2192`
+    }
+  }
+};
+var id_ID_default = {
+  components: {
+    recentNotes: {
+      title: "Catatan Terbaru",
+      seeRemainingMore: ({ remaining }) => `Lihat ${remaining} lagi \u2192`
+    }
+  }
+};
+var it_IT_default = {
+  components: {
+    recentNotes: {
+      title: "Note recenti",
+      seeRemainingMore: ({ remaining }) => remaining === 1 ? "Vedi 1 altra \u2192" : `Vedi altre ${remaining} \u2192`
+    }
+  }
+};
+var ja_JP_default = {
+  components: {
+    recentNotes: {
+      title: "\u6700\u8FD1\u306E\u8A18\u4E8B",
+      seeRemainingMore: ({ remaining }) => `\u3055\u3089\u306B${remaining}\u4EF6 \u2192`
+    }
+  }
+};
+var kk_KZ_default = {
+  components: {
+    recentNotes: {
+      title: "\u0421\u043E\u04A3\u0493\u044B \u0436\u0430\u0437\u0431\u0430\u043B\u0430\u0440",
+      seeRemainingMore: ({ remaining }) => `\u0422\u0430\u0493\u044B ${remaining} \u0436\u0430\u0437\u0431\u0430\u043D\u044B \u049B\u0430\u0440\u0430\u0443 \u2192`
+    }
+  }
+};
+var ko_KR_default = {
+  components: {
+    recentNotes: {
+      title: "\uCD5C\uADFC \uAC8C\uC2DC\uAE00",
+      seeRemainingMore: ({ remaining }) => `${remaining}\uAC74 \uB354\uBCF4\uAE30 \u2192`
+    }
+  }
+};
+var lt_LT_default = {
+  components: {
+    recentNotes: {
+      title: "Naujausi U\u017Era\u0161ai",
+      seeRemainingMore: ({ remaining }) => `Per\u017Ei\u016Br\u0117ti dar ${remaining} \u2192`
+    }
+  }
+};
+var nb_NO_default = {
+  components: {
+    recentNotes: {
+      title: "Nylige notater",
+      seeRemainingMore: ({ remaining }) => `Se ${remaining} til \u2192`
+    }
+  }
+};
+var nl_NL_default = {
+  components: {
+    recentNotes: {
+      title: "Recente notities",
+      seeRemainingMore: ({ remaining }) => `Zie ${remaining} meer \u2192`
+    }
+  }
+};
+var pl_PL_default = {
+  components: {
+    recentNotes: {
+      title: "Najnowsze notatki",
+      seeRemainingMore: ({ remaining }) => `Zobacz ${remaining} nastepnych \u2192`
+    }
+  }
+};
+var pt_BR_default = {
+  components: {
+    recentNotes: {
+      title: "Notas recentes",
+      seeRemainingMore: ({ remaining }) => `Veja mais ${remaining} \u2192`
+    }
+  }
+};
+var ro_RO_default = {
+  components: {
+    recentNotes: {
+      title: "Noti\u021Be recente",
+      seeRemainingMore: ({ remaining }) => `Vezi \xEEnc\u0103 ${remaining} \u2192`
+    }
+  }
+};
+var ru_RU_default = {
+  components: {
+    recentNotes: {
+      title: "\u041D\u0435\u0434\u0430\u0432\u043D\u0438\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438",
+      seeRemainingMore: ({ remaining }) => `\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043E\u0441\u0442\u0430\u0432\u0448${getForm(remaining, "\u0443\u044E\u0441\u044F", "\u0438\u0435\u0441\u044F", "\u0438\u0435\u0441\u044F")} ${remaining} \u2192`
+    }
+  }
+};
+function getForm(number3, form1, form2, form5) {
+  const remainder100 = number3 % 100;
+  const remainder10 = remainder100 % 10;
+  if (remainder100 >= 10 && remainder100 <= 20) return form5;
+  if (remainder10 > 1 && remainder10 < 5) return form2;
+  if (remainder10 == 1) return form1;
+  return form5;
+}
+var th_TH_default = {
+  components: {
+    recentNotes: {
+      title: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
+      seeRemainingMore: ({ remaining }) => `\u0E14\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E35\u0E01 ${remaining} \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23 \u2192`
+    }
+  }
+};
+var tr_TR_default = {
+  components: {
+    recentNotes: {
+      title: "Son Notlar",
+      seeRemainingMore: ({ remaining }) => `${remaining} tane daha g\xF6r \u2192`
+    }
+  }
+};
+var uk_UA_default = {
+  components: {
+    recentNotes: {
+      title: "\u041E\u0441\u0442\u0430\u043D\u043D\u0456 \u043D\u043E\u0442\u0430\u0442\u043A\u0438",
+      seeRemainingMore: ({ remaining }) => `\u041F\u0435\u0440\u0435\u0433\u043B\u044F\u043D\u0443\u0442\u0438 \u0449\u0435 ${remaining} \u2192`
+    }
+  }
+};
+var vi_VN_default = {
+  components: {
+    recentNotes: {
+      title: "Ghi ch\xFA g\u1EA7n \u0111\xE2y",
+      seeRemainingMore: ({ remaining }) => `Xem th\xEAm ${remaining} ghi ch\xFA \u2192`
+    }
+  }
+};
+var zh_CN_default = {
+  components: {
+    recentNotes: {
+      title: "\u6700\u8FD1\u7684\u7B14\u8BB0",
+      seeRemainingMore: ({ remaining }) => `\u67E5\u770B\u66F4\u591A${remaining}\u7BC7\u7B14\u8BB0 \u2192`
+    }
+  }
+};
+var zh_TW_default = {
+  components: {
+    recentNotes: {
+      title: "\u6700\u8FD1\u7684\u7B46\u8A18",
+      seeRemainingMore: ({ remaining }) => `\u67E5\u770B\u66F4\u591A ${remaining} \u7BC7\u7B46\u8A18 \u2192`
+    }
+  }
+};
+var locales = {
+  "en-US": en_US_default,
+  "ar-SA": ar_SA_default,
+  "ca-ES": ca_ES_default,
+  "cs-CZ": cs_CZ_default,
+  "de-DE": de_DE_default,
+  "en-GB": en_GB_default,
+  "es-ES": es_ES_default,
+  "fa-IR": fa_IR_default,
+  "fi-FI": fi_FI_default,
+  "fr-FR": fr_FR_default,
+  "he-IL": he_IL_default,
+  "hu-HU": hu_HU_default,
+  "id-ID": id_ID_default,
+  "it-IT": it_IT_default,
+  "ja-JP": ja_JP_default,
+  "kk-KZ": kk_KZ_default,
+  "ko-KR": ko_KR_default,
+  "lt-LT": lt_LT_default,
+  "nb-NO": nb_NO_default,
+  "nl-NL": nl_NL_default,
+  "pl-PL": pl_PL_default,
+  "pt-BR": pt_BR_default,
+  "ro-RO": ro_RO_default,
+  "ru-RU": ru_RU_default,
+  "th-TH": th_TH_default,
+  "tr-TR": tr_TR_default,
+  "uk-UA": uk_UA_default,
+  "vi-VN": vi_VN_default,
+  "zh-CN": zh_CN_default,
+  "zh-TW": zh_TW_default
+};
+function i18n(locale) {
+  return locales[locale] || en_US_default;
+}
+var l;
+l = { __e: function(n22, l22, u32, t22) {
+  for (var i2, r2, o2; l22 = l22.__; ) if ((i2 = l22.__c) && !i2.__) try {
+    if ((r2 = i2.constructor) && null != r2.getDerivedStateFromError && (i2.setState(r2.getDerivedStateFromError(n22)), o2 = i2.__d), null != i2.componentDidCatch && (i2.componentDidCatch(n22, t22 || {}), o2 = i2.__d), o2) return i2.__E = i2;
+  } catch (l3) {
+    n22 = l3;
+  }
+  throw n22;
+} }, "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, Math.random().toString(8);
+var f2 = 0;
+function u2(e2, t22, n22, o2, i2, u32) {
+  t22 || (t22 = {});
+  var a2, c2, p2 = t22;
+  if ("ref" in p2) for (c2 in p2 = {}, t22) "ref" == c2 ? a2 = t22[c2] : p2[c2] = t22[c2];
+  var l22 = { type: e2, props: p2, key: n22, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i2, __self: u32 };
+  if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
+  return l.vnode && l.vnode(l22), l22;
+}
+function simplifySlug(fp) {
+  const res = stripSlashes(trimSuffix(fp, "index"), true);
+  return res.length === 0 ? "/" : res;
+}
+function joinSegments(...args) {
+  if (args.length === 0) {
+    return "";
+  }
+  let joined = args.filter((segment) => segment !== "" && segment !== "/").map((segment) => stripSlashes(segment)).join("/");
+  const first = args[0];
+  const last = args[args.length - 1];
+  if (first?.startsWith("/")) {
+    joined = "/" + joined;
+  }
+  if (last?.endsWith("/")) {
+    joined = joined + "/";
+  }
+  return joined;
+}
+function endsWith2(s22, suffix) {
+  return s22 === suffix || s22.endsWith("/" + suffix);
+}
+function trimSuffix(s22, suffix) {
+  if (endsWith2(s22, suffix)) {
+    s22 = s22.slice(0, -suffix.length);
+  }
+  return s22;
+}
+function stripSlashes(s22, onlyStripPrefix) {
+  if (s22.startsWith("/")) {
+    s22 = s22.substring(1);
+  }
+  if (!onlyStripPrefix && s22.endsWith("/")) {
+    s22 = s22.slice(0, -1);
+  }
+  return s22;
+}
+function simplifySlug2(fp) {
+  return simplifySlug(fp);
+}
+function resolveRelative(current, target) {
+  const simplified = simplifySlug2(target);
+  const rootPath = pathToRoot(current);
+  return joinSegments(rootPath, simplified);
+}
+function pathToRoot(slug2) {
+  let rootPath = slug2.split("/").filter((x2) => x2 !== "").slice(0, -1).map((_2) => "..").join("/");
+  if (rootPath.length === 0) {
+    rootPath = ".";
+  }
+  return rootPath;
+}
+var recentNotes_default = ".recent-notes > h3 {\n  margin: 0.5rem 0 0 0;\n  font-size: 1rem;\n}\n.recent-notes > ul.recent-ul {\n  list-style: none;\n  margin-top: 1rem;\n  padding-left: 0;\n}\n.recent-notes > ul.recent-ul > li {\n  margin: 1rem 0;\n}\n.recent-notes > ul.recent-ul > li .section > .desc > h3 > a {\n  background-color: transparent;\n}\n.recent-notes > ul.recent-ul > li .section > .meta {\n  margin: 0 0 0.5rem 0;\n  opacity: 0.6;\n}";
+function resolveDefaultDateType(data2, cfg) {
+  return data2.defaultDateType ?? cfg.defaultDateType;
+}
+var withResolvedDateType = (data2, cfg) => {
+  const resolved = resolveDefaultDateType(data2, cfg);
+  if (!resolved) return data2;
+  return { ...data2, defaultDateType: resolved };
+};
+function filterListedPages(pages) {
+  return pages.filter((p2) => p2.unlisted !== true);
+}
+function isTagPageSlug(slug2) {
+  if (!slug2) return false;
+  return slug2 === "tags" || slug2 === "tags/index" || slug2.startsWith("tags/");
+}
+function isFolderPageSlug(slug2) {
+  if (!slug2) return false;
+  return isFolderPath(slug2);
+}
+var byDateAndAlphabeticalWithConfig = (cfg) => {
+  const sortFn = byDateAndAlphabetical();
+  return (f12, f22) => sortFn(
+    withResolvedDateType(f12, cfg),
+    withResolvedDateType(f22, cfg)
+  );
+};
+var defaultOptions = (cfg) => ({
+  limit: 3,
+  linkToMore: false,
+  showTags: true,
+  hideTagPages: false,
+  hideFolderPages: false,
+  filter: () => true,
+  sort: byDateAndAlphabeticalWithConfig(cfg)
+});
+var RecentNotes_default = ((userOpts) => {
+  const RecentNotes = ({
+    allFiles,
+    fileData,
+    displayClass,
+    cfg
+  }) => {
+    const opts = { ...defaultOptions(cfg), ...userOpts };
+    const pages = filterListedPages(allFiles).filter((p2) => !opts.hideTagPages || !isTagPageSlug(p2.slug)).filter((p2) => !opts.hideFolderPages || !isFolderPageSlug(p2.slug)).filter(opts.filter).sort(opts.sort);
+    const remaining = Math.max(0, pages.length - opts.limit);
+    const slug2 = fileData.slug;
+    const locale = cfg.locale ?? "en-US";
+    return /* @__PURE__ */ u2("div", { class: classNames(displayClass, "recent-notes"), children: [
+      /* @__PURE__ */ u2("h3", { children: opts.title ?? i18n(locale).components.recentNotes.title }),
+      /* @__PURE__ */ u2("ul", { class: "recent-ul", children: pages.slice(0, opts.limit).map((page) => {
+        const title = page.frontmatter?.title ?? "Untitled";
+        const tags = page.frontmatter?.tags ?? [];
+        return /* @__PURE__ */ u2("li", { class: "recent-li", children: /* @__PURE__ */ u2("div", { class: "section", children: [
+          /* @__PURE__ */ u2("div", { class: "desc", children: /* @__PURE__ */ u2("h3", { children: /* @__PURE__ */ u2("a", { href: resolveRelative(slug2, page.slug), class: "internal", children: title }) }) }),
+          page.dates && getDate(withResolvedDateType(page, cfg)) && /* @__PURE__ */ u2("p", { class: "meta", children: /* @__PURE__ */ u2("time", { datetime: getDate(withResolvedDateType(page, cfg)).toISOString(), children: formatDate(getDate(withResolvedDateType(page, cfg)), locale) }) }),
+          opts.showTags && /* @__PURE__ */ u2("ul", { class: "tags", children: tags.map((tag) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { class: "internal tag-link", href: resolveRelative(slug2, `tags/${tag}`), children: tag }) })) })
+        ] }) });
+      }) }),
+      opts.linkToMore && remaining > 0 && /* @__PURE__ */ u2("p", { children: /* @__PURE__ */ u2("a", { href: resolveRelative(slug2, opts.linkToMore), children: i18n(locale).components.recentNotes.seeRemainingMore({ remaining }) }) })
+    ] });
+  };
+  RecentNotes.css = recentNotes_default;
+  return RecentNotes;
+});
+
+// src/assets/gs-mark-luminous.svg
+var gs_mark_luminous_default = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 782 900" preserveAspectRatio="xMidYMid meet" aria-label="Graph Society mark, constructed">
+  <!--
+    Animated construction sheet for gs-mark.
+    1. Guides draw in: 0s to 2.4s (axes, cap/base, circles, radials, angle arcs, dimensions).
+    2. Logo outline draws in from 1.2s (halfway through the guides), lasting 1.8s.
+    3. Logo fill comes in at 2.4s (when the guides finish), lasting 0.9s.
+    Dotted and dashed guides are revealed through an animated mask so their dot pattern stays intact.
+  -->
+  <style>
+    .m { font-family: 'Cormorant Garamond', serif; font-style: italic; fill: #1b1b19; font-variant-numeric: oldstyle-nums; }
+    .c { font-family: 'DM Sans', sans-serif; fill: #8b8a84; letter-spacing: .2em; font-weight: 400; }
+    .n { font-family: 'DM Sans', sans-serif; fill: #8b8a84; font-size: 11.5px; letter-spacing: .01em; }
+    .h { font-family: 'Cormorant Garamond', serif; fill: #1b1b19; }
+
+    .draw {
+      stroke-dasharray: 1 1; stroke-dashoffset: 1;
+      animation: draw var(--dur, 1s) cubic-bezier(.65,0,.25,1) var(--delay, 0s) both;
+    }
+    .fade { opacity: 0; animation: fade var(--dur, .5s) ease-out var(--delay, 0s) both; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .fade { animation: none; }
+      .draw { stroke-dashoffset: 0; }
+      .fade { opacity: 1; }
+    }
+  </style>
+  <defs>
+    <clipPath id="gs-clip" clipPathUnits="userSpaceOnUse"><rect x="-10" y="-1.2" width="700" height="61.2" /></clipPath>
+    <g id="m-g" fill="none" stroke="currentColor">
+      <path d="M26.03 20.36A22 22 0 0 0 24.53 63.31" />
+      <path d="M33.97 63.64A22 22 0 0 0 52 42H30" />
+    </g>
+    <g id="m-s">
+      <path d="M44 9C40 2.5 32 4 31 14L29 70C28 80 20 81.5 16 75" fill="none" stroke="currentColor" />
+      <circle cx="44" cy="9" r="4.4" fill="currentColor" />
+      <circle cx="16" cy="75" r="4.4" fill="currentColor" />
+    </g>
+    <circle id="m-hub" cx="30" cy="42" r="5.2" fill="currentColor" />
+    <g id="gs-mark"><use href="#m-g" xlink:href="#m-g" /><use href="#m-s" xlink:href="#m-s" /><use href="#m-hub" xlink:href="#m-hub" /></g>
+    <mask id="rv0" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M142 230L744 230" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.25s;--dur:1.0s" /></mask>
+    <mask id="rv1" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M142 650L744 650" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.35s;--dur:1.0s" /></mask>
+    <mask id="rv2" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M450 286.00A154 154 0 1 1 450 594.00A154 154 0 1 1 450 286.00" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.5s;--dur:1.1s" /></mask>
+    <mask id="rv3" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M450 189.07A250.93 250.93 0 1 1 450 690.93A250.93 250.93 0 1 1 450 189.07" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.6s;--dur:1.2s" /></mask>
+    <mask id="rv4" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M572.6 151L327.4 729" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.8s;--dur:0.8s" /></mask>
+    <mask id="rv5" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M450 440L413.37 240.33" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.9s;--dur:0.6s" /></mask>
+    <mask id="rv6" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M443 636L437 804" fill="none" stroke="#fff" stroke-width="8" style="--delay:1.0s;--dur:0.6s" /></mask>
+    <mask id="rv7" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M548 209L646 209" fill="none" stroke="#fff" stroke-width="8" style="--delay:1.1s;--dur:0.5s" /></mask>
+    <mask id="rv8" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M352 671L254 671" fill="none" stroke="#fff" stroke-width="8" style="--delay:1.1s;--dur:0.5s" /></mask>
+  </defs>
+  <g id="gs-lum-guides">
+  <path class="draw" pathLength="1" d="M450 118L450 814.5" fill="none" stroke="#a7a69f" stroke-width="1" style="--delay:0.0s;--dur:1.0s" />
+  <path class="draw" pathLength="1" d="M121 440L744 440" fill="none" stroke="#a7a69f" stroke-width="1" style="--delay:0.1s;--dur:1.0s" />
+  <path d="M142 230L744 230" fill="none" stroke="#8b8a84" stroke-width="1.6" stroke-dasharray=".01 6" stroke-linecap="round" mask="url(#rv0)" />
+  <path d="M142 650L744 650" fill="none" stroke="#8b8a84" stroke-width="1.6" stroke-dasharray=".01 6" stroke-linecap="round" mask="url(#rv1)" />
+  <path d="M450 286.00A154 154 0 1 1 450 594.00A154 154 0 1 1 450 286.00" fill="none" stroke="#8b8a84" stroke-width="0.9" stroke-dasharray="5 4" mask="url(#rv2)" />
+  <path d="M450 189.07A250.93 250.93 0 1 1 450 690.93A250.93 250.93 0 1 1 450 189.07" fill="none" stroke="#bcbbb4" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv3)" />
+  <path d="M572.6 151L327.4 729" fill="none" stroke="#8b8a84" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv4)" />
+  <path d="M450 440L413.37 240.33" fill="none" stroke="#8b8a84" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv5)" />
+  <path d="M443 636L437 804" fill="none" stroke="#8b8a84" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv6)" />
+  <path d="M548 209L646 209" fill="none" stroke="#bcbbb4" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv7)" />
+  <path d="M352 671L254 671" fill="none" stroke="#bcbbb4" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv8)" />
+  <path class="draw" pathLength="1" d="M485.54 356.23A91 91 0 0 0 450 349" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.3s;--dur:0.6s" />
+  <path class="draw" pathLength="1" d="M507.4 440A57.4 57.4 0 0 0 439.64 383.54" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.35s;--dur:0.6s" />
+  <path class="draw" pathLength="1" d="M484.31 359.13L486.77 353.33" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.75s;--dur:0.25s" />
+  <path class="draw" pathLength="1" d="M450 352.15L450 345.85" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.75s;--dur:0.25s" />
+  <path class="draw" pathLength="1" d="M436.88 807.27A367.5 367.5 0 0 0 450 807.5" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.45s;--dur:0.5s" />
+  <path class="draw" pathLength="1" d="M450 491.8H501.8V450.85" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.5s;--dur:0.5s" />
+  <path class="draw" pathLength="1" d="M422.21 262.2L445.5 262.2" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.6s;--dur:0.45s" />
+  <path class="draw" pathLength="1" d="M422.21 257.2L422.21 267.2" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.9s;--dur:0.25s" />
+  <path class="draw" pathLength="1" d="M445.5 257.2L445.5 267.2" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.9s;--dur:0.25s" />
+  <path class="draw" pathLength="1" d="M639 209L639 230" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.8s;--dur:0.4s" />
+  <path class="draw" pathLength="1" d="M635 209L643 209" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
+  <path class="draw" pathLength="1" d="M635 230L643 230" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
+  <path class="draw" pathLength="1" d="M261 650L261 671" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.8s;--dur:0.4s" />
+  <path class="draw" pathLength="1" d="M257 650L265 650" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
+  <path class="draw" pathLength="1" d="M257 671L265 671" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
+  </g>
+  <!-- 3. logo fill (opacity), sits under the outline -->
+  <g id="gs-lum-fill" class="fade" style="--delay:2.4s;--dur:0.9s" transform="translate(240 146) scale(7)" color="#1b1b19" stroke-width="3.1"><use href="#gs-mark" xlink:href="#gs-mark" /></g>
+  <!-- 2. logo outline -->
+  <g id="gs-lum-outline" transform="translate(240 146) scale(7)" fill="none" stroke="#1b1b19" stroke-linejoin="round">
+    <path class="draw" pathLength="1" stroke-width="0.16" style="--delay:1.2s;--dur:1.8s" d="M48.395 8.784L48.367 8.461L48.315 8.142L48.241 7.826L48.178 7.620L48.105 7.416L47.978 7.119L47.828 6.831L47.658 6.555L47.534 6.379L47.332 6.126L47.111 5.889L46.874 5.668L46.621 5.466L46.445 5.342L46.262 5.226L45.978 5.070L45.783 4.977L45.584 4.895L45.380 4.822L45.069 4.732L44.858 4.685L44.646 4.648L44.431 4.621L44.108 4.601L43.892 4.601L43.569 4.621L43.354 4.648L43.142 4.685L42.931 4.732L42.723 4.789L42.518 4.857L42.312 4.937L42.040 4.756L41.803 4.610L41.563 4.474L41.320 4.346L41.075 4.227L40.827 4.117L40.577 4.016L40.325 3.924L40.070 3.841L39.814 3.768L39.557 3.704L39.298 3.649L39.037 3.604L38.776 3.569L38.514 3.543L38.252 3.528L37.990 3.522L37.727 3.526L37.465 3.540L37.204 3.563L36.944 3.597L36.684 3.641L36.427 3.695L36.171 3.758L35.917 3.832L35.665 3.915L35.416 4.008L35.169 4.110L34.926 4.222L34.685 4.344L34.449 4.475L34.216 4.615L33.986 4.765L33.761 4.923L33.540 5.091L33.324 5.267L33.112 5.452L32.905 5.645L32.702 5.847L32.505 6.058L32.313 6.277L32.126 6.503L31.944 6.738L31.767 6.981L31.597 7.232L31.431 7.491L31.272 7.758L31.118 8.032L30.970 8.314L30.828 8.604L30.691 8.901L30.561 9.206L30.437 9.518L30.320 9.838L30.208 10.166L30.103 10.500L30.005 10.842L29.913 11.192L29.827 11.549L29.748 11.913L29.676 12.285L29.611 12.664L29.502 13.444L29.453 13.888L28.628 36.984L28.248 37.104L27.893 37.246L27.549 37.414L27.218 37.607L26.902 37.823L26.701 37.980L26.508 38.147L26.234 38.414L25.980 38.701L25.749 39.006L25.540 39.327L25.414 39.549L25.299 39.777L25.148 40.129L25.024 40.491L24.926 40.861L24.877 41.111L24.839 41.363L24.806 41.745L24.802 42.128L24.825 42.510L24.877 42.889L24.926 43.139L24.988 43.387L25.062 43.631L25.148 43.871L25.299 44.223L25.476 44.563L25.676 44.889L25.901 45.199L26.147 45.492L26.323 45.677L26.508 45.853L26.801 46.099L27.006 46.251L27.218 46.393L27.549 46.586L27.893 46.754L28.274 46.905L27.453 69.888L27.377 70.519L27.328 70.842L27.274 71.158L27.150 71.762L27.007 72.333L26.928 72.606L26.758 73.127L26.572 73.614L26.473 73.845L26.266 74.282L26.046 74.687L25.932 74.878L25.696 75.235L25.452 75.562L25.327 75.714L25.071 75.995L24.810 76.247L24.678 76.363L24.410 76.573L24.274 76.669L24.001 76.840L23.864 76.916L23.587 77.050L23.447 77.108L23.167 77.207L23.026 77.247L22.742 77.312L22.599 77.336L22.312 77.368L22.022 77.378L21.876 77.374L21.582 77.351L21.434 77.331L21.136 77.274L20.987 77.237L20.686 77.145L20.535 77.090L20.231 76.961L19.995 76.843L20.065 76.684L20.143 76.482L20.241 76.174L20.315 75.858L20.352 75.646L20.379 75.431L20.399 75.108L20.399 74.892L20.388 74.676L20.352 74.354L20.315 74.142L20.268 73.931L20.211 73.723L20.143 73.518L20.023 73.217L19.880 72.926L19.717 72.646L19.597 72.466L19.469 72.293L19.260 72.045L19.111 71.889L18.955 71.740L18.707 71.531L18.445 71.342L18.169 71.172L17.881 71.022L17.584 70.895L17.277 70.789L16.964 70.707L16.752 70.665L16.431 70.621L16.108 70.601L15.784 70.605L15.461 70.633L15.142 70.685L14.826 70.759L14.518 70.857L14.217 70.977L13.926 71.120L13.646 71.283L13.379 71.466L13.126 71.668L12.966 71.813L12.813 71.966L12.599 72.209L12.403 72.466L12.226 72.738L12.120 72.926L11.977 73.217L11.857 73.518L11.759 73.826L11.685 74.142L11.648 74.354L11.612 74.676L11.600 75.000L11.612 75.324L11.648 75.646L11.685 75.858L11.759 76.174L11.857 76.482L11.977 76.783L12.120 77.074L12.226 77.262L12.403 77.534L12.599 77.791L12.813 78.034L13.045 78.260L13.293 78.469L13.555 78.658L13.738 78.774L14.022 78.930L14.217 79.023L14.416 79.105L14.723 79.211L14.931 79.268L15.142 79.315L15.461 79.367L15.676 79.388L15.892 79.399L16.108 79.399L16.431 79.379L16.646 79.352L16.858 79.315L17.069 79.268L17.277 79.211L17.482 79.143L17.688 79.063L17.960 79.244L18.197 79.390L18.437 79.526L18.680 79.654L18.925 79.773L19.173 79.883L19.423 79.984L19.675 80.076L19.930 80.159L20.186 80.232L20.443 80.296L20.702 80.351L20.963 80.396L21.224 80.431L21.486 80.457L21.748 80.472L22.010 80.478L22.273 80.474L22.535 80.460L22.796 80.437L23.056 80.403L23.316 80.359L23.573 80.305L23.829 80.242L24.083 80.168L24.335 80.085L24.584 79.992L24.831 79.890L25.074 79.778L25.315 79.656L25.551 79.525L25.784 79.385L26.014 79.235L26.239 79.077L26.460 78.909L26.676 78.733L26.888 78.548L27.095 78.355L27.298 78.153L27.495 77.942L27.687 77.723L27.874 77.497L28.056 77.262L28.233 77.019L28.403 76.768L28.569 76.509L28.728 76.242L28.882 75.968L29.030 75.686L29.172 75.396L29.309 75.099L29.439 74.794L29.563 74.482L29.680 74.162L29.792 73.834L29.897 73.500L29.995 73.158L30.087 72.808L30.173 72.451L30.252 72.087L30.324 71.715L30.389 71.336L30.447 70.949L30.498 70.556L30.547 70.112L31.372 47.016L31.631 46.938L31.990 46.804L32.223 46.701L32.563 46.524L32.889 46.324L33.098 46.177L33.299 46.020L33.586 45.766L33.766 45.586L34.020 45.299L34.251 44.994L34.393 44.782L34.524 44.563L34.701 44.223L34.852 43.871L34.963 43.550L50.391 43.550L50.320 44.304L50.228 45.008L50.111 45.708L49.970 46.405L49.805 47.095L49.616 47.780L49.404 48.458L49.168 49.128L48.908 49.789L48.627 50.441L48.322 51.083L47.996 51.714L47.648 52.333L47.372 52.789L47.182 53.089L46.787 53.679L46.371 54.255L46.047 54.677L45.711 55.091L45.365 55.496L45.128 55.760L44.764 56.150L44.391 56.530L44.007 56.899L43.747 57.140L43.482 57.377L43.076 57.723L42.662 58.058L42.382 58.276L41.954 58.593L41.517 58.898L41.222 59.096L40.773 59.382L40.317 59.657L39.853 59.920L39.540 60.088L39.066 60.331L38.746 60.485L38.262 60.707L37.772 60.916L37.277 61.112L36.944 61.235L36.440 61.409L35.932 61.571L35.421 61.718L34.905 61.853L34.560 61.935L34.039 62.047L33.683 62.116L34.256 65.162L35.051 65.002L35.649 64.863L36.242 64.708L37.027 64.477L37.610 64.286L38.188 64.081L38.950 63.783L39.514 63.543L40.257 63.199L40.805 62.925L41.347 62.636L42.057 62.230L42.752 61.799L43.263 61.460L43.766 61.108L44.259 60.743L44.901 60.236L45.371 59.842L45.830 59.436L46.279 59.017L46.717 58.588L47.283 57.997L47.694 57.541L48.223 56.918L48.605 56.438L49.095 55.783L49.448 55.281L49.897 54.598L50.219 54.075L50.526 53.544L50.820 53.006L51.190 52.276L51.534 51.534L51.852 50.781L52.144 50.016L52.345 49.437L52.590 48.656L52.755 48.066L52.906 47.471L53.082 46.672L53.196 46.069L53.323 45.261L53.422 44.450L53.478 43.839L53.518 43.226L53.542 42.613L53.549 42.204L53.557 40.450L34.963 40.450L34.852 40.129L34.754 39.893L34.645 39.662L34.460 39.327L34.251 39.006L34.099 38.801L33.937 38.604L33.766 38.414L33.492 38.147L33.299 37.980L32.994 37.749L32.782 37.607L32.563 37.476L32.223 37.299L31.990 37.196L31.726 37.095L32.547 14.112L32.623 13.481L32.726 12.842L32.850 12.238L32.919 11.948L33.072 11.394L33.242 10.873L33.428 10.386L33.629 9.932L33.734 9.718L33.954 9.313L34.185 8.939L34.425 8.598L34.673 8.286L34.800 8.142L35.059 7.875L35.322 7.637L35.456 7.529L35.726 7.331L35.999 7.160L36.136 7.084L36.413 6.950L36.693 6.840L36.833 6.793L37.116 6.718L37.258 6.688L37.544 6.645L37.833 6.624L37.978 6.622L38.271 6.634L38.418 6.649L38.714 6.694L39.013 6.763L39.164 6.806L39.465 6.910L39.769 7.039L40.005 7.157L39.895 7.416L39.789 7.723L39.707 8.036L39.665 8.248L39.621 8.569L39.601 8.892L39.601 9.108L39.621 9.431L39.665 9.752L39.707 9.964L39.789 10.277L39.895 10.584L39.977 10.783L40.120 11.074L40.226 11.262L40.403 11.534L40.599 11.791L40.740 11.955L40.889 12.111L41.126 12.332L41.379 12.534L41.555 12.658L41.738 12.774L42.022 12.930L42.217 13.023L42.518 13.143L42.723 13.211L43.036 13.293L43.354 13.352L43.569 13.379L43.784 13.395L44.108 13.399L44.324 13.388L44.539 13.367L44.752 13.335L44.964 13.293L45.174 13.241L45.380 13.178L45.584 13.105L45.783 13.023L45.978 12.930L46.169 12.828L46.354 12.717L46.534 12.597L46.707 12.469L46.874 12.332L47.034 12.187L47.187 12.034L47.332 11.874L47.469 11.707L47.597 11.534L47.717 11.354L47.828 11.169L47.930 10.978L48.023 10.783L48.105 10.584L48.178 10.380L48.241 10.174L48.293 9.964L48.335 9.752L48.379 9.431L48.395 9.216L48.400 9.000Z" />
+    <path class="draw" pathLength="1" stroke-width="0.16" style="--delay:1.2s;--dur:1.8s" d="M24.193 19.177L23.423 19.387L23.042 19.501L22.284 19.750L21.535 20.024L20.796 20.323L20.067 20.647L19.350 20.996L18.996 21.179L18.297 21.563L17.953 21.764L17.275 22.184L16.611 22.626L16.285 22.855L15.645 23.331L15.331 23.576L14.716 24.084L14.118 24.611L13.826 24.883L13.256 25.440L12.705 26.016L12.173 26.611L11.663 27.224L11.415 27.536L10.936 28.174L10.479 28.827L10.259 29.159L9.835 29.835L9.632 30.178L9.244 30.874L8.879 31.584L8.706 31.943L8.377 32.669L8.222 33.037L7.931 33.779L7.666 34.531L7.426 35.291L7.315 35.674L7.114 36.446L7.023 36.834L6.862 37.615L6.727 38.401L6.618 39.191L6.536 39.984L6.506 40.382L6.464 41.178L6.450 41.975L6.463 42.773L6.502 43.569L6.532 43.967L6.612 44.760L6.662 45.155L6.783 45.944L6.929 46.728L7.103 47.506L7.199 47.893L7.302 48.278L7.528 49.043L7.779 49.799L8.056 50.547L8.204 50.918L8.518 51.650L8.684 52.013L9.036 52.729L9.411 53.432L9.810 54.123L10.018 54.463L10.451 55.132L10.907 55.786L11.385 56.425L11.884 57.047L12.404 57.651L12.671 57.947L13.221 58.525L13.503 58.806L14.081 59.355L14.678 59.884L15.292 60.393L15.923 60.880L16.245 61.116L16.900 61.570L17.570 62.003L17.911 62.210L18.602 62.608L19.306 62.982L20.022 63.332L20.385 63.498L21.118 63.811L21.489 63.958L22.237 64.234L22.994 64.484L23.376 64.599L24.132 64.807L24.928 61.811L24.248 61.624L23.587 61.418L23.259 61.307L22.609 61.068L22.287 60.940L21.651 60.668L21.336 60.524L20.714 60.220L20.407 60.060L19.801 59.725L19.206 59.369L18.914 59.184L18.339 58.799L18.056 58.599L17.501 58.185L17.228 57.971L16.960 57.753L16.434 57.302L16.177 57.071L15.675 56.594L15.189 56.101L14.952 55.848L14.492 55.330L14.050 54.798L13.835 54.526L13.420 53.972L13.025 53.403L12.834 53.114L12.468 52.527L12.121 51.927L11.956 51.623L11.640 51.007L11.346 50.380L11.073 49.744L10.822 49.098L10.592 48.445L10.385 47.784L10.201 47.117L10.117 46.781L9.966 46.105L9.839 45.425L9.734 44.740L9.653 44.052L9.595 43.362L9.561 42.671L9.550 41.979L9.563 41.286L9.578 40.940L9.625 40.250L9.696 39.561L9.740 39.217L9.846 38.533L9.908 38.192L10.048 37.514L10.127 37.177L10.302 36.507L10.499 35.843L10.606 35.514L10.837 34.861L10.960 34.538L11.224 33.898L11.509 33.267L11.659 32.955L11.976 32.339L12.313 31.734L12.671 31.141L13.049 30.561L13.245 30.276L13.651 29.715L14.077 29.169L14.296 28.901L14.748 28.377L14.981 28.121L15.460 27.620L15.955 27.136L16.209 26.900L16.466 26.669L16.993 26.220L17.535 25.788L18.091 25.376L18.374 25.176L18.950 24.792L19.243 24.608L19.838 24.254L20.445 23.920L20.752 23.761L21.375 23.458L22.007 23.177L22.649 22.917L22.973 22.795L23.300 22.679L23.958 22.463L24.622 22.270L25.293 22.099L25.631 22.022L26.323 21.883L25.738 18.839L24.969 18.994Z" />
+  </g>
+  <g id="gs-lum-labels">
+  <text style="--delay:0.95s;--dur:0.4s" class="c fade" x="758" y="234" font-size="11.5">CAP 60</text>
+  <text style="--delay:1.05s;--dur:0.4s" class="c fade" x="758" y="654" font-size="11.5">BASE</text>
+  <text style="--delay:0.85s;--dur:0.4s" class="c fade" x="758" y="444" font-size="11.5">MID 30</text>
+  <text style="--delay:1.3s;--dur:0.4s" class="m fade" x="276.4" y="431" text-anchor="end" font-size="18">r = 22</text>
+  <text style="--delay:1.45s;--dur:0.4s" class="m fade" x="214.85" y="314.97" text-anchor="end" font-size="18">\u03C1 = 35.85</text>
+  <text style="--delay:1.65s;--dur:0.4s" class="m fade" x="478.88" y="331.5" font-size="16">\u03B8 = 23\xB0</text>
+  <text style="--delay:1.7s;--dur:0.4s" class="m fade" x="515.51" y="410.17" font-size="17">\u03B1</text>
+  <text style="--delay:1.75s;--dur:0.4s" class="m fade" x="444.4" y="827.8" text-anchor="end" font-size="16">\u03C6 = 2\xB0</text>
+  <text style="--delay:1.95s;--dur:0.4s" class="m fade" x="433.86" y="253.2" text-anchor="middle" font-size="17">g</text>
+  <text style="--delay:2.05s;--dur:0.4s" class="m fade" x="648" y="224.5" font-size="16">o</text>
+  <text style="--delay:2.05s;--dur:0.4s" class="m fade" x="252" y="665.5" text-anchor="end" font-size="16">o</text>
+  <text style="--delay:2.1s;--dur:0.4s" class="m fade" x="406.6" y="505.8" text-anchor="end" font-size="19">v<tspan font-size="11.8" dy="4.2">0</tspan></text>
+  <text style="--delay:2.15s;--dur:0.4s" class="m fade" x="591.4" y="182.4" font-size="19">v<tspan font-size="11.8" dy="4.2">1</tspan></text>
+  <text style="--delay:2.2s;--dur:0.4s" class="m fade" x="305.8" y="717.2" text-anchor="end" font-size="19">v<tspan font-size="11.8" dy="4.2">2</tspan></text>
+  <text style="--delay:2.1s;--dur:0.4s" class="m fade" x="572.5" y="426" text-anchor="middle" font-size="18">e<tspan font-size="11.2" dy="4.0">0</tspan></text>
+  <text style="--delay:2.15s;--dur:0.4s" class="m fade" x="430.4" y="359.5" text-anchor="end" font-size="18">e<tspan font-size="11.2" dy="4.0">1</tspan></text>
+  <text style="--delay:2.2s;--dur:0.4s" class="m fade" x="469.6" y="548.5" font-size="18">e<tspan font-size="11.2" dy="4.0">2</tspan></text>
+  </g>
+</svg>
+`;
+
+// src/util/svg.ts
+var PLATE_CLASSES = /* @__PURE__ */ new Set(["m", "c", "n", "h", "draw", "fade"]);
+var stripSize = (svg3, attrs) => svg3.replace(
+  /<svg\b([^>]*)>/,
+  (_2, rest) => `<svg${rest.replace(/\s(width|height)="[^"]*"/g, "")} ${attrs}>`
+);
+function inlineSheet(raw3, attrs) {
+  const svg3 = raw3.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<rect\b[^>]*fill="#f1f0ec"[^>]*\/>/i, "").replace(
+    /class="([^"]*)"/g,
+    (_2, cls) => `class="${cls.split(/\s+/).map((c2) => PLATE_CLASSES.has(c2) ? `gs-${c2}` : c2).join(" ")}"`
+  );
+  return stripSize(svg3, attrs);
+}
+var inlineLuminous = (raw3) => inlineSheet(raw3, 'class="gs-lum-sheet" aria-hidden="true" focusable="false"');
+function inlineWordstack(raw3) {
+  return stripSize(
+    raw3,
+    'class="gs-wordstack-svg" fill="currentColor" aria-hidden="true" focusable="false"'
+  );
+}
+function wordstackPaths(raw3) {
+  return [...raw3.matchAll(/\sd="([^"]+)"/g)].map((m2) => m2[1]);
+}
+
+// src/components/styles/construction.scss
+var construction_default = 'html:has(.gs-lum) {\n  overflow: hidden;\n}\n\n.gs-lum {\n  --gs-lum-paper: #dedbd4;\n  --gs-lum-night: #181714;\n  --gs-lum-light: #efece7;\n  --gs-lum-ink: #181714;\n  --gs-lum-annot: #6b6863;\n  --gs-lum-carrot: #ff973f;\n  position: fixed;\n  inset: 0;\n  z-index: 100;\n  display: grid;\n  grid-template-rows: minmax(0, 1fr) auto;\n  background: var(--gs-lum-paper);\n  color: var(--gs-lum-ink);\n  transition: background-color 1.2s ease;\n}\n.gs-lum.n1 {\n  background: var(--gs-lum-night);\n}\n\n.gs-lum-stage {\n  position: relative;\n  min-height: 0;\n}\n\n.gs-lum-sheet-slot,\n.gs-lum-sheet {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.gs-lum-rays {\n  position: fixed;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  opacity: 0;\n  transition: opacity 1.8s ease;\n}\n.n3 .gs-lum-rays {\n  opacity: 1;\n}\n\n.gs-lum-sheet .gs-m,\n.gs-lum-sheet .gs-h {\n  font-family: var(--headerFont, "Cormorant Garamond"), Georgia, serif;\n  fill: var(--gs-lum-ink);\n}\n.gs-lum-sheet .gs-m {\n  font-style: italic;\n  font-variant-numeric: oldstyle-nums;\n}\n.gs-lum-sheet .gs-c,\n.gs-lum-sheet .gs-n {\n  font-family: var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  fill: var(--gs-lum-annot);\n}\n.gs-lum-sheet .gs-c {\n  letter-spacing: 0.2em;\n}\n.gs-lum-sheet .gs-n {\n  font-size: 11.5px;\n  letter-spacing: 0.01em;\n}\n.gs-lum-sheet .gs-draw {\n  stroke-dasharray: 1 1;\n  stroke-dashoffset: 1;\n  animation: gs-lum-draw var(--dur, 1s) cubic-bezier(0.65, 0, 0.25, 1) var(--delay, 0s) both;\n}\n.gs-lum-sheet .gs-fade {\n  opacity: 0;\n  animation: gs-lum-fade var(--dur, 0.5s) ease-out var(--delay, 0s) both;\n}\n.gs-lum-sheet #gs-lum-guides path {\n  transition: stroke 1.3s ease;\n}\n.gs-lum-sheet #gs-lum-labels text {\n  transition: fill 1.3s ease;\n}\n.gs-lum-sheet #gs-lum-fill {\n  transition: color 1.1s ease;\n}\n.gs-lum-sheet #gs-lum-outline path {\n  transition: stroke 1.1s ease;\n}\n.n2 .gs-lum-sheet #gs-lum-guides path {\n  stroke: var(--gs-lum-night);\n}\n.n2 .gs-lum-sheet #gs-lum-labels text {\n  fill: var(--gs-lum-night);\n}\n.n2 .gs-lum-sheet #gs-lum-fill {\n  color: var(--gs-lum-light);\n}\n.n2 .gs-lum-sheet #gs-lum-outline path {\n  stroke: var(--gs-lum-light);\n}\n\n.gs-lum-caption {\n  position: relative;\n  padding: 0 24px max(48px, env(safe-area-inset-bottom));\n  text-align: center;\n  transition: color 1.2s ease;\n}\n.n1 .gs-lum-caption {\n  color: var(--gs-lum-light);\n}\n\n.gs-lum-caption::before {\n  content: "";\n  display: block;\n  width: 120px;\n  height: 12px;\n  margin: 0 auto 18px;\n  background: repeating-linear-gradient(-45deg, var(--gs-lum-carrot) 0 5px, transparent 5px 10px);\n}\n\n.gs-lum-kicker {\n  margin: 0 0 12px;\n  font-family: var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  font-size: 11px;\n  letter-spacing: 0.2em;\n  text-transform: uppercase;\n  color: var(--gs-lum-annot);\n}\n\n.gs-lum-title {\n  margin: 0;\n  font-family: var(--headerFont, "Cormorant Garamond"), Georgia, serif;\n  font-size: clamp(28px, 4vw, 48px);\n  font-weight: 400;\n  line-height: 1.1;\n  color: inherit;\n}\n\n.gs-lum-back,\n.gs-lum-home {\n  position: fixed;\n  top: max(18px, env(safe-area-inset-top));\n  z-index: 1;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 4px;\n  font: 11px/1 var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  letter-spacing: 0.2em;\n  text-transform: uppercase;\n  text-decoration: none;\n  color: var(--gs-lum-annot) !important;\n  background: none !important;\n  transition: color 0.3s ease;\n}\n.gs-lum-back svg,\n.gs-lum-home svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.4;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  transition: transform 0.3s ease;\n}\n.gs-lum-back:hover,\n.gs-lum-home:hover {\n  color: var(--gs-lum-ink) !important;\n}\n.n1 .gs-lum-back:hover,\n.n1 .gs-lum-home:hover {\n  color: var(--gs-lum-light) !important;\n}\n.gs-lum-back:focus-visible,\n.gs-lum-home:focus-visible {\n  outline: 1px solid currentColor;\n  outline-offset: 3px;\n}\n\n.gs-lum-back {\n  left: max(20px, env(safe-area-inset-left));\n}\n.gs-lum-back:hover svg {\n  transform: translateX(-3px);\n}\n\n.gs-lum-home {\n  right: max(20px, env(safe-area-inset-right));\n}\n.gs-lum-home svg {\n  width: 18px;\n  height: 18px;\n}\n\n.gs-lum-replay {\n  position: fixed;\n  right: max(20px, env(safe-area-inset-right));\n  bottom: max(18px, env(safe-area-inset-bottom));\n  padding: 8px 12px;\n  font: 12px/1 var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  letter-spacing: 0.04em;\n  color: var(--gs-lum-annot);\n  background: none;\n  border: 1px solid currentColor;\n  border-radius: 0;\n  cursor: pointer;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.6s ease, color 0.3s ease;\n}\n.n3 .gs-lum-replay {\n  opacity: 0.55;\n  pointer-events: auto;\n}\n.gs-lum-replay:hover {\n  opacity: 0.9;\n}\n.gs-lum-replay:focus-visible {\n  outline: 1px solid var(--gs-lum-light);\n  outline-offset: 3px;\n  opacity: 0.9;\n}\n\n@keyframes gs-lum-draw {\n  to {\n    stroke-dashoffset: 0;\n  }\n}\n@keyframes gs-lum-fade {\n  to {\n    opacity: 1;\n  }\n}\n@media (max-width: 600px) {\n  .gs-lum-caption {\n    padding-bottom: max(72px, env(safe-area-inset-bottom));\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .gs-lum,\n  .gs-lum-caption,\n  .gs-lum-rays,\n  .gs-lum-sheet * {\n    transition: none !important;\n  }\n  .gs-lum-sheet .gs-draw,\n  .gs-lum-sheet .gs-fade {\n    animation: none;\n  }\n  .gs-lum-sheet .gs-draw {\n    stroke-dashoffset: 0;\n  }\n  .gs-lum-sheet .gs-fade {\n    opacity: 1;\n  }\n}';
+
+// src/components/scripts/construction.inline.ts
+var construction_inline_default = 'var k={night:4,logo:4.8,rays:5.9},O=.55,K=["M26.03 20.36A22 22 0 0 0 24.53 63.31","M33.97 63.64A22 22 0 0 0 52 42H30","M44 9C40 2.5 32 4 31 14L29 70C28 80 20 81.5 16 75"],z=[[44,9,4.4],[16,75,4.4],[30,42,5.2]],Y="attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }",V=`\n  precision highp float;\n  uniform sampler2D uMask;\n  uniform vec2  uRes;\n  uniform vec2  uLight;      // light position, uv (y up)\n  uniform float uTime;\n  uniform float uGain;\n  uniform vec2  uCenter;     // logo centre, canvas px\n  uniform float uSpan;       // logo size, canvas px\n  const int N = 72;\n\n  float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\n\n  void main(){\n    vec2 uv = gl_FragCoord.xy / uRes;\n    float frame = floor(uTime * 24.0);\n    // per-pixel jitter: removes banding and gives the sand-grain texture\n    float j = hash(gl_FragCoord.xy + frame * 17.31);\n    vec2 delta = (uv - uLight) / float(N);\n    vec2 c = uv - delta * j;\n    float illum = 1.0, acc = 0.0;\n    for (int i = 0; i < N; i++) {\n      acc += texture2D(uMask, c).r * illum;\n      illum *= 0.986;\n      c -= delta;\n    }\n    float v = acc / float(N);\n    // inverse-square-ish bloom close to the source silhouette\n    float near = texture2D(uMask, uv).g;\n    float d = distance(gl_FragCoord.xy, uCenter) / uSpan;\n    float fall = 0.18 + 0.82 * exp(-d * 0.5);   // shafts thin out with distance\n    v = v * 3.9 * fall + near * 0.5;\n    v = 1.0 - exp(-v * 1.35);                 // soft tone map\n    float grain = hash(gl_FragCoord.yx * 1.37 + frame * 3.1);\n    v *= 0.72 + 0.56 * grain;                 // film grain inside the beams\n    v *= uGain;\n    gl_FragColor = vec4(vec3(v * 0.96, v * 0.955, v * 0.94), 1.0);\n  }`;function j(a){let e=a.getContext("webgl",{premultipliedAlpha:!1,antialias:!1,alpha:!1});if(!e)return null;try{let o=(n,P)=>{let d=e.createShader(n);if(e.shaderSource(d,P),e.compileShader(d),!e.getShaderParameter(d,e.COMPILE_STATUS))throw e.getShaderInfoLog(d);return d},u=e.createProgram();e.attachShader(u,o(e.VERTEX_SHADER,Y)),e.attachShader(u,o(e.FRAGMENT_SHADER,V)),e.linkProgram(u),e.useProgram(u),e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),e.STATIC_DRAW);let y=e.getAttribLocation(u,"p");e.enableVertexAttribArray(y),e.vertexAttribPointer(y,2,e.FLOAT,!1,0,0);let g=e.createTexture();e.bindTexture(e.TEXTURE_2D,g),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!0);let s=n=>e.getUniformLocation(u,n);return{gl:e,prog:u,tex:g,u:{res:s("uRes"),light:s("uLight"),time:s("uTime"),gain:s("uGain"),center:s("uCenter"),span:s("uSpan")}}}catch(o){return console.warn(o),null}}var J=(a,e)=>{let o=(e-a)%(Math.PI*2);return o>Math.PI&&(o-=Math.PI*2),o<-Math.PI&&(o+=Math.PI*2),o};document.addEventListener("nav",()=>{let a=document.querySelector("[data-gs-construction]"),e=a?.querySelector(".gs-lum-sheet-slot"),o=a?.querySelector(".gs-lum-rays");if(!a||!e||!o)return;let u=window.matchMedia("(prefers-reduced-motion: reduce)").matches,y=e.innerHTML,g=j(o),s=document.createElement("canvas"),n=s.getContext("2d"),P=K.map(t=>new Path2D(t)),d=[],S=0,E=0,T=0,p={x:0,y:0},R=100;function x(){let t=a.getBoundingClientRect();E=t.width,T=t.height;let c=Math.min(window.devicePixelRatio||1,1.5);o.width=Math.round(E*c),o.height=Math.round(T*c);let i=a.querySelector("#gs-lum-fill")?.getScreenCTM();if(!i||(p={x:i.a*30+i.c*42+i.e-t.left,y:i.b*30+i.d*42+i.f-t.top},R=72*Math.hypot(i.a,i.b),!g))return;let l=.5;s.width=Math.round(E*l),s.height=Math.round(T*l),n.setTransform(1,0,0,1,0,0),n.fillStyle="#000",n.fillRect(0,0,s.width,s.height);let b=_=>{n.setTransform(i.a*l,i.b*l,i.c*l,i.d*l,(i.e-t.left)*l,(i.f-t.top)*l),n.strokeStyle=_,n.fillStyle=_,n.lineWidth=3.1,n.lineCap="butt",n.lineJoin="miter",P.forEach(h=>n.stroke(h));for(let[h,L,v]of z)n.beginPath(),n.arc(h,L,v,0,Math.PI*2),n.fill();n.setTransform(1,0,0,1,0,0)};n.globalCompositeOperation="lighter",n.filter=`blur(${Math.max(4,R*l*.09)}px)`,b("#00ff00"),n.filter="none",b("#ff0000"),n.globalCompositeOperation="source-over";let{gl:f,tex:m}=g;f.bindTexture(f.TEXTURE_2D,m),f.texImage2D(f.TEXTURE_2D,0,f.RGBA,f.RGBA,f.UNSIGNED_BYTE,s),f.viewport(0,0,o.width,o.height)}let r={ang:Math.PI*.25,rad:.32,locked:!1,cursor:null},w=t=>{if(!a.classList.contains("n3"))return;let c=a.getBoundingClientRect();r.cursor={x:t.clientX-c.left,y:t.clientY-c.top},r.locked=!0},F=()=>{r.locked=!1},A=0,G=performance.now(),C=performance.now();function I(t){let c=Math.min(.05,(t-G)/1e3);G=t;let M=a.classList.contains("n3")?1:0;if(A+=(M-A)*(1-Math.exp(-c*(M?1.3:6))),g&&A>.002){let i=Math.min(E,T);if(r.locked&&r.cursor){let v=r.cursor.x-p.x,X=p.y-r.cursor.y,W=Math.atan2(X,v),q=Math.min(1,Math.hypot(v,X)/(.6*i)),N=1-Math.exp(-c*(u?20:5.5));r.ang+=J(r.ang,W)*N,r.rad+=(q-r.rad)*N}else if(!u){let v=(t-C)/1e3;r.ang+=O*(.75+.45*Math.sin(v*1.3))*c,r.rad+=(.45+.2*Math.sin(v*.7)-r.rad)*(1-Math.exp(-c*1.5))}let l=R*(.32+1.15*r.rad),b=p.x-Math.cos(r.ang)*l,f=p.y+Math.sin(r.ang)*l,{gl:m,prog:_,u:h}=g,L=o.width/E;m.useProgram(_),m.uniform2f(h.res,o.width,o.height),m.uniform2f(h.light,b/E,1-f/T),m.uniform1f(h.time,(t-C)/1e3),m.uniform1f(h.gain,A),m.uniform2f(h.center,p.x*L,(T-p.y)*L),m.uniform1f(h.span,R*L),m.drawArrays(m.TRIANGLES,0,3)}S=requestAnimationFrame(I)}function D(){d.forEach(clearTimeout),d=[],a.classList.remove("n1","n2","n3"),r.locked=!1,r.cursor=null,r.ang=Math.PI*.25,r.rad=.32,e.innerHTML=y,requestAnimationFrame(x);let t=(c,M)=>d.push(window.setTimeout(M,(u?.2:c)*1e3));t(k.night,()=>a.classList.add("n1")),t(k.logo,()=>a.classList.add("n2")),t(k.rays,()=>{x(),a.classList.add("n3"),C=performance.now()})}let U=a.querySelector(".gs-lum-back"),H=t=>{t.metaKey||t.ctrlKey||t.shiftKey||t.button!==0||window.history.length<=1||(t.preventDefault(),t.stopPropagation(),window.history.back())},B=a.querySelector(".gs-lum-replay");window.addEventListener("resize",x),window.addEventListener("pointermove",w,{passive:!0}),window.addEventListener("pointerdown",w,{passive:!0}),document.documentElement.addEventListener("pointerleave",F),B?.addEventListener("click",D),U?.addEventListener("click",H),x(),D(),S=requestAnimationFrame(I),window.addCleanup?.(()=>{d.forEach(clearTimeout),cancelAnimationFrame(S),window.removeEventListener("resize",x),window.removeEventListener("pointermove",w),window.removeEventListener("pointerdown",w),document.documentElement.removeEventListener("pointerleave",F),B?.removeEventListener("click",D),U?.removeEventListener("click",H),g?.gl.getExtension("WEBGL_lose_context")?.loseContext()})});\n';
+var l2;
+function S(n3) {
+  return n3.children;
+}
+l2 = { __e: function(n3, l3, u4, t3) {
+  for (var i2, r2, o2; l3 = l3.__; ) if ((i2 = l3.__c) && !i2.__) try {
+    if ((r2 = i2.constructor) && null != r2.getDerivedStateFromError && (i2.setState(r2.getDerivedStateFromError(n3)), o2 = i2.__d), null != i2.componentDidCatch && (i2.componentDidCatch(n3, t3 || {}), o2 = i2.__d), o2) return i2.__E = i2;
+  } catch (l4) {
+    n3 = l4;
+  }
+  throw n3;
+} }, "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, Math.random().toString(8);
+
+// node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
+var f3 = 0;
+function u3(e2, t3, n3, o2, i2, u4) {
+  t3 || (t3 = {});
+  var a2, c2, p2 = t3;
+  if ("ref" in p2) for (c2 in p2 = {}, t3) "ref" == c2 ? a2 = t3[c2] : p2[c2] = t3[c2];
+  var l3 = { type: e2, props: p2, key: n3, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f3, __i: -1, __u: 0, __source: i2, __self: u4 };
+  if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
+  return l2.vnode && l2.vnode(l3), l3;
+}
+
+// src/components/ConstructionView.tsx
+var sheet = inlineLuminous(gs_mark_luminous_default);
+var ConstructionView = ({ fileData }) => {
+  const title = String(fileData.frontmatter?.title ?? "Graph Society");
+  return /* @__PURE__ */ u3("main", { id: "main", class: "gs-lum", "data-gs-construction": true, children: [
+    /* @__PURE__ */ u3("a", { class: "gs-lum-back", href: "/", "aria-label": "Back to the previous page", children: [
+      /* @__PURE__ */ u3("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ u3("path", { d: "M19 12H5M11 6l-6 6 6 6" }) }),
+      /* @__PURE__ */ u3("span", { children: "Back" })
+    ] }),
+    /* @__PURE__ */ u3("a", { class: "gs-lum-home", href: "/", "aria-label": "Home", children: /* @__PURE__ */ u3("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ u3("path", { d: "M4 11l8-7 8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" }) }) }),
+    /* @__PURE__ */ u3("div", { class: "gs-lum-stage", children: [
+      /* @__PURE__ */ u3("div", { class: "gs-lum-sheet-slot", dangerouslySetInnerHTML: { __html: sheet } }),
+      /* @__PURE__ */ u3("canvas", { class: "gs-lum-rays", "aria-hidden": "true" })
+    ] }),
+    /* @__PURE__ */ u3("header", { class: "gs-lum-caption", children: [
+      /* @__PURE__ */ u3("p", { class: "gs-lum-kicker", children: "This article is under construction." }),
+      /* @__PURE__ */ u3("h1", { class: "gs-lum-title", children: title })
+    ] }),
+    /* @__PURE__ */ u3("button", { type: "button", class: "gs-lum-replay", children: "Replay" })
+  ] });
+};
+ConstructionView.css = construction_default;
+ConstructionView.afterDOMLoaded = construction_inline_default;
+var ConstructionView_default = ConstructionView;
+
+// src/assets/wordstack.svg
+var wordstack_default = '<svg width="1765.5" height="685.97" version="1.1" viewBox="0 0 467.12 181.5" xml:space="preserve" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-400.64 -199.16)"><g stroke-width="33.499" aria-label="GRAPHSOCIETY"><path d="m469.44 239.13v31.011q-12.634 11.715-27.68 11.715-8.1548 0-15.391-3.216-7.2359-3.3308-12.634-8.8439-5.3982-5.6279-8.6142-13.094-3.1011-7.5805-3.1011-16.08 0-8.4993 3.1011-16.08 3.216-7.5805 8.4993-13.208 5.3982-5.6279 12.519-8.8439 7.1211-3.3308 15.046-3.3308 7.6954 0 14.587 2.7565 7.0062 2.7566 11.256 7.0062l-4.2497 7.2359q-9.1885-8.8439-21.019-8.8439-6.4319 0-12.06 2.6417-5.6279 2.5268-9.8776 7.0062-4.1348 4.4794-6.5468 10.567-2.412 5.9725-2.412 12.749 0 6.8914 2.412 12.979 2.412 6.0874 6.5468 10.682 4.2497 4.4794 9.7628 7.1211 5.5131 2.6417 11.715 2.6417 5.5131 0 10.911-1.9526 5.3982-2.0674 8.6142-5.2834v-19.066h-18.147v-8.2696zm16.769 41.578v-80.399h31.126q5.7428 0 10.682 1.8377 4.9388 1.8377 8.4994 5.1685 3.6754 3.216 5.7428 7.6954 2.0674 4.3645 2.0674 9.533 0 5.0537-2.0674 9.533-2.0674 4.3645-5.7428 7.6954-3.5605 3.216-8.4994 5.0537-4.824 1.8377-10.567 1.8377h-2.5268l28.369 32.045h-11.486l-28.369-32.045h-8.6142v32.045zm8.6142-72.359v32.275h22.512q3.7902 0 7.1211-1.2634 3.4457-1.2634 5.8576-3.4457 2.5268-2.1823 3.9051-5.0537 1.4931-2.9862 1.4931-6.3171 0-3.4457-1.3783-6.4319-1.3783-2.9863-3.9051-5.1685-2.412-2.1823-5.7428-3.3308-3.3308-1.2634-7.3508-1.2634zm95.79 2.7565-14.816 37.443h29.633zm4.824-10.796 31.815 80.399h-9.0736l-9.533-24.12h-36.065l-9.533 24.12h-9.0736l31.815-80.399zm53.408 40.314h22.397q3.6754 0 7.0062-1.2634 3.3308-1.3783 5.8577-3.5605 2.5268-2.2971 4.02-5.1685 1.4931-2.9862 1.4931-6.2022 0-3.4457-1.3783-6.4319-1.3783-2.9862-3.9051-5.0537-2.412-2.1823-5.8576-3.4457-3.3308-1.2634-7.2359-1.2634h-22.397zm-8.6142-40.429h31.011q5.7428 0 10.682 1.8377 4.9388 1.8377 8.4993 5.1685 3.6754 3.216 5.7428 7.6954 2.0674 4.3645 2.0674 9.533 0 4.9388-2.1823 9.3033-2.1823 4.3645-5.8576 7.6954-3.6754 3.3308-8.6142 5.2834-4.824 1.9526-10.337 1.9526h-22.397v32.045h-8.6142zm124.16 32.275v-32.275h8.6142v80.514h-8.6142v-40.2h-41.693v40.2h-8.6142v-80.514h8.6142v32.275z"/><path d="m407.77 358.95q0.80399 2.7566 2.8714 5.1685 2.0674 2.412 4.9388 4.1348 2.9862 1.7228 6.5468 2.7565 3.6754 0.91885 7.5805 0.91885 4.2497 0 7.8102-1.1486 3.5605-1.2634 6.0874-3.3308 2.6417-2.0674 4.1348-4.9388 1.4931-2.8714 1.4931-6.2022 0-5.7428-4.7091-9.1885-4.5942-3.5605-15.276-5.8576-27.565-5.8577-27.565-22.512 0-4.5942 1.9526-8.3845 2.0674-3.9051 5.628-6.6616 3.5605-2.7566 8.4993-4.2497 4.9388-1.608 10.911-1.608 5.0537 0 9.4182 1.1486 4.4794 1.0337 8.0399 3.1011 3.5605 2.0674 5.9725 5.0537 2.5268 2.8714 3.6754 6.5468l-7.0062 3.216q-1.4931-4.7091-7.1211-7.6954-5.628-2.9862-13.208-2.9862-8.2696 0-13.323 3.4457-5.0537 3.3308-5.0537 8.8439 0 5.1685 5.1685 8.9588 5.2834 3.6754 16.424 6.0874 13.553 2.9862 19.87 8.3845 6.3171 5.2834 6.3171 13.898 0 5.1685-2.1823 9.7628-2.1823 4.4794-6.0874 7.8102-3.7902 3.216-9.0736 5.1685-5.1685 1.8377-11.141 1.8377-4.9388 0-9.533-1.2634-4.5942-1.3783-8.3845-3.7902t-6.6616-5.7428q-2.7565-3.3308-4.1348-7.4656zm130.48-19.755q0-6.8914-2.412-12.864-2.412-6.0874-6.5468-10.567-4.1348-4.4794-9.7628-7.1211-5.6279-2.6417-12.06-2.6417-6.4319 0-12.06 2.6417-5.6279 2.6417-9.7628 7.1211-4.1348 4.4794-6.5468 10.567-2.412 5.9725-2.412 12.864t2.412 12.979q2.412 5.9725 6.6616 10.452 4.2497 4.4794 9.8776 7.1211 5.628 2.6417 11.945 2.6417 6.4319 0 11.945-2.6417 5.628-2.6417 9.7628-7.1211 4.1348-4.4794 6.5468-10.452 2.412-6.0874 2.412-12.979zm-70.292 0.11486q0-8.6142 3.1011-16.195t8.4993-13.094q5.3982-5.628 12.634-8.8439 7.2359-3.3308 15.391-3.3308 8.1548 0 15.276 3.216 7.2359 3.216 12.519 8.8439 5.3982 5.6279 8.4994 13.208 3.1011 7.4656 3.1011 16.08t-3.1011 16.195q-3.1011 7.4656-8.4994 13.094-5.2834 5.6279-12.519 8.8439-7.1211 3.216-15.276 3.216-8.1548 0-15.391-3.216-7.2359-3.216-12.634-8.729-5.3982-5.628-8.4993-13.094-3.1011-7.5805-3.1011-16.195zm157.12 29.977q-4.7091 5.1685-12.175 8.2696-7.4656 3.1011-15.391 3.1011-7.9251 0-15.046-3.216-7.0062-3.3308-12.404-8.9588-5.2834-5.6279-8.4993-13.094-3.1011-7.5805-3.1011-16.08 0-8.4994 3.1011-16.08 3.216-7.5805 8.4993-13.208 5.3982-5.628 12.519-8.8439 7.1211-3.3308 15.161-3.3308 7.9251 0 15.161 3.216 7.3508 3.1011 12.175 8.3845l-5.7428 5.7428q-4.2497-4.3645-9.7628-6.6616-5.3982-2.412-11.486-2.412-6.4319 0-12.06 2.6417-5.628 2.5268-9.8776 7.0062-4.2497 4.4794-6.6616 10.567-2.412 5.9725-2.412 12.864t2.412 12.979q2.5268 5.9725 6.6616 10.567 4.2497 4.4794 9.8776 7.1211 5.7428 2.5268 12.06 2.5268 6.0874 0 11.486-2.2971 5.5131-2.2971 9.6479-6.6616zm24.464-70.292v80.399h-8.6142v-80.399zm20.559 80.399v-80.399h54.097v8.0399h-45.483v24.12h39.97v8.0399h-39.97v32.16h45.483v8.0399zm123.81-72.359h-25.728v72.359h-8.6142v-72.359h-25.728v-8.0399h60.07zm7.6954-8.0399h9.9925l22.971 37.213 23.201-37.213h9.9925l-28.944 46.402 0.11486 33.997h-8.6142l-0.11486-33.997z"/></g></g></svg>\n';
+
+// src/components/styles/hairline.scss
+var hairline_default = ".gs-plate {\n  --hairline-plate: var(--gs-steel);\n  --hairline-hi: var(--gs-carrot-ink);\n  --hairline-edge: var(--gs-graphite);\n  --hairline-mid: var(--gs-guide);\n  --hairline-lo: var(--gs-rule);\n  position: relative;\n  width: 100%;\n  margin: 0;\n  background: var(--gs-steel);\n}\n\n.gs-plate-stage {\n  aspect-ratio: 5/4;\n}\n\n.gs-plate-tag {\n  position: absolute;\n  z-index: 1;\n  font-family: var(--gs-mono);\n  font-size: 10.5px;\n  line-height: 1;\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  color: var(--gs-graphite);\n  pointer-events: none;\n}\n\n.gs-plate-tl,\n.gs-plate-tr {\n  top: clamp(14px, 3.4%, 20px);\n}\n\n.gs-plate > .gs-plate-tl {\n  color: var(--gs-signal-text);\n}\n\n.gs-plate-bl,\n.gs-plate-br {\n  bottom: clamp(14px, 3.4%, 20px);\n}\n\n.gs-plate-tl,\n.gs-plate-bl {\n  left: clamp(14px, 3%, 20px);\n}\n\n.gs-plate-tr,\n.gs-plate-br {\n  right: clamp(14px, 3%, 20px);\n}\n\n.gs-plate-br {\n  color: var(--gs-ink);\n  text-transform: none;\n  letter-spacing: 0.08em;\n}\n\n@media (max-width: 479px) {\n  .gs-plate-tag {\n    font-size: 9px;\n    letter-spacing: 0.1em;\n  }\n}";
+
+// src/components/scripts/hairline-mount.inline.ts
+var hairline_mount_inline_default = 'var d=new Map;function s(){for(let e of document.querySelectorAll("[data-gs-hairline]")){let n=d.get(e.dataset.gsHairline??""),t=e.querySelector("[data-gs-hairline-stage]"),r=e.querySelector("[data-gs-hairline-read]");if(!n||!t||e.dataset.gsHairlineMounted)continue;e.dataset.gsHairlineMounted="",HL.inject(document),t.setAttribute("data-hairline",n.name),t.setAttribute("role","img"),t.setAttribute("aria-label",n.means);let l=HL.mk("svg",{viewBox:"0 0 400 320","aria-hidden":"true"},t),i=r?.textContent??"",a="rest",u={get textContent(){return a},set textContent(o){a=o==null?"":String(o),r&&(r.textContent=a==="rest"?i:a)}},g=n.mount({stage:t,svg:l,read:u},n.range[1]);window.addCleanup?.(()=>{g.destroy(),t.removeAttribute("data-hairline"),r&&(r.textContent=i),delete e.dataset.gsHairlineMounted})}}typeof document<"u"&&(window.gsHairline=e=>{d.set(e.name,e)},document.addEventListener("nav",s),window.addCleanup?.(()=>document.removeEventListener("nav",s)));\n';
+
+// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/kernel.js
+var kernel_default = '/* hairline kernel sha256:8e2abcbdf63c7755195ee942c39e9c8ea6a539d1147e986dd1c153559121f075 */\n/*\n * HL: everything a figure may call. Read this index; the code under it is the\n * package\'s src/core, unchanged, and a figure should not need to read it.\n *\n * Every figure is drawn in a 400 \xD7 320 viewBox. World space is x/y on the\n * ground and z up. Plates are filled with the ground colour and painted back\n * to front, so a nearer one covers a farther one: append in that order. At\n * the default camera, Cam(45, 0.5, S), +x runs down to the right and +y down\n * to the left, so the corner with the largest x and y is nearest the viewer:\n * append by ascending x + y, from the far corner (smallest x and y) to it.\n *\n * Camera\n *   Cam(azDeg, k, S)                       a camera: azimuth in degrees, k = sin(elevation) (0.5 is the 2:1 view), S = scale\n *   fit(C, points, cx, cy)                 centres the box of [x, y, z] points on (cx, cy); call it once, before proj\n *                                          it only centres, it never scales: choose S by trying values, with the most extreme pose in points.\n *                                          The six figures use S 1.42 to 2.12; the boxes they fit come out 230 to 310 wide and 180 to 245 tall\n *   proj(C)                                returns P(x, y, z), which gives [sx, sy]\n *   unproj(C, sx, sy, z)                   the world [x, y] under a screen point, on the plane at height z\n *   facing(C)                              returns front(sample): whether a ring sample faces the camera\n * Rounded solids\n *   rrect(u0, v0, u1, v1, r, n)            a rounded rectangle, as a ring of samples {u, v, nu, nv}\n *   circ(R, n)                             a circle, as a ring\n *   rings(x0, y0, x1, y1, r, b)            [ring, inner]: a rounded footprint and its crease ring, inset by b\n *                                          r, the corner radius, is cut to half the shorter side. b, the crease\'s inset in world units\n *                                          (0.6 to 2.2 in the figures), must stay under half the shorter side or the crease turns inside out\n *   prism(P, front, ring, inner, z0, z1)   {sil, crease}: a solid standing from z0 to z1, as two path strings\n *   ringAt(P, ring, z)                     the ring\'s points, projected at height z\n *   run(ring, keep)                        the one cyclic run of samples that pass keep\n *   hull(points)                           the convex hull of screen points\n *   extremes(P, ring)                      [left, right, nearest] samples: where dashed drops fall from\n *   fillet(points, radii, n)               rounds every vertex of a closed polygon; returns the new points\n *                                          radii is an array, one radius per vertex, each cut to half its shorter edge; a single number gives NaN.\n *                                          n is the steps round each corner, default 4: each vertex becomes n + 1 points\n *   ghost(P, front, ring, z0, depth)       a reflection\'s path {d, y0, y1}; reflect() draws it for you\n * Paths and numbers\n *   poly(points)                           a closed path string\n *   open(points)                           an open polyline string\n *   seg(a, b)                              one segment between two screen points [sx, sy], as its own subpath; project world points with P first\n *   clamp(v, a, b)\n *   lerp(a, b, t)\n *   rad(deg)\n *   r2(n)                                  two decimals\n * The continuous clock: one spring per moving number\n *   spring(x, opts)                        at rest on x; write .t to retarget; opts {k, c, m, eps}, default k 100, c 18, m 1\n *   stepS(sp, dt)                          advances by dt seconds; returns whether it is still moving\n * The discrete clock: a 700ms tween on (.32, .72, 0, 1)\n *   tween(v, dur)                          at rest on v; dur defaults to 700 (ms)\n *   tset(tw, to, now, delay)               retargets from where it is, after delay ms: the stagger\n *                                          the same target again does nothing, so calling it on every pointer move is safe\n *   tval(tw, now)                          its value at now\n *   tdone(tw, now)                         whether it has landed\n *   bezier(x1, y1, x2, y2)                 a CSS cubic-bezier, as a function of progress\n *   EASE_LIFT                              the lift curve itself\n *   reducedMotion()                        true when the reader asked for less motion; springs and tweens already land at once\n *   setReducedMotion(on)                   the loop\'s business, not a figure\'s\n * Drawing\n *   mk(tag, attrs, parent)                 one svg element: the only way a figure makes a node\n *   solid(parent)                          {g, sil, cr}: a group holding a silhouette path and a crease path\n *   put(solid, paths)                      writes prism()\'s {sil, crease} into solid()\'s {sil, cr}: sil into sil, crease into cr\n *   flatDot(parent, C, r, cls)             a dot lying on the ground plane; cls is "dot", "dot m" or "dot off"\n *   place(el, point)                       moves a dot or a circle to [sx, sy]\n *   reflect(svg, parent, P, front, ring, z0, depth)   a fading mirror under a solid\n *   fade(svg, y0, y1, a0)                  a vertical fade, as a mask; returns the value for a mask attribute\n * Life\n *   register(stage, tick)                  joins the one frame loop; tick(dt in seconds, now in ms) returns true to ask for another frame; gives {wake, unregister}\n *   pointer(stage, handlers)               {move(point), down(point), leave()}, points in viewBox units; returns its disposer\n *   disposer()                             {add, on, dispose}: collects tear-down, so destroy is bag.dispose\n * The bench\'s business, not a figure\'s\n *   css(lightDark)\n *   inject(root)\n *\n * Classes, on path, polygon, ellipse and line. They are the whole palette; a\n * figure sets no colour, width or fill of its own.\n *     (none)   filled with the ground colour, medium stroke\n *     sil      the silhouette\'s stroke        hi    the bright stroke: the only highlight\n *     lo       the dim stroke                 nf    no fill        fo   fill only, no stroke\n *     dash     a dashed guide\n *     dot      a bright dot                   dot m   a medium dot     dot off   a dim dot\n */\nvar HL = (() => {\n  var __defProp = Object.defineProperty;\n  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;\n  var __getOwnPropNames = Object.getOwnPropertyNames;\n  var __hasOwnProp = Object.prototype.hasOwnProperty;\n  var __export = (target, all) => {\n    for (var name in all)\n      __defProp(target, name, { get: all[name], enumerable: true });\n  };\n  var __copyProps = (to, from, except, desc) => {\n    if (from && typeof from === "object" || typeof from === "function") {\n      for (let key of __getOwnPropNames(from))\n        if (!__hasOwnProp.call(to, key) && key !== except)\n          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n    }\n    return to;\n  };\n  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);\n\n  // packages/hairline/src/core/kernel.ts\n  var kernel_exports = {};\n  __export(kernel_exports, {\n    Cam: () => Cam,\n    EASE_LIFT: () => EASE_LIFT,\n    bezier: () => bezier,\n    circ: () => circ,\n    clamp: () => clamp,\n    css: () => css,\n    disposer: () => disposer,\n    extremes: () => extremes,\n    facing: () => facing,\n    fade: () => fade,\n    fillet: () => fillet,\n    fit: () => fit,\n    flatDot: () => flatDot,\n    ghost: () => ghost,\n    hull: () => hull,\n    inject: () => inject,\n    lerp: () => lerp,\n    mk: () => mk,\n    open: () => open,\n    place: () => place,\n    pointer: () => pointer,\n    poly: () => poly,\n    prism: () => prism,\n    proj: () => proj,\n    put: () => put,\n    r2: () => r2,\n    rad: () => rad,\n    reducedMotion: () => reducedMotion,\n    reflect: () => reflect,\n    register: () => register,\n    ringAt: () => ringAt,\n    rings: () => rings,\n    rrect: () => rrect,\n    run: () => run,\n    seg: () => seg,\n    setReducedMotion: () => setReducedMotion,\n    solid: () => solid,\n    spring: () => spring,\n    stepS: () => stepS,\n    tdone: () => tdone,\n    tset: () => tset,\n    tval: () => tval,\n    tween: () => tween,\n    unproj: () => unproj\n  });\n\n  // packages/hairline/src/core/iso.ts\n  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));\n  var lerp = (a, b, t) => a + (b - a) * t;\n  var rad = (d) => d * Math.PI / 180;\n  var r2 = (n) => Math.round(n * 100) / 100;\n  var poly = (pts) => "M" + pts.map((p) => r2(p[0]) + " " + r2(p[1])).join("L") + "Z";\n  var seg = (a, b) => `M${r2(a[0])} ${r2(a[1])}L${r2(b[0])} ${r2(b[1])}`;\n  var open = (pts) => pts.length < 2 ? "" : "M" + pts.map((p) => r2(p[0]) + " " + r2(p[1])).join("L");\n  var Cam = (azDeg, k, S) => ({ az: rad(azDeg), k, S, ox: 0, oy: 0 });\n  function proj(C) {\n    const c = Math.cos(C.az), s = Math.sin(C.az), zf = Math.sqrt(1 - C.k * C.k);\n    return (x, y, z) => {\n      const X = x * c - y * s, Y = x * s + y * c;\n      return [C.ox + C.S * X, C.oy + C.S * (Y * C.k - z * zf)];\n    };\n  }\n  function unproj(C, sx, sy, z) {\n    const c = Math.cos(C.az), s = Math.sin(C.az), zf = Math.sqrt(1 - C.k * C.k);\n    const X = (sx - C.ox) / C.S, Y = ((sy - C.oy) / C.S + z * zf) / C.k;\n    return [X * c + Y * s, -X * s + Y * c];\n  }\n  function fit(C, pts, cx, cy) {\n    C.ox = 0;\n    C.oy = 0;\n    const P = proj(C);\n    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;\n    for (const p of pts) {\n      const q = P(p[0], p[1], p[2]);\n      a = Math.min(a, q[0]);\n      b = Math.max(b, q[0]);\n      c = Math.min(c, q[1]);\n      d = Math.max(d, q[1]);\n    }\n    C.ox = cx - (a + b) / 2;\n    C.oy = cy - (c + d) / 2;\n  }\n  function rrect(u0, v0, u1, v1, r, n = 4) {\n    r = Math.max(0, Math.min(r, (u1 - u0) / 2, (v1 - v0) / 2));\n    const out = [];\n    for (const [cu, cv, a0] of [[u1 - r, v1 - r, 0], [u0 + r, v1 - r, 90], [u0 + r, v0 + r, 180], [u1 - r, v0 + r, 270]])\n      for (let k = 0; k <= n; k++) {\n        const a = rad(a0 + 90 * k / n), ca = Math.cos(a), sa = Math.sin(a);\n        out.push({ u: cu + r * ca, v: cv + r * sa, nu: ca, nv: sa });\n      }\n    return out;\n  }\n  function circ(R, n = 96) {\n    const out = [];\n    for (let k = 0; k < n; k++) {\n      const a = k / n * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);\n      out.push({ u: R * ca, v: R * sa, nu: ca, nv: sa });\n    }\n    return out;\n  }\n  function hull(input) {\n    const pts = input.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n    const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);\n    const lo = [], up = [];\n    for (const p of pts) {\n      while (lo.length > 1 && x(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();\n      lo.push(p);\n    }\n    for (let i = pts.length - 1; i >= 0; i--) {\n      const p = pts[i];\n      while (up.length > 1 && x(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop();\n      up.push(p);\n    }\n    lo.pop();\n    up.pop();\n    return lo.concat(up);\n  }\n  var ringAt = (P, ring, z) => ring.map((q) => P(q.u, q.v, z));\n  var facing = (C) => {\n    const s = Math.sin(C.az), c = Math.cos(C.az);\n    return (q) => q.nu * s + q.nv * c >= -1e-6;\n  };\n  function run(ring, keep) {\n    const n = ring.length;\n    let s = -1;\n    for (let i = 0; i < n; i++) if (keep(ring[i]) && !keep(ring[(i + n - 1) % n])) {\n      s = i;\n      break;\n    }\n    if (s < 0) return keep(ring[0]) ? ring.slice() : [];\n    const out = [];\n    for (let k = 0; k < n && keep(ring[(s + k) % n]); k++) out.push(ring[(s + k) % n]);\n    return out;\n  }\n  function prism(P, front, ring, inner, z0, z1) {\n    return {\n      sil: poly(hull(ringAt(P, ring, z1).concat(ringAt(P, ring, z0)))),\n      crease: inner ? open(ringAt(P, run(inner, front), z1)) : ""\n    };\n  }\n  var rings = (x0, y0, x1, y1, r, b) => [\n    rrect(x0, y0, x1, y1, r),\n    rrect(x0 + b, y0 + b, x1 - b, y1 - b, Math.max(0.3, r - b))\n  ];\n  function extremes(P, ring) {\n    const pr = ring.map((q) => P(q.u, q.v, 0));\n    let a = 0, b = 0, c = 0;\n    pr.forEach((p, k) => {\n      if (p[0] < pr[a][0]) a = k;\n      if (p[0] > pr[b][0]) b = k;\n      if (p[1] > pr[c][1]) c = k;\n    });\n    return [ring[a], ring[b], ring[c]];\n  }\n  function fillet(pts, rs, n = 4) {\n    const m = pts.length, out = [];\n    for (let i = 0; i < m; i++) {\n      const a = pts[(i + m - 1) % m], p = pts[i], b = pts[(i + 1) % m];\n      const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);\n      const t = Math.min(rs[i], la / 2, lb / 2);\n      const p1 = [p[0] + (a[0] - p[0]) / la * t, p[1] + (a[1] - p[1]) / la * t];\n      const p2 = [p[0] + (b[0] - p[0]) / lb * t, p[1] + (b[1] - p[1]) / lb * t];\n      for (let k = 0; k <= n; k++) {\n        const s = k / n, w = 1 - s;\n        out.push([w * w * p1[0] + 2 * w * s * p[0] + s * s * p2[0], w * w * p1[1] + 2 * w * s * p[1] + s * s * p2[1]]);\n      }\n    }\n    return out;\n  }\n  function ghost(P, front, ring, z0, depth) {\n    const f = run(ring, front), lowP = ringAt(P, f, z0 - depth);\n    return {\n      d: open(lowP) + [f[0], f[f.length - 1]].map((q) => seg(P(q.u, q.v, z0), P(q.u, q.v, z0 - depth))).join(""),\n      y0: Math.min(...ringAt(P, f, z0).map((p) => p[1])),\n      y1: Math.max(...lowP.map((p) => p[1])) + 2\n    };\n  }\n\n  // packages/hairline/src/core/motion.ts\n  var reduced = false;\n  var setReducedMotion = (on) => {\n    reduced = on;\n  };\n  var reducedMotion = () => reduced;\n  function spring(x, o = {}) {\n    return { x, v: 0, t: x, k: o.k ?? 100, c: o.c ?? 18, m: o.m ?? 1, eps: o.eps ?? 0.01 };\n  }\n  function stepS(sp, dt) {\n    if (reduced) {\n      sp.x = sp.t;\n      sp.v = 0;\n      return false;\n    }\n    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;\n    for (let i = 0; i < n; i++) {\n      const a = (-sp.k * (sp.x - sp.t) - sp.c * sp.v) / sp.m;\n      sp.v += a * h;\n      sp.x += sp.v * h;\n    }\n    if (Math.abs(sp.x - sp.t) < sp.eps && Math.abs(sp.v) < sp.eps * 10) {\n      sp.x = sp.t;\n      sp.v = 0;\n      return false;\n    }\n    return true;\n  }\n  function bezier(x1, y1, x2, y2) {\n    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;\n    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;\n    const X = (u) => ((ax * u + bx) * u + cx) * u;\n    const Y = (u) => ((ay * u + by) * u + cy) * u;\n    const dX = (u) => (3 * ax * u + 2 * bx) * u + cx;\n    return (t) => {\n      if (t <= 0) return 0;\n      if (t >= 1) return 1;\n      let u = t;\n      for (let i = 0; i < 8; i++) {\n        const e = X(u) - t;\n        if (Math.abs(e) < 1e-5) break;\n        const d = dX(u);\n        if (Math.abs(d) < 1e-6) break;\n        u -= e / d;\n      }\n      if (!(u >= 0 && u <= 1) || Math.abs(X(u) - t) > 1e-4) {\n        let lo = 0, hi = 1;\n        u = t;\n        for (let i = 0; i < 24; i++) {\n          if (X(u) < t) lo = u;\n          else hi = u;\n          u = (lo + hi) / 2;\n        }\n      }\n      return Y(u);\n    };\n  }\n  var EASE_LIFT = bezier(0.32, 0.72, 0, 1);\n  var tween = (v, dur = 700) => ({ from: v, to: v, t0: -1e9, dur });\n  var tval = (tw, now) => {\n    const p = clamp((now - tw.t0) / tw.dur, 0, 1);\n    return tw.from + (tw.to - tw.from) * (reduced ? 1 : EASE_LIFT(p));\n  };\n  var tset = (tw, to, now, delay) => {\n    if (tw.to === to) return;\n    tw.from = tval(tw, now);\n    tw.to = to;\n    tw.t0 = now + delay;\n  };\n  var tdone = (tw, now) => reduced || now >= tw.t0 + tw.dur;\n\n  // packages/hairline/src/core/stage.ts\n  var NS = "http://www.w3.org/2000/svg";\n  function mk(tag, attrs, parent) {\n    const e = document.createElementNS(NS, tag);\n    if (attrs) for (const k in attrs) e.setAttribute(k, String(attrs[k]));\n    if (parent) parent.appendChild(e);\n    return e;\n  }\n  function solid(parent) {\n    const g = mk("g", {}, parent);\n    return { g, sil: mk("path", { class: "sil" }, g), cr: mk("path", { class: "nf lo" }, g) };\n  }\n  var put = (el, s) => {\n    el.sil.setAttribute("d", s.sil);\n    el.cr.setAttribute("d", s.crease);\n  };\n  var flatDot = (parent, C, r, cls) => mk("ellipse", { rx: r2(r * C.S), ry: r2(r * C.S * C.k), class: cls }, parent);\n  var place = (el, q) => {\n    el.setAttribute("cx", String(r2(q[0])));\n    el.setAttribute("cy", String(r2(q[1])));\n  };\n  var fid = 0;\n  function fade(svg, y0, y1, a0 = 0.7) {\n    const id = "hl-fd" + ++fid, defs = mk("defs", {}, svg);\n    const lg = mk("linearGradient", { id: id + "g", gradientUnits: "userSpaceOnUse", x1: 0, y1: r2(y0), x2: 0, y2: r2(y1) }, defs);\n    mk("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": a0 }, lg);\n    mk("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }, lg);\n    const m = mk("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 400, height: 320 }, defs);\n    mk("rect", { x: 0, y: 0, width: 400, height: 320, fill: `url(#${id}g)` }, m);\n    return `url(#${id})`;\n  }\n  function reflect(svg, parent, P, front, ring, z0, depth) {\n    const r = ghost(P, front, ring, z0, depth);\n    const gh = mk("g", { class: "ghost", mask: fade(svg, r.y0, r.y1) }, parent);\n    mk("path", { d: r.d }, gh);\n  }\n  var boards = [];\n  var byStage = /* @__PURE__ */ new Map();\n  var raf = 0;\n  var last = 0;\n  var io = null;\n  var rm = null;\n  function frame(now) {\n    const dt = Math.min(0.05, Math.max(0, (now - last) / 1e3));\n    last = now;\n    let any = false;\n    for (const b of boards.slice()) if (b.vis && b.awake) {\n      b.awake = !!b.tick(dt, now);\n      any = any || b.awake;\n    }\n    raf = any ? requestAnimationFrame(frame) : 0;\n  }\n  function wake(b) {\n    b.awake = true;\n    if (!raf) {\n      last = performance.now();\n      raf = requestAnimationFrame(frame);\n    }\n  }\n  var onMotion = () => {\n    setReducedMotion(!!rm?.matches);\n    boards.forEach(wake);\n  };\n  function start() {\n    if (io) return;\n    io = new IntersectionObserver((es) => {\n      for (const e of es) {\n        const b = byStage.get(e.target);\n        if (!b) continue;\n        b.vis = e.isIntersecting;\n        if (b.vis) wake(b);\n      }\n    }, { rootMargin: "80px" });\n    rm = matchMedia("(prefers-reduced-motion: reduce)");\n    setReducedMotion(rm.matches);\n    rm.addEventListener("change", onMotion);\n  }\n  function stop() {\n    if (raf) cancelAnimationFrame(raf);\n    raf = 0;\n    io?.disconnect();\n    io = null;\n    rm?.removeEventListener("change", onMotion);\n    rm = null;\n  }\n  function register(stage, tick) {\n    start();\n    const b = { stage, tick, vis: false, awake: true };\n    boards.push(b);\n    byStage.set(stage, b);\n    io.observe(stage);\n    tick(0, performance.now());\n    let gone = false;\n    return {\n      wake: () => {\n        if (!gone) wake(b);\n      },\n      unregister: () => {\n        if (gone) return;\n        gone = true;\n        boards = boards.filter((x) => x !== b);\n        if (byStage.get(stage) === b) {\n          byStage.delete(stage);\n          io?.unobserve(stage);\n        }\n        if (!boards.length) stop();\n      }\n    };\n  }\n  function pointer(stage, on) {\n    let tm = 0;\n    const pt = (e) => {\n      const r = stage.getBoundingClientRect();\n      return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 320];\n    };\n    const move = (e) => {\n      clearTimeout(tm);\n      on.move(pt(e), e);\n    };\n    const down = (e) => {\n      clearTimeout(tm);\n      if (e.pointerType !== "mouse") stage.releasePointerCapture?.(e.pointerId);\n      if (on.down) on.down(pt(e), e);\n      else on.move(pt(e), e);\n    };\n    const leave = (e) => {\n      clearTimeout(tm);\n      tm = window.setTimeout(() => on.leave(e), e.pointerType === "mouse" ? 0 : 1400);\n    };\n    stage.addEventListener("pointermove", move);\n    stage.addEventListener("pointerdown", down);\n    stage.addEventListener("pointerleave", leave);\n    return () => {\n      clearTimeout(tm);\n      stage.removeEventListener("pointermove", move);\n      stage.removeEventListener("pointerdown", down);\n      stage.removeEventListener("pointerleave", leave);\n    };\n  }\n  function disposer() {\n    let fns = [];\n    return {\n      add: (fn) => {\n        fns.push(fn);\n      },\n      on: (target, type, fn, opts) => {\n        const h = fn;\n        target.addEventListener(type, h, opts);\n        fns.push(() => target.removeEventListener(type, h, opts));\n      },\n      dispose: () => {\n        const run2 = fns;\n        fns = [];\n        for (let i = run2.length - 1; i >= 0; i--) run2[i]();\n      }\n    };\n  }\n\n  // packages/hairline/src/core/styles.ts\n  var LIGHT = { plate: "#ffffff", hi: "#232327", edge: "#a4a4ac", mid: "#c3c3c9", lo: "#e0e0e4" };\n  var DARK = { plate: "#08090a", hi: "#d0d6e0", edge: "#5b5d64", mid: "#3e3e44", lo: "#29292d" };\n  var KEYS = ["plate", "hi", "edge", "mid", "lo"];\n  var vars = (p) => KEYS.map((k) => `--hl-${k}:var(--hairline-${k},${p[k]});`).join("");\n  var EASE = "cubic-bezier(0.5,0,0.1,1)";\n  var SVG = ":where([data-hairline]>svg)";\n  function css(lightDark) {\n    const both = Object.fromEntries(KEYS.map((k) => [k, `light-dark(${LIGHT[k]},${DARK[k]})`]));\n    return [\n      // the box, and the palette: light unless something below says otherwise\n      `:where([data-hairline]){display:block;position:relative;aspect-ratio:5/4;touch-action:pan-y;user-select:none;-webkit-user-select:none;--hl-sw:var(--hairline-stroke,0.9);${vars(LIGHT)}}`,\n      // the page\'s color-scheme\n      lightDark ? `:where([data-hairline]){${vars(both)}}` : "",\n      // an ancestor that says dark\n      `:where(.dark,[data-theme="dark"]) :where([data-hairline]){${vars(DARK)}}`,\n      // the figure\'s own theme option\n      `:where([data-hairline][data-hairline-theme="light"]){${vars(LIGHT)}}`,\n      `:where([data-hairline][data-hairline-theme="dark"]){${vars(DARK)}}`,\n      `:where([data-hairline]:focus-visible){outline:1.5px solid var(--hl-hi);outline-offset:2px}`,\n      `${SVG}{position:absolute;inset:0;width:100%;height:100%;display:block}`,\n      // Riffle\'s live region: read, not seen\n      `:where([data-hairline]>[data-hairline-live]){position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,\n      // the drawing: plates are filled with the plate colour and painted back to front\n      `${SVG} :where(path,polygon,ellipse,line){fill:var(--hl-plate);stroke:var(--hl-mid);stroke-width:var(--hl-sw);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;transition:stroke 260ms ${EASE}}`,\n      `${SVG} :where(.nf){fill:none}`,\n      `${SVG} :where(.fo){stroke:none}`,\n      `${SVG} :where(.sil){stroke:var(--hl-edge)}`,\n      `${SVG} :where(.hi){stroke:var(--hl-hi)}`,\n      `${SVG} :where(.lo){stroke:var(--hl-lo)}`,\n      `${SVG} :where(.dash){stroke-dasharray:1 3}`,\n      `${SVG} :where(.dot){stroke:none;fill:var(--hl-hi);transition:fill 260ms ${EASE}}`,\n      `${SVG} :where(.dot.m){fill:var(--hl-edge)}`,\n      `${SVG} :where(.dot.off){fill:var(--hl-lo)}`,\n      `${SVG} :where(.ghost path){fill:none;stroke:var(--hl-mid)}`\n    ].join("");\n  }\n  var done = /* @__PURE__ */ new WeakSet();\n  function inject(root) {\n    if (done.has(root)) return;\n    done.add(root);\n    const doc = root.nodeType === 9 ? root : root.ownerDocument;\n    const win = doc.defaultView;\n    const text = css(!!win?.CSS?.supports?.("color", "light-dark(#000,#fff)"));\n    if (win && "adoptedStyleSheets" in root) {\n      try {\n        const sheet = new win.CSSStyleSheet();\n        sheet.replaceSync(text);\n        root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];\n        return;\n      } catch {\n      }\n    }\n    const style = doc.createElement("style");\n    style.setAttribute("data-hairline-style", "");\n    style.textContent = text;\n    (root.nodeType === 9 ? doc.head ?? doc.documentElement : root).appendChild(style);\n  }\n  return __toCommonJS(kernel_exports);\n})();\n/* /hairline kernel */\n';
+
+// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/gel.js
+var gel_default = '/**\n * Gel: a glass tank of polymer gel with silver nanoparticles suspended through\n * its depth, five electrode pads on its floor. The pointer picks a pad; from\n * it a network grows particle to particle in curved filaments, hop by hop,\n * each particle lighting as a filament reaches it. The first route to touch\n * another pad conducts: it, and the two pads it joins, take the bright edge.\n * At rest, a network has already grown from one pad. The slider is the\n * reach, in hops.\n *\n * The tank is glass, so it is drawn last and unfilled: its outline, rim and\n * gel level lie over what is inside without hiding it.\n */\nconst {\n  Cam, clamp, facing, fit, hull, open, poly, prism, proj, rings, ringAt, rrect,\n  tdone, tset, tval, tween, disposer, mk, place, pointer, put, register, solid,\n} = HL;\n\nconst W = 100, H = 58, R = 12, PB = 6, NP = 64, STEP = 60, PADS = [[16, 16], [84, 18], [50, 50], [18, 84], [82, 82]];\nconst REST_PAD = 3;\n\nfunction rng(seed) {\n  return () => {\n    seed = (seed + 0x6d2b79f5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\n/** Pads, then particles, each a world point; edges join each particle to its three nearest, and each pad to the nearest low ones. */\nfunction graph() {\n  const rand = rng(11), nodes = PADS.map(([x, y]) => ({ w: [x, y, 2], pad: true }));\n  while (nodes.length < PADS.length + NP) {\n    const w = [9 + rand() * (W - 18), 9 + rand() * (W - 18), 7 + rand() * (H - 18)];\n    if (nodes.some((n) => !n.pad && Math.hypot(n.w[0] - w[0], n.w[1] - w[1], n.w[2] - w[2]) < 8)) continue;\n    nodes.push({ w, pad: false, big: rand() < 0.2 });\n  }\n  const d = (a, b) => Math.hypot(nodes[a].w[0] - nodes[b].w[0], nodes[a].w[1] - nodes[b].w[1], nodes[a].w[2] - nodes[b].w[2]);\n  const adj = nodes.map(() => new Set()), parts = nodes.map((_, i) => i).filter((i) => !nodes[i].pad);\n  nodes.forEach((n, i) => {\n    const near = parts.filter((j) => j !== i).sort((a, b) => d(i, a) - d(i, b)).slice(0, n.pad ? 2 : 3);\n    for (const j of near) { adj[i].add(j); adj[j].add(i); }\n  });\n  return { nodes, adj, d };\n}\n\n/** The network grown from pad s within `hops`: each node sends up to two filaments to its nearest unreached neighbours. */\nfunction grow({ nodes, adj, d }, s, hops) {\n  const parent = new Map([[s, -1]]), depth = new Map([[s, 0]]), q = [s];\n  let target = -1;\n  while (q.length) {\n    const u = q.shift();\n    if ((nodes[u].pad && u !== s) || depth.get(u) >= hops) continue;\n    const next = [...adj[u]].filter((v) => !parent.has(v)).sort((a, b) => d(u, a) - d(u, b)).slice(0, 2);\n    for (const v of next) {\n      parent.set(v, u); depth.set(v, depth.get(u) + 1); q.push(v);\n      if (nodes[v].pad && target < 0) target = v;\n    }\n  }\n  const path = new Set();\n  for (let v = target; v >= 0; v = parent.get(v)) path.add(v);\n  return { s, parent, depth, target, path };\n}\n\nfunction mount({ stage, svg, read }, value) {\n  const bag = disposer();\n  let hops = Math.round(value), over = -1;\n  const C = Cam(45, 0.5, 1.72);\n  fit(C, [[-PB, -PB, -PB], [W + PB, W + PB, -PB], [W + PB, -PB, -PB], [-PB, W + PB, -PB], [0, 0, H]], 200, 166);\n  const P = proj(C), front = facing(C), G = graph(), g = mk("g", {}, svg);\n  const S = (n) => P(n.w[0], n.w[1], n.w[2]);\n\n  // the plinth, and the pads on the tank\'s floor\n  const [br, bi] = rings(-PB, -PB, W + PB, W + PB, R + 4, 2.2);\n  put(solid(g), prism(P, front, br, bi, -PB, 0));\n  const pads = PADS.map(([x, y]) => {\n    const [r, ri] = rings(x - 6, y - 6, x + 6, y + 6, 2.4, 1), el = solid(g);\n    put(el, prism(P, front, r, ri, 0, 2));\n    return el;\n  });\n\n  // every filament the gel could grow, as a curve from one node to the other; drawn only as far as it has grown\n  const edges = [], key = (a, b) => (a < b ? a + "-" + b : b + "-" + a), byKey = new Map();\n  const eg = mk("g", {}, g);\n  G.adj.forEach((set, a) => set.forEach((b) => {\n    if (byKey.has(key(a, b))) return;\n    const e = { a, b, from: a, to: b, el: mk("path", { class: "nf" }, eg), tw: tween(0), drawn: NaN, bend: (a * 7 + b * 13) % 2 ? 0.24 : -0.24 };\n    byKey.set(key(a, b), e); edges.push(e);\n  }));\n  const dots = G.nodes.map((n) => (n.pad ? null : mk("circle", { r: n.big ? 1.5 : 1, class: "dot off" }, g)));\n  G.nodes.forEach((n, i) => dots[i] && place(dots[i], S(n)));\n  const cls = G.nodes.map(() => "dot off");\n\n  // the glass, last and unfilled: outline, gel level and rim\n  const tank = rrect(0, 0, W, W, R, 8);\n  mk("path", { d: poly(hull(ringAt(P, tank, 0).concat(ringAt(P, tank, H)))), class: "nf sil" }, g);\n  mk("path", { d: poly(ringAt(P, rrect(1.5, 1.5, W - 1.5, W - 1.5, R - 1.5, 8), H - 6)), class: "nf lo" }, g);\n  mk("path", { d: poly(ringAt(P, tank, H)), class: "nf" }, g);\n\n  function curve(e, f) {\n    const A = S(G.nodes[e.from]), B = S(G.nodes[e.to]), dx = B[0] - A[0], dy = B[1] - A[1];\n    const c = [(A[0] + B[0]) / 2 - dy * e.bend, (A[1] + B[1]) / 2 + dx * e.bend], pts = [];\n    for (let k = 0; k <= 10; k++) {\n      const t = (k / 10) * f, u = 1 - t;\n      pts.push([u * u * A[0] + 2 * u * t * c[0] + t * t * B[0], u * u * A[1] + 2 * u * t * c[1] + t * t * B[1]]);\n    }\n    return open(pts);\n  }\n\n  let net = grow(G, REST_PAD, hops);\n  const B = register(stage, (_dt, now) => {\n    let moving = false;\n    for (const e of edges) {\n      const f = clamp(tval(e.tw, now), 0, 1);\n      if (f !== e.drawn) { e.drawn = f; e.el.setAttribute("d", f > 0.001 ? curve(e, f) : ""); }\n      if (!tdone(e.tw, now)) moving = true;\n    }\n    // a node lights once the filament into it has arrived\n    G.nodes.forEach((n, i) => {\n      const p = net.parent.get(i), e = p >= 0 && p !== undefined ? byKey.get(key(p, i)) : null;\n      const reached = p === -1 || (e && e.drawn > 0.98);\n      if (n.pad) { pads[i].sil.classList.toggle("hi", i === net.s || (!!reached && net.path.has(i))); return; }\n      const c = reached ? (net.path.has(i) ? "dot" : "dot m") : "dot off";\n      if (c !== cls[i]) { cls[i] = c; dots[i].setAttribute("class", c); }\n    });\n    return moving;\n  });\n  bag.add(B.unregister);\n\n  /** Grows the network from pad s, staggered outwards by hop; filaments outside it withdraw. */\n  function choose(s, force) {\n    if (s === over && !force) return;\n    over = s;\n    const src = s < 0 ? REST_PAD : s, now = performance.now();\n    net = grow(G, src, hops);\n    for (const e of edges) {\n      const pa = net.parent.get(e.b) === e.a ? e.a : net.parent.get(e.a) === e.b ? e.b : -1;\n      if (pa < 0) { tset(e.tw, 0, now, 0); e.el.setAttribute("class", "nf"); continue; }\n      if (e.drawn <= 0.001 || !(e.drawn >= 0)) { e.from = pa; e.to = pa === e.a ? e.b : e.a; }\n      tset(e.tw, 1, now, net.depth.get(pa) * STEP);\n      e.el.setAttribute("class", net.path.has(e.a) && net.path.has(e.b) ? "nf hi" : "nf");\n    }\n    read.textContent = s < 0 ? "rest" : net.target >= 0 ? `pad ${s + 1}\u2013${net.target + 1}` : `pad ${s + 1}`;\n    B.wake();\n  }\n\n  bag.add(pointer(stage, {\n    move: ([x, y]) => {\n      let best = -1, bd = 26;\n      PADS.forEach(([px, py], i) => { const q = P(px, py, 0), dd = Math.hypot(q[0] - x, q[1] - y); if (dd < bd) { bd = dd; best = i; } });\n      choose(best);\n    },\n    leave: () => choose(-1),\n  }));\n  bag.add(() => svg.replaceChildren());\n  choose(-1, true);\n\n  return {\n    set: (v) => { hops = Math.round(v); choose(over, true); },\n    destroy: bag.dispose,\n  };\n}\n\nhairline({\n  name: "gel",\n  means: "Silver nanoparticles suspended in a gel: from the pad under the pointer, a network of filaments grows until it reaches another pad.",\n  rules: [1, 2, 4, 6],\n  range: [3, 5, 8],\n  mount,\n});\n';
+
+// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/readout.js
+var readout_default = '/**\n * Readout: the output layer of a physical reservoir computer. A round dish of\n * polymer gel, dusted with silver nanoparticles, sits on a board; six wires\n * run from under it to six small readout channels. While the pointer is on the\n * figure, signals leave the gel at random, staggered times, course down the\n * wires and vanish into their channel, which takes the bright edge as it\n * reads. Off the figure, the pulses in flight land and the loop sleeps. The\n * slider is the mean gap between pulses, in ms.\n *\n * Pulses are born under the dish and die under a channel: both are opaque and\n * painted after the wires, so a pulse appears and vanishes by occlusion alone.\n */\nconst {\n  Cam, clamp, facing, fit, lerp, open, prism, proj, rings, rrect, seg,\n  tset, tval, tween, disposer, flatDot, mk, place, pointer, put, register, solid,\n} = HL;\n\nconst N = 6, GX = 30, GY = 40, GR = 30, GH = 8, BX = 120, BW = 11, BH = 8, PITCH = 15, Y0 = 5;\nconst WX0 = 36, WX1 = 72, WX2 = 102, WEND = BX + BW - 2, TRAIL = 12, PB = 5;\n\n/** A small seeded random, so the nanoparticles sit in the same places every time. */\nfunction rand(seed) {\n  let s = seed >>> 0;\n  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);\n}\n\n/** Wire i in world points: out of the gel, a smooth jog, then straight into channel i. */\nfunction wire(i) {\n  const ys = GY + (i - (N - 1) / 2) * 5.2, yb = Y0 + i * PITCH + BW / 2, pts = [];\n  for (let x = WX0; x <= WEND; x += 2) {\n    const t = clamp((x - WX1) / (WX2 - WX1), 0, 1), e = t * t * (3 - 2 * t);\n    pts.push([x, lerp(ys, yb, e)]);\n  }\n  const len = [0];\n  for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));\n  return { pts, len, L: len[len.length - 1] };\n}\n\n/** The world point at arc length s along a wire. */\nfunction at(w, s) {\n  s = clamp(s, 0, w.L);\n  let k = 1;\n  while (k < w.len.length - 1 && w.len[k] < s) k++;\n  const t = (s - w.len[k - 1]) / (w.len[k] - w.len[k - 1] || 1), a = w.pts[k - 1], b = w.pts[k];\n  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];\n}\n\nfunction mount({ stage, svg, read }, value) {\n  const bag = disposer();\n  let gap = value, over = false, next = 0, lit = 2;\n\n  const C = Cam(45, 0.5, 1.78);\n  fit(C, [[-4, -2, -PB], [140, 90, -PB], [140, -2, -PB], [-4, 90, -PB], [GX - GR, GY - GR, GH], [BX, Y0, BH]], 200, 166);\n  const P = proj(C), front = facing(C), g = mk("g", {}, svg);\n\n  // the board everything stands on\n  const [br, bi] = rings(-4, -2, 140, 90, 8, 2.2);\n  put(solid(g), prism(P, front, br, bi, -PB, 0));\n\n  // wires and their pulses lie on the board, painted before the dish and the channels that hide their ends\n  const wires = [], pulses = [];\n  for (let i = 0; i < N; i++) {\n    const w = wire(i);\n    wires.push(w);\n    mk("path", { d: open(w.pts.map((p) => P(p[0], p[1], 0))), class: "nf lo" }, g);\n  }\n  for (let i = 0; i < N; i++) {\n    const trail = mk("path", { class: "nf hi" }, g), dot = flatDot(g, C, 1.5, "dot");\n    pulses.push({ i, trail, dot, tw: tween(0), live: false, drawn: NaN });\n  }\n\n  // the dish of gel: a round wall, its lip as the crease, the meniscus a dim ring just inside\n  const dish = rrect(GX - GR, GY - GR, GX + GR, GY + GR, GR, 14), lip = rrect(GX - GR + 2.4, GY - GR + 2.4, GX + GR - 2.4, GY + GR - 2.4, GR - 2.4, 14);\n  put(solid(g), prism(P, front, dish, lip, 0, GH));\n  const men = rrect(GX - GR + 5, GY - GR + 5, GX + GR - 5, GY + GR - 5, GR - 5, 14);\n  mk("path", { d: open(men.map((q) => P(q.u, q.v, GH)).concat([P(men[0].u, men[0].v, GH)])), class: "nf lo" }, g);\n\n  // silver nanoparticles suspended in the gel: a scatter of dim grains, a few larger ones\n  const rnd = rand(7);\n  for (let k = 0; k < 90; k++) {\n    const x = GX + (rnd() * 2 - 1) * (GR - 7), y = GY + (rnd() * 2 - 1) * (GR - 7);\n    if (Math.hypot(x - GX, y - GY) > GR - 7) continue;\n    const big = rnd() < 0.12;\n    place(flatDot(g, C, big ? 0.8 : 0.45, big ? "dot m" : "dot off"), P(x, y, GH));\n  }\n\n  // the readout channels, far to near, each numbered by one dot in a 2 \xD7 3 grid on its lid\n  const boxes = [];\n  for (let i = 0; i < N; i++) {\n    const y0 = Y0 + i * PITCH, [r, ri] = rings(BX, y0, BX + BW, y0 + BW, 2.4, 0.9), el = solid(g);\n    put(el, prism(P, front, r, ri, 0, BH));\n    for (let k = 0; k < 6; k++) {\n      const cx = BX + BW / 2 + ((k % 2) - 0.5) * 3, cy = y0 + BW / 2 + (Math.floor(k / 2) - 1) * 2.8;\n      place(flatDot(el.g, C, 0.5, k === i ? "dot m" : "dot off"), P(cx, cy, BH));\n    }\n    boxes.push(el);\n  }\n  boxes[lit].sil.classList.add("hi");\n\n  /** Hands the bright edge to channel i. */\n  function light(i) {\n    if (i === lit) return;\n    boxes[lit].sil.classList.remove("hi");\n    boxes[i].sil.classList.add("hi");\n    lit = i;\n    read.textContent = "ch " + (i + 1);\n  }\n\n  function draw(p, f) {\n    if (f === p.drawn) return;\n    p.drawn = f;\n    const w = wires[p.i], s = f * (w.L + TRAIL), a = at(w, s - TRAIL), b = at(w, s), m = at(w, s - TRAIL / 2);\n    p.trail.setAttribute("d", seg(P(a[0], a[1], 0), P(m[0], m[1], 0)) + seg(P(m[0], m[1], 0), P(b[0], b[1], 0)));\n    place(p.dot, P(b[0], b[1], 0));\n  }\n\n  /** Sends a pulse down a quiet wire, chosen at random. */\n  function launch(now) {\n    const idle = pulses.filter((p) => !p.live);\n    if (!idle.length) return;\n    const p = idle[Math.floor(Math.random() * idle.length)];\n    p.live = true;\n    p.tw = tween(0);\n    tset(p.tw, 1, now, Math.random() * gap * 0.5);\n  }\n\n  const B = register(stage, (_dt, now) => {\n    if (over && now >= next) { launch(now); next = now + gap * (0.5 + Math.random()); }\n    let busy = false;\n    for (const p of pulses) {\n      const f = p.live ? tval(p.tw, now) : 0;\n      draw(p, f);\n      if (!p.live) continue;\n      if (f >= 1) { p.live = false; light(p.i); draw(p, 0); }\n      else busy = true;\n    }\n    return over || busy;\n  });\n  bag.add(B.unregister);\n\n  bag.add(pointer(stage, {\n    move: () => {\n      if (over) return;\n      over = true; next = performance.now();\n      read.textContent = "ch " + (lit + 1);\n      B.wake();\n    },\n    leave: () => { over = false; read.textContent = "rest"; B.wake(); },\n  }));\n  bag.add(() => svg.replaceChildren());\n  read.textContent = "rest";\n\n  return {\n    set: (v) => { gap = v; },\n    destroy: bag.dispose,\n  };\n}\n\nhairline({\n  name: "readout",\n  means: "Silver nanoparticles in a gel: under the pointer, signals leave at random and vanish into six readout channels.",\n  rules: [4, 5, 6, 7],\n  range: [520, 300, 140],\n  mount,\n});\n';
+
+// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/feed.js
+var feed_default = `/**
+ * Feed: six input lines converge on a reservoir board. They arrive as dashed
+ * leads from beyond its far edge, gather into a connector, and fan out as
+ * traces across an etched well to the first column of a 6 \xD7 6 electrode
+ * array. A signal runs down one feed, vanishes under the connector, comes out
+ * on its trace, and enters the array, where it hops from electrode to
+ * electrode, each one it leaves dimming behind it. Alone, the board feeds
+ * itself on a random line; the pointer picks the line nearest it, whose trace
+ * takes the bright edge and fires again and again. The slider is the hops per
+ * signal.
+ *
+ * Paint and decay, fed down a line: a tween per signal, a decay per
+ * electrode, and a hit test on the feeds' rest paths, which never move.
+ */
+const {
+  Cam, clamp, facing, fit, lerp, open, prism, proj, rings, seg, unproj,
+  tset, tval, tween, reducedMotion, disposer, flatDot, mk, place, pointer, put, register, solid,
+} = HL;
+
+const N = 6, PITCH = 8, GX = 54, GY = 35, WX = 74, WY = 55, WR = 33, BX1 = 114, BY1 = 108, PB = 5;
+const FAR = -36, KX0 = 6, KX1 = 16, PIN = 4.4, STEP = 150, TAU = 450, GAP = 420, TRAIL = 12;
+// Rest: a signal three hops into the array, its trail dimming behind it.
+const REST = [[0, 2, 0.2], [1, 2, 0.4], [1, 3, 0.65], [2, 3, 1]];
+
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+/** Feed i's world y at x: a wide fan beyond the board, the connector's pin, then its row of the array. */
+function yAt(i, x) {
+  const far = WY + (i - (N - 1) / 2) * 20, pin = WY + (i - (N - 1) / 2) * PIN, row = GY + i * PITCH;
+  if (x < KX0) return lerp(far, pin, smooth((x - FAR) / (KX0 - 10 - FAR)));
+  return lerp(pin, row, smooth((x - KX1 - 4) / (GX - 10 - KX1 - 4)));
+}
+
+/** Feed i in world points, x from a to b, with its running length. */
+function path(i, a, b) {
+  const pts = [];
+  for (let x = a; x <= b + 1e-6; x += 2) pts.push([x, yAt(i, x)]);
+  const len = [0];
+  for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+  return { pts, len, L: len[len.length - 1] };
+}
+
+/** The world point at length s along a path. */
+function at(w, s) {
+  s = clamp(s, 0, w.L);
+  let k = 1;
+  while (k < w.len.length - 1 && w.len[k] < s) k++;
+  const t = (s - w.len[k - 1]) / (w.len[k] - w.len[k - 1] || 1), p = w.pts[k - 1], q = w.pts[k];
+  return [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
+}
+
+function mount({ stage, svg, read }, value) {
+  const bag = disposer();
+  let hops = Math.round(value), over = -1;
+
+  const C = Cam(45, 0.5, 1.66);
+  fit(C, [[FAR, WY - 50, 0], [FAR, WY + 50, 0], [0, 0, -PB], [BX1, BY1, -PB], [BX1, 0, -PB], [0, BY1, -PB]], 200, 166);
+  const P = proj(C), front = facing(C), g = mk("g", {}, svg);
+  const G = (p) => P(p[0], p[1], 0);
+
+  // the board, and the well etched into it: two rings flush with its top
+  const [br, bi] = rings(0, 0, BX1, BY1, 8, 2.2);
+  put(solid(g), prism(P, front, br, bi, -PB, 0));
+  for (const [r, cls] of [[WR, "nf"], [WR - 4, "nf lo"]]) {
+    const ring = [];
+    for (let k = 0; k <= 56; k++) ring.push(P(WX + r * Math.cos((k / 56) * Math.PI * 2), WY + r * Math.sin((k / 56) * Math.PI * 2), 0));
+    mk("path", { d: open(ring), class: cls }, g);
+  }
+  // two mounting holes, in the corners the array leaves free
+  for (const [x, y] of [[8, 8], [BX1 - 8, BY1 - 8]]) place(flatDot(g, C, 2.2, "dot off"), P(x, y, 0));
+
+  // each feed: a dashed lead beyond the board, a trace across it, and the whole as one path for its signal
+  const feeds = [];
+  for (let i = 0; i < N; i++) {
+    mk("path", { d: open(path(i, FAR, 0).pts.map(G)), class: "nf dash" }, g);
+    const trace = mk("path", { d: open(path(i, 0, GX).pts.map(G)), class: "nf lo" }, g);
+    feeds.push({ trace, w: path(i, FAR, GX) });
+  }
+  const trail = mk("path", { class: "nf hi" }, g), pulse = flatDot(g, C, 1.5, "dot");
+
+  // the connector the feeds gather into, its six pins in a row on its lid
+  const [kr, ki] = rings(KX0, WY - 15, KX1, WY + 15, 2.6, 1);
+  const kel = solid(g);
+  put(kel, prism(P, front, kr, ki, 0, 6));
+  for (let i = 0; i < N; i++) place(flatDot(kel.g, C, 0.75, "dot m"), P((KX0 + KX1) / 2, WY + (i - (N - 1) / 2) * PIN, 6));
+  const hidden = P((KX0 + KX1) / 2, WY, 0);
+
+  // the array: one contact dot per electrode, and the hop just made as one bright segment under them
+  const hop = mk("path", { class: "nf hi" }, g), els = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const dot = flatDot(g, C, 1.6, "dot off"), p = P(GX + j * PITCH, GY + i * PITCH, 0);
+    place(dot, p);
+    els.push({ i, j, p, dot, e: 0, cls: "dot off" });
+  }
+  const el = (i, j) => els[i * N + j];
+
+  // the state of the one signal in flight: travelling a feed, walking the array, or a pause before the next
+  let phase = "walk", feed = 2, sig = tween(0), head = null, prev = null, left = 0, last = 0, until = 0, drawn = NaN;
+
+  function rest() {
+    for (const e of els) e.e = 0;
+    for (const [i, j, v] of REST) el(i, j).e = v;
+    prev = el(1, 2); head = el(2, 3); phase = "walk"; left = 0; feed = 2;
+  }
+  rest();
+
+  function launch(now) {
+    feed = over >= 0 ? over : Math.floor(Math.random() * N);
+    phase = "travel"; sig = tween(0); tset(sig, 1, now, 0);
+  }
+  function step() {
+    const next = els.filter((e) => Math.abs(e.i - head.i) + Math.abs(e.j - head.j) === 1 && e !== prev);
+    const forward = next.filter((e) => e.j > head.j);
+    prev = head;
+    const pool = forward.length && Math.random() < 0.55 ? forward : next;
+    head = pool[Math.floor(Math.random() * pool.length)];
+    head.e = 1;
+  }
+  function drawSignal(f) {
+    if (f === drawn) return;
+    drawn = f;
+    if (f <= 0 || f >= 1) { trail.setAttribute("d", ""); place(pulse, hidden); return; }
+    const w = feeds[feed].w, s = f * w.L;
+    trail.setAttribute("d", open([at(w, s - TRAIL), at(w, s - TRAIL / 2), at(w, s)].map(G)));
+    place(pulse, G(at(w, s)));
+  }
+
+  const B = register(stage, (dt, now) => {
+    if (reducedMotion() && over < 0) { rest(); drawSignal(0); }
+    else if (phase === "travel") {
+      const f = tval(sig, now);
+      drawSignal(f);
+      if (f >= 1) { phase = "walk"; prev = null; head = el(feed, 0); head.e = 1; left = hops; last = now; }
+    } else if (phase === "walk" && now - last >= STEP) {
+      last = now;
+      if (left-- > 0) step(); else { phase = "gap"; until = now + GAP; }
+    } else if (phase === "gap" && now >= until) launch(now);
+    for (const e of els) {
+      if (!reducedMotion()) e.e *= Math.exp((-dt * 1000) / TAU);
+      const cls = e === head && phase === "walk" ? "dot" : e.e > 0.22 ? "dot m" : "dot off";
+      if (cls !== e.cls) { e.cls = cls; e.dot.setAttribute("class", cls); }
+    }
+    hop.setAttribute("d", prev && head && phase === "walk" ? seg(prev.p, head.p) : "");
+    return !reducedMotion() || over >= 0;
+  });
+  bag.add(B.unregister);
+
+  /** Picks feed a (-1 lets the board feed itself): its trace takes the bright edge. */
+  function choose(a) {
+    if (a === over) return;
+    feeds.forEach((f, i) => f.trace.setAttribute("class", i === a ? "nf hi" : "nf lo"));
+    over = a;
+    read.textContent = a < 0 ? "rest" : "in " + (a + 1);
+    B.wake();
+  }
+
+  bag.add(pointer(stage, {
+    move: (q) => {
+      const [x, y] = unproj(C, q[0], q[1], 0), cx = clamp(x, FAR, GX);
+      let best = -1, d = 9;
+      for (let i = 0; i < N; i++) if (Math.abs(yAt(i, cx) - y) < d && x > FAR - 6 && x < BX1) { d = Math.abs(yAt(i, cx) - y); best = i; }
+      choose(best);
+    },
+    leave: () => choose(-1),
+  }));
+  bag.add(() => svg.replaceChildren());
+  read.textContent = "rest";
+
+  return {
+    set: (v) => { hops = Math.round(v); },
+    destroy: bag.dispose,
+  };
+}
+
+hairline({
+  name: "feed",
+  means: "Six feed lines converge on an electrode array: signals run in, then hop from electrode to electrode, each dimming behind them.",
+  rules: [1, 4, 5, 6],
+  range: [2, 5, 9],
+  mount,
+});
+`;
+
+// src/components/HairlineFigure.tsx
+var figureScript = (source) => `((hairline) => {
+${source}
+})(window.gsHairline);`;
+var Plate = ({ name, fig, title, caption, spec }) => /* @__PURE__ */ u3("figure", { class: "gs-plate", "data-gs-hairline": name, children: [
+  /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tl", children: fig }),
+  /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tr", children: title }),
+  /* @__PURE__ */ u3("div", { class: "gs-plate-stage", "data-gs-hairline-stage": true }),
+  /* @__PURE__ */ u3("figcaption", { class: "gs-plate-tag gs-plate-bl", children: caption }),
+  /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-br", "data-gs-hairline-read": true, "aria-live": "polite", children: spec })
+] });
+var ReservoirPlate = () => /* @__PURE__ */ u3(
+  Plate,
+  {
+    name: "gel",
+    fig: "Fig 1.2",
+    title: "Reservoir",
+    caption: "Ag nanoparticles in polymer gel",
+    spec: "5 pads \xB7 3D"
+  }
+);
+var ReadoutPlate = () => /* @__PURE__ */ u3(
+  Plate,
+  {
+    name: "readout",
+    fig: "Fig 1.3",
+    title: "Readout",
+    caption: "Six-channel readout",
+    spec: "Ag \xB7 gel"
+  }
+);
+var FeedPlate = () => /* @__PURE__ */ u3(
+  Plate,
+  {
+    name: "feed",
+    fig: "Fig 1.1",
+    title: "Feed",
+    caption: "Six-line input",
+    spec: "6 \xD7 6 \xB7 electrodes"
+  }
+);
+var HairlineFigures = ReservoirPlate;
+HairlineFigures.css = hairline_default;
+HairlineFigures.afterDOMLoaded = [
+  kernel_default,
+  hairline_mount_inline_default,
+  figureScript(gel_default),
+  figureScript(readout_default),
+  figureScript(feed_default)
+].join("\n;\n");
+var HairlineFigure_default = HairlineFigures;
+
+// src/components/Masthead.tsx
+var navItems = [{ label: "Links", path: "links" }];
+var landingNav = [
+  { label: "Programme", href: "#programme" },
+  { label: "Apparatus", href: "#apparatus" },
+  { label: "About", href: "/about" },
+  { label: "Chat", href: "/chat" }
+];
+var ledger = ["Strange systems department", "Fig 1.1\u20141.3", "Do not let the network escape"];
+var [graphPath, societyPath] = wordstackPaths(wordstack_default);
+var Glyph = () => /* @__PURE__ */ u3("svg", { class: "gs-glyph", viewBox: "5 2.5 50 80", "aria-hidden": "true", focusable: "false", children: [
+  /* @__PURE__ */ u3("g", { fill: "none", stroke: "currentColor", "stroke-width": "3.1", children: [
+    /* @__PURE__ */ u3("path", { d: "M26.03 20.36A22 22 0 0 0 24.53 63.31" }),
+    /* @__PURE__ */ u3("path", { d: "M33.97 63.64A22 22 0 0 0 52 42H30" }),
+    /* @__PURE__ */ u3("path", { d: "M44 9C40 2.5 32 4 31 14L29 70C28 80 20 81.5 16 75" })
+  ] }),
+  /* @__PURE__ */ u3("g", { fill: "currentColor", children: [
+    /* @__PURE__ */ u3("circle", { cx: "44", cy: "9", r: "4.4" }),
+    /* @__PURE__ */ u3("circle", { cx: "16", cy: "75", r: "4.4" }),
+    /* @__PURE__ */ u3("circle", { cx: "30", cy: "42", r: "5.2" })
+  ] })
+] });
+var Wordline = () => /* @__PURE__ */ u3("svg", { class: "gs-wordline", viewBox: "401 198.6 875.2 83.8", "aria-hidden": "true", focusable: "false", children: [
+  /* @__PURE__ */ u3("path", { d: graphPath }),
+  /* @__PURE__ */ u3("path", { d: societyPath, transform: "translate(408.35 -98.69)" })
+] });
+var ThemeToggle = () => /* @__PURE__ */ u3(
+  "button",
+  {
+    type: "button",
+    class: "gs-theme-toggle",
+    "data-gs-theme-toggle": true,
+    "aria-label": "Dark mode",
+    "aria-pressed": "false",
+    children: /* @__PURE__ */ u3("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", children: [
+      /* @__PURE__ */ u3("mask", { id: "gs-theme-mask", children: [
+        /* @__PURE__ */ u3("rect", { width: "24", height: "24", fill: "#fff" }),
+        /* @__PURE__ */ u3("circle", { class: "gs-theme-cutout", cx: "12", cy: "12", r: "7.5", fill: "#000" })
+      ] }),
+      /* @__PURE__ */ u3("circle", { class: "gs-theme-core", cx: "12", cy: "12", r: "8.5", mask: "url(#gs-theme-mask)" }),
+      /* @__PURE__ */ u3("g", { class: "gs-theme-rays", children: [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => /* @__PURE__ */ u3("line", { x1: "12", y1: "1.75", x2: "12", y2: "3.75", transform: `rotate(${deg} 12 12)` })) })
+    ] })
+  }
+);
+var UserButton = () => /* @__PURE__ */ u3(
+  "button",
+  {
+    type: "button",
+    class: "gs-user",
+    "data-gs-clearance": true,
+    "aria-label": "Clearance",
+    "aria-haspopup": "dialog",
+    "aria-expanded": "false",
+    title: "Clearance",
+    children: /* @__PURE__ */ u3(
+      "svg",
+      {
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "1.5",
+        "stroke-linecap": "round",
+        "aria-hidden": "true",
+        focusable: "false",
+        children: [
+          /* @__PURE__ */ u3("circle", { cx: "12", cy: "8.5", r: "3.5" }),
+          /* @__PURE__ */ u3("path", { d: "M5.5 19.5c.9-3.5 3.5-5.4 6.5-5.4s5.6 1.9 6.5 5.4" })
+        ]
+      }
+    )
+  }
+);
+var Nav = ({ slug: slug2 }) => /* @__PURE__ */ u3("nav", { class: "gs-nav", "aria-label": "Primary", children: navItems.map(({ label: label2, path: path8 }) => /* @__PURE__ */ u3("a", { href: `/${path8}`, "aria-current": slug2.startsWith(path8) ? "page" : void 0, children: label2 })) });
+var Masthead = ({ slug: slug2 = "", landing = false }) => /* @__PURE__ */ u3(S, { children: [
+  /* @__PURE__ */ u3("a", { class: "gs-skip", href: "#main", children: "Skip to content" }),
+  landing ? /* @__PURE__ */ u3("header", { class: "gs-masthead gs-landing-bar", children: [
+    /* @__PURE__ */ u3("nav", { class: "gs-nav", "aria-label": "Primary", children: landingNav.map(({ label: label2, href }) => /* @__PURE__ */ u3("a", { href, children: label2 })) }),
+    /* @__PURE__ */ u3("p", { class: "gs-motto", children: "Strange systems for strange times." }),
+    /* @__PURE__ */ u3(ThemeToggle, {})
+  ] }) : /* @__PURE__ */ u3("header", { class: "gs-masthead", children: [
+    /* @__PURE__ */ u3("div", { class: "gs-masthead-bar", children: [
+      /* @__PURE__ */ u3("a", { class: "gs-brand", href: "/", "aria-label": "Graph Society \u2014 home", children: [
+        /* @__PURE__ */ u3(Glyph, {}),
+        /* @__PURE__ */ u3(Wordline, {})
+      ] }),
+      /* @__PURE__ */ u3(Nav, { slug: slug2 }),
+      /* @__PURE__ */ u3(ThemeToggle, {}),
+      /* @__PURE__ */ u3(UserButton, {})
+    ] }),
+    /* @__PURE__ */ u3("div", { class: "gs-ledger", children: ledger.map((item) => /* @__PURE__ */ u3("span", { children: item }, item)) })
+  ] })
+] });
+
+// src/components/styles/footer.scss
+var footer_default = ".gs-sheet-footer {\n  margin: 0 !important;\n  opacity: 1;\n  border-top: 1px solid var(--gs-rule);\n}\n\n.gs-sheet-footer-inner {\n  --gs-footer-pad: clamp(24px, 4vh, 32px);\n  position: relative;\n  box-sizing: content-box;\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 32px;\n  width: calc(100% - 2 * clamp(16px, 3vw, 48px));\n  margin-inline: auto;\n  padding-block: var(--gs-footer-pad);\n  font: 400 10.5px/1.75 var(--gs-mono);\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n}\n.gs-sheet-footer-inner p {\n  margin: 0;\n  line-height: 1.75 !important;\n}\n\n.gs-back-top {\n  position: absolute;\n  top: -0.5px;\n  right: -12px;\n  transform: translateY(-50%);\n  padding-inline: 12px;\n  background: var(--gs-paper);\n  color: var(--gs-graphite);\n  line-height: 1.75;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.gs-back-top span {\n  display: inline-block;\n  margin-left: 4px;\n  transition: transform 0.2s ease;\n}\n.gs-back-top:hover, .gs-back-top:focus-visible {\n  color: var(--gs-ink);\n}\n.gs-back-top:hover span, .gs-back-top:focus-visible span {\n  transform: translateY(-2px);\n}\n\n.gs-barcode {\n  display: block;\n  width: calc(var(--gs-barcode-units) * 2px);\n  height: 46px;\n  margin-bottom: 18px;\n  fill: var(--gs-ink);\n  shape-rendering: crispEdges;\n}\n\n.gs-sheet-id p {\n  color: var(--gs-ink);\n}\n\n.gs-sheet-mark {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n}\n\n.gs-sheet-lockup {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  height: 46px;\n  margin-bottom: 18px;\n  color: var(--gs-ink);\n  background: none;\n  line-height: 0;\n}\n.gs-sheet-lockup .gs-glyph {\n  height: 46px;\n  width: auto;\n  transform: none;\n}\n.gs-sheet-lockup .gs-wordstack-svg {\n  display: block;\n  width: auto;\n  height: 36px;\n  overflow: visible;\n}\n\n.gs-sheet-stamp {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  text-align: right;\n  color: var(--gs-graphite);\n}\n\n@media (max-width: 767px) {\n  .gs-sheet-footer-inner {\n    width: calc(100% - 44px);\n    flex-direction: column;\n    align-items: flex-start;\n  }\n  .gs-sheet-mark,\n  .gs-sheet-stamp {\n    align-items: flex-start;\n    text-align: left;\n  }\n}";
+
+// src/components/SheetFooter.tsx
+var wordstack = inlineWordstack(wordstack_default);
+var CODE39 = {
+  "0": "000110100",
+  "1": "100100001",
+  "2": "001100001",
+  "3": "101100000",
+  "4": "000110001",
+  "5": "100110000",
+  "6": "001110000",
+  "7": "000100101",
+  "8": "100100100",
+  "9": "001100100",
+  G: "000001101",
+  S: "001000110",
+  "-": "010000101",
+  "*": "010010100"
+};
+var WIDE = 3;
+function code39(text7) {
+  const bars2 = [];
+  let x2 = 0;
+  for (const ch of `*${text7}*`) {
+    [...CODE39[ch]].forEach((bit, k) => {
+      const w2 = bit === "1" ? WIDE : 1;
+      if (k % 2 === 0) bars2.push([x2, w2]);
+      x2 += w2;
+    });
+    x2 += 1;
+  }
+  return { bars: bars2, width: x2 - 1 };
+}
+var SHEET = "GS-0001";
+var { bars, width } = code39(SHEET);
+var Barcode = () => /* @__PURE__ */ u3(
+  "svg",
+  {
+    class: "gs-barcode",
+    viewBox: `0 0 ${width} 32`,
+    preserveAspectRatio: "none",
+    style: `--gs-barcode-units: ${width}`,
+    role: "img",
+    "aria-label": `Barcode: ${SHEET}`,
+    children: bars.map(([x2, w2]) => /* @__PURE__ */ u3("rect", { x: x2, width: w2, height: 32 }))
+  }
+);
+var SheetFooter = () => /* @__PURE__ */ u3("footer", { class: "gs-sheet-footer", children: /* @__PURE__ */ u3("div", { class: "gs-sheet-footer-inner", children: [
+  /* @__PURE__ */ u3("a", { class: "gs-back-top", href: "#top", children: [
+    "Back to top ",
+    /* @__PURE__ */ u3("span", { "aria-hidden": "true", children: "\u2191" })
+  ] }),
+  /* @__PURE__ */ u3("div", { class: "gs-sheet-id", children: [
+    /* @__PURE__ */ u3(Barcode, {}),
+    /* @__PURE__ */ u3("p", { children: [
+      SHEET,
+      " \xB7 graphsociety.org"
+    ] })
+  ] }),
+  /* @__PURE__ */ u3("div", { class: "gs-sheet-mark", children: [
+    /* @__PURE__ */ u3("a", { class: "gs-sheet-lockup", href: "/", "aria-label": "Graph Society home", children: [
+      /* @__PURE__ */ u3(Glyph, {}),
+      /* @__PURE__ */ u3("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack } })
+    ] }),
+    /* @__PURE__ */ u3("p", { class: "gs-sheet-stamp", children: [
+      /* @__PURE__ */ u3("span", { children: "Do not scale drawing" }),
+      /* @__PURE__ */ u3("span", { children: "Experimental systems lab" }),
+      /* @__PURE__ */ u3("span", { children: "Change the graph, change the world" })
+    ] })
+  ] })
+] }) });
+var sheetFooterStyle = footer_default;
+
+// src/components/SpecimenFigure.tsx
+var SEED = 43;
+function rng(seed) {
+  return () => {
+    seed = seed + 1831565813 | 0;
+    let t3 = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t3 = t3 + Math.imul(t3 ^ t3 >>> 7, 61 | t3) ^ t3;
+    return ((t3 ^ t3 >>> 14) >>> 0) / 4294967296;
+  };
+}
+var rand = rng(SEED);
+var f1 = (n3) => Math.round(n3 * 10) / 10;
+var CX = 340;
+var RX = 232;
+var RY = 74;
+var RIM = 418;
+var BASE = 486;
+var GEL = 436;
+var IN_RX = 221;
+var IN_RY = 69;
+var front = (cy, rx = RX, ry = RY) => `M${CX - rx} ${cy}A${rx} ${ry} 0 0 0 ${CX + rx} ${cy}`;
+var wallHatch = (() => {
+  let d2 = "";
+  const N2 = 150;
+  for (let i2 = 1; i2 < N2; i2++) {
+    const th = i2 / N2 * Math.PI;
+    const lit = Math.max(0, Math.cos(th - 0.55));
+    if (i2 % 3 !== 0 && rand() < lit * 0.95) continue;
+    if (i2 > N2 * 0.9 && i2 % 2) continue;
+    const x2 = CX - RX * Math.cos(th);
+    const s3 = RY * Math.sin(th);
+    const top = RIM + s3 + 3 + lit * lit * 26;
+    const bottom = BASE + s3 - 3;
+    d2 += `M${f1(x2)} ${f1(top)}V${f1(bottom)}`;
+  }
+  return d2;
+})();
+var dots = (pts) => pts.map(([x2, y2]) => `M${f1(x2)} ${f1(y2)}h0`).join("");
+var gelDots = (() => {
+  const pts = [];
+  while (pts.length < 900) {
+    const a2 = rand() * Math.PI * 2;
+    const r2 = Math.sqrt(rand());
+    const x2 = Math.cos(a2) * r2;
+    const y2 = Math.sin(a2) * r2;
+    if (rand() > (y2 < 0 ? 0.9 : 0.45) * (0.4 + 0.6 * r2)) continue;
+    pts.push([CX + x2 * (IN_RX - 6), GEL + y2 * (IN_RY - 5)]);
+  }
+  return dots(pts);
+})();
+var ROOTS = 4;
+var nodes = [
+  { x: -96, y: 10, z: 0, r: 9, parent: -1, depth: 0 },
+  { x: -8, y: -18, z: 0, r: 11, parent: -1, depth: 0 },
+  { x: 70, y: 22, z: 0, r: 8, parent: -1, depth: 0 },
+  { x: 140, y: -6, z: 0, r: 7, parent: -1, depth: 0 }
+];
+var dist = (a2, b2) => Math.hypot(a2.x - b2.x, a2.y - b2.y, (a2.z - b2.z) * 0.9);
+for (let tries = 0; nodes.length < 78 && tries < 8e3; tries++) {
+  const p2 = Math.floor(rand() ** 0.85 * nodes.length);
+  const parent = nodes[p2];
+  const step = 26 + rand() * 22;
+  const a2 = rand() * Math.PI * 2;
+  const up = 0.45 + rand() * 0.55;
+  const c2 = {
+    x: parent.x + Math.cos(a2) * step * (1 - up * 0.6),
+    y: parent.y + Math.sin(a2) * step * 0.5,
+    z: parent.z + step * up
+  };
+  if (Math.abs(c2.x) > 215 - c2.z * 0.25 || Math.abs(c2.y) > 64 || c2.z > 300) continue;
+  if (nodes.some((n3) => dist(n3, c2) < 25)) continue;
+  const big = rand();
+  nodes.push({ ...c2, r: 2.5 + big * big * 12, parent: p2, depth: parent.depth + 1 });
+}
+var edges = nodes.flatMap(
+  (n3, i2) => n3.parent >= 0 ? [[n3.parent, i2]] : []
+);
+var linked = new Set(edges.map(([a2, b2]) => `${Math.min(a2, b2)}:${Math.max(a2, b2)}`));
+nodes.forEach((n3, i2) => {
+  const near = nodes.map((m2, j2) => [j2, dist(n3, m2)]).filter(([j2, d2]) => j2 !== i2 && d2 < 52).sort((a2, b2) => a2[1] - b2[1]);
+  for (const [j2] of near.slice(0, 2)) {
+    const key = `${Math.min(i2, j2)}:${Math.max(i2, j2)}`;
+    if (linked.has(key) || rand() > 0.36) continue;
+    linked.add(key);
+    edges.push([i2, j2]);
+  }
+});
+var screen = (n3) => ({
+  sx: CX + n3.x + n3.y * 0.25,
+  sy: GEL - n3.z - n3.y * 0.32
+});
+var bow = /* @__PURE__ */ new Map();
+var curve = (a2, b2) => {
+  const key = `${Math.min(a2, b2)}:${Math.max(a2, b2)}`;
+  if (!bow.has(key)) bow.set(key, (rand() - 0.5) * 0.36);
+  const k = bow.get(key) * (a2 < b2 ? 1 : -1);
+  const p2 = screen(nodes[a2]);
+  const q2 = screen(nodes[b2]);
+  const mx = (p2.sx + q2.sx) / 2 - (q2.sy - p2.sy) * k;
+  const my = (p2.sy + q2.sy) / 2 + (q2.sx - p2.sx) * k;
+  return { p: p2, q: q2, mx, my };
+};
+var at = (c2, t3) => ({
+  x: (1 - t3) ** 2 * c2.p.sx + 2 * (1 - t3) * t3 * c2.mx + t3 * t3 * c2.q.sx,
+  y: (1 - t3) ** 2 * c2.p.sy + 2 * (1 - t3) * t3 * c2.my + t3 * t3 * c2.q.sy
+});
+var qlen = (c2) => {
+  let len = 0;
+  let prev = at(c2, 0);
+  for (let t3 = 0.1; t3 <= 1.0001; t3 += 0.1) {
+    const next2 = at(c2, t3);
+    len += Math.hypot(next2.x - prev.x, next2.y - prev.y);
+    prev = next2;
+  }
+  return len;
+};
+var height = Math.max(...nodes.map((n3) => n3.depth));
+var stages = Array.from({ length: height + 1 }, () => ({
+  filament: "",
+  beads: []
+}));
+for (const [a2, b2] of edges) {
+  const c2 = curve(a2, b2);
+  const stage = stages[Math.max(nodes[a2].depth, nodes[b2].depth)];
+  stage.filament += `M${f1(c2.p.sx)} ${f1(c2.p.sy)}Q${f1(c2.mx)} ${f1(c2.my)} ${f1(c2.q.sx)} ${f1(c2.q.sy)}`;
+  const n3 = Math.floor(qlen(c2) / 6.5);
+  for (let i2 = 1; i2 < n3; i2++) {
+    const pt = at(c2, i2 / n3);
+    stage.beads.push([pt.x + (rand() - 0.5) * 1.6, pt.y + (rand() - 0.5) * 1.6]);
+  }
+}
+var filaments = stages.map((st, d2) => ({ d: d2, filament: st.filament, beads: dots(st.beads) }));
+var L2 = (() => {
+  const v2 = [-0.5, -0.62, 0.6];
+  const m2 = Math.hypot(...v2);
+  return v2.map((c2) => c2 / m2);
+})();
+var spheres = nodes.map((n3, i2) => ({ ...screen(n3), r: n3.r, y: n3.y, depth: n3.depth, i: i2 })).sort((a2, b2) => b2.y - a2.y).map(({ sx, sy, r: r2, depth, i: i2 }) => {
+  const pts = [];
+  const count = Math.round(r2 * r2 * 3.4);
+  for (let k = 0; k < count; k++) {
+    const a2 = rand() * Math.PI * 2;
+    const rr = Math.sqrt(rand()) * 0.94;
+    const u4 = Math.cos(a2) * rr;
+    const v2 = Math.sin(a2) * rr;
+    const w2 = Math.sqrt(Math.max(0, 1 - u4 * u4 - v2 * v2));
+    const lit = Math.max(0, u4 * L2[0] + v2 * L2[1] + w2 * L2[2]);
+    if (rand() > (1 - lit) ** 1.35) continue;
+    pts.push([sx + u4 * r2, sy + v2 * r2]);
+  }
+  return { sx, sy, r: r2, depth, at: i2, d: dots(pts) };
+});
+var PERIOD = 16;
+var SPREAD = 5.2;
+var edgeLen = /* @__PURE__ */ new Map();
+var adj = nodes.map(() => []);
+for (const [a2, b2] of edges) {
+  const len = qlen(curve(a2, b2));
+  edgeLen.set(`${Math.min(a2, b2)}:${Math.max(a2, b2)}`, len);
+  adj[a2].push([b2, len]);
+  adj[b2].push([a2, len]);
+}
+var ROOT_LAG = [0, 0.35, 0.7, 0.2];
+var reach = nodes.map((_2, i2) => i2 < ROOTS ? ROOT_LAG[i2] * 120 : Infinity);
+{
+  const done = /* @__PURE__ */ new Set();
+  while (done.size < nodes.length) {
+    let u4 = -1;
+    reach.forEach((d2, i2) => {
+      if (!done.has(i2) && (u4 < 0 || d2 < reach[u4])) u4 = i2;
+    });
+    if (!Number.isFinite(reach[u4])) break;
+    done.add(u4);
+    for (const [v2, len] of adj[u4]) reach[v2] = Math.min(reach[v2], reach[u4] + len);
+  }
+}
+var SPEED = Math.max(...reach.filter(Number.isFinite)) / SPREAD;
+var arrive = reach.map((d2) => Number.isFinite(d2) ? d2 / SPEED : 0);
+var sec = (t3) => `${Math.round(t3 * 100) / 100}s`;
+var tips = nodes.map((n3, i2) => [i2, n3]).filter(([i2]) => !nodes.some((m2) => m2.parent === i2)).sort((a2, b2) => b2[1].z - a2[1].z).slice(0, 3).map(([i2]) => i2);
+var mainRoute = /* @__PURE__ */ new Set();
+for (const tip of tips)
+  for (let i2 = tip; nodes[i2].parent >= 0; i2 = nodes[i2].parent) {
+    const p2 = nodes[i2].parent;
+    mainRoute.add(`${Math.min(i2, p2)}:${Math.max(i2, p2)}`);
+  }
+var energy = edges.map(([a2, b2]) => {
+  const [from, to] = arrive[a2] <= arrive[b2] ? [a2, b2] : [b2, a2];
+  const c2 = curve(from, to);
+  const key = `${Math.min(a2, b2)}:${Math.max(a2, b2)}`;
+  return {
+    d: `M${f1(c2.p.sx)} ${f1(c2.p.sy)}Q${f1(c2.mx)} ${f1(c2.my)} ${f1(c2.q.sx)} ${f1(c2.q.sy)}`,
+    delay: sec(arrive[from]),
+    main: mainRoute.has(key)
+  };
+});
+var travel = Math.ceil(SPEED * PERIOD);
+var leftmost = nodes.filter((n3) => n3.z > 120).reduce((a2, b2) => screen(a2).sx < screen(b2).sx ? a2 : b2);
+var leftAnchor = screen(leftmost);
+var leftEdge = { x: leftAnchor.sx - leftmost.r - 3, y: leftAnchor.sy };
+var signalAt = (() => {
+  const route = [];
+  for (let i2 = tips[0]; i2 >= 0; i2 = nodes[i2].parent) route.unshift(i2);
+  const k = Math.min(route.length - 2, Math.floor(route.length / 2));
+  const c2 = curve(route[k], route[k + 1]);
+  return at(c2, 0.5);
+})();
+var roots = nodes.slice(0, ROOTS).map(screen);
+var SpecimenFigure = ({ labelledBy }) => /* @__PURE__ */ u3(
+  "svg",
+  {
+    class: "gs-specimen-svg",
+    style: `--hops:${height};--period:${PERIOD}s;--travel:${travel}`,
+    viewBox: "0 0 720 640",
+    role: "img",
+    "aria-labelledby": labelledBy,
+    focusable: "false",
+    children: [
+      /* @__PURE__ */ u3("defs", { children: [
+        /* @__PURE__ */ u3("filter", { id: "gs-specimen-glow", x: "-10%", y: "-10%", width: "120%", height: "120%", children: /* @__PURE__ */ u3("feGaussianBlur", { stdDeviation: "2.4" }) }),
+        /* @__PURE__ */ u3("clipPath", { id: "gs-specimen-well", children: /* @__PURE__ */ u3("ellipse", { cx: CX, cy: RIM + 3, rx: IN_RX, ry: IN_RY }) })
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-guide", children: [
+        /* @__PURE__ */ u3("path", { d: `M${CX - 290} ${GEL - 10}A290 290 0 0 1 ${CX + 290} ${GEL - 10}` }),
+        /* @__PURE__ */ u3("path", { d: `M${CX} ${GEL - 318}v16M${CX - 8} ${GEL - 310}h16` }),
+        /* @__PURE__ */ u3("path", { d: `M${CX - 206} ${GEL - 214}v12M${CX - 212} ${GEL - 208}h12` }),
+        /* @__PURE__ */ u3("path", { d: `M${CX + 206} ${GEL - 214}v12M${CX + 200} ${GEL - 208}h12` })
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-dish", children: [
+        /* @__PURE__ */ u3("path", { class: "gs-sp-hatch", d: wallHatch }),
+        /* @__PURE__ */ u3("g", { "clip-path": "url(#gs-specimen-well)", children: [
+          /* @__PURE__ */ u3("ellipse", { class: "gs-sp-thin", cx: CX, cy: GEL, rx: IN_RX - 1, ry: IN_RY - 1 }),
+          /* @__PURE__ */ u3("path", { class: "gs-sp-stipple", d: gelDots })
+        ] }),
+        /* @__PURE__ */ u3("ellipse", { cx: CX, cy: RIM, rx: RX, ry: RY }),
+        /* @__PURE__ */ u3("ellipse", { class: "gs-sp-thin", cx: CX, cy: RIM + 3, rx: IN_RX, ry: IN_RY }),
+        /* @__PURE__ */ u3("path", { d: `${front(BASE)}M${CX - RX} ${RIM}V${BASE}M${CX + RX} ${RIM}V${BASE}` }),
+        /* @__PURE__ */ u3("path", { class: "gs-sp-thin", d: front(BASE - 5, RX - 3, RY - 2) })
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-foot", children: roots.map((r2) => /* @__PURE__ */ u3("ellipse", { cx: f1(r2.sx), cy: f1(r2.sy + 2), rx: "22", ry: "6.5" })) }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-source", "aria-hidden": "true", children: roots.map((r2, i2) => /* @__PURE__ */ u3(
+        "ellipse",
+        {
+          cx: f1(r2.sx),
+          cy: f1(r2.sy + 2),
+          rx: "22",
+          ry: "6.5",
+          style: `--delay:${sec(arrive[i2])}`
+        }
+      )) }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-net", children: [
+        filaments.map((f4) => /* @__PURE__ */ u3("g", { class: "gs-sp-grow", style: `--hop:${f4.d}`, children: [
+          /* @__PURE__ */ u3("path", { class: "gs-sp-filament", d: f4.filament }),
+          /* @__PURE__ */ u3("path", { class: "gs-sp-bead", d: f4.beads })
+        ] })),
+        /* @__PURE__ */ u3("g", { class: "gs-sp-energy", "aria-hidden": "true", children: [
+          /* @__PURE__ */ u3("g", { class: "gs-sp-glow", filter: "url(#gs-specimen-glow)", children: energy.map((e2) => /* @__PURE__ */ u3("path", { d: e2.d, style: `--delay:${e2.delay}` })) }),
+          /* @__PURE__ */ u3("g", { class: "gs-sp-core", children: energy.map((e2) => /* @__PURE__ */ u3("path", { class: e2.main ? "gs-sp-main" : void 0, d: e2.d, style: `--delay:${e2.delay}` })) })
+        ] }),
+        spheres.map((s3) => /* @__PURE__ */ u3("g", { class: "gs-sp-grow gs-sp-particle", style: `--hop:${s3.depth}`, children: [
+          /* @__PURE__ */ u3("circle", { cx: f1(s3.sx), cy: f1(s3.sy), r: f1(s3.r) }),
+          /* @__PURE__ */ u3("path", { class: "gs-sp-stipple", d: s3.d })
+        ] })),
+        /* @__PURE__ */ u3("g", { class: "gs-sp-flare", "aria-hidden": "true", children: spheres.map((s3) => /* @__PURE__ */ u3(
+          "circle",
+          {
+            cx: f1(s3.sx),
+            cy: f1(s3.sy),
+            r: f1(s3.r + 0.6),
+            style: `--delay:${sec(arrive[s3.at])}`
+          }
+        )) })
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-dim", children: [
+        /* @__PURE__ */ u3(
+          "path",
+          {
+            d: `M${CX - RX - 30} ${RIM}V${BASE}M${CX - RX - 36} ${RIM}h12M${CX - RX - 36} ${BASE}h12`
+          }
+        ),
+        /* @__PURE__ */ u3(
+          "path",
+          {
+            d: `M${CX - RX} ${BASE + RY + 30}H${CX + RX}M${CX - RX} ${BASE + RY + 22}v16M${CX + RX} ${BASE + RY + 22}v16`
+          }
+        ),
+        /* @__PURE__ */ u3(
+          "path",
+          {
+            class: "gs-sp-guide",
+            d: `M${CX - RX} ${BASE + 6}V${BASE + RY + 18}M${CX + RX} ${BASE + 6}V${BASE + RY + 18}`
+          }
+        )
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-num", children: [
+        /* @__PURE__ */ u3("text", { x: CX - RX - 42, y: (RIM + BASE) / 2 + 4, "text-anchor": "end", children: "h" }),
+        /* @__PURE__ */ u3("text", { x: CX, y: BASE + RY + 54, "text-anchor": "middle", children: "\u2300 60 mm" })
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-leader", children: [
+        /* @__PURE__ */ u3(
+          "path",
+          {
+            d: `M${f1(leftEdge.x)} ${f1(leftEdge.y)}L${f1(leftEdge.x - 40)} ${f1(leftEdge.y - 40)}H20`
+          }
+        ),
+        /* @__PURE__ */ u3("circle", { cx: f1(leftEdge.x), cy: f1(leftEdge.y), r: "2" }),
+        /* @__PURE__ */ u3("path", { d: `M${CX + 168} ${GEL + 28}L612 ${GEL + 74}H712` }),
+        /* @__PURE__ */ u3("circle", { cx: CX + 168, cy: GEL + 28, r: "2" }),
+        /* @__PURE__ */ u3(
+          "path",
+          {
+            d: `M${f1(signalAt.x + 3)} ${f1(signalAt.y - 3)}L${f1(signalAt.x + 50)} ${f1(signalAt.y - 50)}H712`
+          }
+        ),
+        /* @__PURE__ */ u3("circle", { cx: f1(signalAt.x), cy: f1(signalAt.y), r: "2" })
+      ] }),
+      /* @__PURE__ */ u3("g", { class: "gs-sp-label", children: [
+        /* @__PURE__ */ u3("text", { x: "20", y: f1(leftEdge.y - 70), children: [
+          /* @__PURE__ */ u3("tspan", { x: "20", children: "self-assembling" }),
+          /* @__PURE__ */ u3("tspan", { x: "20", dy: "20", children: "nanoparticle network" })
+        ] }),
+        /* @__PURE__ */ u3("text", { x: "712", y: GEL + 94, "text-anchor": "end", children: "gel reservoir" }),
+        /* @__PURE__ */ u3("text", { x: "712", y: f1(signalAt.y - 58), "text-anchor": "end", children: "20-50nm Ag nanoparticles" })
+      ] })
+    ]
+  }
+);
+
+// src/components/styles/masthead.scss
+var masthead_default = 'html:has(.gs-masthead) {\n  --gs-paper: #f3f1ec;\n  --gs-ink: #181714;\n  --gs-graphite: #5d5a55;\n  --gs-rule: #d0cec9;\n  --gs-annot: #7f7b75;\n  --gs-guide: #95928a;\n  --gs-dot: #b0aca4;\n  --gs-carrot: #ff973f;\n  --gs-carrot-ink: #ca5b00;\n  --gs-signal-text: #9d4600;\n  --gs-steel: #ccc8c0;\n  --gs-serif: var(--headerFont, "Cormorant Garamond"), Georgia, serif;\n  --gs-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  --gs-gutter: clamp(16px, 2.6vw, 48px);\n  --gs-ease: cubic-bezier(0.65, 0, 0.25, 1);\n  color-scheme: light;\n  background: var(--gs-paper);\n}\n\nhtml[saved-theme=dark]:has(.gs-masthead) {\n  --gs-paper: #12110f;\n  --gs-ink: #efece7;\n  --gs-graphite: #a19e98;\n  --gs-rule: #2d2b28;\n  --gs-annot: #888680;\n  --gs-guide: #575550;\n  --gs-dot: #3e3d3a;\n  --gs-carrot-ink: #ff973f;\n  --gs-signal-text: #ff973f;\n  --gs-steel: #1f1e1b;\n  color-scheme: dark;\n}\n\nhtml:has(.gs-masthead) body {\n  background: var(--gs-paper) !important;\n  color: var(--gs-ink) !important;\n}\n\nhtml.gs-theming:has(.gs-masthead),\nhtml.gs-theming:has(.gs-masthead) body,\n:where(html.gs-theming:has(.gs-masthead)) body :where(*) {\n  transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease, fill 0.45s ease, stroke 0.45s ease;\n}\n\n.gs-masthead *,\n.gs-masthead *::before,\n.gs-masthead *::after {\n  box-sizing: border-box;\n}\n.gs-masthead a {\n  color: inherit !important;\n  font-weight: inherit !important;\n  text-decoration: none;\n}\n.gs-masthead :is(a, button):focus-visible {\n  outline: 1px solid var(--gs-ink);\n  outline-offset: 4px;\n}\n\n.gs-skip {\n  position: absolute;\n  top: 8px;\n  left: var(--gs-gutter);\n  z-index: 10;\n  padding: 8px 12px;\n  background: var(--gs-ink);\n  color: var(--gs-paper) !important;\n  font: 11px/1 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  transform: translateY(-200%);\n}\n.gs-skip:focus {\n  transform: none;\n}\n\n.gs-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n}\n\n.gs-masthead {\n  padding-inline: var(--gs-gutter);\n}\n\n.gs-masthead-bar {\n  display: flex;\n  align-items: center;\n  gap: clamp(20px, 3vw, 36px);\n  padding-block: clamp(18px, 2.4vw, 28px);\n}\n\n.gs-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4em;\n  margin-right: auto;\n  height: 26px;\n  font-size: 22px;\n}\n\n.gs-glyph {\n  height: 1.12em;\n  width: auto;\n  flex: none;\n  transform: translateY(-0.03em);\n}\n\n.gs-wordline {\n  height: 0.98em;\n  width: auto;\n  fill: currentColor;\n}\n\n.gs-nav {\n  display: flex;\n  align-items: center;\n  gap: clamp(20px, 2.6vw, 38px);\n}\n.gs-nav a {\n  position: relative;\n  font: 400 11px/1 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--gs-graphite) !important;\n  transition: color 0.2s ease;\n}\n.gs-nav a::after {\n  content: "";\n  position: absolute;\n  left: 0;\n  right: 0.14em;\n  bottom: -6px;\n  height: 2px;\n  background: var(--gs-carrot);\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: transform 0.35s var(--gs-ease);\n}\n.gs-nav a:hover {\n  color: var(--gs-ink) !important;\n}\n.gs-nav a:hover::after {\n  transform: scaleX(1);\n}\n\n.gs-ledger {\n  display: flex;\n  justify-content: space-between;\n  gap: 24px;\n  padding-block: 13px;\n  border-bottom: 2px solid transparent;\n  border-image: linear-gradient(90deg, var(--gs-carrot) 0 72px, var(--gs-ink) 72px 92px, var(--gs-rule) 92px) 0 0 2 0;\n  font: 400 10.5px/1.2 var(--gs-mono);\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--gs-graphite);\n}\n.gs-ledger span {\n  white-space: nowrap;\n}\n\n.gs-theme-toggle {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  margin: 0 -6px 0 0;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--gs-graphite);\n  cursor: pointer;\n  transition: color 0.2s ease;\n}\n.gs-theme-toggle:hover {\n  color: var(--gs-ink);\n}\n.gs-theme-toggle svg {\n  width: 20px;\n  height: 20px;\n  overflow: visible;\n  transition: transform 0.6s var(--gs-ease);\n}\n.gs-theme-toggle .gs-theme-core {\n  fill: currentColor;\n  transform: scale(0.52);\n  transform-origin: 12px 12px;\n  transition: transform 0.6s var(--gs-ease);\n}\n.gs-theme-toggle .gs-theme-cutout {\n  transform: translate(13px, -11px);\n  transition: transform 0.6s var(--gs-ease);\n}\n.gs-theme-toggle .gs-theme-rays {\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  transform-origin: 12px 12px;\n  transition: transform 0.6s var(--gs-ease), opacity 0.35s ease;\n}\n.gs-theme-toggle[aria-pressed=true] svg {\n  transform: translate(0.5px, -2.5px) rotate(-40deg);\n}\n.gs-theme-toggle[aria-pressed=true] .gs-theme-core {\n  transform: scale(1);\n}\n.gs-theme-toggle[aria-pressed=true] .gs-theme-cutout {\n  transform: translate(5px, -4px);\n}\n.gs-theme-toggle[aria-pressed=true] .gs-theme-rays {\n  opacity: 0;\n  transform: rotate(-90deg) scale(0.4);\n}\n\n@media (max-width: 1080px) {\n  .gs-ledger span:nth-child(3) {\n    display: none;\n  }\n}\n@media (max-width: 960px) {\n  .gs-masthead-bar {\n    flex-wrap: wrap;\n    row-gap: 18px;\n  }\n  .gs-brand {\n    font-size: 19px;\n  }\n  .gs-ledger span:nth-child(2) {\n    display: none;\n  }\n}\n@media (max-width: 420px) {\n  .gs-nav a {\n    font-size: 10px;\n    letter-spacing: 0.1em;\n  }\n  .gs-ledger span:nth-child(4) {\n    display: none;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  html:has(.gs-masthead) *,\n  html:has(.gs-masthead) {\n    transition: none !important;\n  }\n}';
+
+// src/components/styles/home.scss
+var home_default = '@charset "UTF-8";\nbody:has(.gs-home) #quartz-root {\n  max-width: none !important;\n  padding: 0;\n}\nbody:has(.gs-home) #quartz-body {\n  padding: 0;\n}\nbody:has(.gs-home) .center.minimal {\n  margin: 0;\n  padding: 0;\n  width: 100%;\n}\nbody:has(.gs-home) #quartz-root > footer,\nbody:has(.gs-home) #quartz-body > footer {\n  display: none;\n}\n\n.gs-home {\n  --gs-measure: 1440px;\n  --gs-home-gutter: clamp(20px, 4vw, 64px);\n  --gs-signal: var(--gs-carrot-ink);\n  --gs-sans: var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  --gs-section: clamp(88px, 13vh, 168px);\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-height: 100vh;\n  min-height: 100svh;\n  overflow: clip;\n  color: var(--gs-ink);\n  font-family: var(--gs-sans);\n  isolation: isolate;\n}\n.gs-home *,\n.gs-home *::before,\n.gs-home *::after {\n  box-sizing: border-box;\n}\n.gs-home :is(p, li, dd, dt, h2, h3) {\n  color: inherit !important;\n}\n.gs-home p {\n  margin: 0;\n}\n.gs-home a {\n  color: inherit !important;\n  font-weight: inherit !important;\n  text-decoration: none;\n}\n.gs-home :is(a, button):focus-visible {\n  outline: 1px solid var(--gs-ink);\n  outline-offset: 4px;\n}\n\n.gs-landing-bar {\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: clamp(20px, 3vw, 48px);\n  width: min(100% - 2 * var(--gs-home-gutter), var(--gs-measure));\n  height: 56px;\n  margin-inline: auto;\n  padding: 0;\n  border-bottom: 1px solid var(--gs-rule);\n}\n.gs-landing-bar .gs-nav a::after {\n  height: 1px;\n  background: var(--gs-ink);\n}\n.gs-landing-bar .gs-motto {\n  margin: 0 0 0 auto;\n  color: var(--gs-graphite) !important;\n  white-space: nowrap;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n.gs-landing-bar .gs-theme-toggle {\n  margin: 0 -6px 0 0;\n}\n\n.gs-doc {\n  flex: 1;\n  width: min(100% - 2 * var(--gs-home-gutter), var(--gs-measure));\n  margin-inline: auto;\n}\n\n.gs-front {\n  display: grid;\n  grid-template-columns: minmax(0, 21fr) minmax(0, 19fr) 56px;\n  gap: clamp(28px, 4vw, 72px);\n  align-items: start;\n  --gs-front-top: clamp(12px, 1.6vh, 20px);\n  --gs-front-bottom: clamp(16px, 2vh, 24px);\n  padding-block: var(--gs-front-top) var(--gs-front-bottom);\n}\n\n.gs-strip {\n  align-self: stretch;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  margin-block: calc(-1 * var(--gs-front-top)) calc(-1 * var(--gs-front-bottom));\n  color: color-mix(in oklab, var(--gs-ink) 60%, transparent);\n}\n.gs-strip svg {\n  flex: none;\n  display: block;\n  width: calc(100% + 16px);\n  height: auto;\n  overflow: visible;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1;\n  vector-effect: non-scaling-stroke;\n}\n.gs-strip svg * {\n  vector-effect: non-scaling-stroke;\n}\n\n.gs-strip-shaft {\n  position: relative;\n  flex: 1;\n  width: calc((100% + 16px) * 52 / 72);\n  border-inline: 1px solid currentColor;\n}\n.gs-strip-shaft::before {\n  content: "";\n  position: absolute;\n  inset: 0 3px;\n  background: color-mix(in oklab, var(--gs-ink) 78%, transparent);\n  mask: url("/static/art/strip-ink.png") center top/100% 330px repeat-y;\n  image-rendering: pixelated;\n  transform: scaleX(-1);\n  opacity: 0.6;\n}\nhtml[saved-theme=dark] .gs-strip-shaft::before {\n  mask-image: url("/static/art/strip-light.png");\n}\n\n.gs-front-copy {\n  container-type: inline-size;\n  padding-top: 8px;\n  animation: gs-rise 1.1s var(--gs-ease) 0.05s both;\n}\n\n.gs-lockup {\n  display: flex;\n  align-items: center;\n  gap: clamp(12px, 1.4vw, 20px);\n  margin: 0 !important;\n  font-size: clamp(64px, 6.4vw, 92px) !important;\n  line-height: 0;\n}\n.gs-lockup .gs-glyph {\n  height: 1em;\n  transform: none;\n}\n.gs-lockup .gs-wordstack-svg {\n  display: block;\n  width: auto;\n  height: 0.78em;\n  overflow: visible;\n}\n\n.gs-headline {\n  margin-top: clamp(28px, 4vh, 44px) !important;\n  font: 400 clamp(30px, 7.4cqi, 48px)/1.04 var(--gs-serif);\n  letter-spacing: -0.005em;\n  line-height: 1.04 !important;\n  text-wrap: balance;\n}\n.gs-headline::after {\n  content: "";\n  display: block;\n  width: 48px;\n  height: 1px;\n  margin-top: clamp(22px, 3vh, 32px);\n  background: var(--gs-ink);\n}\n\n.gs-lede {\n  max-width: 50ch;\n  margin-top: clamp(24px, 3.4vh, 32px) !important;\n  font-size: 17px;\n  line-height: 1.65 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n\n.gs-front-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 14px 32px;\n  margin-top: clamp(36px, 5vh, 52px);\n}\n.gs-front-links a {\n  padding-bottom: 6px;\n  border-bottom: 1px solid var(--gs-rule);\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  transition: border-color 0.3s var(--gs-ease);\n}\n.gs-front-links a:hover {\n  border-color: var(--gs-ink);\n}\n\n.gs-frontis {\n  position: relative;\n  margin: 0;\n  animation: gs-rise 1.3s var(--gs-ease) 0.2s both;\n}\n.gs-frontis figcaption {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  gap: 16px;\n  max-width: 62ch;\n  margin: 12px 0 0 auto;\n  padding-top: 14px;\n  border-top: 1px solid var(--gs-rule);\n  font: 400 15px/1.5 var(--gs-serif);\n  color: var(--gs-graphite);\n}\n.gs-frontis figcaption em {\n  color: var(--gs-ink);\n}\n\n.gs-fig-no {\n  color: var(--gs-signal-text) !important;\n  white-space: nowrap;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 2.1;\n}\n\n.gs-specimen-svg {\n  display: block;\n  width: 100%;\n  height: auto;\n  overflow: visible;\n}\n.gs-specimen-svg :is(path, ellipse, circle) {\n  fill: none;\n  stroke: var(--gs-ink);\n  stroke-width: 1;\n}\n.gs-specimen-svg .gs-sp-thin,\n.gs-specimen-svg .gs-sp-hatch {\n  stroke-width: 0.55;\n}\n.gs-specimen-svg .gs-sp-hatch {\n  stroke: color-mix(in srgb, var(--gs-ink) 78%, var(--gs-paper));\n}\n.gs-specimen-svg .gs-sp-guide,\n.gs-specimen-svg .gs-sp-guide path {\n  stroke: var(--gs-guide);\n  stroke-width: 0.6;\n  stroke-dasharray: 3 4;\n}\n.gs-specimen-svg .gs-sp-foot ellipse {\n  stroke: var(--gs-graphite);\n  stroke-width: 0.55;\n  stroke-dasharray: 2 2.5;\n}\n.gs-specimen-svg .gs-sp-stipple,\n.gs-specimen-svg .gs-sp-bead {\n  stroke-linecap: round;\n  stroke-width: 1.3;\n}\n.gs-specimen-svg .gs-sp-bead {\n  stroke-width: 2.3;\n}\n.gs-specimen-svg .gs-sp-filament {\n  stroke-width: 0.6;\n}\n.gs-specimen-svg .gs-sp-net circle {\n  fill: var(--gs-paper);\n  stroke-width: 0.9;\n}\n.gs-specimen-svg .gs-sp-leader {\n  stroke-width: 0.7;\n}\n.gs-specimen-svg .gs-sp-leader circle {\n  fill: var(--gs-ink);\n  stroke: none;\n}\n.gs-specimen-svg .gs-sp-dim {\n  stroke-width: 0.8;\n}\n.gs-specimen-svg text {\n  fill: var(--gs-ink) !important;\n  stroke: none;\n}\n.gs-specimen-svg tspan {\n  fill: var(--gs-ink);\n}\n.gs-specimen-svg .gs-sp-label text {\n  font: 400 16px var(--gs-serif);\n  paint-order: stroke;\n  stroke: var(--gs-paper);\n  stroke-width: 6px;\n  stroke-linejoin: round;\n}\n.gs-specimen-svg .gs-sp-num text {\n  font: 400 12px var(--gs-mono);\n  letter-spacing: 0.08em;\n}\n.gs-specimen-svg .gs-sp-energy path {\n  stroke: var(--gs-signal);\n  stroke-linecap: round;\n  stroke-dasharray: var(--dash) 4000;\n  stroke-dashoffset: var(--dash);\n  animation: gs-energy var(--period) linear calc(var(--assembled) + var(--delay)) infinite both;\n}\n.gs-specimen-svg .gs-sp-glow path {\n  --dash: 22;\n  stroke-width: 3;\n  opacity: 0.16;\n}\n.gs-specimen-svg .gs-sp-core path {\n  --dash: 12;\n  stroke-width: 0.9;\n  opacity: 0.6;\n}\n.gs-specimen-svg .gs-sp-flare circle,\n.gs-specimen-svg .gs-sp-source ellipse {\n  fill: none;\n  stroke: var(--gs-signal);\n  stroke-width: 0.7;\n  opacity: 0;\n  transform-box: fill-box;\n  transform-origin: center;\n  animation: gs-flare var(--period) var(--gs-ease) calc(var(--assembled) + var(--delay)) infinite;\n}\n.gs-specimen-svg .gs-sp-source ellipse {\n  animation-name: gs-source;\n}\n.gs-specimen-svg {\n  --hop-step: 0.17s;\n  --assembled: calc(0.9s + var(--hops) * var(--hop-step) + 0.6s);\n}\n.gs-specimen-svg .gs-sp-grow {\n  animation: gs-assemble 0.9s var(--gs-ease) calc(0.6s + var(--hop) * var(--hop-step)) both;\n}\n.gs-specimen-svg .gs-sp-particle {\n  transform-box: fill-box;\n  transform-origin: center;\n  animation-name: gs-settle;\n}\n.gs-specimen-svg .gs-sp-foot {\n  animation: gs-assemble 0.9s var(--gs-ease) 0.4s both;\n}\n\n@keyframes gs-assemble {\n  from {\n    opacity: 0;\n  }\n}\n@keyframes gs-settle {\n  from {\n    opacity: 0;\n    transform: scale(0.55);\n  }\n}\n@keyframes gs-energy {\n  from {\n    stroke-dashoffset: calc(var(--dash) * 1px);\n  }\n  to {\n    stroke-dashoffset: calc((var(--dash) - var(--travel)) * 1px);\n  }\n}\n@keyframes gs-flare {\n  0% {\n    opacity: 0.45;\n    transform: scale(1);\n  }\n  5% {\n    opacity: 0;\n    transform: scale(1.35);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(1.35);\n  }\n}\n@keyframes gs-source {\n  0% {\n    opacity: 0.3;\n    transform: scale(0.6);\n  }\n  8% {\n    opacity: 0;\n    transform: scale(1.25);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(1.25);\n  }\n}\n.gs-define {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);\n  align-items: stretch;\n  border-block: 1px solid var(--gs-rule);\n}\n.gs-define > * {\n  --gs-cell-l: clamp(20px, 3vw, 48px);\n  --gs-cell-r: clamp(20px, 3vw, 48px);\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  padding: calc(clamp(32px, 5vh, 48px) + 22px) var(--gs-cell-r) clamp(32px, 5vh, 48px) var(--gs-cell-l);\n}\n.gs-define > * + * {\n  border-left: 1px solid var(--gs-rule);\n}\n.gs-define > :first-child {\n  --gs-cell-l: 0px;\n}\n.gs-define > :last-child {\n  --gs-cell-r: 0px;\n}\n.gs-define > * > .gs-plate-tag {\n  top: 16px;\n}\n.gs-define > * > .gs-plate-tl {\n  left: var(--gs-cell-l);\n}\n.gs-define > .gs-define-fig > .gs-plate-tl {\n  color: var(--gs-signal-text);\n}\n.gs-define > * > .gs-plate-tr {\n  right: var(--gs-cell-r);\n}\n.gs-define > .gs-define-verse {\n  align-items: flex-start;\n}\n\n.gs-formula {\n  font: 400 clamp(22px, 2vw, 30px)/1 var(--gs-serif);\n  line-height: 1 !important;\n  white-space: nowrap;\n}\n.gs-formula > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.28em;\n}\n.gs-formula .gs-glyph {\n  height: 1.7em;\n  transform: none;\n}\n.gs-formula i {\n  font-style: italic;\n}\n\n.gs-formula-brace {\n  font-size: 2.3em;\n  font-weight: 300;\n  line-height: 1;\n  transform: translateY(-0.06em);\n}\n\n.gs-formula-bar {\n  align-self: stretch;\n  width: 1px;\n  margin-inline: 0.1em 0.2em;\n  background: var(--gs-ink);\n}\n\n.gs-legend {\n  display: grid;\n  gap: 4px;\n  margin: 28px 0 0;\n  font: 400 17px/1.35 var(--gs-serif);\n}\n.gs-legend div {\n  display: flex;\n  gap: 0.6em;\n}\n.gs-legend dt {\n  font-style: italic;\n  white-space: nowrap;\n}\n.gs-legend dt::after {\n  content: "\u2009=";\n  font-style: normal;\n}\n.gs-legend dd {\n  margin: 0;\n  color: var(--gs-graphite) !important;\n}\n\n.gs-venn {\n  display: block;\n  width: 216px;\n  max-width: 100%;\n  margin-inline: auto;\n  overflow: visible;\n}\n.gs-venn circle {\n  fill: none;\n  stroke: var(--gs-ink);\n  stroke-width: 0.9;\n}\n.gs-venn .gs-venn-core {\n  fill: url(#gs-venn-hatch);\n  stroke: none;\n}\n.gs-venn pattern path {\n  stroke: var(--gs-ink);\n  stroke-width: 0.8;\n}\n.gs-venn text {\n  fill: var(--gs-ink) !important;\n  font: italic 400 20px var(--gs-serif);\n}\n\n.gs-formula-cap {\n  display: inline-flex;\n  align-items: center;\n  gap: inherit;\n  transition: color 0.2s ease;\n}\n\n.gs-legend [data-set] {\n  transition: color 0.2s ease;\n}\n\n.gs-venn .gs-venn-ring {\n  pointer-events: stroke;\n  transition: stroke 0.2s ease, stroke-width 0.2s ease;\n}\n.gs-venn .gs-venn-core {\n  pointer-events: fill;\n}\n.gs-venn text,\n.gs-venn pattern path {\n  transition: fill 0.2s ease, stroke 0.2s ease;\n}\n\n.gs-define:is(:has(.gs-legend [data-set=p]:hover),\n:has(.gs-venn-ring[data-set=p]:hover)) .gs-legend [data-set=p] {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-legend [data-set=p]:hover),\n:has(.gs-venn-ring[data-set=p]:hover)) .gs-venn-ring[data-set=p] {\n  stroke: var(--gs-signal);\n  stroke-width: 1.4;\n}\n.gs-define:is(:has(.gs-legend [data-set=p]:hover),\n:has(.gs-venn-ring[data-set=p]:hover)) .gs-venn text[data-set=p] {\n  fill: var(--gs-signal) !important;\n}\n\n.gs-define:is(:has(.gs-legend [data-set=u]:hover),\n:has(.gs-venn-ring[data-set=u]:hover)) .gs-legend [data-set=u] {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-legend [data-set=u]:hover),\n:has(.gs-venn-ring[data-set=u]:hover)) .gs-venn-ring[data-set=u] {\n  stroke: var(--gs-signal);\n  stroke-width: 1.4;\n}\n.gs-define:is(:has(.gs-legend [data-set=u]:hover),\n:has(.gs-venn-ring[data-set=u]:hover)) .gs-venn text[data-set=u] {\n  fill: var(--gs-signal) !important;\n}\n\n.gs-define:is(:has(.gs-legend [data-set=a]:hover),\n:has(.gs-venn-ring[data-set=a]:hover)) .gs-legend [data-set=a] {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-legend [data-set=a]:hover),\n:has(.gs-venn-ring[data-set=a]:hover)) .gs-venn-ring[data-set=a] {\n  stroke: var(--gs-signal);\n  stroke-width: 1.4;\n}\n.gs-define:is(:has(.gs-legend [data-set=a]:hover),\n:has(.gs-venn-ring[data-set=a]:hover)) .gs-venn text[data-set=a] {\n  fill: var(--gs-signal) !important;\n}\n\n.gs-define:is(:has(.gs-venn-core:hover), :has(.gs-formula-cap:hover)) .gs-formula-cap {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-venn-core:hover), :has(.gs-formula-cap:hover)) .gs-venn pattern path {\n  stroke: var(--gs-signal);\n}\n\n.gs-venn.is-armed .gs-venn-ring {\n  stroke-dasharray: 352;\n  stroke-dashoffset: 352;\n}\n.gs-venn.is-armed text,\n.gs-venn.is-armed .gs-venn-core {\n  opacity: 0;\n}\n.gs-venn.is-armed [data-set=p] {\n  --gs-ring-delay: 0s;\n}\n.gs-venn.is-armed [data-set=u] {\n  --gs-ring-delay: 0.5s;\n}\n.gs-venn.is-armed [data-set=a] {\n  --gs-ring-delay: 1s;\n}\n.gs-venn.is-armed.is-in .gs-venn-ring {\n  stroke-dashoffset: 0;\n  transition: stroke-dashoffset 1s cubic-bezier(0.65, 0, 0.35, 1) var(--gs-ring-delay), stroke 0.2s ease, stroke-width 0.2s ease;\n}\n.gs-venn.is-armed.is-in text {\n  opacity: 1;\n  transition: opacity 0.6s ease calc(var(--gs-ring-delay) + 0.5s), fill 0.2s;\n}\n.gs-venn.is-armed.is-in .gs-venn-core {\n  opacity: 1;\n  transition: opacity 0.8s ease 2s;\n}\n\n.gs-poem {\n  display: block;\n  padding: 0;\n  border: 0;\n  background: none;\n  color: inherit;\n  font: 400 clamp(17px, 1.35vw, 21px)/1.35 var(--gs-serif);\n  text-align: left;\n  cursor: pointer;\n}\n.gs-poem .gs-poem-verse {\n  display: block;\n  white-space: nowrap;\n}\n.gs-poem .tc-layer {\n  white-space: nowrap;\n}\n.gs-poem .gs-poem-verse + .gs-poem-verse {\n  margin-top: 0.4em;\n}\n.gs-poem .gs-poem-cite {\n  display: block;\n  margin-top: 16px;\n  color: var(--gs-graphite);\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n.gs-poem .gs-poem-cite cite {\n  font-style: normal;\n}\n.gs-poem .gs-poem-hint {\n  display: block;\n  margin-top: 8px;\n  color: var(--gs-graphite);\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  opacity: 0;\n  transition: opacity 0.4s var(--gs-ease);\n}\n.gs-poem:is(:hover, :focus-visible) .gs-poem-hint {\n  opacity: 1;\n}\n\n.gs-section {\n  padding-top: var(--gs-section);\n  scroll-margin-top: 0;\n}\n\n.gs-section + .gs-section {\n  margin-top: 0;\n}\n\n.gs-section-head {\n  display: grid;\n  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);\n  column-gap: clamp(24px, 3vw, 48px);\n  margin-bottom: clamp(48px, 8vh, 88px);\n}\n.gs-section-head h2 {\n  grid-column: 2/-1;\n  max-width: 20ch;\n  margin: 0 !important;\n  font: 400 clamp(36px, 4vw, 60px)/1.04 var(--gs-serif) !important;\n  letter-spacing: -0.01em;\n  text-wrap: balance;\n}\n\n.gs-section-no {\n  grid-row: 1;\n  padding-top: 0.9em;\n  border-top: 1px solid var(--gs-carrot-ink);\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 1.4 !important;\n  align-self: start;\n  margin-top: 0.6em !important;\n}\n\n.gs-section-body {\n  grid-column: 2/-1;\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 24px clamp(24px, 3vw, 48px);\n  max-width: 900px;\n  margin-top: clamp(28px, 4vh, 40px);\n}\n.gs-section-body p {\n  font-size: 16.5px;\n  line-height: 1.65 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n\n.gs-note {\n  margin-top: 28px !important;\n  color: var(--gs-graphite) !important;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 1.7 !important;\n  letter-spacing: 0.08em;\n}\n.gs-note a {\n  border-bottom: 1px solid var(--gs-rule);\n}\n\n.gs-statement {\n  display: grid;\n  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);\n  column-gap: clamp(24px, 3vw, 48px);\n  padding-top: var(--gs-section);\n}\n.gs-statement .gs-section-no {\n  grid-column: 1;\n}\n\n.gs-statement-text {\n  grid-column: 2/-1;\n  max-width: 31ch;\n  font: 400 clamp(30px, 3.3vw, 50px)/1.14 var(--gs-serif);\n  line-height: 1.14 !important;\n  letter-spacing: -0.012em;\n  text-wrap: pretty;\n}\n.gs-statement-text span {\n  color: color-mix(in srgb, var(--gs-ink) 42%, var(--gs-paper));\n}\n.gs-statement-text .gs-ink-word {\n  font-style: normal;\n  color: color-mix(in srgb, var(--gs-ink) var(--ink, 42%), var(--gs-paper));\n}\n\n.gs-ladder-key,\n.gs-programme > li {\n  display: grid;\n  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);\n  column-gap: clamp(24px, 3vw, 48px);\n}\n\n.gs-ladder-key {\n  align-items: end;\n  padding-bottom: 14px;\n}\n.gs-ladder-key ol {\n  grid-column: 3;\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 4px;\n  align-items: stretch;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.gs-ladder-key li {\n  position: relative;\n  padding-top: 76px;\n  margin: 0;\n  line-height: 1 !important;\n}\n.gs-ladder-key span {\n  position: absolute;\n  left: 2px;\n  bottom: 18px;\n  white-space: nowrap;\n  transform: rotate(-45deg);\n  transform-origin: 0 100%;\n  color: var(--gs-graphite);\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 1;\n}\n.gs-ladder-key b {\n  display: block;\n  font: 400 10px/1 var(--gs-mono);\n  color: var(--gs-signal-text) !important;\n}\n\n.gs-programme {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  border-bottom: 1px solid var(--gs-rule);\n}\n.gs-programme > li {\n  margin: 0;\n  padding-block: clamp(26px, 4vh, 36px);\n  border-top: 1px solid var(--gs-rule);\n  line-height: inherit !important;\n}\n.gs-programme > li:first-child {\n  border-top-color: var(--gs-ink);\n}\n\n.gs-programme-id {\n  color: var(--gs-signal-text) !important;\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  padding-top: 0.5em;\n}\n\n.gs-programme-text h3 {\n  margin: 0 !important;\n  font: 500 clamp(22px, 1.8vw, 27px)/1.15 var(--gs-serif) !important;\n}\n.gs-programme-text p {\n  max-width: 60ch;\n  margin-top: 10px !important;\n  font-size: 16px;\n  line-height: 1.6 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n\n.gs-programme-next {\n  font-size: 14.5px !important;\n  color: var(--gs-graphite) !important;\n}\n.gs-programme-next span {\n  margin-right: 10px;\n  color: var(--gs-signal-text) !important;\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n\n.gs-programme-stage {\n  padding-top: 0.55em;\n}\n\n.gs-rungs {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 4px;\n}\n.gs-rungs i {\n  height: 12px;\n  border: 1px solid var(--gs-rule);\n}\n.gs-rungs .is-reached {\n  border-color: var(--gs-ink);\n  background: var(--gs-ink);\n}\n.gs-rungs .is-next {\n  border: 1px dashed var(--gs-ink);\n}\n\n.gs-programme-rung {\n  display: block;\n  margin-top: 10px;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n\n.gs-programme.is-armed > li {\n  opacity: 0;\n  transform: translateY(22px);\n  transition: opacity 0.9s cubic-bezier(0.33, 0, 0.2, 1) var(--gs-in-delay, 0ms), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--gs-in-delay, 0ms);\n}\n.gs-programme.is-armed .gs-rungs i {\n  opacity: 0.15;\n  transition: opacity 0.45s ease calc(var(--gs-in-delay, 0ms) + 600ms + var(--gs-rung, 0) * 90ms);\n}\n.gs-programme.is-armed.is-in > li {\n  opacity: 1;\n  transform: none;\n}\n.gs-programme.is-armed.is-in .gs-rungs i {\n  opacity: 1;\n}\n\n.gs-bench {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr);\n  align-items: start;\n  container-type: inline-size;\n}\n.gs-bench .gs-plate {\n  --gs-steel: color-mix(in srgb, var(--gs-ink) 3.5%, var(--gs-paper));\n  border: 1px solid var(--gs-rule);\n}\n\n.gs-bench.is-armed > .gs-bench-fig {\n  opacity: 0;\n  transform: translateY(28px);\n  transition: opacity 0.9s cubic-bezier(0.33, 0, 0.2, 1) var(--gs-in-delay, 0ms), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--gs-in-delay, 0ms);\n}\n.gs-bench.is-armed > .gs-bench-arrow {\n  opacity: 0;\n  transition: opacity 0.6s ease calc(var(--gs-in-delay, 0ms) + 200ms);\n}\n.gs-bench.is-armed.is-in > * {\n  opacity: 1;\n  transform: none;\n}\n\n.gs-bench-arrow {\n  position: relative;\n  align-self: start;\n  margin-top: calc((100cqw - 80px) / 3 * 0.4);\n  height: 1px;\n  margin-inline: 8px;\n  background: var(--gs-ink);\n}\n.gs-bench-arrow::after {\n  content: "";\n  position: absolute;\n  right: 0;\n  top: 50%;\n  width: 6px;\n  height: 7px;\n  transform: translateY(-50%);\n  background: var(--gs-ink);\n  clip-path: polygon(0 0, 100% 50%, 0 100%);\n}\n\n.gs-caption {\n  max-width: 44ch;\n  margin-top: 18px !important;\n  font: 400 16px/1.5 var(--gs-serif);\n  line-height: 1.5 !important;\n  color: var(--gs-graphite) !important;\n}\n.gs-caption b {\n  font-weight: 600;\n  color: var(--gs-ink);\n}\n.gs-caption .gs-fig-no {\n  margin-right: 6px;\n}\n\n.gs-letters {\n  padding-bottom: var(--gs-section);\n}\n.gs-letters .gs-section-head h2 {\n  grid-column: 1/-1;\n  grid-row: 1;\n  justify-self: center;\n  text-align: center;\n}\n\n.gs-letters .gs-section-head {\n  margin-bottom: clamp(24px, 3.4vh, 40px);\n}\n\n.gs-portico {\n  --gs-pediment: clamp(56px, 6.4vw, 104px);\n  display: grid;\n  grid-template-columns: 72px minmax(0, 1fr) 72px;\n  grid-template-rows: auto auto;\n  border-bottom: 1px solid var(--gs-rule);\n}\n.gs-portico > .gs-columns {\n  grid-column: 2;\n  grid-row: 2;\n  align-self: stretch;\n  padding-block: clamp(32px, 5vh, 56px) clamp(28px, 4vh, 48px);\n  border-top: 0;\n}\n.gs-portico > .gs-columns > div:nth-child(n) {\n  padding-inline: clamp(20px, 2.6vw, 40px);\n}\n\n.gs-portico-roof {\n  grid-column: 1/-1;\n  grid-row: 1;\n  position: relative;\n  color: color-mix(in oklab, var(--gs-ink) 60%, transparent);\n}\n\n.gs-portico-pediment {\n  display: block;\n  width: 100%;\n  height: var(--gs-pediment);\n  overflow: visible;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1;\n}\n.gs-portico-pediment path {\n  vector-effect: non-scaling-stroke;\n}\n\n.gs-portico-tympanum {\n  position: absolute;\n  inset: 0 0 auto;\n  height: var(--gs-pediment);\n  clip-path: polygon(4.4% 100%, 50% 12%, 95.6% 100%);\n  background: color-mix(in oklab, var(--gs-ink) 78%, transparent);\n  mask: url("/static/art/roof-ink.png") center bottom/330px 56px repeat;\n  image-rendering: pixelated;\n  opacity: 0.6;\n}\nhtml[saved-theme=dark] .gs-portico-tympanum {\n  mask-image: url("/static/art/roof-light.png");\n}\n\n.gs-portico-beam {\n  position: relative;\n  display: block;\n  height: 26px;\n  border-block: 1px solid currentColor;\n}\n.gs-portico-beam::before, .gs-portico-beam::after {\n  content: "";\n  position: absolute;\n  inset-inline: 0;\n}\n.gs-portico-beam::before {\n  top: 4px;\n  height: 7px;\n  background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 12px);\n  border-bottom: 1px solid currentColor;\n}\n.gs-portico-beam::after {\n  bottom: 5px;\n  border-top: 1px solid currentColor;\n}\n\n.gs-portico > .gs-portico-col {\n  grid-row: 2;\n  grid-column: 3;\n  justify-self: center;\n  width: 56px;\n  margin-block: 0;\n}\n\n.gs-portico > .gs-portico-col-l {\n  grid-column: 1;\n}\n.gs-portico > .gs-portico-col-l .gs-strip-shaft::before {\n  transform: none;\n}\n\n.gs-columns {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  border-top: 1px solid var(--gs-ink);\n}\n.gs-columns > div {\n  display: flex;\n  flex-direction: column;\n  padding: 28px clamp(20px, 2.6vw, 40px) 8px;\n}\n.gs-columns > div:first-child {\n  padding-left: 0;\n}\n.gs-columns > div + div {\n  border-left: 1px solid var(--gs-rule);\n}\n.gs-columns h3 {\n  margin: 0 0 14px !important;\n  font: 500 26px/1.1 var(--gs-serif) !important;\n}\n.gs-columns p {\n  max-width: 40ch;\n  font-size: 16px;\n  line-height: 1.6 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n.gs-columns .gs-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px 28px;\n  margin-top: auto !important;\n  padding-top: 28px;\n}\n.gs-columns .gs-links a {\n  padding-bottom: 5px;\n  border-bottom: 1px solid var(--gs-rule);\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  transition: border-color 0.3s var(--gs-ease);\n}\n.gs-columns .gs-links a:hover {\n  border-color: var(--gs-ink);\n}\n\n.gs-write {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n  width: fit-content;\n  max-width: 100%;\n  margin: clamp(88px, 13vh, 160px) auto 0;\n}\n.gs-write a {\n  padding-bottom: 0.08em;\n  font: 400 clamp(40px, 5.4vw, 84px)/1 var(--gs-serif);\n  letter-spacing: -0.015em;\n  background: linear-gradient(var(--gs-ink), var(--gs-ink)) 0 100%/0 1px no-repeat, linear-gradient(var(--gs-rule), var(--gs-rule)) 0 100%/100% 1px no-repeat;\n  transition: background-size 0.6s var(--gs-ease);\n}\n.gs-write a .gs-write-icon {\n  width: 0.62em;\n  height: 0.62em;\n  margin-left: 0.12em;\n  vertical-align: 0.02em;\n  overflow: visible;\n  transform-origin: 50% 60%;\n}\n.gs-write a:is(:hover, :focus-visible) {\n  background-size: 100% 1px, 100% 1px;\n}\n.gs-write .gs-write-who {\n  margin-top: 24px !important;\n  color: var(--gs-graphite) !important;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n.gs-write .gs-write-rule {\n  align-self: stretch;\n  height: 1px;\n  margin: 22px 0 0;\n  border: 0;\n  background: var(--gs-rule);\n}\n.gs-write .gs-write-note {\n  margin-top: 20px !important;\n  font-size: 14px;\n  color: var(--gs-graphite) !important;\n}\n\n.gs-home .gs-sheet-footer-inner {\n  width: min(100% - 2 * var(--gs-home-gutter), var(--gs-measure));\n}\n\n@keyframes gs-rise {\n  from {\n    opacity: 0;\n    transform: translateY(8px);\n  }\n}\n@media (max-width: 1180px) {\n  .gs-landing-bar .gs-motto {\n    display: none;\n  }\n  .gs-landing-bar .gs-theme-toggle {\n    margin-left: auto;\n  }\n  .gs-define {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n  .gs-define > :nth-child(2) {\n    display: none;\n  }\n}\n@media (max-width: 1020px) {\n  .gs-front {\n    grid-template-columns: minmax(0, 1fr) 40px;\n  }\n  .gs-strip {\n    grid-column: 2;\n    grid-row: 1/span 2;\n  }\n  .gs-strip-shaft::before {\n    mask-size: 100% 236px;\n  }\n  .gs-front-copy,\n  .gs-frontis {\n    grid-column: 1;\n  }\n  .gs-section-head,\n  .gs-ladder-key,\n  .gs-programme > li,\n  .gs-statement,\n  .gs-statement-text {\n    grid-column: 1;\n  }\n  .gs-section-head,\n  .gs-statement,\n  .gs-programme > li {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-statement .gs-section-no {\n    justify-self: start;\n    margin-bottom: 28px !important;\n  }\n  .gs-section-head h2,\n  .gs-section-body {\n    grid-column: 1;\n  }\n  .gs-section-no {\n    justify-self: start;\n    margin-bottom: 28px !important;\n  }\n  .gs-section-head h2 {\n    grid-row: 2;\n  }\n  .gs-section-body {\n    grid-row: 3;\n  }\n  .gs-ladder-key {\n    display: none;\n  }\n  .gs-programme > li {\n    row-gap: 14px;\n  }\n  .gs-programme-stage {\n    max-width: 320px;\n  }\n  .gs-bench {\n    grid-template-columns: minmax(0, 1fr);\n    row-gap: 48px;\n  }\n  .gs-bench-arrow {\n    display: none;\n  }\n}\n@media (max-width: 860px) {\n  .gs-landing-bar .gs-nav {\n    flex: 1;\n    min-width: 0;\n    gap: 20px;\n    overflow-x: auto;\n  }\n  .gs-define {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-define > * {\n    --gs-cell-l: 0px;\n    --gs-cell-r: 0px;\n  }\n  .gs-define > * + * {\n    border-left: 0;\n    border-top: 1px solid var(--gs-rule);\n  }\n  .gs-section-body {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-columns {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-columns > div {\n    padding-inline: 0;\n    padding-bottom: 28px;\n  }\n  .gs-columns > div + div {\n    border-left: 0;\n    border-top: 1px solid var(--gs-rule);\n  }\n}\n@media (max-width: 620px) {\n  .gs-front {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-portico {\n    grid-template-columns: 0 minmax(0, 1fr) 0;\n  }\n  .gs-portico > .gs-columns > div:nth-child(n) {\n    padding-inline: 0;\n  }\n  .gs-strip {\n    display: none;\n  }\n  .gs-frontis {\n    grid-column: 1;\n  }\n  .gs-specimen-svg :is(.gs-sp-label, .gs-sp-leader, .gs-sp-num) {\n    display: none;\n  }\n  .gs-formula {\n    font-size: 19px;\n  }\n  .gs-poem .gs-poem-verse,\n  .gs-poem .tc-layer {\n    white-space: normal;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .gs-home * {\n    animation: none !important;\n  }\n  .gs-specimen-svg :is(.gs-sp-glow, .gs-sp-flare, .gs-sp-source) {\n    display: none;\n  }\n  .gs-specimen-svg .gs-sp-core path {\n    display: none;\n  }\n  .gs-specimen-svg .gs-sp-core path.gs-sp-main {\n    display: inline;\n    stroke-width: 1.2;\n    stroke-dasharray: none;\n    stroke-dashoffset: 0;\n  }\n}\nhtml:has(.gs-masthead) .gs-arrow {\n  color: var(--gs-carrot-ink);\n}';
+
+// src/components/scripts/theme.inline.ts
+var theme_inline_default = 'var a=document.documentElement,d=window.matchMedia("(prefers-color-scheme: dark)"),c=()=>{try{let e=localStorage.getItem("theme");return e==="light"||e==="dark"?e:null}catch{return null}},r=()=>a.getAttribute("saved-theme")==="dark"?"dark":"light",l=e=>{document.body?.classList.remove("theme-dark","theme-light"),document.body?.classList.add(`theme-${e}`),document.querySelectorAll("[data-gs-theme-toggle]").forEach(t=>t.setAttribute("aria-pressed",String(e==="dark")))},s=0,o=(e,t)=>{if(a.classList.add("gs-theming"),window.clearTimeout(s),s=window.setTimeout(()=>a.classList.remove("gs-theming"),600),a.setAttribute("saved-theme",e),t)try{localStorage.setItem("theme",e)}catch{}l(e),document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:e}}))};a.setAttribute("saved-theme",c()??(d.matches?"dark":"light"));document.addEventListener("nav",()=>{l(r());let e=()=>o(r()==="dark"?"light":"dark",!0),t=n=>{c()||o(n.matches?"dark":"light",!1)};document.querySelectorAll("[data-gs-theme-toggle]").forEach(n=>{n.addEventListener("click",e),window.addCleanup?.(()=>n.removeEventListener("click",e))}),d.addEventListener("change",t),window.addCleanup?.(()=>d.removeEventListener("change",t))});\n';
+
+// src/components/scripts/poem.inline.ts
+var poem_inline_default = 'var a={stagger:22,duration:520,blur:8};document.addEventListener("nav",()=>{let o=[...document.querySelectorAll(".gs-poem .gs-poem-line")],m=window.gsTextCycler;if(o.length===0)return;let n=o[0].closest(".gs-poem"),h=o.map(e=>e.textContent?.trim()??""),i=!1,l=[],g=()=>{l.forEach(clearTimeout),c(),i=!i,o.forEach((t,s)=>{t.style.visibility="",t.textContent=i?t.dataset.english??h[s]:h[s]}),n.lang=i?"en":"la";let e=`Lines after Lucretius, De rerum natura. Translate to ${i?"Latin":"English"}`;n.setAttribute("aria-label",e),n.title=i?"Translate to Latin":"Translate to English"};n.addEventListener("click",g),window.addCleanup?.(()=>n.removeEventListener("click",g));let r=n.cloneNode(!0),d=()=>{let e=n.parentElement;if(!e)return;let t=getComputedStyle(e),s=e.clientWidth-parseFloat(t.paddingLeft)-parseFloat(t.paddingRight);r.style.cssText="position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content;animation:none",e.appendChild(r);let y=Math.min(r.getBoundingClientRect().width,s);r.remove(),n.style.width=`${Math.ceil(y)}px`},p=!0,c=()=>{p=!1,n.style.width="",window.removeEventListener("resize",d)};if(!m)return;d(),document.fonts?.ready.then(()=>p&&d()),window.addEventListener("resize",d),o.forEach(e=>e.style.visibility="hidden");let u=900,w=0;for(let e of o){let t=e.textContent??"";l.push(window.setTimeout(()=>{e.style.visibility="";let s=m.reveal(e,a);l.push(window.setTimeout(()=>e.textContent=t,s+60))},u)),w=u+Array.from(t).length*a.stagger+a.duration+60,u+=Math.round((Array.from(t).length*a.stagger+a.duration)*.42)}l.push(window.setTimeout(c,w+50)),window.addCleanup?.(()=>{l.forEach(clearTimeout),c(),o.forEach(e=>e.style.visibility="")})});\n';
+
+// src/components/scripts/programme.inline.ts
+var programme_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".gs-programme");if(!e||e.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches||e.getBoundingClientRect().top<window.innerHeight*.85)return;[...e.querySelectorAll(":scope > li")].forEach((t,s)=>{t.style.setProperty("--gs-in-delay",`${280+s*220}ms`),t.querySelectorAll(".gs-rungs i").forEach((r,i)=>{r.style.setProperty("--gs-rung",String(i))})}),e.classList.add("is-armed");let n=new IntersectionObserver(t=>{t.some(s=>s.isIntersecting)&&(n.disconnect(),e.classList.add("is-in"))},{rootMargin:"0px 0px -28% 0px"});n.observe(e),window.addCleanup?.(()=>n.disconnect())});\n';
+
+// src/components/scripts/bench.inline.ts
+var bench_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".gs-bench");if(!e||e.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches||e.getBoundingClientRect().top<window.innerHeight)return;let i=0;for(let s of e.children){let n=s;n.classList.contains("gs-bench-fig")&&i++,n.style.setProperty("--gs-in-delay",`${120+Math.max(0,i-1)*200}ms`)}e.classList.add("is-armed");let t=new IntersectionObserver(s=>{s.some(n=>n.isIntersecting)&&(t.disconnect(),e.classList.add("is-in"))},{threshold:.5});t.observe(e),window.addCleanup?.(()=>t.disconnect())});\n';
+
+// src/components/scripts/venn.inline.ts
+var venn_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".gs-venn");if(!e||e.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;e.classList.add("is-armed");let s=e.querySelector(".gs-venn-ring");s&&getComputedStyle(s).strokeDashoffset;let n=new IntersectionObserver(t=>{t.some(r=>r.isIntersecting)&&(n.disconnect(),requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add("is-in"))))},{threshold:.5});n.observe(e),window.addCleanup?.(()=>n.disconnect())});\n';
+
+// src/components/scripts/statement.inline.ts
+var statement_inline_default = 'document.addEventListener("nav",()=>{let i=document.querySelector(".gs-statement-text");if(!i||i.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;let a=[];for(let o of[...i.childNodes]){if(o.nodeType!==Node.TEXT_NODE)break;let r=document.createDocumentFragment();for(let e of(o.textContent??"").split(/(\\s+)/)){if(!e)continue;if(/^\\s+$/.test(e)){r.append(e);continue}let s=document.createElement("i");s.className="gs-ink-word",s.textContent=e,a.push(s),r.append(s)}o.replaceWith(r)}if(a.length===0)return;i.classList.add("is-armed");let t=0,n=0,d=()=>{n=0;let o=window.innerHeight,r=i.getBoundingClientRect().top,e=Math.min(1,Math.max(0,(.92*o-r)/((.92-.42)*o)));if(e<=t&&t>0)return;t=Math.max(t,e);let s=a.length+3-1;a.forEach((l,p)=>{let u=Math.min(1,Math.max(0,(t*s-p)/3));l.style.setProperty("--ink",`${(42+58*u).toFixed(1)}%`)}),t>=1&&m()},c=()=>{n||(n=requestAnimationFrame(d))},m=()=>{window.removeEventListener("scroll",c),window.removeEventListener("resize",c),n&&cancelAnimationFrame(n),n=0};window.addEventListener("scroll",c,{passive:!0}),window.addEventListener("resize",c),d(),window.addCleanup?.(m)});\n';
+
+// src/components/scripts/send.inline.ts
+var send_inline_default = 'var b=(e,r,t)=>[e[0]+(r[0]-e[0])*t,e[1]+(r[1]-e[1])*t],o=(e,r,t=[])=>{let i=[0,...t,1],m=[];for(let s=1;s<i.length;s++){let l=b(e,r,i[s-1]),a=b(e,r,i[s]);m.push(...b(l,a,.3333333333333333),...b(l,a,.6666666666666666),...a)}return m},c=(e,...r)=>[...e,...r.flat()],q=[.47,.83,.94],D=[.7],B=[.25],C=[.43,.57],L=[20,12],x=[14,18],F=[14,6],v=[21,3],G=[14,21.3],w=[10,14],I=[2.7,10],E=[c(L,o(L,x,q),o(x,L,D),o(L,F,B),o(F,L)),c([4,12],o([4,12],[20,12],C)),c([8,12],o([8,12],[16,12]))],O=[c(v,o(v,G,q),o(G,w,D),o(w,I,B),o(I,v)),c(w,o(w,v,C)),c([13,11],o([13,11],[18,6]))],H=[c([12,2],[16.418,2,20,5.582,20,10],[20,12.774,17.347,15.831,15,18],o([15,18],[15,21]),[15,21.552,14.552,22,14,22],o([14,22],[10,22]),[9.448,22,9,21.552,9,21],o([9,21],[9,18]),[6.653,15.831,4,12.774,4,10],[4,5.582,7.582,2,12,2]),c([10,14],[8.31,9.288,9.076,5.803,10,2.398],o([10,2.398],[14,2.398]),[15.19,6.265,15.469,10.133,14,14]),c([5.5,14],o([5.5,14],[18.5,14]))],f=(e=0)=>String(Math.round(e*1e3)/1e3),V=e=>{let r=`M${f(e[0])} ${f(e[1])}`;for(let t=2;t<e.length;t+=6)r+=`C${f(e[t])} ${f(e[t+1])} ${f(e[t+2])} ${f(e[t+3])} ${f(e[t+4])} ${f(e[t+5])}`;return r};var W=1500,X=520,z=55,ne=e=>{let t=e-1,i=1+(1.15+1)*t*t*t+1.15*t*t;return e<1?1-Math.pow(1-e,4)*.35-(1-i)*.65:1};document.addEventListener("nav",()=>{let e=document.querySelector(".gs-write a"),r=e?.querySelector(".gs-write-icon"),t=r?[...r.querySelectorAll("path")]:[];if(!e||!r||t.length!==3)return;let i=window.matchMedia("(prefers-reduced-motion: reduce)"),m=E.map(n=>n.slice()),s=E,l=0,a=!1,P=[],k,A=()=>t.forEach((n,u)=>n.setAttribute("d",V(m[u]))),K=(n,u=null)=>{if(n===s)return;if(s=n,cancelAnimationFrame(l),i.matches){n.forEach((h,S)=>m[S]=h.slice()),A();return}let Q=m.map(h=>h.slice()),Z=performance.now(),T=h=>{let S=!1;for(let d=0;d<3;d++){let $=Math.min(Math.max((h-Z-d*z)/X,0),1);$<1&&(S=!0);let _=ne($),M=Q[d],ee=n[d],te=m[d];for(let p=0;p<M.length;p++)te[p]=M[p]+(ee[p]-M[p])*_}A(),S&&(l=requestAnimationFrame(T))};l=requestAnimationFrame(T),u&&r.animate(u,{duration:X+2*z,easing:"ease-out"})},U=[{transform:"none"},{transform:"skewX(-10deg) scale(1.08, 0.9)",offset:.35},{transform:"skewX(3deg) scale(0.97, 1.03)",offset:.7},{transform:"none"}],Y=[{transform:"none"},{transform:"skewX(8deg) scale(0.92, 1.06)",offset:.35},{transform:"none"}],j=[{transform:"none"},{transform:"scale(0.82, 1.12)",offset:.3},{transform:"scale(1.1, 0.94)",offset:.65},{transform:"none"}],N=()=>e.matches(":hover")||e.matches(":focus-visible"),g=()=>!a&&K(O,U),y=()=>!a&&!N()&&K(E,Y),R=n=>{n.defaultPrevented||n.button!==0||n.metaKey||n.ctrlKey||n.shiftKey||n.altKey||i.matches||(n.preventDefault(),!a&&(a=!0,e.classList.add("is-sending"),K(H,j),k=r.animate([{transform:"translate(0, 0) rotate(0)",opacity:1},{transform:"translate(0, -0.04em) rotate(-3deg)",opacity:1,offset:.18},{transform:"translate(0.06em, -0.6em) rotate(4deg) scale(0.9)",opacity:1,offset:.55},{transform:"translate(0.02em, -1.5em) rotate(-2deg) scale(0.7)",opacity:0}],{duration:W-480,delay:480,easing:"cubic-bezier(0.45, 0, 0.7, 1)",fill:"forwards"}),P.push(window.setTimeout(()=>{window.location.href=e.href,P.push(window.setTimeout(J,800))},W))))},J=()=>{a=!1,e.classList.remove("is-sending"),cancelAnimationFrame(l),k?.cancel(),s=N()?O:E,s.forEach((n,u)=>m[u]=n.slice()),A(),r.animate([{transform:"translateY(0.3em)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)"})};e.addEventListener("pointerenter",g),e.addEventListener("pointerleave",y),e.addEventListener("focus",g),e.addEventListener("blur",y),e.addEventListener("click",R),window.addCleanup?.(()=>{e.removeEventListener("pointerenter",g),e.removeEventListener("pointerleave",y),e.removeEventListener("focus",g),e.removeEventListener("blur",y),e.removeEventListener("click",R),P.forEach(n=>window.clearTimeout(n)),cancelAnimationFrame(l),k?.cancel(),e.classList.remove("is-sending")})});\n';
+
+// src/components/scripts/back-top.inline.ts
+var back_top_inline_default = '{let e=t=>{if(!t.target?.closest?.(".gs-back-top")||t.button!==0||t.metaKey||t.ctrlKey||t.shiftKey)return;t.preventDefault(),t.stopPropagation();let o=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,left:0,behavior:o?"auto":"smooth"}),location.hash&&history.replaceState(history.state,"",location.pathname+location.search)};document.addEventListener("nav",()=>{document.addEventListener("click",e,{capture:!0}),window.addCleanup?.(()=>document.removeEventListener("click",e,{capture:!0}))})}\n';
+
+// src/components/scripts/send-shapes.ts
+var lerp = (a2, b2, t3) => [a2[0] + (b2[0] - a2[0]) * t3, a2[1] + (b2[1] - a2[1]) * t3];
+var run = (a2, b2, cuts = []) => {
+  const stops = [0, ...cuts, 1];
+  const out = [];
+  for (let i2 = 1; i2 < stops.length; i2++) {
+    const p2 = lerp(a2, b2, stops[i2 - 1]);
+    const q2 = lerp(a2, b2, stops[i2]);
+    out.push(...lerp(p2, q2, 1 / 3), ...lerp(p2, q2, 2 / 3), ...q2);
+  }
+  return out;
+};
+var stroke = (start, ...segs) => [...start, ...segs.flat()];
+var LEAD = [0.47, 0.83, 0.94];
+var UNDER = [0.7];
+var TRAIL = [0.25];
+var SPINE = [0.43, 0.57];
+var C2 = [20, 12];
+var LO = [14, 18];
+var UP = [14, 6];
+var T2 = [21, 3];
+var B2 = [14, 21.3];
+var I2 = [10, 14];
+var L3 = [2.7, 10];
+var ARROW = [
+  // the chevron, as a loop that runs out and back along each barb
+  stroke(C2, run(C2, LO, LEAD), run(LO, C2, UNDER), run(C2, UP, TRAIL), run(UP, C2)),
+  stroke([4, 12], run([4, 12], [20, 12], SPINE)),
+  stroke([8, 12], run([8, 12], [16, 12]))
+];
+[
+  stroke(T2, run(T2, B2, LEAD), run(B2, I2, UNDER), run(I2, L3, TRAIL), run(L3, T2)),
+  stroke(I2, run(I2, T2, SPINE)),
+  stroke([13, 11], run([13, 11], [18, 6]))
+];
+[
+  stroke(
+    [12, 2],
+    [16.418, 2, 20, 5.582, 20, 10],
+    // envelope, upper right
+    [20, 12.774, 17.347, 15.831, 15, 18],
+    // lower right, into the basket
+    run([15, 18], [15, 21]),
+    [15, 21.552, 14.552, 22, 14, 22],
+    run([14, 22], [10, 22]),
+    [9.448, 22, 9, 21.552, 9, 21],
+    run([9, 21], [9, 18]),
+    [6.653, 15.831, 4, 12.774, 4, 10],
+    // lower left
+    [4, 5.582, 7.582, 2, 12, 2]
+    // upper left, back to the crown
+  ),
+  stroke(
+    [10, 14],
+    [8.31, 9.288, 9.076, 5.803, 10, 2.398],
+    run([10, 2.398], [14, 2.398]),
+    [15.19, 6.265, 15.469, 10.133, 14, 14]
+  ),
+  stroke([5.5, 14], run([5.5, 14], [18.5, 14]))
+];
+var n2 = (v2 = 0) => String(Math.round(v2 * 1e3) / 1e3);
+var toD = (s3) => {
+  let d2 = `M${n2(s3[0])} ${n2(s3[1])}`;
+  for (let i2 = 2; i2 < s3.length; i2 += 6) {
+    d2 += `C${n2(s3[i2])} ${n2(s3[i2 + 1])} ${n2(s3[i2 + 2])} ${n2(s3[i2 + 3])} ${n2(s3[i2 + 4])} ${n2(s3[i2 + 5])}`;
+  }
+  return d2;
+};
+
+// src/components/HomeHero.tsx
+var wordstack2 = inlineWordstack(wordstack_default);
+var ladder = ["Speculation", "Hypothesis", "Simulation", "Observation", "Demonstration"];
+var Venn = () => /* @__PURE__ */ u3(
+  "svg",
+  {
+    class: "gs-venn",
+    viewBox: "14 6 212 182",
+    role: "img",
+    "aria-label": "Venn diagram of the physically possible, the unexplored and the conceptually absurd; their common intersection is shaded.",
+    focusable: "false",
+    children: [
+      /* @__PURE__ */ u3("defs", { children: [
+        /* @__PURE__ */ u3(
+          "pattern",
+          {
+            id: "gs-venn-hatch",
+            width: "4",
+            height: "4",
+            patternUnits: "userSpaceOnUse",
+            patternTransform: "rotate(45)",
+            children: /* @__PURE__ */ u3("path", { d: "M0 0V4" })
+          }
+        ),
+        /* @__PURE__ */ u3("clipPath", { id: "gs-venn-p", children: /* @__PURE__ */ u3("circle", { cx: "92", cy: "74", r: "56" }) }),
+        /* @__PURE__ */ u3("clipPath", { id: "gs-venn-u", children: /* @__PURE__ */ u3("circle", { cx: "148", cy: "74", r: "56" }) })
+      ] }),
+      /* @__PURE__ */ u3("g", { "clip-path": "url(#gs-venn-p)", children: /* @__PURE__ */ u3("g", { "clip-path": "url(#gs-venn-u)", children: /* @__PURE__ */ u3("circle", { class: "gs-venn-core", cx: "120", cy: "122", r: "56" }) }) }),
+      /* @__PURE__ */ u3("circle", { class: "gs-venn-ring", "data-set": "p", cx: "92", cy: "74", r: "56" }),
+      /* @__PURE__ */ u3("circle", { class: "gs-venn-ring", "data-set": "u", cx: "148", cy: "74", r: "56" }),
+      /* @__PURE__ */ u3("circle", { class: "gs-venn-ring", "data-set": "a", cx: "120", cy: "122", r: "56" }),
+      /* @__PURE__ */ u3("text", { "data-set": "p", x: "22", y: "34", children: "P" }),
+      /* @__PURE__ */ u3("text", { "data-set": "u", x: "210", y: "34", children: "U" }),
+      /* @__PURE__ */ u3("text", { "data-set": "a", x: "186", y: "178", children: "A" })
+    ]
+  }
+);
+var Rungs = ({ stage }) => /* @__PURE__ */ u3("span", { class: "gs-rungs", role: "img", "aria-label": `Evidence: ${ladder[stage]}`, children: ladder.map((_2, i2) => /* @__PURE__ */ u3("i", { class: i2 <= stage ? "is-reached" : i2 === stage + 1 ? "is-next" : void 0 })) });
+var Column = ({ class: cls }) => /* @__PURE__ */ u3("span", { class: `gs-strip${cls ? ` ${cls}` : ""}`, "aria-hidden": "true", children: [
+  /* @__PURE__ */ u3("svg", { class: "gs-strip-cap", viewBox: "0 0 72 36", children: [
+    /* @__PURE__ */ u3("rect", { x: "0.5", y: "0.5", width: "71", height: "6" }),
+    /* @__PURE__ */ u3("path", { d: "M2 6.5v2h68v-2" }),
+    /* @__PURE__ */ u3("path", { d: "M4 8.5c0 5 2 9 7 9.5M68 8.5c0 5-2 9-7 9.5" }),
+    /* @__PURE__ */ u3("path", { d: "M13 9.5h46" }),
+    /* @__PURE__ */ u3("circle", { cx: "10", cy: "15", r: "5.5" }),
+    /* @__PURE__ */ u3("circle", { cx: "10", cy: "15", r: "3" }),
+    /* @__PURE__ */ u3("circle", { cx: "10", cy: "15", r: "0.9" }),
+    /* @__PURE__ */ u3("circle", { cx: "62", cy: "15", r: "5.5" }),
+    /* @__PURE__ */ u3("circle", { cx: "62", cy: "15", r: "3" }),
+    /* @__PURE__ */ u3("circle", { cx: "62", cy: "15", r: "0.9" }),
+    /* @__PURE__ */ u3("path", { d: "M15.5 16c6 6.5 35 6.5 41 0" }),
+    /* @__PURE__ */ u3("path", { d: "M22 13.5c1.5 3.5 4.5 3.5 6 0M33 13.5c1.5 3.5 4.5 3.5 6 0M44 13.5c1.5 3.5 4.5 3.5 6 0" }),
+    /* @__PURE__ */ u3("rect", { x: "8.5", y: "24.5", width: "55", height: "3", rx: "1.5" }),
+    /* @__PURE__ */ u3("path", { d: "M10 27.5v8.5M62 27.5v8.5M10 31.5h52" })
+  ] }),
+  /* @__PURE__ */ u3("span", { class: "gs-strip-shaft" }),
+  /* @__PURE__ */ u3("svg", { class: "gs-strip-base", viewBox: "0 0 72 32", children: [
+    /* @__PURE__ */ u3("path", { d: "M10 0v3.5M62 0v3.5M8.5 3.5h55" }),
+    /* @__PURE__ */ u3("rect", { x: "6.5", y: "3.5", width: "59", height: "5", rx: "2.5" }),
+    /* @__PURE__ */ u3("path", { d: "M8.5 8.5c2.5 1.5 2.5 3.5 0 5M63.5 8.5c-2.5 1.5-2.5 3.5 0 5M10 11h52" }),
+    /* @__PURE__ */ u3("rect", { x: "3.5", y: "13.5", width: "65", height: "6", rx: "3" }),
+    /* @__PURE__ */ u3("rect", { x: "0.5", y: "19.5", width: "71", height: "12" }),
+    /* @__PURE__ */ u3("path", { d: "M12 22v7M24 22v7M36 22v7M48 22v7M60 22v7" })
+  ] })
+] });
+var HomeHero = ({ fileData }) => {
+  const frontmatter = fileData.frontmatter;
+  const programme = (fileData.programme ?? []).map((line) => ({
+    ...line,
+    stage: Math.min(line.stage, ladder.length - 1)
+  }));
+  const headline = frontmatter?.title ?? "Novelty, nanotech, and nonsense: the three stages of speculative engineering.";
+  const lede = frontmatter?.description ?? frontmatter?.intro;
+  return /* @__PURE__ */ u3("div", { class: "gs-home", children: [
+    /* @__PURE__ */ u3(Masthead, { landing: true }),
+    /* @__PURE__ */ u3("main", { id: "main", class: "gs-doc", children: [
+      /* @__PURE__ */ u3("section", { class: "gs-front", "aria-labelledby": "gs-front-title", children: [
+        /* @__PURE__ */ u3("div", { class: "gs-front-copy", children: [
+          /* @__PURE__ */ u3("h1", { class: "gs-lockup", children: [
+            /* @__PURE__ */ u3("span", { class: "gs-sr", children: "Graph Society" }),
+            /* @__PURE__ */ u3(Glyph, {}),
+            /* @__PURE__ */ u3("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack2 } })
+          ] }),
+          /* @__PURE__ */ u3("p", { class: "gs-headline", id: "gs-front-title", children: headline }),
+          lede && /* @__PURE__ */ u3("p", { class: "gs-lede", children: lede }),
+          /* @__PURE__ */ u3("nav", { class: "gs-front-links", "aria-label": "Start here", children: [
+            /* @__PURE__ */ u3("a", { href: "#programme", children: [
+              "The programme",
+              " ",
+              /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2193" })
+            ] }),
+            /* @__PURE__ */ u3("a", { href: "/now", children: [
+              "Current work",
+              " ",
+              /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2192" })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ u3("figure", { class: "gs-frontis", children: [
+          /* @__PURE__ */ u3(SpecimenFigure, { labelledBy: "gs-frontis-cap" }),
+          /* @__PURE__ */ u3("figcaption", { id: "gs-frontis-cap", children: [
+            /* @__PURE__ */ u3("span", { class: "gs-fig-no", children: "Fig. 0" }),
+            /* @__PURE__ */ u3("span", { children: [
+              "A self-assembling nanoparticle network grown",
+              /* @__PURE__ */ u3("br", {}),
+              "from a gel reservoir. Not to scale."
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ u3(Column, {})
+      ] }),
+      /* @__PURE__ */ u3("section", { class: "gs-define", "aria-label": "Definition", children: [
+        /* @__PURE__ */ u3("div", { class: "gs-define-set", children: [
+          /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tl", children: "Def 0" }),
+          /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tr", children: "Set" }),
+          /* @__PURE__ */ u3(
+            "p",
+            {
+              class: "gs-formula",
+              "aria-label": "Graph Society is the set of x such that x is in P, U and A",
+              children: /* @__PURE__ */ u3("span", { "aria-hidden": "true", children: [
+                /* @__PURE__ */ u3(Glyph, {}),
+                /* @__PURE__ */ u3("span", { class: "gs-formula-eq", children: "=" }),
+                /* @__PURE__ */ u3("span", { class: "gs-formula-brace", children: "{" }),
+                /* @__PURE__ */ u3("i", { children: "x" }),
+                /* @__PURE__ */ u3("span", { class: "gs-formula-bar" }),
+                /* @__PURE__ */ u3("i", { children: "x" }),
+                "\xA0\u2208\xA0",
+                /* @__PURE__ */ u3("span", { class: "gs-formula-cap", children: [
+                  /* @__PURE__ */ u3("i", { children: "P" }),
+                  "\xA0\u2229\xA0",
+                  /* @__PURE__ */ u3("i", { children: "U" }),
+                  "\xA0\u2229\xA0",
+                  /* @__PURE__ */ u3("i", { children: "A" })
+                ] }),
+                /* @__PURE__ */ u3("span", { class: "gs-formula-brace", children: "}" })
+              ] })
+            }
+          ),
+          /* @__PURE__ */ u3("dl", { class: "gs-legend", children: [
+            /* @__PURE__ */ u3("div", { "data-set": "p", children: [
+              /* @__PURE__ */ u3("dt", { children: "P" }),
+              /* @__PURE__ */ u3("dd", { children: "physically possible" })
+            ] }),
+            /* @__PURE__ */ u3("div", { "data-set": "u", children: [
+              /* @__PURE__ */ u3("dt", { children: "U" }),
+              /* @__PURE__ */ u3("dd", { children: "unexplored" })
+            ] }),
+            /* @__PURE__ */ u3("div", { "data-set": "a", children: [
+              /* @__PURE__ */ u3("dt", { children: "A" }),
+              /* @__PURE__ */ u3("dd", { children: "conceptually absurd" })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ u3("div", { class: "gs-define-fig", children: [
+          /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tl", children: "Fig 0.1" }),
+          /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tr", children: "P \u2229 U \u2229 A" }),
+          /* @__PURE__ */ u3(Venn, {})
+        ] }),
+        /* @__PURE__ */ u3("div", { class: "gs-define-verse", children: [
+          /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tl", children: "Epigraph" }),
+          /* @__PURE__ */ u3("span", { class: "gs-plate-tag gs-plate-tr", children: "Book II" }),
+          /* @__PURE__ */ u3(
+            "button",
+            {
+              type: "button",
+              class: "gs-poem",
+              lang: "la",
+              "aria-label": "Lines after Lucretius, De rerum natura. Translate to English",
+              title: "Translate to English",
+              children: [
+                /* @__PURE__ */ u3("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u3("span", { class: "gs-poem-line", "data-english": "Nothing changes without combination.", children: "Nec quicquam commutari sine conciliatu." }) }),
+                /* @__PURE__ */ u3("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u3(
+                  "span",
+                  {
+                    class: "gs-poem-line",
+                    "data-english": "It joins one thing to another and produces.",
+                    children: "Inde aliis aliud coniungit et efficit."
+                  }
+                ) }),
+                /* @__PURE__ */ u3("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u3(
+                  "span",
+                  {
+                    class: "gs-poem-line",
+                    "data-english": "Thus motion ascends from first principles.",
+                    children: "Sic a principiis ascendit motus."
+                  }
+                ) }),
+                /* @__PURE__ */ u3("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u3("span", { class: "gs-poem-line", "data-english": "Sensation from non-sentient things.", children: "Ex non sensibus sensus." }) }),
+                /* @__PURE__ */ u3("span", { class: "gs-poem-cite", children: [
+                  "After Lucretius, ",
+                  /* @__PURE__ */ u3("cite", { children: "De rerum natura" }),
+                  " II"
+                ] }),
+                /* @__PURE__ */ u3("span", { class: "gs-poem-hint", "aria-hidden": "true", children: "Select to translate" })
+              ]
+            }
+          )
+        ] })
+      ] }),
+      /* @__PURE__ */ u3("section", { class: "gs-statement", "aria-label": "Premise", children: [
+        /* @__PURE__ */ u3("p", { class: "gs-section-no", children: "Premise" }),
+        /* @__PURE__ */ u3("p", { class: "gs-statement-text", children: [
+          "We study matter that computes: networks of particles that assemble themselves, conduct, and remember.",
+          " ",
+          /* @__PURE__ */ u3("span", { children: "We suspect that some engineering problems are easier to grow than to design. For better or worse." })
+        ] })
+      ] }),
+      /* @__PURE__ */ u3("section", { class: "gs-section", id: "programme", "aria-labelledby": "gs-programme-title", children: [
+        /* @__PURE__ */ u3("header", { class: "gs-section-head", children: [
+          /* @__PURE__ */ u3("p", { class: "gs-section-no", children: "\xA7 1 \xB7 Programme" }),
+          /* @__PURE__ */ u3("h2", { id: "gs-programme-title", children: "Every computation has physics." }),
+          /* @__PURE__ */ u3("div", { class: "gs-section-body", children: [
+            /* @__PURE__ */ u3("p", { children: "Conventional computers operate through transistor switching allowing engineers to design the logic elsewhere. We study the inverse: nanoparticle networks, gels, and continuous voltage whose own dynamics perform computation through self-assembly. We train a readout. Otherwise we try not to interfere." }),
+            /* @__PURE__ */ u3("p", { children: "The following lines of inquiry show the evidence we have as of now and sometimes this is only an argument, idea, or speculative thought which means little of this is established yet." })
+          ] })
+        ] }),
+        /* @__PURE__ */ u3("div", { class: "gs-ladder-key", "aria-hidden": "true", children: [
+          /* @__PURE__ */ u3("span", {}),
+          /* @__PURE__ */ u3("span", {}),
+          /* @__PURE__ */ u3("ol", { children: ladder.map((rung, i2) => /* @__PURE__ */ u3("li", { children: [
+            /* @__PURE__ */ u3("span", { children: rung }),
+            /* @__PURE__ */ u3("b", { children: i2 })
+          ] })) })
+        ] }),
+        /* @__PURE__ */ u3("ol", { class: "gs-programme", children: programme.map(({ id, title, question, stage, next: next2 }) => /* @__PURE__ */ u3("li", { children: [
+          /* @__PURE__ */ u3("span", { class: "gs-programme-id", children: id }),
+          /* @__PURE__ */ u3("div", { class: "gs-programme-text", children: [
+            /* @__PURE__ */ u3("h3", { children: title }),
+            /* @__PURE__ */ u3("p", { children: question }),
+            /* @__PURE__ */ u3("p", { class: "gs-programme-next", children: [
+              /* @__PURE__ */ u3("span", { children: "Next" }),
+              " ",
+              next2
+            ] })
+          ] }),
+          /* @__PURE__ */ u3("div", { class: "gs-programme-stage", children: [
+            /* @__PURE__ */ u3(Rungs, { stage }),
+            /* @__PURE__ */ u3("span", { class: "gs-programme-rung", children: ladder[stage] })
+          ] })
+        ] })) }),
+        /* @__PURE__ */ u3("p", { class: "gs-note", children: "Last updated in December 2026." })
+      ] }),
+      /* @__PURE__ */ u3("section", { class: "gs-section", id: "apparatus", "aria-label": "Apparatus", children: [
+        /* @__PURE__ */ u3("div", { class: "gs-bench", children: [
+          /* @__PURE__ */ u3("div", { class: "gs-bench-fig", children: [
+            /* @__PURE__ */ u3(FeedPlate, {}),
+            /* @__PURE__ */ u3("p", { class: "gs-caption", children: [
+              /* @__PURE__ */ u3("b", { children: "Feed." }),
+              " Six input lines converge on a 6 x 6 microelectrode array. Point at the array to send a signal across it."
+            ] })
+          ] }),
+          /* @__PURE__ */ u3("span", { class: "gs-bench-arrow", "aria-hidden": "true" }),
+          /* @__PURE__ */ u3("div", { class: "gs-bench-fig", children: [
+            /* @__PURE__ */ u3(ReservoirPlate, {}),
+            /* @__PURE__ */ u3("p", { class: "gs-caption", children: [
+              /* @__PURE__ */ u3("b", { children: "Reservoir." }),
+              " Silver nanoparticles suspended in polymer gel over five electrode pads. Point at a pad: filaments grow until one route conducts."
+            ] })
+          ] }),
+          /* @__PURE__ */ u3("span", { class: "gs-bench-arrow", "aria-hidden": "true" }),
+          /* @__PURE__ */ u3("div", { class: "gs-bench-fig", children: [
+            /* @__PURE__ */ u3(ReadoutPlate, {}),
+            /* @__PURE__ */ u3("p", { class: "gs-caption", children: [
+              /* @__PURE__ */ u3("b", { children: "Readout." }),
+              " Pulses leave the gel along six wires into separate channels. Only this layer is trained."
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ u3("p", { class: "gs-note", children: "Illustrative schematics, not simulated." })
+      ] }),
+      /* @__PURE__ */ u3("section", { class: "gs-section gs-letters", "aria-labelledby": "gs-letters-title", children: [
+        /* @__PURE__ */ u3("header", { class: "gs-section-head", children: /* @__PURE__ */ u3("h2", { id: "gs-letters-title", children: "Research in public." }) }),
+        /* @__PURE__ */ u3("div", { class: "gs-portico", children: [
+          /* @__PURE__ */ u3("div", { class: "gs-portico-roof", "aria-hidden": "true", children: [
+            /* @__PURE__ */ u3("span", { class: "gs-portico-tympanum" }),
+            /* @__PURE__ */ u3("svg", { class: "gs-portico-pediment", viewBox: "0 0 1000 100", preserveAspectRatio: "none", children: [
+              /* @__PURE__ */ u3("path", { d: "M0 100L500 0L1000 100Z" }),
+              /* @__PURE__ */ u3("path", { d: "M36 100L500 9L964 100" })
+            ] }),
+            /* @__PURE__ */ u3("span", { class: "gs-portico-beam" })
+          ] }),
+          /* @__PURE__ */ u3(Column, { class: "gs-portico-col gs-portico-col-l" }),
+          /* @__PURE__ */ u3("div", { class: "gs-columns", children: [
+            /* @__PURE__ */ u3("div", { children: [
+              /* @__PURE__ */ u3("h3", { children: "Read" }),
+              /* @__PURE__ */ u3("p", { children: "We encourage publishing working notes as they are written including unfinished ones. Some things will prove wrong, we expect this to stay published. This lets us fail faster." }),
+              /* @__PURE__ */ u3("p", { class: "gs-links", children: /* @__PURE__ */ u3("a", { href: "/now", children: [
+                "Now",
+                " ",
+                /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2192" })
+              ] }) })
+            ] }),
+            /* @__PURE__ */ u3("div", { children: [
+              /* @__PURE__ */ u3("h3", { children: "Verify" }),
+              /* @__PURE__ */ u3("p", { children: "Code, figures, and notes should be open source so any results can be checked against its methods. If it cannot be reproduced please note it down as speculation." }),
+              /* @__PURE__ */ u3("p", { class: "gs-links", children: [
+                /* @__PURE__ */ u3("a", { href: "https://github.com/graphsociety", children: [
+                  "GitHub",
+                  " ",
+                  /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+                ] }),
+                /* @__PURE__ */ u3("a", { href: "/feed.xml", children: [
+                  "RSS",
+                  " ",
+                  /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+                ] })
+              ] })
+            ] }),
+            /* @__PURE__ */ u3("div", { children: [
+              /* @__PURE__ */ u3("h3", { children: "Write" }),
+              /* @__PURE__ */ u3("p", { children: "Researchers, laboratories, and funders of unconventional systems are welcome to reach out. Send questions, objections, or requests to collaborate." }),
+              /* @__PURE__ */ u3("p", { class: "gs-links", children: [
+                /* @__PURE__ */ u3("a", { href: "mailto:graphsociety@proton.me", children: [
+                  "Email",
+                  " ",
+                  /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+                ] }),
+                /* @__PURE__ */ u3("a", { href: "https://github.com/graphsociety/content", children: [
+                  "Write articles for us",
+                  /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+                ] })
+              ] })
+            ] })
+          ] }),
+          /* @__PURE__ */ u3(Column, { class: "gs-portico-col" })
+        ] }),
+        /* @__PURE__ */ u3("div", { class: "gs-write", children: [
+          /* @__PURE__ */ u3("a", { href: "mailto:graphsociety@proton.me", children: [
+            "Write to Graph Society",
+            " ",
+            /* @__PURE__ */ u3(
+              "svg",
+              {
+                class: "gs-write-icon",
+                viewBox: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                "stroke-width": "1.6",
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
+                "aria-hidden": "true",
+                children: ARROW.map((stroke2) => /* @__PURE__ */ u3("path", { d: toD(stroke2) }))
+              }
+            )
+          ] }),
+          /* @__PURE__ */ u3("p", { class: "gs-write-who", children: "Researchers \xB7 Laboratories \xB7 Funders \xB7 Field builders \xB7 Writers" }),
+          /* @__PURE__ */ u3("hr", { class: "gs-write-rule" }),
+          /* @__PURE__ */ u3("p", { class: "gs-write-note", children: [
+            "Unsolicited greetings are accepted and logged.",
+            /* @__PURE__ */ u3("br", {}),
+            "Correspondence need not have a purpose."
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ u3(SheetFooter, {})
+  ] });
+};
+HomeHero.css = [masthead_default, home_default, HairlineFigure_default.css, sheetFooterStyle].join("\n");
+HomeHero.beforeDOMLoaded = theme_inline_default;
+HomeHero.afterDOMLoaded = [
+  HairlineFigure_default.afterDOMLoaded,
+  poem_inline_default,
+  programme_inline_default,
+  bench_inline_default,
+  venn_inline_default,
+  statement_inline_default,
+  send_inline_default,
+  back_top_inline_default
+].flat();
+var HomeHero_default = HomeHero;
+
+// src/components/styles/text-cycler.scss
+var text_cycler_default = ".tc {\n  display: inline-grid;\n  font: inherit;\n  color: inherit;\n}\n\n.tc-layer {\n  grid-area: 1/1;\n  justify-self: var(--tc-align, start);\n  white-space: pre;\n}\n\n.tc-char {\n  display: inline-block;\n  white-space: pre;\n}\n\n.tc-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.tc-in .tc-char {\n  animation: tc-in var(--tc-duration, 420ms) cubic-bezier(0.25, 0.6, 0.3, 1) both;\n}\n\n.tc-out .tc-char {\n  animation: tc-out var(--tc-duration, 420ms) cubic-bezier(0.5, 0, 0.75, 0.4) both;\n}\n\n@keyframes tc-in {\n  from {\n    opacity: 0;\n    filter: blur(var(--tc-blur, 8px));\n  }\n  to {\n    opacity: 1;\n    filter: blur(0);\n  }\n}\n@keyframes tc-out {\n  from {\n    opacity: 1;\n    filter: blur(0);\n  }\n  to {\n    opacity: 0;\n    filter: blur(var(--tc-blur, 8px));\n  }\n}\n@keyframes tc-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n@keyframes tc-fade-out {\n  to {\n    opacity: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .tc-in .tc-char {\n    animation-name: tc-fade-in;\n  }\n  .tc-out .tc-char {\n    animation-name: tc-fade-out;\n  }\n}";
+
+// src/components/scripts/text-cycler.inline.ts
+var text_cycler_inline_default = 'var g={stagger:32,duration:420,blur:8},u=window.matchMedia("(prefers-reduced-motion: reduce)");function d(n,e,r){let s=document.createElement("span");return s.className=`tc-layer tc-${e}`,s.setAttribute("aria-hidden","true"),Array.from(n).forEach((c,a)=>{if(c===" "){s.append(" ");return}let t=document.createElement("span");t.className="tc-char",t.textContent=c,e!=="static"&&(t.style.animationDelay=`${a*r}ms`),s.appendChild(t)}),s}function h(n){if(n.classList.contains("tc"))return n;let e=n.querySelector(":scope > .tc");if(e)return e;let r=(n.textContent??"").trim(),s=document.createElement("span");s.className="tc",s.dataset.tcOrigin=r,s.dataset.tcText=r;let c=document.createElement("span");return c.className="tc-sr",c.textContent=r,s.append(c,d(r,"static",0)),n.replaceChildren(s),s}function p(n,e,r={}){let{stagger:s,duration:c,blur:a}={...g,...r},t=h(n);if(t.dataset.tcOrigin===void 0&&(t.dataset.tcOrigin=t.dataset.tcText??""),t.dataset.tcText===e)return;let o=u.matches?0:s;t.style.setProperty("--tc-duration",`${u.matches?200:c}ms`),t.style.setProperty("--tc-blur",`${a}px`),t.querySelectorAll(":scope > .tc-out").forEach(m=>m.remove());let i=t.querySelector(":scope > .tc-layer:not(.tc-out)"),l=t.dataset.tcText??"";i&&i.replaceWith(d(l,"out",o)),t.appendChild(d(e,"in",o)),t.dataset.tcText=e;let y=t.querySelector(":scope > .tc-sr");y&&(y.textContent=e);let E=Math.max(Array.from(l).length,Array.from(e).length),f=String(Number(t.dataset.tcGen??0)+1);t.dataset.tcGen=f,window.setTimeout(()=>{t.dataset.tcGen===f&&t.querySelectorAll(":scope > .tc-out").forEach(m=>m.remove())},E*o+c+50)}function T(n,e){let r=n.classList.contains("tc")?n:n.querySelector(":scope > .tc");r?.dataset.tcOrigin!==void 0&&p(n,r.dataset.tcOrigin,e)}function C(n,e={}){let{stagger:r,duration:s,blur:c}={...g,...e},a=h(n),t=a.dataset.tcText??"",o=u.matches?0:r,i=u.matches?200:s;return a.style.setProperty("--tc-duration",`${i}ms`),a.style.setProperty("--tc-blur",`${c}px`),a.querySelectorAll(":scope > .tc-layer").forEach(l=>l.remove()),a.appendChild(d(t,"in",o)),Array.from(t).length*o+i}var b={swap:p,restore:T,reveal:C};window.gsTextCycler=b;document.addEventListener("nav",()=>{let n=[];document.querySelectorAll(".tc[data-tc-words]").forEach(e=>{let r=[];try{r=JSON.parse(e.dataset.tcWords??"[]")}catch{return}if(r.length<2||e.dataset.tcPaused==="true")return;let s={stagger:Number(e.dataset.tcStagger)||void 0,duration:Number(e.dataset.tcDuration)||void 0,blur:Number(e.dataset.tcBlur)||void 0},c=0;n.push(window.setInterval(()=>{c=(c+1)%r.length,p(e,r[c]??"",s)},Number(e.dataset.tcInterval)||2e3))}),window.addCleanup?.(()=>n.forEach(clearInterval))});\n';
+
+// src/components/TextCycler.tsx
+var TextCycler = ({
+  words,
+  interval = 2e3,
+  stagger = 32,
+  duration = 420,
+  blur = 8,
+  paused = false,
+  class: className = ""
+}) => {
+  const first = words[0] ?? "";
+  return /* @__PURE__ */ u3(
+    "span",
+    {
+      class: `tc ${className}`.trim(),
+      "data-tc-words": JSON.stringify(words),
+      "data-tc-interval": interval,
+      "data-tc-stagger": stagger,
+      "data-tc-duration": duration,
+      "data-tc-blur": blur,
+      "data-tc-paused": paused ? "true" : void 0,
+      "data-tc-text": first,
+      "data-tc-origin": first,
+      "aria-live": "polite",
+      children: [
+        /* @__PURE__ */ u3("span", { class: "tc-sr", children: first }),
+        /* @__PURE__ */ u3("span", { class: "tc-layer tc-static", "aria-hidden": "true", children: Array.from(first).map((ch) => /* @__PURE__ */ u3("span", { class: "tc-char", children: ch })) })
+      ]
+    }
+  );
+};
+TextCycler.css = text_cycler_default;
+TextCycler.afterDOMLoaded = text_cycler_inline_default;
+var TextCycler_default = TextCycler;
+
+// src/components/scripts/notes.inline.ts
+var notes_inline_default = 'var d=e=>e.replace(/(^|\\/)index$/,"$1").replace(/^\\//,"")||"/";function a(e){let o=Object.entries(e),n=new Set(o.map(([t])=>d(t)));return{nodes:n.size,edges:o.reduce((t,[,r])=>t+(r.links??[]).filter(i=>n.has(d(i))).length,0)}}function s(){let e=document.querySelector(".notes-graph");e&&fetchData.then(o=>{if(!e.isConnected)return;let n=a(o),t=e.querySelector("[data-notes-graph-nodes]"),r=e.querySelector("[data-notes-graph-edges]");t&&(t.textContent=String(n.nodes)),r&&(r.textContent=String(n.edges))}).catch(()=>{})}document.addEventListener("nav",s);document.addEventListener("render",s);document.readyState!=="loading"?s():document.addEventListener("DOMContentLoaded",s,{once:!0});\n';
+
+// src/components/LandingBody.tsx
+var label = (text7) => /* @__PURE__ */ u3("span", { class: "label", children: text7 });
+var LandingBody_default = ((options = {
+  featuredLimit: 4,
+  recentLimit: 6,
+  showEditorial: true,
+  enableInteraction: true
+}) => {
+  const ConnectionRecentNotes = RecentNotes_default({
+    title: "Recent notes",
+    limit: options.recentLimit,
+    showTags: false,
+    hideFolderPages: true,
+    hideTagPages: true,
+    filter: (file) => String(file.slug).startsWith("notes/") && file.frontmatter?.view === "article" && ![true, "true"].includes(file.frontmatter?.draft) && ![true, "true"].includes(file.frontmatter?.unlisted)
+  });
+  const LandingBody = (props) => {
+    const { fileData } = props;
+    const f4 = fileData.frontmatter;
+    const view = f4.view ?? "article";
+    if (view === "home") return HomeHero_default(props);
+    if (view === "construction") return ConstructionView_default(props);
+    if (view === "notes" || String(fileData.slug).startsWith("notes/")) {
+      return /* @__PURE__ */ u3(S, { children: "todo..." });
+    }
+    return /* @__PURE__ */ u3("div", { class: "archive", children: [
+      /* @__PURE__ */ u3(Masthead, { slug: String(fileData.slug) }),
+      /* @__PURE__ */ u3("main", { id: "main", children: /* @__PURE__ */ u3("header", { class: "page-heading", children: [
+        label(view === "article" ? `${f4.kind} / ${f4.maturity}` : "Graph Society / Archive"),
+        /* @__PURE__ */ u3("h1", { children: f4.title }),
+        /* @__PURE__ */ u3("p", { children: f4.description }),
+        view === "article" && /* @__PURE__ */ u3("div", { class: "article-meta", children: [
+          /* @__PURE__ */ u3("span", { children: [
+            "STATUS // ",
+            f4.maturity
+          ] }),
+          /* @__PURE__ */ u3("span", { children: [
+            "UPDATED // ",
+            String(f4.date).slice(0, 10)
+          ] }),
+          f4.stack && /* @__PURE__ */ u3("span", { children: [
+            "STACK // ",
+            f4.stack
+          ] })
+        ] })
+      ] }) }),
+      /* @__PURE__ */ u3("footer", { class: "site-footer", children: [
+        /* @__PURE__ */ u3("div", { children: [
+          /* @__PURE__ */ u3("a", { class: "brand", href: "/", "aria-label": "Graph Society \u2014 home", children: [
+            /* @__PURE__ */ u3(Glyph, {}),
+            /* @__PURE__ */ u3(Wordline, {})
+          ] }),
+          /* @__PURE__ */ u3("p", { children: "Physical networks for stochastic computation." })
+        ] }),
+        /* @__PURE__ */ u3("div", { class: "footer-links", children: [
+          /* @__PURE__ */ u3("a", { href: "https://github.com/graphsociety", children: [
+            "GITHUB",
+            " ",
+            /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+          ] }),
+          /* @__PURE__ */ u3("a", { href: "/feed.xml", children: [
+            "RSS",
+            " ",
+            /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+          ] }),
+          /* @__PURE__ */ u3("a", { href: "mailto:graphsociety@proton.me", children: [
+            "EMAIL",
+            " ",
+            /* @__PURE__ */ u3("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
+          ] })
+        ] })
+      ] })
+    ] });
+  };
+  LandingBody.css = [
+    ConnectionRecentNotes.css,
+    HomeHero_default.css,
+    ConstructionView_default.css,
+    TextCycler_default.css
+  ].flat().join("\n");
+  LandingBody.beforeDOMLoaded = HomeHero_default.beforeDOMLoaded;
+  LandingBody.afterDOMLoaded = [
+    notes_inline_default,
+    HomeHero_default.afterDOMLoaded,
+    ConstructionView_default.afterDOMLoaded,
+    TextCycler_default.afterDOMLoaded,
+    ...options.enableInteraction ? [
+      /* script */
+    ] : []
+  ].flat();
+  return LandingBody;
+});
+
+// src/landing-page.ts
+var defaults = {
+  featuredLimit: 3,
+  recentLimit: 6,
+  showEditorial: true,
+  enableInteraction: true
+};
+var landingPageMatcher = ({ fileData }) => {
+  const frontmatter = fileData.frontmatter;
+  return frontmatter?.pageType === "landing" || frontmatter?.view === "home" || frontmatter?.view === "construction";
+};
+var LandingPage = (userOptions) => {
+  const options = { ...defaults, ...userOptions };
+  return {
+    name: "LandingPage",
+    priority: 100,
+    match: landingPageMatcher,
+    layout: "landing",
+    frame: "minimal",
+    body: () => LandingBody_default(options)
+  };
+};
+var RS = "";
+var US = "";
+var LOG_FORMAT = `${RS}%H${US}%aI${US}%s`;
+var statusOf = (code3) => code3.startsWith("A") ? "added" : code3.startsWith("D") ? "deleted" : code3.startsWith("R") ? "renamed" : "modified";
+function parseGitLog(output) {
+  return output.split(RS).filter((record) => record.trim()).map((record) => {
+    const [header = "", ...lines] = record.split("\n");
+    const [hash = "", date = "", subject = ""] = header.split(US);
+    const files = lines.filter((line) => line.trim()).map((line) => {
+      const [code3 = "", a2 = "", b2 = ""] = line.split("	");
+      const status = statusOf(code3);
+      return status === "renamed" || code3.startsWith("C") ? { status, path: b2, from: a2 } : { status, path: a2 };
+    });
+    return { hash, date, subject, files };
+  });
+}
+var within = (file, dir) => dir === "" || dir === "." || file === dir || file.startsWith(`${dir}/`);
+function buildChangelog(commits, options) {
+  const contentDir = options.contentDir.replace(/^\.\/|\/$/g, "");
+  const entries = [];
+  for (const commit of commits) {
+    const content3 = [];
+    const notices = /* @__PURE__ */ new Set();
+    for (const file of commit.files) {
+      for (const p2 of [file.path, file.from].filter((p3) => !!p3)) {
+        if (within(p2, contentDir)) continue;
+        notices.add(options.pluginPaths.some((dir) => within(p2, dir)) ? "plugins" : "source");
+      }
+      const touchesContent = [file.path, file.from].some((p2) => p2 && within(p2, contentDir));
+      if (!touchesContent) continue;
+      const rel = (p2) => within(p2, contentDir) ? default2.posix.relative(contentDir, p2) : p2;
+      content3.push(
+        file.from ? { status: file.status, path: rel(file.path), from: rel(file.from) } : { status: file.status, path: rel(file.path) }
+      );
+    }
+    const ordered = ["source", "plugins"].filter((n3) => notices.has(n3));
+    const date = commit.date.slice(0, 10);
+    if (content3.length) {
+      entries.push({
+        kind: "content",
+        hash: commit.hash,
+        date,
+        subject: commit.subject,
+        files: content3,
+        notices: ordered
+      });
+    } else if (ordered.length) {
+      const last = entries.at(-1);
+      if (last?.kind === "notice" && last.date === date) {
+        last.notices = ["source", "plugins"].filter(
+          (n3) => last.notices.includes(n3) || notices.has(n3)
+        );
+      } else {
+        entries.push({ kind: "notice", date, notices: ordered });
+      }
+    }
+  }
+  return entries;
+}
+var git = (cwd, args) => execFileSync("git", args, {
+  cwd,
+  encoding: "utf8",
+  maxBuffer: 256 * 1024 * 1024,
+  stdio: ["ignore", "pipe", "ignore"]
+});
+function browsableRemote(remote) {
+  const url = remote.trim().replace(/\.git$/, "");
+  const ssh = /^(?:ssh:\/\/)?git@([^:/]+)[:/](.+)$/.exec(url);
+  if (ssh) return `https://${ssh[1]}/${ssh[2]}`;
+  if (/^https?:\/\//.test(url)) return url.replace(/^http:/, "https:").replace(/\/\/[^@/]+@/, "//");
+  return void 0;
+}
+var cache;
+function readChangelog(contentDirectory) {
+  const absContent = default2.resolve(contentDirectory);
+  let root2;
+  let head;
+  try {
+    root2 = git(absContent, ["rev-parse", "--show-toplevel"]).trim();
+    head = git(root2, ["rev-parse", "HEAD"]).trim();
+  } catch {
+    return { entries: [], contentDir: contentDirectory, branch: "main" };
+  }
+  const key = `${root2}\0${absContent}\0${head}`;
+  if (cache?.key === key) return cache.changelog;
+  const optional = (args) => {
+    try {
+      return git(root2, args).trim();
+    } catch {
+      return "";
+    }
+  };
+  const submodules = optional(["config", "-f", ".gitmodules", "--get-regexp", "path"]).split("\n").map((line) => line.split(" ").slice(1).join(" ").trim()).filter(Boolean);
+  const log = git(root2, [
+    "-c",
+    "core.quotePath=false",
+    "log",
+    `--format=${LOG_FORMAT}`,
+    "--name-status",
+    "-M"
+  ]);
+  const contentDir = default2.relative(root2, absContent).split(default2.sep).join("/");
+  const changelog = {
+    entries: buildChangelog(parseGitLog(log), {
+      contentDir,
+      pluginPaths: [...submodules, "quartz.lock.json"]
+    }),
+    contentDir,
+    repoUrl: browsableRemote(optional(["remote", "get-url", "origin"])),
+    branch: optional(["symbolic-ref", "--short", "HEAD"]) || "main"
+  };
+  cache = { key, changelog };
+  return changelog;
+}
+var RS2 = "";
+var US2 = "";
+var LOG_FORMAT2 = `${RS2}%H${US2}%aI`;
+function splitRename(spec) {
+  const brace = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(spec);
+  if (brace) {
+    const [, pre = "", a2 = "", b2 = "", post = ""] = brace;
+    const join = (mid) => `${pre}${mid}${post}`.replace(/\/{2,}/g, "/");
+    return { from: join(a2), path: join(b2) };
+  }
+  const plain3 = spec.split(" => ");
+  return plain3.length === 2 ? { from: plain3[0], path: plain3[1] } : { path: spec };
+}
+function parseNumstatLog(output) {
+  return output.split(RS2).filter((record) => record.trim()).map((record) => {
+    const [header = "", ...lines] = record.split("\n");
+    const [hash = "", date = ""] = header.split(US2);
+    const commit = { hash, date, files: [], deleted: [] };
+    for (const line of lines) {
+      const deleted = /^ delete mode \d+ (.+)$/.exec(line);
+      if (deleted) {
+        commit.deleted.push(deleted[1]);
+        continue;
+      }
+      const stat = /^(-|\d+)\t(-|\d+)\t(.+)$/.exec(line);
+      if (!stat) continue;
+      const count = (n3) => n3 === "-" ? null : Number(n3);
+      commit.files.push({ ...splitRename(stat[3]), add: count(stat[1]), del: count(stat[2]) });
+    }
+    return commit;
+  });
+}
+var LANGUAGES = {
+  ts: "TypeScript",
+  tsx: "TypeScript",
+  mts: "TypeScript",
+  cts: "TypeScript",
+  js: "JavaScript",
+  jsx: "JavaScript",
+  mjs: "JavaScript",
+  cjs: "JavaScript",
+  scss: "SCSS",
+  sass: "SCSS",
+  css: "CSS",
+  md: "Markdown",
+  mdx: "Markdown",
+  json: "JSON",
+  yaml: "YAML",
+  yml: "YAML",
+  html: "HTML",
+  sh: "Shell",
+  bash: "Shell",
+  svg: "SVG",
+  py: "Python",
+  rs: "Rust",
+  toml: "TOML"
+};
+var languageOf = (file) => LANGUAGES[default2.posix.extname(file).slice(1).toLowerCase()] ?? "Other";
+var GENERATED = /(^|\/)(package-lock\.json|[^/]*\.lock(\.json)?|[^/]*\.tsbuildinfo)$/;
+var within2 = (file, dir) => file === dir || file.startsWith(`${dir}/`);
+var noteHref = (slug2) => slug2.replace(/(^|\/)index$/, "$1");
+var folderOf = (slug2) => slug2.includes("/") ? slug2.slice(0, slug2.indexOf("/")) : "";
+function buildStats(commits, published, options, generatedAt) {
+  const contentDir = options.contentDir.replace(/^\.\/|\/$/g, "");
+  const skip = (p2) => GENERATED.test(p2) || options.ignore.some((dir) => within2(p2, dir));
+  const live = /* @__PURE__ */ new Map();
+  const days = [];
+  const snapshot = (day) => {
+    let loc = 0;
+    const dirs = /* @__PURE__ */ new Set();
+    const byLang = /* @__PURE__ */ new Map();
+    for (const [file, life] of live) {
+      loc += life.lines;
+      byLang.set(languageOf(file), (byLang.get(languageOf(file)) ?? 0) + life.lines);
+      for (let d2 = default2.posix.dirname(file); d2 !== "."; d2 = default2.posix.dirname(d2)) dirs.add(d2);
+    }
+    const last = days.at(-1);
+    Object.assign(last, { day, loc, files: live.size, dirs: dirs.size, byLang });
+  };
+  for (const commit of commits) {
+    const day = commit.date.slice(0, 10);
+    const current = days.at(-1);
+    if (current && current.day !== day) snapshot(current.day);
+    if (!current || current.day !== day) {
+      days.push({ day, commits: 0, add: 0, del: 0, loc: 0, files: 0, dirs: 0, byLang: /* @__PURE__ */ new Map() });
+    }
+    const today = days.at(-1);
+    today.commits++;
+    for (const file of commit.files) {
+      if (skip(file.path)) continue;
+      const add = file.add ?? 0;
+      const del = file.del ?? 0;
+      let life = live.get(file.path);
+      if (file.from && file.from !== file.path) {
+        life = live.get(file.from) ?? life;
+        live.delete(file.from);
+      }
+      life ??= { lines: 0, add: 0, del: 0, count: 0, created: day, modified: day };
+      life.lines = file.add === null ? 0 : Math.max(0, life.lines + add - del);
+      life.add += add;
+      life.del += del;
+      life.count++;
+      life.modified = day;
+      live.set(file.path, life);
+      today.add += add;
+      today.del += del;
+    }
+    for (const gone of commit.deleted) live.delete(gone);
+  }
+  const lastDay = days.at(-1);
+  if (lastDay) snapshot(lastDay.day);
+  const finalLangs = [...lastDay?.byLang ?? /* @__PURE__ */ new Map()].filter(([lang, n3]) => lang !== "Other" && n3 > 0).sort((a2, b2) => b2[1] - a2[1]).slice(0, options.languageLimit ?? 5).map(([lang]) => lang);
+  const languages = [...finalLangs, "Other"];
+  const articles = [];
+  const tallies = [];
+  for (const [file, life] of live) {
+    if (!within2(file, contentDir) && contentDir) continue;
+    const note2 = published.get(contentDir ? default2.posix.relative(contentDir, file) : file);
+    if (!note2) continue;
+    const ref2 = { title: note2.title, href: noteHref(note2.slug), folder: folderOf(note2.slug) };
+    articles.push({ ...ref2, created: life.created, modified: life.modified });
+    tallies.push({ ...ref2, ...life });
+  }
+  articles.sort((a2, b2) => a2.created.localeCompare(b2.created) || a2.title.localeCompare(b2.title));
+  const ref = ({ title, href, folder }) => ({ title, href, folder });
+  return {
+    version: 1,
+    generatedAt,
+    firstCommit: commits[0]?.date ?? null,
+    lastCommit: commits.at(-1)?.date ?? null,
+    commits: commits.length,
+    languages,
+    days: days.map(({ byLang, ...day }) => {
+      const langs = languages.map(() => 0);
+      for (const [lang, n3] of byLang) {
+        const i2 = finalLangs.indexOf(lang);
+        langs[i2 === -1 ? languages.length - 1 : i2] += n3;
+      }
+      return { ...day, langs };
+    }),
+    churn: tallies.filter((t3) => t3.add + t3.del > 0).sort((a2, b2) => b2.add + b2.del - (a2.add + a2.del)).slice(0, options.churnLimit ?? 12).map((t3) => ({ ...ref(t3), add: t3.add, del: t3.del })),
+    edits: tallies.sort((a2, b2) => b2.count - a2.count || a2.title.localeCompare(b2.title)).map((t3) => ({ ...ref(t3), count: t3.count })),
+    articles
+  };
+}
+function readStats(contentDirectory, published, generatedAt) {
+  const absContent = default2.resolve(contentDirectory);
+  let root2;
+  try {
+    root2 = git(absContent, ["rev-parse", "--show-toplevel"]).trim();
+  } catch {
+    return buildStats([], published, { contentDir: contentDirectory, ignore: [] }, generatedAt);
+  }
+  let submodules = [];
+  try {
+    submodules = git(root2, ["config", "-f", ".gitmodules", "--get-regexp", "path"]).trim().split("\n").map((line) => line.split(" ").slice(1).join(" ").trim()).filter(Boolean);
+  } catch {
+  }
+  const log = git(root2, [
+    "-c",
+    "core.quotePath=false",
+    "log",
+    "--reverse",
+    `--format=${LOG_FORMAT2}`,
+    "--numstat",
+    "--summary",
+    "-M"
+  ]);
+  const contentDir = default2.relative(root2, absContent).split(default2.sep).join("/");
+  return buildStats(
+    parseNumstatLog(log),
+    published,
+    { contentDir, ignore: submodules },
+    generatedAt
+  );
+}
+
+// src/util/changelog-pages.ts
+var CHANGELOG_DIR = "static/changelog";
+var noteHref2 = (slug2) => slug2.replace(/(^|\/)index$/, "$1");
+function toChangelogItems(changelog, published) {
+  const { repoUrl, branch, contentDir } = changelog;
+  const dir = contentDir.replace(/^\.?\/?$/, "");
+  const sourcePath = (rel) => dir ? `${dir}/${rel}` : rel;
+  return changelog.entries.map((entry) => {
+    if (entry.kind === "notice") return { type: "notice", day: entry.date, notices: entry.notices };
+    const files = [];
+    let unlisted = 0;
+    for (const file of entry.files) {
+      const note2 = published.get(file.path);
+      if (!note2 || file.status === "deleted") {
+        unlisted++;
+        continue;
+      }
+      files.push({
+        status: file.status,
+        title: note2.title,
+        href: noteHref2(note2.slug),
+        ...repoUrl && {
+          editUrl: `${repoUrl}/edit/${branch}/${sourcePath(file.path).split("/").map(encodeURIComponent).join("/")}`
+        }
+      });
+    }
+    const named = files.length > 0;
+    return {
+      type: "content",
+      day: entry.date,
+      hash: entry.hash,
+      subject: named ? entry.subject : null,
+      ...repoUrl && named && { commitUrl: `${repoUrl}/commit/${entry.hash}` },
+      files,
+      unlisted,
+      notices: entry.notices
+    };
+  });
+}
+var pageFileName = (n3) => `page-${n3}.json`;
+function paginate(items, pageSize, generatedAt) {
+  const size = Math.max(1, Math.floor(pageSize));
+  const pageCount = Math.max(1, Math.ceil(items.length / size));
+  const pages = Array.from({ length: pageCount }, (_2, i2) => ({
+    page: i2 + 1,
+    pageCount,
+    items: items.slice(i2 * size, (i2 + 1) * size)
+  }));
+  return {
+    index: {
+      version: 1,
+      generatedAt,
+      total: items.length,
+      pageSize: size,
+      pages: pages.map((p2) => pageFileName(p2.page))
+    },
+    pages
+  };
+}
+
+// src/components/styles/changelog.scss
+var changelog_default = '@charset "UTF-8";\n#gsn-app .gsn-note .gs-clog {\n  --clog-fg: var(--gsn-fg);\n  --clog-muted: var(--gsn-muted);\n  --clog-line: var(--gsn-line);\n  --clog-soft: var(--gsn-soft);\n  --clog-bg: var(--gsn-bg);\n  --clog-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  --clog-faint: color-mix(in srgb, var(--clog-muted) 55%, var(--clog-bg));\n  margin-top: 1.6em;\n  font-family: var(--gsn-sans);\n}\n#gsn-app .gsn-note .gs-clog *,\n#gsn-app .gsn-note .gs-clog *::before,\n#gsn-app .gsn-note .gs-clog *::after {\n  box-sizing: border-box;\n}\n#gsn-app .gsn-note .gs-clog p {\n  margin: 0;\n}\n#gsn-app .gsn-note .gs-clog ol,\n#gsn-app .gsn-note .gs-clog ul {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gsn-note .gs-clog li {\n  margin: 0;\n  padding: 0;\n}\n#gsn-app .gsn-note .gs-clog li::marker {\n  content: none;\n}\n#gsn-app .gsn-note .gs-clog a {\n  color: inherit;\n  background: none;\n  text-decoration: none;\n  font-weight: inherit;\n}\n#gsn-app .gsn-note .gs-clog :is(a, button):focus-visible {\n  outline: 1px solid var(--clog-fg);\n  outline-offset: 3px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-status {\n  font: 400 12px var(--clog-mono);\n  letter-spacing: 0.08em;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px 22px;\n  padding-bottom: 14px;\n  border-bottom: 1px solid var(--clog-line);\n  font: 400 10.5px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-count {\n  margin-right: auto;\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-legend {\n  display: inline-flex;\n  align-items: center;\n  gap: 9px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-legend .gs-clog-plate {\n  --plate: 24px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-legend .gs-icon {\n  width: 18px;\n  height: 18px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-timeline {\n  position: relative;\n  padding-top: 6px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-timeline::before {\n  content: "";\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 7px;\n  width: 1px;\n  background: linear-gradient(var(--clog-line) 85%, transparent);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-day {\n  position: relative;\n  padding: 26px 0 4px 30px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date {\n  position: relative;\n  display: flex;\n  align-items: baseline;\n  gap: 12px;\n  margin: 0 0 14px;\n  padding: 0;\n  border: 0;\n  font: 500 11px/1.4 var(--clog-mono);\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date::before {\n  content: "";\n  position: absolute;\n  left: -27px;\n  top: 50%;\n  width: 9px;\n  height: 9px;\n  margin-top: -5px;\n  background: var(--gsn-accent);\n  transform: rotate(45deg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date .gs-clog-weekday {\n  font-weight: 400;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date::after {\n  content: "";\n  flex: 1;\n  align-self: center;\n  height: 1px;\n  background: var(--clog-line);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry {\n  position: relative;\n  padding: 8px 0 10px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry::before {\n  content: "";\n  position: absolute;\n  left: -26px;\n  top: 15px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  border: 1px solid var(--clog-fg);\n  background: var(--clog-bg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry.gs-clog-content::before {\n  background: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry.gs-clog-notice::before {\n  border: 0;\n  border-radius: 0;\n  width: 10px;\n  height: 1px;\n  top: 25px;\n  left: -22px;\n  background: var(--clog-line);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-subject {\n  display: flex;\n  align-items: baseline;\n  gap: 12px;\n  font: 400 16px/1.45 var(--gsn-sans);\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-hash {\n  flex: none;\n  padding: 1px 6px;\n  border: 1px solid var(--clog-line);\n  border-radius: var(--gsn-radius, 0px);\n  background: none;\n  font: 400 11px/1.5 var(--clog-mono);\n  letter-spacing: 0.04em;\n  color: var(--clog-muted);\n  transition: color 0.2s ease, border-color 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog a.gs-clog-hash:hover {\n  color: var(--clog-fg);\n  border-color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle {\n  flex: 1;\n  display: flex;\n  align-items: baseline;\n  gap: 12px;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-chevron {\n  flex: none;\n  align-self: center;\n  width: 16px;\n  height: 16px;\n  margin-left: auto;\n  fill: none;\n  stroke: var(--clog-muted);\n  stroke-width: 1.3;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  transform: rotate(-90deg);\n  transition: transform 0.25s ease, stroke 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle:hover .gs-clog-chevron,\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle[aria-expanded=true] .gs-clog-chevron {\n  stroke: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle[aria-expanded=true] .gs-clog-chevron {\n  transform: none;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-body {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows 0.25s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-body-inner {\n  min-height: 0;\n  overflow: hidden;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry:has(> .gs-clog-subject > .gs-clog-toggle[aria-expanded=true]) > .gs-clog-body {\n  grid-template-rows: 1fr;\n}\n@media (prefers-reduced-motion: reduce) {\n  #gsn-app .gsn-note .gs-clog .gs-clog-chevron,\n  #gsn-app .gsn-note .gs-clog .gs-clog-body {\n    transition: none;\n  }\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files {\n  margin-top: 8px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files li {\n  display: flex;\n  align-items: baseline;\n  gap: 14px;\n  padding: 3px 0;\n  font-size: 15px;\n  line-height: 1.5;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status {\n  flex: none;\n  width: 8.4em;\n  white-space: nowrap;\n  font: 400 10px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status::before {\n  content: "";\n  display: inline-block;\n  width: 5px;\n  height: 5px;\n  margin-right: 7px;\n  border: 1px solid currentColor;\n  vertical-align: 1px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status[data-status=added]::before {\n  background: currentColor;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status[data-status=renamed]::before {\n  transform: rotate(45deg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-name {\n  min-width: 0;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-edit {\n  margin-left: auto;\n  flex: none;\n  font: 400 10px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-faint);\n  opacity: 0;\n  transition: opacity 0.2s ease, color 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-edit::after {\n  content: " \u2197";\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-edit:hover {\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files li:hover .gs-clog-edit,\n#gsn-app .gsn-note .gs-clog .gs-clog-edit:focus-visible {\n  opacity: 1;\n}\n@media (hover: none) {\n  #gsn-app .gsn-note .gs-clog .gs-clog-edit {\n    opacity: 1;\n  }\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-unlisted {\n  margin-top: 6px;\n  font: 400 11px var(--clog-mono);\n  letter-spacing: 0.06em;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  margin: 10px 0 0;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: none;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice p {\n  font: italic 400 18px/1.3 var(--gsn-serif);\n  color: inherit;\n  white-space: nowrap;\n}\n#gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice:hover .gs-clog-plate {\n  color: var(--clog-fg);\n  border-color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-notice + .gs-clog-notice {\n  margin-top: 12px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate {\n  --plate: 34px;\n  position: relative;\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: var(--plate);\n  height: var(--plate);\n  border: 1px solid var(--clog-line);\n  background: var(--clog-bg);\n  color: var(--clog-muted);\n  transition: color 0.3s ease, border-color 0.3s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate::before, #gsn-app .gsn-note .gs-clog .gs-clog-plate::after {\n  content: "";\n  position: absolute;\n  width: 6px;\n  height: 6px;\n  border: 0 solid var(--clog-faint);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate::before {\n  top: -4px;\n  left: -4px;\n  border-top-width: 1px;\n  border-left-width: 1px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate::after {\n  right: -4px;\n  bottom: -4px;\n  border-right-width: 1px;\n  border-bottom-width: 1px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-leader {\n  flex: 1;\n  min-width: 24px;\n  height: 2px;\n  background: radial-gradient(circle, var(--clog-line) 0.75px, transparent 1.1px) 0 50%/6px 2px repeat-x;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-tag {\n  flex: none;\n  font: 400 10px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  color: var(--clog-faint);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-more {\n  display: block;\n  width: calc(100% - 30px);\n  margin: 18px 0 0 30px;\n  padding: 12px 16px;\n  border: 1px dashed var(--clog-line);\n  border-radius: var(--gsn-radius, 0px);\n  background: none;\n  font: 400 11px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-muted);\n  cursor: pointer;\n  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-more:hover:not(:disabled) {\n  color: var(--clog-fg);\n  border-style: solid;\n  border-color: var(--clog-fg);\n  background: var(--clog-soft);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-more:disabled {\n  cursor: progress;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon {\n  width: 26px;\n  height: 26px;\n  overflow: hidden;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.1;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon * {\n  vector-effect: non-scaling-stroke;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-node {\n  fill: currentColor;\n  stroke: none;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-lat,\n#gsn-app .gsn-note .gs-clog .gs-icon-axis,\n#gsn-app .gsn-note .gs-clog .gs-icon-hatch,\n#gsn-app .gsn-note .gs-clog .gs-icon-grip {\n  stroke: var(--clog-faint);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-meridian {\n  transform-box: fill-box;\n  transform-origin: center;\n  animation: gs-meridian 9s linear infinite;\n  animation-delay: calc(var(--gs-phase, 0) * -1.3s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(2) {\n  animation-delay: calc(var(--gs-phase, 0) * -1.3s - 3s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(3) {\n  animation-delay: calc(var(--gs-phase, 0) * -1.3s - 6s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug {\n  --cycle: 7s;\n  --delay: calc(var(--gs-phase, 0) * -1.1s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug .gs-icon-plug-body {\n  animation: gs-plug-seat var(--cycle) cubic-bezier(0.65, 0, 0.25, 1) infinite var(--delay);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug rect {\n  fill: var(--clog-bg);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug .gs-icon-current {\n  stroke: var(--clog-fg);\n  stroke-width: 1.8;\n  stroke-dasharray: 9 91;\n  opacity: 0;\n  animation: gs-plug-current var(--cycle) linear infinite var(--delay);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug .gs-icon-spark {\n  stroke: var(--clog-fg);\n  opacity: 0;\n  transform-box: view-box;\n  transform-origin: 23px 16px;\n  animation: gs-plug-spark var(--cycle) ease-out infinite var(--delay);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon * {\n  animation: none !important;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon-meridian:nth-of-type(2) {\n  transform: scaleX(0.5);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon-meridian:nth-of-type(3) {\n  transform: scaleX(0.02);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon-plug-body {\n  transform: translateX(3px);\n}\n@media (prefers-reduced-motion: reduce) {\n  #gsn-app .gsn-note .gs-clog .gs-icon * {\n    animation: none !important;\n  }\n  #gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(2) {\n    transform: scaleX(0.5);\n  }\n  #gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(3) {\n    transform: scaleX(0.02);\n  }\n  #gsn-app .gsn-note .gs-clog .gs-icon-plug-body {\n    transform: translateX(3px);\n  }\n}\n@media (max-width: 640px) {\n  #gsn-app .gsn-note .gs-clog .gs-clog-leader,\n  #gsn-app .gsn-note .gs-clog .gs-clog-tag,\n  #gsn-app .gsn-note .gs-clog .gs-clog-edit {\n    display: none;\n  }\n  #gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice p {\n    white-space: normal;\n  }\n  #gsn-app .gsn-note .gs-clog .gs-clog-subject {\n    flex-direction: column;\n    gap: 4px;\n  }\n  #gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status {\n    width: 6.4em;\n  }\n}\n\n@keyframes gs-meridian {\n  0% {\n    transform: scaleX(1);\n    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);\n  }\n  50% {\n    transform: scaleX(0.02);\n    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);\n  }\n  100% {\n    transform: scaleX(1);\n  }\n}\n@keyframes gs-plug-seat {\n  0%, 14% {\n    transform: translateX(0);\n  }\n  24% {\n    transform: translateX(3.4px);\n  }\n  28%, 72% {\n    transform: translateX(3px);\n  }\n  86%, 100% {\n    transform: translateX(0);\n  }\n}\n@keyframes gs-plug-spark {\n  0%, 23% {\n    opacity: 0;\n    transform: scale(0.4);\n  }\n  25% {\n    opacity: 1;\n    transform: scale(1);\n  }\n  34%, 100% {\n    opacity: 0;\n    transform: scale(1.5);\n  }\n}\n@keyframes gs-plug-current {\n  0%, 27% {\n    opacity: 0;\n    stroke-dashoffset: 100;\n  }\n  30% {\n    opacity: 1;\n  }\n  48% {\n    stroke-dashoffset: 9;\n  }\n  49% {\n    opacity: 0;\n    stroke-dashoffset: 100;\n  }\n  50% {\n    opacity: 1;\n  }\n  68% {\n    opacity: 1;\n    stroke-dashoffset: 9;\n  }\n  70%, 100% {\n    opacity: 0;\n    stroke-dashoffset: 9;\n  }\n}';
+
+// src/components/styles/changelog-stats.scss
+var changelog_stats_default = '#gsn-app .gs-cstats {\n  --cs-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  --cs-ease: cubic-bezier(0.32, 0.72, 0, 1);\n  --cs-row: 9px;\n  --cs-l0: var(--gsn-soft);\n  --cs-l1: color-mix(in srgb, var(--gsn-accent) 28%, var(--gsn-soft));\n  --cs-l2: color-mix(in srgb, var(--gsn-accent) 52%, var(--gsn-soft));\n  --cs-l3: color-mix(in srgb, var(--gsn-accent) 76%, var(--gsn-soft));\n  --cs-l4: var(--gsn-accent);\n  --cs-other: var(--gsn-muted);\n  --cs-c1: #2a78d6;\n  --cs-c2: #eb6834;\n  --cs-c3: #1baf7a;\n  --cs-c4: #eda100;\n  --cs-c5: #e87ba4;\n  position: relative;\n  padding-bottom: 20px;\n  font-family: var(--gsn-sans);\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats *,\n#gsn-app .gs-cstats *::before,\n#gsn-app .gs-cstats *::after {\n  box-sizing: border-box;\n}\n#gsn-app .gs-cstats p {\n  margin: 0;\n}\n#gsn-app .gs-cstats > h3 {\n  padding: 14px 20px 6px;\n}\n#gsn-app .gs-cstats a {\n  color: inherit;\n  background: none;\n  text-decoration: none;\n}\n#gsn-app .gs-cstats :is(a, button, [tabindex]):focus-visible {\n  outline: 1px solid var(--gsn-fg);\n  outline-offset: 2px;\n}\n#gsn-app .gs-cstats .gs-cstats-strip {\n  position: relative;\n  border-bottom: 1px solid var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-tabs {\n  position: relative;\n  display: flex;\n  gap: 2px;\n  padding: 0 20px;\n  overflow-x: auto;\n  scrollbar-width: none;\n  scroll-padding: 0 28px;\n}\n#gsn-app .gs-cstats .gs-cstats-tabs::-webkit-scrollbar {\n  display: none;\n}\n#gsn-app .gs-cstats .gs-cstats-tab {\n  flex: none;\n  padding: 12px 8px 10px;\n  border: 0;\n  background: none;\n  font: 400 15px/1 var(--gsn-serif);\n  white-space: nowrap;\n  color: var(--gsn-muted);\n  cursor: pointer;\n  transition: color 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-tab:hover, #gsn-app .gs-cstats .gs-cstats-tab[aria-selected=true] {\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-ink {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  height: 1px;\n  width: 0;\n  background: var(--gsn-accent);\n  transition: transform 0.5s var(--cs-ease), width 0.5s var(--cs-ease);\n}\n#gsn-app .gs-cstats .gs-cstats-arrow {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  z-index: 1;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  padding: 0;\n  border: 0;\n  color: var(--gsn-muted);\n  cursor: pointer;\n  transition: opacity 0.2s ease, color 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-arrow:hover {\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-arrow svg {\n  width: 14px;\n  height: 14px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.3;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n#gsn-app .gs-cstats .gs-cstats-arrow-prev {\n  left: 0;\n  background: linear-gradient(90deg, var(--gsn-bg) 55%, transparent);\n}\n#gsn-app .gs-cstats .gs-cstats-arrow-next {\n  right: 0;\n  background: linear-gradient(270deg, var(--gsn-bg) 55%, transparent);\n}\n#gsn-app .gs-cstats .at-start .gs-cstats-arrow-prev,\n#gsn-app .gs-cstats .at-end .gs-cstats-arrow-next {\n  opacity: 0;\n  pointer-events: none;\n}\n#gsn-app .gs-cstats .gs-cstats-body {\n  padding: 16px 20px 0;\n  animation: gsn-result-in 600ms var(--cs-ease) both;\n}\n#gsn-app .gs-cstats .gs-cstats-body > * + * {\n  margin-top: 14px;\n}\n#gsn-app .gs-cstats .gs-cstats-empty {\n  padding: 4px 20px 0;\n}\n#gsn-app .gs-cstats .gs-cstats-empty,\n#gsn-app .gs-cstats .gs-cstats-caption,\n#gsn-app .gs-cstats .gs-cstats-axis,\n#gsn-app .gs-cstats .gs-cstats-k,\n#gsn-app .gs-cstats .gs-cstats-ramp,\n#gsn-app .gs-cstats .gs-cstats-age-head {\n  font: 400 10px/1.4 var(--cs-mono);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-dim {\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-reading > .gs-cstats-caption {\n  margin-top: 4px;\n}\n#gsn-app .gs-cstats .gs-cstats-hero {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n}\n#gsn-app .gs-cstats .gs-cstats-hero-v {\n  font: 400 40px/1 var(--gsn-serif);\n  color: var(--gsn-fg);\n  font-variant-numeric: lining-nums;\n}\n#gsn-app .gs-cstats .gs-cstats-hero-u {\n  font: 400 16px/1 var(--gsn-serif);\n  font-style: italic;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-ramp {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-ramp > span:first-child {\n  margin-right: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-ramp > span:last-child {\n  margin-left: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-ramp > i {\n  width: 11px;\n  height: 11px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n#gsn-app .gs-cstats .gs-cstats-tip {\n  position: absolute;\n  top: 0;\n  left: 0;\n  z-index: 5;\n  min-width: 120px;\n  max-width: 240px;\n  padding: 8px 10px;\n  border: 1px solid var(--gsn-line);\n  background: var(--gsn-raise);\n  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35);\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 0.12s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-tip.is-on {\n  opacity: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-tip-title {\n  margin-bottom: 4px;\n  font: 400 15px/1.2 var(--gsn-serif);\n  color: var(--gsn-fg);\n  overflow-wrap: anywhere;\n}\n#gsn-app .gs-cstats .gs-cstats-tip-row {\n  display: flex;\n  justify-content: space-between;\n  gap: 14px;\n  font: 400 10px/1.6 var(--cs-mono);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-tip-v {\n  color: var(--gsn-fg);\n  font-variant-numeric: tabular-nums;\n}\n#gsn-app .gs-cstats .gs-cstats-cal {\n  display: grid;\n  grid-template-columns: 30px repeat(7, minmax(0, 1fr));\n  gap: 2px 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-day,\n#gsn-app .gs-cstats .gs-cstats-cal-month {\n  font: 400 9px/1 var(--cs-mono);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-cal-day {\n  grid-row: 1;\n  padding-bottom: 3px;\n  text-align: center;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-month {\n  grid-column: 1;\n  align-self: start;\n  line-height: var(--cs-row);\n  white-space: nowrap;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-cell {\n  height: var(--cs-row);\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-cal-cell:hover {\n  outline: 1px solid var(--gsn-fg);\n  outline-offset: 1px;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-cell.is-future {\n  border: 1px dashed var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-svg {\n  display: block;\n  overflow: visible;\n}\n#gsn-app .gs-cstats .gs-cstats-axis {\n  font-size: 9px;\n  fill: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-grid {\n  stroke: var(--gsn-line);\n  stroke-width: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-zero {\n  stroke: var(--gsn-muted);\n  stroke-width: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-line {\n  fill: none;\n  stroke: var(--gsn-accent-ink, var(--gsn-accent));\n  stroke-width: 2;\n  stroke-linejoin: round;\n  stroke-linecap: round;\n}\n#gsn-app .gs-cstats .gs-cstats-dot {\n  fill: var(--gsn-accent-ink, var(--gsn-accent));\n  stroke: var(--gsn-bg);\n  stroke-width: 2;\n}\n#gsn-app .gs-cstats .gs-cstats-band {\n  stroke: var(--gsn-bg);\n  stroke-width: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-cross,\n#gsn-app .gs-cstats .gs-cstats-focus {\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.12s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-cross {\n  stroke: var(--gsn-muted);\n  stroke-dasharray: 2 3;\n}\n#gsn-app .gs-cstats .gs-cstats-focus {\n  fill: var(--gsn-bg);\n  stroke: var(--gsn-accent-ink, var(--gsn-accent));\n  stroke-width: 2;\n}\n#gsn-app .gs-cstats .is-hover :is(.gs-cstats-cross, .gs-cstats-focus) {\n  opacity: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-hit {\n  fill: transparent;\n  cursor: crosshair;\n  touch-action: pan-y;\n}\n#gsn-app .gs-cstats .gs-cstats-bars {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gs-cstats .gs-cstats-bars > li {\n  margin: 0;\n}\n#gsn-app .gs-cstats .gs-cstats-bars > li + li {\n  margin-top: 6px;\n}\n#gsn-app .gs-cstats .gs-cstats-bar {\n  display: block;\n  padding: 3px 0;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-head {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n  line-height: 1.4;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-name {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-v {\n  flex: none;\n  font: 400 11px/1.6 var(--cs-mono);\n  color: var(--gsn-muted);\n  font-variant-numeric: tabular-nums;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-track {\n  display: block;\n  height: 6px;\n  margin-top: 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-fill {\n  display: block;\n  height: 100%;\n  border-radius: 0 3px 3px 0;\n  background: var(--cs-l3);\n  transition: background 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-bar:hover .gs-cstats-bar-fill,\n#gsn-app .gs-cstats .gs-cstats-bar:focus-visible .gs-cstats-bar-fill {\n  background: var(--cs-l4);\n}\n#gsn-app .gs-cstats .gs-cstats-tree {\n  position: relative;\n}\n#gsn-app .gs-cstats .gs-cstats-tile {\n  position: absolute;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  overflow: hidden;\n  border: 1px solid var(--gsn-bg);\n  border-radius: var(--gsn-radius, 0px);\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-tile.is-named {\n  padding: 5px 6px;\n}\n#gsn-app .gs-cstats .gs-cstats-tile.is-rest {\n  background: var(--cs-l0);\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-tile.is-deep {\n  color: var(--gsn-bg);\n}\n#gsn-app .gs-cstats .gs-cstats-tile:hover {\n  box-shadow: inset 0 0 0 1px var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-tile-name {\n  font-size: 11.5px;\n  line-height: 1.2;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n}\n#gsn-app .gs-cstats .gs-cstats-tile-v {\n  font: 400 10px/1 var(--cs-mono);\n  opacity: 0.8;\n}\n#gsn-app .gs-cstats .gs-cstats-tiles {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  border-top: 1px solid var(--gsn-line);\n  border-left: 1px solid var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-tile-k {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 9px 10px 8px;\n  border-right: 1px solid var(--gsn-line);\n  border-bottom: 1px solid var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-v {\n  font: 400 17px/1.2 var(--gsn-serif);\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-age-group + .gs-cstats-age-group {\n  margin-top: 12px;\n}\n#gsn-app .gs-cstats .gs-cstats-age-head {\n  display: flex;\n  justify-content: space-between;\n  margin-bottom: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-age-cells {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-age-cell {\n  width: 11px;\n  height: 11px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-age-cell:hover {\n  outline: 1px solid var(--gsn-fg);\n  outline-offset: 1px;\n}\n#gsn-app .gs-cstats .gs-cstats-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-chip {\n  padding: 5px 8px;\n  border: 1px solid var(--gsn-line);\n  border-radius: var(--gsn-radius, 0px);\n  background: none;\n  font: 400 10px/1 var(--cs-mono);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n  cursor: pointer;\n  transition: color 0.2s ease, border-color 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-chip:hover {\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-chip[aria-checked=true] {\n  color: var(--gsn-fg);\n  border-color: var(--gsn-accent);\n}\n#gsn-app .gs-cstats .gs-cstats-series > * + * {\n  margin-top: 10px;\n}\n#gsn-app .gs-cstats .gs-cstats-legend {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 4px 14px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gs-cstats .gs-cstats-legend > li {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  font-size: 12px;\n}\n#gsn-app .gs-cstats .gs-cstats-legend > li > i {\n  flex: none;\n  width: 10px;\n  height: 10px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-legend > li > .gs-cstats-dim {\n  margin-left: auto;\n  font: 400 10px/1 var(--cs-mono);\n  font-variant-numeric: tabular-nums;\n}\n@media (prefers-reduced-motion: reduce) {\n  #gsn-app .gs-cstats .gs-cstats-body {\n    animation: none;\n  }\n  #gsn-app .gs-cstats .gs-cstats-ink {\n    transition: none;\n  }\n}\n\n@media (prefers-color-scheme: dark) {\n  html:not([saved-theme]) #gsn-app .gs-cstats {\n    --cs-c1: #3987e5;\n    --cs-c2: #d95926;\n    --cs-c3: #199e70;\n    --cs-c4: #c98500;\n    --cs-c5: #d55181;\n  }\n}\nhtml[saved-theme=dark] #gsn-app .gs-cstats {\n  --cs-c1: #3987e5;\n  --cs-c2: #d95926;\n  --cs-c3: #199e70;\n  --cs-c4: #c98500;\n  --cs-c5: #d55181;\n}';
+
+// src/components/scripts/changelog.inline.ts
+var changelog_inline_default = 'var L=`<svg class="gs-icon gs-icon-globe" viewBox="0 0 32 32" aria-hidden="true" focusable="false">\n  <path class="gs-icon-axis" d="M16 2.5v2M16 27.5v2"/>\n  <circle class="gs-icon-rim" cx="16" cy="16" r="11"/>\n  <path class="gs-icon-lat" d="M5 16h22M6.47 10.5h19.06M6.47 21.5h19.06"/>\n  <ellipse class="gs-icon-meridian" cx="16" cy="16" rx="11" ry="11"/>\n  <ellipse class="gs-icon-meridian" cx="16" cy="16" rx="11" ry="11"/>\n  <ellipse class="gs-icon-meridian" cx="16" cy="16" rx="11" ry="11"/>\n  <circle class="gs-icon-node" cx="16" cy="5" r="0.9"/>\n  <circle class="gs-icon-node" cx="16" cy="27" r="0.9"/>\n</svg>`,w=`<svg class="gs-icon gs-icon-plug" viewBox="0 0 32 32" aria-hidden="true" focusable="false">\n  <path class="gs-icon-wall-face" d="M25 5v22"/>\n  <path class="gs-icon-hatch" d="M25 10l5-5M25 16l5-5M25 22l5-5M25 28l5-5"/>\n  <g class="gs-icon-plug-body">\n    <path class="gs-icon-cable" d="M-8 27C0 27 1 16 7 16"/>\n    <path class="gs-icon-current" d="M-8 27C0 27 1 16 7 16" pathLength="100"/>\n    <path class="gs-icon-grip" d="M7 14.5h2M7 17.5h2"/>\n    <rect x="9" y="9.5" width="8" height="13" rx="1.6"/>\n    <path class="gs-icon-grip" d="M11.6 12.5v7M14.4 12.5v7"/>\n    <path class="gs-icon-prong" d="M17 13h4.5M17 19h4.5"/>\n  </g>\n  <path class="gs-icon-spark" d="M23 10.2l-.9-2.2M21 11.4l-2-1M23 21.8l-.9 2.2M21 20.6l-2 1"/>\n</svg>`;var C={source:{text:"Website source code updated.",tag:"REV / SRC",icon:L},plugins:{text:"Website plugins updated.",tag:"REV / PLG",icon:w}},U=\'<svg class="gs-clog-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>\',N={added:"Added",modified:"Edited",renamed:"Moved",deleted:"Removed"},t=(e,a,i)=>{let s=document.createElement(e);return a&&(s.className=a),i!==void 0&&(s.textContent=i),s},v=(e,a,i,s=!1)=>{let r=t("a",a,i);return r.href=e,s?(r.target="_blank",r.rel="noopener noreferrer"):r.classList.add("internal"),r},T=(e,a)=>`${e} ${a}${e===1?"":"s"}`,R=e=>{let a=new Date(`${e}T12:00:00`),i=t("h2","gs-clog-date"),s=t("time","",a.toLocaleDateString("en-US",{day:"2-digit",month:"short",year:"numeric"}));return s.dateTime=e,i.append(s,t("span","gs-clog-weekday",a.toLocaleDateString("en-US",{weekday:"long"}))),i};function E(e,a){return e.map(i=>{let{text:s,tag:r,icon:b}=C[i],l=t("blockquote","gs-clog-notice");l.dataset.notice=i,l.style.setProperty("--gs-phase",String(a()));let o=t("span","gs-clog-plate");o.setAttribute("aria-hidden","true"),o.innerHTML=b;let g=t("span","gs-clog-leader"),c=t("span","gs-clog-tag",r);return g.setAttribute("aria-hidden","true"),c.setAttribute("aria-hidden","true"),l.append(o,t("p","",s),g,c),l})}function A(e,a,i){let s=t("li",`gs-clog-entry gs-clog-${e.type}`);if(e.type==="notice")return s.append(...E(e.notices,i)),s;let r=t("p","gs-clog-subject"),b=e.hash.slice(0,7),l=t("span","gs-clog-subject-text",e.subject??"Unlisted files updated.");r.append(e.commitUrl?v(e.commitUrl,"gs-clog-hash",b,!0):t("code","gs-clog-hash",b),l),s.append(r);let o=t("div","gs-clog-body"),g=t("div","gs-clog-body-inner");if(o.append(g),e.files.length){let d=t("ul","gs-clog-files");for(let n of e.files){let m=t("li"),u=t("span","gs-clog-status",N[n.status]??n.status);u.dataset.status=n.status;let h=t("span","gs-clog-name");if(h.append(v(new URL(n.href,a).href,"gs-clog-note",n.title)),m.append(u,h),n.editUrl){let M=v(n.editUrl,"gs-clog-edit","Edit",!0);M.setAttribute("aria-label",`Edit ${n.title} at its source`),m.append(M)}d.append(m)}g.append(d)}if(e.subject&&e.unlisted&&g.append(t("p","gs-clog-unlisted",`+ ${T(e.unlisted,"unlisted file")}`)),g.append(...E(e.notices,i)),!g.childElementCount)return s;let c=t("button","gs-clog-toggle");return c.type="button",c.setAttribute("aria-expanded","false"),o.id=`gs-clog-${e.hash}`,c.setAttribute("aria-controls",o.id),c.insertAdjacentHTML("beforeend",U),l.replaceWith(c),c.prepend(l),o.inert=!0,c.addEventListener("click",()=>{let d=c.getAttribute("aria-expanded")!=="true";c.setAttribute("aria-expanded",String(d)),o.inert=!d}),s.append(o),s}async function I(e){let a=new URL(e.dataset.gsChangelog,window.location.href),i=new URL("../../",a),s=e.querySelector(".gs-clog-status"),r=0,b=()=>r++,l=async f=>{let p=await fetch(f);if(!p.ok)throw new Error(`${p.status} ${f}`);return p.json()},o;try{o=await l(a)}catch{s&&(s.textContent="The changelog couldn\'t be read.");return}if(!e.isConnected)return;let g=t("div","gs-clog-key"),c=(f,p)=>{let y=t("span","gs-clog-legend"),x=t("span","gs-clog-plate");return x.innerHTML=C[f].icon,x.setAttribute("aria-hidden","true"),y.append(x,t("span","",p)),y};g.append(t("span","gs-clog-count",T(o.total,"revision")),c("source","Source"),c("plugins","Plugins"));let d=t("div","gs-clog-timeline"),n=t("button","gs-clog-more");n.type="button",s?.remove(),e.append(g,d);let m="",u=null,h=0,M=async()=>{let f=o.pages[h];if(!f)return;n.disabled=!0,n.textContent="Loading\\u2026";let p;try{p=await l(new URL(f,a))}catch{n.disabled=!1,n.textContent="Couldn\'t load \\u2014 try again";return}if(e.isConnected){h++;for(let y of p.items){if(y.day!==m||!u){m=y.day;let x=t("section","gs-clog-day");u=t("ol","gs-clog-list"),x.append(R(y.day),u),d.append(x)}u.append(A(y,i,b))}h<o.pages.length?(n.disabled=!1,n.textContent=`Earlier changes \\xB7 page ${h+1} of ${o.pages.length}`,e.append(n)):(n.remove(),o.total===0&&d.append(t("p","gs-clog-unlisted","No history yet.")))}};n.addEventListener("click",()=>{M()}),await M()}document.addEventListener("nav",()=>{let e=document.querySelector("[data-gs-changelog]");!e||e.dataset.gsReady||(e.dataset.gsReady="true",I(e))});\n';
+
+// src/components/scripts/changelog-stats.inline.ts
+var changelog_stats_inline_default = 'var Q="http://www.w3.org/2000/svg";var X="gs-cstats-tab",_=["var(--cs-l0)","var(--cs-l1)","var(--cs-l2)","var(--cs-l3)","var(--cs-l4)"],a=(t,s,n)=>{let l=document.createElement(t);return s&&(l.className=s),n!==void 0&&(l.textContent=n),l},C=(t,s={})=>{let n=document.createElementNS(Q,t);for(let[l,r]of Object.entries(s))n.setAttribute(l,String(r));return n},T=new Intl.NumberFormat("en-US"),tt=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}),F=t=>`${t>0?"+":t<0?"\\u2212":""}${T.format(Math.abs(t))}`,W=(t,s)=>`${T.format(t)} ${s}${t===1?"":"s"}`,D=t=>new Date(`${t}T12:00:00`),et=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`,st=t=>D(t).toLocaleDateString("en-US",{month:"short",day:"2-digit"}),R=t=>D(t).toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"}),Z=(t,s)=>Math.round((D(s).getTime()-D(t).getTime())/864e5);function nt(t){let s=t/36e5;if(s<48)return{value:String(Math.max(1,Math.round(s))),unit:"hours"};let n=s/24;return n<60?{value:String(Math.round(n)),unit:"days"}:n<730?{value:(n/30.44).toFixed(1).replace(/\\.0$/,""),unit:"months"}:{value:(n/365.25).toFixed(1).replace(/\\.0$/,""),unit:"years"}}var P=(t,s,n)=>{let l=a("a",n);return l.href=new URL(s,t).href,l};function at(t){let s=a("div","gs-cstats-tip");return s.setAttribute("aria-hidden","true"),{node:s,tip:{show(l,r,e){s.replaceChildren(a("p","gs-cstats-tip-title",r));for(let[b,o]of e){let f=a("p","gs-cstats-tip-row");f.append(a("span","",b),a("span","gs-cstats-tip-v",o)),s.append(f)}s.classList.add("is-on");let d=t.getBoundingClientRect(),i=s.offsetWidth,m=s.offsetHeight,u=Math.min(Math.max(l.x-d.left-i/2,4),d.width-i-4),p=l.y-d.top-m-12;s.style.transform=`translate(${u}px, ${p<0?l.y-d.top+16:p}px)`},hide(){s.classList.remove("is-on")}}}}function K(t,s,n,l){let r=()=>{let e=t.getBoundingClientRect();s.show({x:e.left+e.width/2,y:e.top},n,l)};t.addEventListener("pointerenter",r),t.addEventListener("focus",r),t.addEventListener("pointerleave",s.hide),t.addEventListener("blur",s.hide)}function B(t,s,n){let l=a("div","gs-cstats-reading"),r=a("p","gs-cstats-hero");return r.append(a("span","gs-cstats-hero-v",t),a("span","gs-cstats-hero-u",s)),l.append(r,a("p","gs-cstats-caption",n)),l}function V(t,s){let n=a("div","gs-cstats-ramp");n.setAttribute("aria-hidden","true"),n.append(a("span","",t));for(let l of _.slice(1)){let r=a("i");r.style.background=l,n.append(r)}return n.append(a("span","",s)),n}function j(t,s,n){let l=a("div","gs-cstats-sr"),r=a("table");r.append(a("caption","",t));let e=a("tr");for(let d of s)e.append(a("th","",d));r.append(e);for(let d of n){let i=a("tr");for(let m of d)i.append(a("td","",String(m)));r.append(i)}return l.append(r),l}var H=t=>[a("p","gs-cstats-empty",t)];function rt(t,s,n=3){if(t===s)return[t];let l=(s-t)/n,r=10**Math.floor(Math.log10(l)),e=([1,2,5,10].find(i=>i*r>=l)??10)*r,d=[];for(let i=Math.ceil(t/e)*e;i<=s+e*1e-9;i+=e)d.push(i||0);return d}function Y(t,s){let{width:n}=t,l=150,r={top:10,right:8,bottom:20,left:36},e=s.series.map(c=>c.day),d=D(e[0]).getTime(),i=D(e.at(-1)).getTime(),m={w:n-r.left-r.right,h:l-r.top-r.bottom},u=c=>i===d?r.left+m.w/2:r.left+(D(c).getTime()-d)/(i-d)*m.w,p=s.series.map(c=>c.y),b=s.percent?0:Math.min(...p,...s.zero?[0]:[]),o=s.percent?1:Math.max(...p,...s.zero?[0]:[]);b===o&&(b=b===0?0:b*.9,o=o===0?1:o*1.1);let f=rt(b,o);b=Math.min(b,f[0]),o=Math.max(o,f.at(-1));let h=c=>r.top+m.h-(c-b)/(o-b)*m.h,g=C("svg",{class:"gs-cstats-svg",viewBox:`0 0 ${n} ${l}`,width:n,height:l,role:"img","aria-label":s.label});for(let c of f){g.append(C("line",{class:c===0&&s.zero?"gs-cstats-zero":"gs-cstats-grid",x1:r.left,x2:n-r.right,y1:h(c),y2:h(c)}));let v=C("text",{class:"gs-cstats-axis",x:r.left-6,y:h(c)+3,"text-anchor":"end"});v.textContent=s.percent?`${Math.round(c*100)}%`:tt.format(c),g.append(v)}let w=e.length>1?[e[0],e.at(-1)]:[e[0]];w.forEach((c,v)=>{let L=w.length===1?"middle":v===0?"start":"end",M=C("text",{class:"gs-cstats-axis",x:u(c),y:l-4,"text-anchor":L});M.textContent=st(c),g.append(M)});let x=c=>c.map(([v,L],M)=>`${M?"L":"M"}${v},${L}`).join("");if(s.stack){let c=e.map(()=>0);for(let v of s.stack){let L=v.values.map(($,A)=>c[A]+$),M=e.map(($,A)=>[u($),h(L[A])]),z=e.map(($,A)=>[u($),h(c[A])]).reverse(),U=e.length===1?`M${u(e[0])-6},${h(L[0])}H${u(e[0])+6}V${h(c[0])}H${u(e[0])-6}Z`:`${x(M)}L${z.map(([$,A])=>`${$},${A}`).join("L")}Z`;g.append(C("path",{class:"gs-cstats-band",d:U,fill:v.fill})),c=L}}else{let c=s.series.map(v=>[u(v.day),h(v.y)]);if(c.length>1&&g.append(C("path",{class:"gs-cstats-line",d:x(c)})),c.length<=40)for(let[v,L]of c)g.append(C("circle",{class:"gs-cstats-dot",cx:v,cy:L,r:4}))}let k=C("line",{class:"gs-cstats-cross",y1:r.top,y2:r.top+m.h}),I=C("circle",{class:"gs-cstats-focus",r:4}),E=C("rect",{class:"gs-cstats-hit",x:r.left-6,y:0,width:m.w+12,height:l});g.append(k,I,E);let O=c=>{let v=g.getBoundingClientRect(),L=(c.clientX-v.left)/v.width*n,M=0;for(let N=1;N<e.length;N++)Math.abs(u(e[N])-L)<Math.abs(u(e[M])-L)&&(M=N);let z=e[M],U=u(z);k.setAttribute("x1",String(U)),k.setAttribute("x2",String(U)),g.classList.add("is-hover");let $=s.stack?s.stack.map(N=>[N.name,s.format(N.values[M])]):[[s.label,s.format(s.series[M].y)]];$.push(...s.detail?.(M)??[]),s.stack||(I.setAttribute("cx",String(U)),I.setAttribute("cy",String(h(s.series[M].y))));let A=v.width/n,J=s.stack?r.top:h(s.series[M].y);t.tip.show({x:v.left+U*A,y:v.top+J*A},R(z),$)};E.addEventListener("pointermove",O),E.addEventListener("pointerdown",O),E.addEventListener("pointerleave",()=>{g.classList.remove("is-hover"),t.tip.hide()});let y=j(s.label,["Day",...s.stack?s.stack.map(c=>c.name):[s.label]],e.map((c,v)=>[R(c),...s.stack?s.stack.map(L=>s.format(L.values[v])):[s.format(s.series[v].y)]]));return[g,y]}var ot={id:"commits",label:"Commits",draw({stats:t,tip:s}){if(!t.days.length)return H("No commits yet.");let n=new Map(t.days.map(o=>[o.day,o.commits])),l=Math.max(...n.values()),r=D(t.generatedAt.slice(0,10)),e=new Date(r.getTime()-364*864e5);e.setDate(e.getDate()-e.getDay());let d=new Date(r);d.setDate(d.getDate()+(6-d.getDay()));let i=a("div","gs-cstats-cal");["S","M","T","W","T","F","S"].forEach((o,f)=>{let h=a("span","gs-cstats-cal-day",o);h.setAttribute("aria-hidden","true"),h.style.gridColumn=String(f+2),i.append(h)});let m=0,u=-1,p=[];for(let o=new Date(e);o<=d;o.setDate(o.getDate()+1)){o.getDay()===0&&m++,o.getMonth()!==u&&(u=o.getMonth(),p.push({week:m,text:o.toLocaleDateString("en-US",{month:"short"})}));let f=et(o),h=n.get(f)??0,g=a("span","gs-cstats-cal-cell");g.style.gridRow=String(m+1),g.style.gridColumn=String(o.getDay()+2),o>r?g.classList.add("is-future"):(g.style.background=_[h?Math.max(1,Math.ceil(h/l*4)):0],g.tabIndex=-1,K(g,s,R(f),[["Commits",T.format(h)]])),i.append(g)}p.forEach((o,f)=>{if((p[f+1]?.week??1/0)-o.week<2)return;let h=a("span","gs-cstats-cal-month",o.text);h.setAttribute("aria-hidden","true"),h.style.gridRow=String(o.week+1),i.append(h)}),i.style.gridTemplateRows=`auto repeat(${m}, var(--cs-row))`;let b=t.days.filter(o=>o.commits).length;return[B(T.format(t.commits),"commits",`on ${W(b,"active day")}`),i,V("Less","More"),j("Commits per day",["Day","Commits"],t.days.map(o=>[R(o.day),o.commits]))]}},it={id:"net",label:"Net LOC",draw(t){let{stats:s}=t;if(!s.days.length)return H("No commits yet.");let n=0,l=s.days.map(r=>({day:r.day,y:n+=r.add-r.del}));return[B(F(n),"lines","net change, all time"),...Y(t,{series:l,label:"Net lines",format:F,zero:!0,detail:r=>{let e=s.days[r];return[["That day",F(e.add-e.del)],["Added",F(e.add)],["Removed",F(-e.del)]]}})]}},ct={id:"churn",label:"Churn",draw({stats:t,root:s,tip:n}){if(!t.churn.length)return H("No published notes have changed yet.");let l=Math.max(...t.churn.map(e=>e.add+e.del)),r=a("ol","gs-cstats-bars");for(let e of t.churn){let d=e.add+e.del,i=a("li"),m=P(s,e.href,"gs-cstats-bar"),u=a("span","gs-cstats-bar-head"),p=a("span","gs-cstats-bar-name");e.folder&&p.append(a("span","gs-cstats-dim",`${e.folder} / `)),p.append(e.title),u.append(p,a("span","gs-cstats-bar-v",T.format(d)));let b=a("span","gs-cstats-bar-track"),o=a("span","gs-cstats-bar-fill");o.style.width=`${Math.max(1.5,d/l*100)}%`,b.append(o),m.append(u,b),K(m,n,e.title,[...e.folder?[["Folder",e.folder]]:[],["Added",F(e.add)],["Removed",F(-e.del)],["Churn",T.format(d)]]),i.append(m),r.append(i)}return[a("p","gs-cstats-caption","Lines added + removed, per note"),r,j("File churn",["Note","Added","Removed"],t.churn.map(e=>[e.title,e.add,e.del]))]}};function lt(t,s){let n=t.reduce((i,m)=>i+m,0),l=new Array(t.length),r=s.w*s.h,e={...s},d=0;for(;d<t.length;){let i=Math.min(e.w,e.h),m=[],u=1/0,p=d;for(;p<t.length;p++){let h=[...m,t[p]/n*r],g=h.reduce((x,k)=>x+k,0),w=Math.max(...h.map(x=>Math.max(i*i*x/(g*g),g*g/(i*i*x))));if(w>u)break;u=w,m.push(h.at(-1))}let o=m.reduce((h,g)=>h+g,0)/i,f=0;m.forEach((h,g)=>{let w=h/o;l[d+g]=e.w>=e.h?{x:e.x,y:e.y+f,w:o,h:w}:{x:e.x+f,y:e.y,w,h:o},f+=w}),e=e.w>=e.h?{x:e.x+o,y:e.y,w:e.w-o,h:e.h}:{x:e.x,y:e.y+o,w:e.w,h:e.h-o},d=p}return l}var dt={id:"edits",label:"Edits",draw({stats:t,root:s,width:n,tip:l}){if(!t.edits.length)return H("No published notes have changed yet.");let r=300,e=t.edits.slice(0,r),d=t.edits.slice(r),i=d.reduce((f,h)=>f+h.count,0),m=[...e.map(f=>f.count),...i?[i]:[]],u=Math.round(n*.8),p=lt(m,{x:0,y:0,w:n,h:u}),b=Math.max(...e.map(f=>f.count)),o=a("div","gs-cstats-tree");return o.style.height=`${u}px`,p.forEach((f,h)=>{let g=e[h],w=g?P(s,g.href,"gs-cstats-tile"):a("span","gs-cstats-tile is-rest");Object.assign(w.style,{left:`${f.x}px`,top:`${f.y}px`,width:`${f.w}px`,height:`${f.h}px`,background:g?_[Math.max(1,Math.ceil(g.count/b*4))]:""}),g&&w.classList.toggle("is-deep",g.count/b>.5);let x=g?g.title:`${W(d.length,"other note")}`,k=g?g.count:i;f.w>54&&f.h>30&&(w.classList.add("is-named"),w.append(a("span","gs-cstats-tile-name",x),a("span","gs-cstats-tile-v",T.format(k)))),g||(w.tabIndex=0),K(w,l,x,[["Commits",T.format(k)],...g?.folder?[["Folder",g.folder]]:[]]),o.append(w)}),[a("p","gs-cstats-caption","Commits touching each note"),o,V("Fewer","More"),j("File modification frequency",["Note","Commits"],t.edits.map(f=>[f.title,f.count]))]}},gt={id:"age",label:"Age",draw({stats:t}){if(!t.firstCommit||!t.lastCommit)return H("No commits yet.");let s=new Date(t.firstCommit),n=nt(new Date(t.generatedAt).getTime()-s.getTime()),l=Math.max(1,Z(t.firstCommit.slice(0,10),t.generatedAt.slice(0,10))+1),r=a("div","gs-cstats-tiles"),e=(d,i)=>{let m=a("div","gs-cstats-tile-k");m.append(a("span","gs-cstats-k",d),a("span","gs-cstats-v",i)),r.append(m)};return e("First commit",R(t.firstCommit.slice(0,10))),e("Last commit",R(t.lastCommit.slice(0,10))),e("Commits / day",(t.commits/l).toFixed(1)),e("Active days",`${T.format(t.days.length)} of ${T.format(l)}`),[B(n.value,n.unit,"since the first commit"),r]}},mt={id:"articles",label:"Article age",draw({stats:t,root:s,tip:n}){if(!t.articles.length)return H("No published notes yet.");let l=t.generatedAt.slice(0,10),r=t.articles.map(u=>Z(u.created,l)),e=Math.max(...r,1),d=new Map;t.articles.forEach((u,p)=>{let b=u.folder||"Root";d.set(b,[...d.get(b)??[],p])});let i=a("div","gs-cstats-ages");for(let[u,p]of[...d].sort((b,o)=>o[1].length-b[1].length)){let b=a("div","gs-cstats-age-group"),o=a("p","gs-cstats-age-head");o.append(a("span","",u),a("span","gs-cstats-dim",T.format(p.length)));let f=a("div","gs-cstats-age-cells");for(let h of p){let g=t.articles[h],w=r[h],x=P(s,g.href,"gs-cstats-age-cell");x.style.background=_[Math.max(1,Math.ceil(w/e*4))],x.setAttribute("aria-label",`${g.title}, ${W(w,"day")} old`),K(x,n,g.title,[["Added",R(g.created)],["Last edit",R(g.modified)],["Age",W(w,"day")]]),f.append(x)}b.append(o,f),i.append(b)}let m=r.reduce((u,p)=>u+p,0)/r.length;return[B(m<10?m.toFixed(1):String(Math.round(m)),"days","mean age of a published note"),i,V("New","Old")]}},q=[{id:"loc",label:"Lines",value:t=>t.loc},{id:"add",label:"Additions",value:t=>t.add},{id:"del",label:"Deletions",value:t=>t.del},{id:"churn",label:"Churn",value:t=>t.add+t.del},{id:"files",label:"Files",value:t=>t.files},{id:"dirs",label:"Directories",value:t=>t.dirs},{id:"langs",label:"Languages"},{id:"avg",label:"Avg file size",value:t=>t.files?t.loc/t.files:0,format:t=>`${t.toFixed(1)} lines`},{id:"commits",label:"Commits",value:(t,s,n)=>n.slice(0,s+1).reduce((l,r)=>l+r.commits,0)}],ut={loc:"Tracked lines of code",add:"Lines added per day",del:"Lines removed per day",churn:"Lines added + removed per day",files:"Tracked files",dirs:"Directories",langs:"Share of lines by language",avg:"Mean lines per file",commits:"Commits, running total"},G="loc",pt={id:"evolution",label:"Evolution",draw(t){let{stats:s}=t;if(!s.days.length)return H("No commits yet.");let n=a("div","gs-cstats-chips");n.setAttribute("role","radiogroup"),n.setAttribute("aria-label","Series");let l=a("div","gs-cstats-series"),r=()=>{let e=q.find(i=>i.id===G)??q[0];for(let i of n.children)i.setAttribute("aria-checked",String(i.dataset.id===e.id));let d=[a("p","gs-cstats-caption",ut[e.id])];if(e.id==="langs"){let i=s.days.map(p=>{let b=p.langs.reduce((o,f)=>o+f,0)||1;return p.langs.map(o=>o/b)}),m=s.languages.map((p,b)=>({name:p,fill:p==="Other"?"var(--cs-other)":`var(--cs-c${b+1})`,values:i.map(o=>o[b])}));d.push(...Y(t,{series:s.days.map(p=>({day:p.day,y:0})),label:"Language share",format:p=>`${(p*100).toFixed(1)}%`,stack:m,percent:!0}));let u=a("ul","gs-cstats-legend");m.forEach(p=>{let b=a("li"),o=a("i");o.style.background=p.fill,b.append(o,a("span","",p.name),a("span","gs-cstats-dim",`${(p.values.at(-1)*100).toFixed(1)}%`)),u.append(b)}),d.push(u)}else{let i=e.format??(m=>T.format(Math.round(m)));d.push(...Y(t,{series:s.days.map((m,u,p)=>({day:m.day,y:e.value(m,u,p)})),label:e.label,format:i,zero:!0}))}l.replaceChildren(...d)};for(let e of q){let d=a("button","gs-cstats-chip",e.label);d.type="button",d.dataset.id=e.id,d.setAttribute("role","radio"),d.addEventListener("click",()=>{G=e.id,r()}),n.append(d)}return r(),[n,l]}},S=[ot,it,ct,dt,gt,mt,pt],ht=()=>{try{return localStorage.getItem(X)}catch{return null}},ft=t=>{try{localStorage.setItem(X,t)}catch{}};async function bt(t,s){let n=t.querySelector(".gs-cstats-empty"),l;try{let y=await fetch(s);if(!y.ok)throw new Error(String(y.status));l=await y.json()}catch{n&&(n.textContent="The stats couldn\'t be read.");return}if(!t.isConnected)return;n?.remove();let{node:r,tip:e}=at(t),d=a("div","gs-cstats-strip"),i=a("div","gs-cstats-tabs");i.setAttribute("role","tablist"),i.setAttribute("aria-label","Repository stats");let m=a("span","gs-cstats-ink");m.setAttribute("aria-hidden","true");let u=a("div","gs-cstats-body");u.setAttribute("role","tabpanel"),u.id="gs-cstats-body";let p=y=>{let c=a("button",`gs-cstats-arrow gs-cstats-arrow-${y<0?"prev":"next"}`);return c.type="button",c.tabIndex=-1,c.setAttribute("aria-hidden","true"),c.innerHTML=`<svg viewBox="0 0 16 16"><path d="${y<0?"M10 3.5 5.5 8l4.5 4.5":"M6 3.5 10.5 8 6 12.5"}"/></svg>`,c.addEventListener("click",()=>i.scrollBy({left:y*i.clientWidth*.7,behavior:"smooth"})),c},b=p(-1),o=p(1),f=()=>{let y=i.scrollWidth-i.clientWidth;d.classList.toggle("at-start",i.scrollLeft<=1),d.classList.toggle("at-end",i.scrollLeft>=y-1)};i.addEventListener("scroll",f,{passive:!0});let h=S.find(y=>y.id===ht())??S[0],g=0,w=S.map(y=>{let c=a("button","gs-cstats-tab",y.label);return c.type="button",c.id=`gs-cstats-tab-${y.id}`,c.setAttribute("role","tab"),c.setAttribute("aria-controls",u.id),c.addEventListener("click",()=>E(y,!0)),i.append(c),c});i.append(m);let x=()=>{let y=getComputedStyle(u),c=parseFloat(y.paddingLeft)+parseFloat(y.paddingRight);return Math.max(200,Math.floor(u.clientWidth-c))},k=()=>{e.hide(),g=x(),u.replaceChildren(...h.draw({stats:l,root:new URL("../../",s),width:g,tip:e}))},I=y=>{let c=w[S.indexOf(h)];m.style.width=`${c.offsetWidth}px`,m.style.transform=`translateX(${c.offsetLeft}px)`;let v=c.offsetLeft-(i.clientWidth-c.offsetWidth)/2;i.scrollTo({left:v,behavior:y?"smooth":"auto"})};function E(y,c=!1){h=y,ft(y.id),w.forEach((v,L)=>{let M=S[L]===y;v.setAttribute("aria-selected",String(M)),v.tabIndex=M?0:-1}),u.setAttribute("aria-labelledby",`gs-cstats-tab-${y.id}`),c&&w[S.indexOf(y)].focus({preventScroll:!0}),I(c),k()}i.addEventListener("keydown",y=>{let c=S.indexOf(h),v=y.key==="ArrowRight"?(c+1)%S.length:y.key==="ArrowLeft"?(c-1+S.length)%S.length:y.key==="Home"?0:y.key==="End"?S.length-1:-1;v<0||(y.preventDefault(),E(S[v],!0))}),d.append(b,i,o),t.append(d,u,r),E(h),f();let O=new ResizeObserver(()=>{if(!t.isConnected||!t.contains(u))return O.disconnect();f(),I(!1),Math.abs(x()-g)>4&&k()});O.observe(u),window.addCleanup?.(()=>O.disconnect())}document.addEventListener("nav",()=>{let t=document.querySelector("[data-gs-changelog-stats]");if(!t)return;let s=document.querySelector("#gsn-app .gsn-aside");if((s??t.parentElement)?.querySelector(".gs-cstats"))return;let n=a("section","gs-cstats");n.setAttribute("aria-label","Repository stats"),n.append(a("h3","","Repository"),a("p","gs-cstats-empty","Reading the history\\u2026")),s?s.prepend(n):t.before(n),bt(n,new URL(t.dataset.gsChangelogStats,window.location.href))});\n';
+
+// src/changelog.ts
+var defaults2 = { changelogPageSize: 40 };
+var STATS_FILE = "stats.json";
+var pathToRoot2 = (slug2) => {
+  const depth = slug2.split("/").length - 1;
+  return depth ? "../".repeat(depth) : "./";
+};
+var mount = (slug2) => ({
+  type: "element",
+  tagName: "div",
+  properties: {
+    className: ["gs-clog"],
+    dataGsChangelog: `${pathToRoot2(slug2)}${CHANGELOG_DIR}/index.json`,
+    dataGsChangelogStats: `${pathToRoot2(slug2)}${CHANGELOG_DIR}/${STATS_FILE}`,
+    ariaLive: "polite"
+  },
+  children: [
+    {
+      type: "element",
+      tagName: "p",
+      properties: { className: ["gs-clog-status"] },
+      children: [{ type: "text", value: "Reading the history\u2026" }]
+    }
+  ]
+});
+var GitChangelog = () => ({
+  name: "GitChangelog",
+  htmlPlugins: () => [
+    () => (tree, file) => {
+      const frontmatter = file.data.frontmatter;
+      if (frontmatter?.view !== "git") return;
+      tree.children.push(mount(String(file.data.slug ?? "")));
+    }
+  ],
+  externalResources: () => ({
+    css: [
+      { content: changelog_default, inline: true },
+      { content: changelog_stats_default, inline: true }
+    ],
+    js: [
+      { script: changelog_inline_default, loadTime: "afterDOMReady", contentType: "inline" },
+      { script: changelog_stats_inline_default, loadTime: "afterDOMReady", contentType: "inline" }
+    ]
+  })
+});
+var publishedNotes = (content3) => new Map(
+  content3.map(([, file]) => file.data).filter((data2) => data2.relativePath && data2.slug).map((data2) => [
+    String(data2.relativePath),
+    {
+      slug: String(data2.slug),
+      title: String(data2.frontmatter?.title ?? data2.slug)
+    }
+  ])
+);
+var GitChangelogPages = (userOptions) => {
+  const options = { ...defaults2, ...userOptions };
+  const emit = async (ctx, content3) => {
+    const changelog = readChangelog(ctx.argv.directory);
+    if (options.changelogRepoUrl === false) delete changelog.repoUrl;
+    else if (options.changelogRepoUrl)
+      changelog.repoUrl = options.changelogRepoUrl.replace(/\/$/, "");
+    const published = publishedNotes(content3);
+    const generatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    const items = toChangelogItems(changelog, published);
+    const { index: index3, pages } = paginate(items, options.changelogPageSize, generatedAt);
+    const dir = default2.join(ctx.argv.output, CHANGELOG_DIR);
+    await fs.mkdir(dir, { recursive: true });
+    const files = [
+      ["index.json", index3],
+      [STATS_FILE, readStats(ctx.argv.directory, published, generatedAt)],
+      ...pages.map((p2) => [pageFileName(p2.page), p2])
+    ];
+    return Promise.all(
+      files.map(async ([name, data2]) => {
+        const out = default2.join(dir, name);
+        await fs.writeFile(out, JSON.stringify(data2));
+        return out;
+      })
+    );
+  };
+  return {
+    name: "GitChangelogPages",
+    emit: (ctx, content3) => emit(ctx, content3),
+    partialEmit: (ctx, content3) => emit(ctx, content3)
+  };
+};
+
+// src/components/styles/skills.scss
+var skills_default = '.gs-skills {\n  --sk-fg: var(--gsn-fg, var(--dark, #161616));\n  --sk-bg: var(--gsn-bg, var(--light, #f3f1ec));\n  --sk-muted: var(--gsn-muted, var(--gray, #5a5853));\n  --sk-line: var(--gsn-line, var(--lightgray, #d0cec9));\n  --sk-raise: var(--gsn-raise, var(--sk-bg));\n  --sk-red: var(--gsn-accent-ink, #ff973f);\n  --sk-serif: var(--gsn-serif, "Cormorant Garamond", Garamond, serif);\n  --sk-sans: var(--gsn-sans, "DM Sans", sans-serif);\n  margin: 1.6em 0 0;\n}\n\n#gsn-app .gsn-scroll:has(.gs-skills) {\n  container: gsn-pane/inline-size;\n}\n\n@container gsn-pane (min-width: 0px) {\n  #gsn-app .gsn-note .gs-skills {\n    --sk-gutter: clamp(12px, 2.5cqi, 32px);\n    margin-inline: calc(50% - 50cqi + var(--sk-gutter));\n  }\n}\n:root[saved-theme=dark] .gs-skills {\n  --sk-red: var(--gsn-accent-ink, #ff973f);\n}\n\n.gs-skills .sk-outline {\n  font-size: 14px;\n}\n\n.gs-skills.is-ready .sk-outline {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n#gsn-app .gsn-note .gs-skills-error,\n.gs-skills-error {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  padding: 12px 14px;\n  border: 1px solid var(--gsn-line, currentColor);\n  color: var(--gsn-muted, inherit);\n}\n\n#gsn-app .gsn-note .gs-skills *,\n#gsn-app .gsn-note .gs-skills *::before,\n#gsn-app .gsn-note .gs-skills *::after,\n.gs-skills *,\n.gs-skills *::before,\n.gs-skills *::after {\n  box-sizing: border-box;\n}\n#gsn-app .gsn-note .gs-skills .sk-plate,\n.gs-skills .sk-plate {\n  position: relative;\n  container-type: inline-size;\n  height: clamp(460px, 78vh, 820px);\n  border: 1px solid var(--sk-line);\n  background: var(--sk-bg);\n  color: var(--sk-fg);\n  font-family: var(--sk-sans);\n  overflow: hidden;\n  outline: none;\n  user-select: none;\n  -webkit-user-select: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-plate.is-full,\n.gs-skills .sk-plate.is-full {\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  height: auto;\n  border: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-canvas,\n.gs-skills .sk-canvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  display: block;\n  touch-action: none;\n  cursor: grab;\n}\n#gsn-app .gsn-note .gs-skills .sk-canvas:active,\n.gs-skills .sk-canvas:active {\n  cursor: grabbing;\n}\n#gsn-app .gsn-note .gs-skills p,\n#gsn-app .gsn-note .gs-skills h3,\n#gsn-app .gsn-note .gs-skills h4,\n.gs-skills p,\n.gs-skills h3,\n.gs-skills h4 {\n  margin: 0;\n}\n#gsn-app .gsn-note .gs-skills ol,\n#gsn-app .gsn-note .gs-skills ul,\n.gs-skills ol,\n.gs-skills ul {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gsn-note .gs-skills li,\n.gs-skills li {\n  margin: 0;\n}\n#gsn-app .gsn-note .gs-skills li::marker,\n.gs-skills li::marker {\n  content: none;\n}\n#gsn-app .gsn-note .gs-skills button,\n#gsn-app .gsn-note .gs-skills input,\n#gsn-app .gsn-note .gs-skills select,\n#gsn-app .gsn-note .gs-skills textarea,\n.gs-skills button,\n.gs-skills input,\n.gs-skills select,\n.gs-skills textarea {\n  font: inherit;\n  color: inherit;\n}\n#gsn-app .gsn-note .gs-skills :is(a, button, input, select, textarea, summary):focus-visible,\n.gs-skills :is(a, button, input, select, textarea, summary):focus-visible {\n  outline: 1px solid var(--sk-fg);\n  outline-offset: 2px;\n}\n#gsn-app .gsn-note .gs-skills .sk-k,\n.gs-skills .sk-k {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-bar,\n.gs-skills .sk-bar {\n  position: absolute;\n  inset: 0 0 auto;\n  z-index: 2;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--sk-line);\n  background: color-mix(in srgb, var(--sk-bg) 88%, transparent);\n}\n#gsn-app .gsn-note .gs-skills .sk-ref,\n.gs-skills .sk-ref {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  flex: 0 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-search,\n.gs-skills .sk-search {\n  position: relative;\n  flex: 1 1 180px;\n  min-width: 120px;\n  max-width: 280px;\n  margin-left: auto;\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input,\n.gs-skills .sk-search-input {\n  width: 100%;\n  height: 28px;\n  padding: 0 26px 0 0;\n  border: 0;\n  border-bottom: 1px solid var(--sk-line);\n  border-radius: 0;\n  background: none;\n  font: 400 15px var(--sk-serif);\n  appearance: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input::placeholder,\n.gs-skills .sk-search-input::placeholder {\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input::-webkit-search-cancel-button,\n.gs-skills .sk-search-input::-webkit-search-cancel-button {\n  display: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input:focus,\n.gs-skills .sk-search-input:focus {\n  outline: none;\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-kbd,\n.gs-skills .sk-kbd {\n  position: absolute;\n  right: 0;\n  top: 5px;\n  padding: 1px 5px;\n  border: 1px solid var(--sk-line);\n  font: 400 10px var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  color: var(--sk-muted);\n  pointer-events: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-results,\n.gs-skills .sk-results {\n  position: absolute;\n  top: calc(100% + 6px);\n  left: 0;\n  width: max(100%, 260px);\n  z-index: 5;\n  padding: 4px;\n  border: 1px solid var(--sk-line);\n  background: var(--sk-raise);\n}\n#gsn-app .gsn-note .gs-skills .sk-result,\n.gs-skills .sk-result {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 6px 8px;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-result[aria-selected=true], #gsn-app .gsn-note .gs-skills .sk-result:hover,\n.gs-skills .sk-result[aria-selected=true],\n.gs-skills .sk-result:hover {\n  background: color-mix(in srgb, var(--sk-fg) 7%, transparent);\n}\n#gsn-app .gsn-note .gs-skills .sk-result-name,\n.gs-skills .sk-result-name {\n  font: 400 17px/1.15 var(--sk-serif);\n}\n#gsn-app .gsn-note .gs-skills .sk-result-name u,\n.gs-skills .sk-result-name u {\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n#gsn-app .gsn-note .gs-skills .sk-empty,\n.gs-skills .sk-empty {\n  padding: 6px 8px;\n  font-size: 13px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-tools,\n.gs-skills .sk-tools {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n}\n#gsn-app .gsn-note .gs-skills .sk-seg,\n.gs-skills .sk-seg {\n  display: flex;\n  margin-right: 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn,\n.gs-skills .sk-btn {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  height: 28px;\n  padding: 0 8px;\n  border: 0;\n  background: none;\n  color: var(--sk-muted);\n  cursor: pointer;\n  transition: color 0.2s;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn:hover:not(:disabled), #gsn-app .gsn-note .gs-skills .sk-btn[aria-pressed=true],\n.gs-skills .sk-btn:hover:not(:disabled),\n.gs-skills .sk-btn[aria-pressed=true] {\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-btn[aria-pressed=true],\n.gs-skills .sk-btn[aria-pressed=true] {\n  text-decoration: underline;\n  text-underline-offset: 5px;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn:disabled,\n.gs-skills .sk-btn:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn.is-solid,\n.gs-skills .sk-btn.is-solid {\n  border: 1px solid var(--sk-fg);\n  color: var(--sk-fg);\n  padding: 0 14px;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn.is-draft::after,\n.gs-skills .sk-btn.is-draft::after {\n  content: "";\n  display: inline-block;\n  width: 5px;\n  height: 5px;\n  margin-left: 5px;\n  vertical-align: 1px;\n  border-radius: 50%;\n  background: var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-icon,\n.gs-skills .sk-icon {\n  width: 30px;\n  padding: 0;\n  display: grid;\n  place-items: center;\n}\n#gsn-app .gsn-note .gs-skills .sk-icon svg,\n.gs-skills .sk-icon svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.3;\n}\n#gsn-app .gsn-note .gs-skills .sk-foot,\n.gs-skills .sk-foot {\n  position: absolute;\n  inset: auto 0 0;\n  margin: 0;\n  z-index: 1;\n  display: flex;\n  align-items: center;\n  gap: 8px 20px;\n  padding: 10px 12px;\n  pointer-events: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-legend,\n.gs-skills .sk-legend {\n  display: flex;\n  flex: none;\n  gap: 14px;\n  white-space: nowrap;\n}\n#gsn-app .gsn-note .gs-skills .sk-legend li,\n.gs-skills .sk-legend li {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend i,\n.gs-skills .sk-legend i {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  border: 1px solid var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-mastered i,\n.gs-skills .sk-legend .is-mastered i {\n  background: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-learning i,\n.gs-skills .sk-legend .is-learning i {\n  background: conic-gradient(var(--sk-fg) 0 40%, transparent 0);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-reach i,\n.gs-skills .sk-legend .is-reach i {\n  border: 1px dashed var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-locked i,\n.gs-skills .sk-legend .is-locked i {\n  border-color: var(--sk-muted);\n  opacity: 0.6;\n}\n#gsn-app .gsn-note .gs-skills .sk-motto,\n.gs-skills .sk-motto {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  text-align: center;\n  font: italic 400 14px var(--sk-serif);\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-readout,\n.gs-skills .sk-readout {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  flex: none;\n  margin-left: auto;\n  white-space: nowrap;\n  color: var(--sk-muted);\n  font-variant-numeric: tabular-nums;\n}\n#gsn-app .gsn-note .gs-skills .sk-hint,\n#gsn-app .gsn-note .gs-skills .sk-pan-hint,\n.gs-skills .sk-hint,\n.gs-skills .sk-pan-hint {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  position: absolute;\n  left: 12px;\n  top: 58px;\n  color: var(--sk-muted);\n  pointer-events: none;\n  transition: opacity 0.6s;\n}\n#gsn-app .gsn-note .gs-skills .sk-hint.is-gone,\n#gsn-app .gsn-note .gs-skills .sk-pan-hint.is-gone,\n.gs-skills .sk-hint.is-gone,\n.gs-skills .sk-pan-hint.is-gone {\n  opacity: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-plate:not(.is-2d) .sk-hint,\n#gsn-app .gsn-note .gs-skills .sk-plate.is-2d .sk-pan-hint,\n.gs-skills .sk-plate:not(.is-2d) .sk-hint,\n.gs-skills .sk-plate.is-2d .sk-pan-hint {\n  display: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-pan-hint,\n.gs-skills .sk-pan-hint {\n  font: 400 11px/1.4 var(--sk-sans);\n  letter-spacing: normal;\n  text-transform: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-pan-hint kbd,\n.gs-skills .sk-pan-hint kbd {\n  padding: 1px 3px;\n  font: 500 8.5px/1 var(--sk-sans);\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n  color: var(--sk-muted);\n  background: var(--sk-bg);\n  border: 1px solid var(--sk-line);\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gsn-note .gs-skills .sk-live,\n.gs-skills .sk-live {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n#gsn-app .gsn-note .gs-skills .sk-panel,\n.gs-skills .sk-panel {\n  position: absolute;\n  top: 60px;\n  right: 12px;\n  bottom: 48px;\n  z-index: 3;\n  width: 340px;\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--sk-fg);\n  background: var(--sk-bg);\n  user-select: text;\n  -webkit-user-select: text;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel[hidden],\n.gs-skills .sk-panel[hidden] {\n  display: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-head,\n.gs-skills .sk-panel-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px;\n  border-bottom: 1px solid var(--sk-line);\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-head .sk-k,\n.gs-skills .sk-panel-head .sk-k {\n  flex: 1;\n  min-width: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-x,\n#gsn-app .gsn-note .gs-skills .sk-link,\n.gs-skills .sk-x,\n.gs-skills .sk-link {\n  border: 0;\n  background: none;\n  padding: 0 2px;\n  color: var(--sk-muted);\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-x:hover,\n#gsn-app .gsn-note .gs-skills .sk-link:hover,\n.gs-skills .sk-x:hover,\n.gs-skills .sk-link:hover {\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-x,\n.gs-skills .sk-x {\n  font-size: 18px;\n  line-height: 1;\n}\n#gsn-app .gsn-note .gs-skills .sk-link,\n.gs-skills .sk-link {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-body,\n.gs-skills .sk-panel-body {\n  flex: 1;\n  overflow: auto;\n  padding: 18px 18px 20px;\n  scrollbar-width: thin;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal,\n.gs-skills .sk-medal {\n  display: block;\n  margin: 0 0 12px -4px;\n  overflow: visible;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal circle,\n.gs-skills .sk-medal circle {\n  fill: var(--sk-bg);\n  stroke: var(--sk-fg);\n  stroke-width: 1;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .seal,\n.gs-skills .sk-medal .seal {\n  fill: none;\n  stroke-dasharray: 1 3;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .progress,\n.gs-skills .sk-medal .progress {\n  fill: none;\n  stroke-width: 3;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .reach,\n.gs-skills .sk-medal .reach {\n  fill: none;\n  stroke: var(--sk-red);\n  stroke-dasharray: 4 3;\n  animation: sk-turn 24s linear infinite;\n  transform-origin: center;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .glyph,\n.gs-skills .sk-medal .glyph {\n  font: italic 400 36px var(--sk-serif);\n  fill: var(--sk-fg);\n  text-anchor: middle;\n  dominant-baseline: central;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal.is-mastered .disc,\n.gs-skills .sk-medal.is-mastered .disc {\n  fill: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-medal.is-mastered .glyph,\n.gs-skills .sk-medal.is-mastered .glyph {\n  fill: var(--sk-bg);\n}\n#gsn-app .gsn-note .gs-skills .sk-medal.is-locked,\n.gs-skills .sk-medal.is-locked {\n  opacity: 0.55;\n}\n#gsn-app .gsn-note .gs-skills .sk-name,\n.gs-skills .sk-name {\n  font: 300 34px/1.05 var(--sk-serif);\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-stats,\n.gs-skills .sk-stats {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 6px;\n  margin-top: 10px;\n}\n#gsn-app .gsn-note .gs-skills .sk-stats span,\n.gs-skills .sk-stats span {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-stats b,\n.gs-skills .sk-stats b {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  font-weight: 500;\n  color: var(--sk-fg);\n  margin-right: 8px;\n}\n#gsn-app .gsn-note .gs-skills .sk-progress-row,\n.gs-skills .sk-progress-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-top: 14px;\n}\n#gsn-app .gsn-note .gs-skills .sk-progress,\n.gs-skills .sk-progress {\n  flex: 1;\n  height: 6px;\n  border: 1px solid var(--sk-fg);\n  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--sk-line) 0 10%), linear-gradient(90deg, var(--sk-fg) calc(var(--p) * 100%), transparent 0);\n}\n#gsn-app .gsn-note .gs-skills .sk-summary,\n.gs-skills .sk-summary {\n  margin-top: 14px;\n  font-size: 15px;\n  line-height: 1.55;\n}\n#gsn-app .gsn-note .gs-skills .sk-path,\n.gs-skills .sk-path {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 4px 6px;\n  margin-top: 16px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-step,\n.gs-skills .sk-step {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--sk-muted);\n  text-decoration: underline;\n  text-decoration-color: var(--sk-line);\n  text-underline-offset: 3px;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-step:hover, #gsn-app .gsn-note .gs-skills .sk-step[aria-current=true],\n.gs-skills .sk-step:hover,\n.gs-skills .sk-step[aria-current=true] {\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-step[aria-current=true],\n.gs-skills .sk-step[aria-current=true] {\n  text-decoration: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-links,\n.gs-skills .sk-links {\n  margin-top: 16px;\n  padding-top: 14px;\n  border-top: 1px solid var(--sk-line);\n}\n#gsn-app .gsn-note .gs-skills .sk-links h4,\n.gs-skills .sk-links h4 {\n  margin: 10px 0 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-links h4:first-child,\n.gs-skills .sk-links h4:first-child {\n  margin-top: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-chips,\n.gs-skills .sk-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-chip,\n.gs-skills .sk-chip {\n  padding: 3px 9px;\n  border: 1px solid var(--sk-line);\n  background: none;\n  font-size: 13px;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-chip:hover,\n.gs-skills .sk-chip:hover {\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-chip[data-status=mastered],\n.gs-skills .sk-chip[data-status=mastered] {\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-chip[data-status=reach],\n.gs-skills .sk-chip[data-status=reach] {\n  border-style: dashed;\n  border-color: var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-chip[data-status=locked],\n.gs-skills .sk-chip[data-status=locked] {\n  color: var(--sk-muted);\n  border-style: dotted;\n}\n#gsn-app .gsn-note .gs-skills a.sk-note,\n.gs-skills a.sk-note {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: inline-block;\n  margin-top: 16px;\n  padding: 0 0 2px;\n  background: none;\n  color: var(--sk-fg);\n  border-bottom: 1px solid var(--sk-fg);\n  text-decoration: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-accession,\n.gs-skills .sk-accession {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  justify-content: space-between;\n  width: 100%;\n  margin-top: 18px;\n  padding: 14px 16px;\n  border: 1px solid var(--sk-fg);\n  background: none;\n  color: var(--sk-fg);\n  text-align: left;\n  cursor: pointer;\n  transition: background 0.2s, color 0.2s;\n}\n#gsn-app .gsn-note .gs-skills .sk-accession:hover:not(:disabled),\n.gs-skills .sk-accession:hover:not(:disabled) {\n  background: var(--sk-fg);\n  color: var(--sk-bg);\n}\n#gsn-app .gsn-note .gs-skills .sk-accession:disabled,\n.gs-skills .sk-accession:disabled {\n  border-color: var(--sk-line);\n  color: var(--sk-muted);\n  cursor: default;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-foot,\n.gs-skills .sk-panel-foot {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  justify-content: space-between;\n  padding: 10px 14px;\n  border-top: 1px solid var(--sk-line);\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-form,\n.gs-skills .sk-form {\n  display: grid;\n  gap: 12px;\n}\n#gsn-app .gsn-note .gs-skills .sk-field,\n.gs-skills .sk-field {\n  display: grid;\n  gap: 4px;\n}\n#gsn-app .gsn-note .gs-skills .sk-field small,\n.gs-skills .sk-field small {\n  font-size: 11.5px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-field :is(input, select, textarea),\n#gsn-app .gsn-note .gs-skills .sk-json-text,\n.gs-skills .sk-field :is(input, select, textarea),\n.gs-skills .sk-json-text {\n  width: 100%;\n  padding: 6px 8px;\n  border: 1px solid var(--sk-line);\n  border-radius: 0;\n  background: var(--sk-raise);\n  font-size: 14px;\n}\n#gsn-app .gsn-note .gs-skills .sk-field :is(input, select, textarea):focus,\n#gsn-app .gsn-note .gs-skills .sk-json-text:focus,\n.gs-skills .sk-field :is(input, select, textarea):focus,\n.gs-skills .sk-json-text:focus {\n  outline: none;\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-field textarea,\n.gs-skills .sk-field textarea {\n  resize: vertical;\n}\n#gsn-app .gsn-note .gs-skills .sk-checks,\n.gs-skills .sk-checks {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n}\n#gsn-app .gsn-note .gs-skills .sk-check,\n.gs-skills .sk-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13px;\n}\n#gsn-app .gsn-note .gs-skills .sk-check input,\n.gs-skills .sk-check input {\n  accent-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-form-actions,\n#gsn-app .gsn-note .gs-skills .sk-json-actions,\n.gs-skills .sk-form-actions,\n.gs-skills .sk-json-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-json-error,\n.gs-skills .sk-json-error {\n  min-height: 1em;\n  font-size: 12.5px;\n  color: var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-json,\n.gs-skills .sk-json {\n  width: min(760px, 100vw - 32px);\n  max-height: calc(100vh - 48px);\n  padding: 0;\n  border: 1px solid var(--sk-fg);\n  background: var(--sk-bg);\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-json::backdrop,\n.gs-skills .sk-json::backdrop {\n  background: color-mix(in srgb, var(--sk-bg) 70%, transparent);\n}\n#gsn-app .gsn-note .gs-skills .sk-json-form,\n.gs-skills .sk-json-form {\n  display: grid;\n  gap: 12px;\n  padding: 0 16px 16px;\n}\n#gsn-app .gsn-note .gs-skills .sk-json-head,\n.gs-skills .sk-json-head {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin: 0 -16px;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--sk-line);\n}\n#gsn-app .gsn-note .gs-skills .sk-json-note,\n.gs-skills .sk-json-note {\n  font-size: 13.5px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-json-text,\n.gs-skills .sk-json-text {\n  height: min(56vh, 520px);\n  font: 400 12px/1.5 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  white-space: pre;\n  resize: vertical;\n  user-select: text;\n  -webkit-user-select: text;\n}\n@media (max-width: 760px) {\n  #gsn-app .gsn-note .gs-skills .sk-bar > :is(.sk-ref, .sk-search),\n  .gs-skills .sk-bar > :is(.sk-ref, .sk-search) {\n    margin-right: 42px;\n  }\n}\n@container (max-width: 960px) {\n  #gsn-app .gsn-note .gs-skills .sk-motto,\n  .gs-skills .sk-motto {\n    display: none;\n  }\n}\n@container (max-width: 640px) {\n  #gsn-app .gsn-note .gs-skills .sk-bar,\n  .gs-skills .sk-bar {\n    flex-wrap: wrap;\n    row-gap: 6px;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-ref,\n  .gs-skills .sk-ref {\n    flex-basis: 100%;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-search,\n  .gs-skills .sk-search {\n    margin-left: 0;\n    max-width: none;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-hint,\n  #gsn-app .gsn-note .gs-skills .sk-pan-hint,\n  .gs-skills .sk-hint,\n  .gs-skills .sk-pan-hint {\n    top: 106px;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-panel,\n  .gs-skills .sk-panel {\n    top: auto;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    width: auto;\n    max-height: 58%;\n    border-width: 1px 0 0;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-motto,\n  #gsn-app .gsn-note .gs-skills .sk-legend li:nth-child(2),\n  .gs-skills .sk-motto,\n  .gs-skills .sk-legend li:nth-child(2) {\n    display: none;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-foot,\n  .gs-skills .sk-foot {\n    flex-wrap: wrap;\n    justify-content: space-between;\n  }\n}\n@container (max-width: 420px) {\n  #gsn-app .gsn-note .gs-skills .sk-btn[aria-label^=Clear],\n  .gs-skills .sk-btn[aria-label^=Clear] {\n    display: none;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-legend,\n  .gs-skills .sk-legend {\n    display: none;\n  }\n}\n\nhtml.sk-locked,\nhtml.sk-locked body {\n  overflow: hidden;\n}\n\n@keyframes sk-turn {\n  to {\n    transform: rotate(360deg);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .gs-skills .sk-medal .reach {\n    animation: none;\n  }\n}\n#gsn-app .gsn-scroll:has(.gs-skills-fullscreen) {\n  height: 100%;\n}\n\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  max-width: none;\n  padding: 0;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > .page-header,\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > .page-footer,\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > footer {\n  display: none;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > article {\n  flex: 1;\n  min-height: 0;\n  margin: 0;\n  display: flex;\n  flex-direction: column;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > article > .markdown-preview-view {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > article > .markdown-preview-view > .el-div:has(> .gs-skills-fullscreen) {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) .gs-skills-fullscreen {\n  flex: 1;\n  min-height: 0;\n  margin: 0;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) .gs-skills-fullscreen .sk-plate:not(.is-full) {\n  height: 100%;\n  border: 0;\n}';
+
+// src/components/scripts/skills.inline.ts
+var skills_inline_default = 'var fe=[0,360,0],ks=1700,ht=Math.PI*(3-Math.sqrt(5)),An=1.62,Y=18,Le=[0,1,0],jt=[0,-1,0],pt=[0,0,0],$n=i=>210*Math.pow(.8,i-1),Dn=i=>{let h=0;for(let y=1;y<=i;y++)h+=$n(y);return h},Ln=i=>i===1?86:62,ws=i=>86+(i-1)*62,$t=i=>3.4*Math.sqrt(i)+1,xe=(i,h)=>[i[0]+h[0],i[1]+h[1],i[2]+h[2]],Tn=(i,h)=>[i[0]-h[0],i[1]-h[1],i[2]-h[2]],Z=(i,h)=>[i[0]*h,i[1]*h,i[2]*h],we=(i,h,y)=>[i[0]+(h[0]-i[0])*y,i[1]+(h[1]-i[1])*y,i[2]+(h[2]-i[2])*y],Vn=i=>Math.hypot(i[0],i[1],i[2]),Ae=i=>{let h=Vn(i)||1;return[i[0]/h,i[1]/h,i[2]/h]},zn=(i,h)=>[i[1]*h[2]-i[2]*h[1],i[2]*h[0]-i[0]*h[2],i[0]*h[1]-i[1]*h[0]],Pn=(i,h)=>{let y=Ae(zn(i,Math.abs(i[1])<.9?Le:[1,0,0])),v=zn(i,y);return xe(Z(y,Math.cos(h)),Z(v,Math.sin(h)))},xs=(i,h,y,v,f)=>{let x=1-f,k=x*x*x,$=3*x*x*f,L=3*x*f*f,T=f*f*f;return[k*i[0]+$*h[0]+L*y[0]+T*v[0],k*i[1]+$*h[1]+L*y[1]+T*v[1],k*i[2]+$*h[2]+L*y[2]+T*v[2]]},K=(i,h=0,y=1)=>Math.min(y,Math.max(h,i)),Cn=i=>i*i*(3-2*i),$e=i=>i<.5?4*i*i*i:1-Math.pow(-2*i+2,3)/2,Ms=i=>1+2.2*Math.pow(i-1,3)+1.2*Math.pow(i-1,2),Ge=i=>!!i&&typeof i=="object"&&typeof i.id=="string"&&typeof i.name=="string";function Dt(i){let h=i;if(!h||typeof h!="object"||!Ge(h.trunk))return"Expected an object with a `trunk` node; every node needs an `id` and a `name`.";let y=new Set,v=new Set,f=x=>{y.has(x.id)&&v.add(x.id),y.add(x.id),(x.children??[]).forEach(k=>Ge(k)&&f(k))};return f(h.trunk),(h.roots??[]).forEach(x=>Ge(x)&&f(x)),v.size?`Duplicate ids: ${[...v].join(", ")}.`:h}var Ss=i=>i.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase()||"XX";function Vt(i){let h=[],y=new Map,v=(b,g,D,V,s)=>{let ge={raw:b,id:b.id,parent:g,children:[],depth:D,below:V,domain:null,code:s,stem:!1,leaves:0,height:0,subtree:[],requires:[],dependents:[],a2:0,az:0,p2:[0,0,0],p3:[0,0,0],dir3:Le,p:[0,0,0],tan:Le,sx:0,sy:0,sz:0,ss:1,r:0,pop:1,order:[],wEnd:0,edge:null,status:"locked"};return h.push(ge),y.set(b.id,ge),(b.children??[]).filter(Ge).forEach((Te,Xe)=>{let B=D===0&&!V,ft=v(Te,ge,D+1,V,B?Te.code??Ss(Te.name):`${s}.${Xe+1}`);ge.children.push(ft)}),ge},f=v(i.trunk,null,0,!1,"T"),x=(i.roots??[]).filter(Ge).map((b,g)=>v(b,null,1,!0,`R.${g+1}`));for(let b of h)b.domain=b.below?null:b.depth===1?b:b.parent?.domain??null;for(let b of h)b.requires=(b.raw.requires??[]).map(g=>y.get(g)).filter(g=>!!g&&g!==b),b.requires.forEach(g=>g.dependents.push(b));let k=b=>{b.subtree=[b],b.leaves=b.children.length?0:1,b.height=0;for(let g of b.children)k(g),b.subtree.push(...g.subtree),b.leaves+=g.leaves,b.height=Math.max(b.height,g.height+1)};k(f),x.forEach(k);let $=f.children.find(b=>b.raw.leader);for(;$;){$.stem=!0;let b=$.children;$=b.find(g=>g.raw.leader)??b.find(g=>g.subtree.some(D=>D.raw.capstone))??[...b].sort((g,D)=>D.height-g.height)[0]}vs(f,x),Ns(f,x);let L=h.filter(b=>!b.below),T=Math.max(...L.map(b=>Math.max(b.p2[1],b.p3[1])));return{tree:i,nodes:h,above:L,byId:y,trunk:f,roots:x,top:T}}function Ot(i,h,y){let v=i.reduce((x,k)=>x+k.leaves,0)||1,f=h;for(let x of i){let k=(y-h)*x.leaves/v;x.a2=f+k/2,Ht(x,f,f+k),f+=k}}function Ht(i,h,y){let v=i.children;if(!v.length)return;let f=v.find(g=>g.stem);if(!f)return Ot(v,h,y);let x=i.depth===0?0:i.a2,k=(y-h)/2*Math.max(.12,f.leaves/i.leaves);f.a2=x,Ht(f,x-k,x+k);let $=[],L=[],T=0,b=0;for(let g of v.filter(D=>D!==f).sort((D,V)=>V.leaves-D.leaves))T<=b?($.push(g),T+=g.leaves):(L.push(g),b+=g.leaves);Ot($,h,x-k),Ot(L.reverse(),x+k,y)}function vs(i,h){i.p2=[0,150,0],Ht(i,-An,An);for(let v of i.subtree){if(v===i)continue;let f=v.a2*(1-.06*(v.depth-1)),x=Dn(v.depth);v.p2=[x*Math.sin(f),150+x*Math.cos(f),0]}let y=(v,f,x)=>{let k=v.reduce((L,T)=>L+T.leaves,0)||1,$=f;for(let L of v){let T=(x-f)*L.leaves/k;L.a2=$+T/2;let b=ws(L.depth);L.p2=[b*Math.sin(L.a2),b*Math.cos(L.a2),0],y(L.children,$,$+T),$+=T}};y(h,Math.PI-1.15,Math.PI+1.15)}function Ns(i,h){i.p3=[0,150,0],i.dir3=Le;let y=f=>{let x=0;f.children.forEach((k,$)=>{if(k.stem)k.dir3=f.dir3,k.az=f.az;else if(f.depth===0){let L=x++*ht,T=K(Math.abs(k.a2),.55,1.2);k.dir3=[Math.sin(T)*Math.cos(L),Math.cos(T),Math.sin(T)*Math.sin(L)],k.az=L}else{let L=f.az+($+1)*ht,T=f.stem?.9:.6,b=Ae(xe(Z(f.dir3,Math.cos(T)),Z(Pn(f.dir3,L),Math.sin(T))));k.dir3=Ae(we(b,Le,.2)),k.az=L}k.p3=xe(f.p3,Z(k.dir3,$n(k.depth)*1.3)),y(k)})};y(i);let v=f=>f.children.forEach((x,k)=>{let $=f.az+(k+1)*ht,L=Ae(xe(Z(f.dir3,Math.cos(.55)),Z(Pn(f.dir3,$),Math.sin(.55))));x.dir3=Ae(we(L,jt,.1)),x.az=$,x.p3=xe(f.p3,Z(x.dir3,Ln(x.depth))),v(x)});h.forEach((f,x)=>{let k=x*ht+.5;f.dir3=[Math.sin(.95)*Math.cos(k),-Math.cos(.95),Math.sin(.95)*Math.sin(k)],f.az=k,f.p3=Z(f.dir3,Ln(1)),v(f)})}var qt="http://www.w3.org/2000/svg",In=\'"Cormorant Garamond", "Cormorant", Garamond, serif\',Es=\'"DM Sans", "Helvetica Neue", Arial, sans-serif\',mt=\'"IBM Plex Mono", ui-monospace, monospace\',Rn={mastered:"Accessioned",learning:"Learning",reach:"Within reach",locked:"Not yet"},p=(i,h,y)=>{let v=document.createElement(i);return h&&(v.className=h),y!==void 0&&(v.textContent=y),v},F=(i,h,y)=>{let v=p("button",i,h);return v.type="button",y&&v.setAttribute("aria-label",y),v},ke={get(i){try{let h=localStorage.getItem(i);return h?JSON.parse(h):null}catch{return null}},set(i,h){try{h===null?localStorage.removeItem(i):localStorage.setItem(i,JSON.stringify(h))}catch{}}},As=i=>{let h=2166136261;for(let y=0;y<i.length;y++)h=Math.imul(h^i.charCodeAt(y),16777619);return(h>>>0).toString(36)},Ls=i=>i.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"skill";function Ts(i){let h=i.querySelector("script#tree-data, script[type=\'application/json\']");if(!h)return()=>{};let y=h.textContent??"",v;try{let e=Dt(JSON.parse(y));if(typeof e=="string")throw new Error(e);v=e}catch(e){return i.append(p("p","gs-skills-error",`skill-tree: ${e.message}`)),()=>{}}let f=window.matchMedia("(prefers-reduced-motion: reduce)").matches,x=i.dataset.root??"/",k=`gs-skills:${v.meta?.ref??location.pathname}`,$=As(y),L=ke.get(`${k}:draft`),T=L&&L.source===$&&typeof Dt(L.tree)!="string"?L.tree:JSON.parse(y),b=new Set(ke.get(`${k}:accessioned`)??[]),g=Vt(T),D=p("div","sk-plate");D.tabIndex=-1;let V=p("canvas","sk-canvas");V.setAttribute("role","img");let s=V.getContext("2d"),ge=p("header","sk-bar"),Te=p("span","sk-ref"),Xe=p("div","sk-search"),B=p("input","sk-search-input");B.type="search",B.placeholder="Search skills",B.setAttribute("aria-label","Search skills"),B.setAttribute("autocomplete","off"),B.setAttribute("spellcheck","false");let ft=p("kbd","sk-kbd","/"),de=p("ol","sk-results");de.setAttribute("role","listbox"),de.hidden=!0,Xe.append(B,ft,de);let _e=p("div","sk-tools"),Ye=p("div","sk-seg");Ye.setAttribute("role","group"),Ye.setAttribute("aria-label","Projection");let Ze=F("sk-btn","2D","Elevation (2)"),Qe=F("sk-btn","3D","In the round (3)");Ye.append(Ze,Qe);let Kt=F("sk-btn","Fit","Fit the tree (F)"),ze=F("sk-btn","JSON","Edit the tree as JSON"),Ft=F("sk-btn","Reset","Clear progress saved in this browser"),gt=F("sk-btn sk-icon","","Switch light and dark");gt.innerHTML=\'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>\';let De=F("sk-btn sk-icon","","Full screen");De.innerHTML=\'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>\',_e.append(Ye,Kt,ze,Ft),i.classList.contains("gs-skills-fullscreen")||_e.append(gt),_e.append(De),ge.append(Te,Xe,_e);let oe=p("aside","sk-panel");oe.hidden=!0,oe.setAttribute("aria-live","polite");let Bt=p("footer","sk-foot"),Wt=p("ul","sk-legend");for(let[e,t]of[["is-mastered","Accessioned"],["is-learning","Learning"],["is-reach","Within reach"],["is-locked","Not yet"]]){let n=p("li",e);n.append(p("i"),document.createTextNode(t)),Wt.append(n)}let Jt=p("p","sk-motto"),bt=p("p","sk-readout");Bt.append(Wt,Jt,bt);let et=p("p","sk-hint","Drag to orbit \\xB7 shift-drag to pan \\xB7 scroll to zoom"),Ut=p("p","sk-pan-hint");Ut.append(p("kbd","","Shift+click"),document.createTextNode(" to pan"));let Ve=p("p","sk-live");Ve.setAttribute("aria-live","polite");let le=p("dialog","sk-json"),yt=p("form","sk-json-form");yt.method="dialog";let kt=p("header","sk-json-head");kt.append(p("span","sk-k","skill-tree.json"));let Gt=F("sk-x","\\xD7","Close");kt.append(Gt);let On=p("p","sk-json-note","Paste a tree and Apply it, or Download this one \\u2014 progress included \\u2014 and paste it into the ```json skill-tree fence in content/skill-tree.md."),be=p("textarea","sk-json-text");be.spellcheck=!1,be.setAttribute("aria-label","Tree JSON");let tt=p("p","sk-json-error"),Xt=p("div","sk-json-actions"),_t=F("sk-btn is-solid","Apply"),Yt=F("sk-btn","Download"),Oe=F("sk-btn","Copy"),Zt=F("sk-btn","Revert to page");Xt.append(_t,Yt,Oe,Zt),yt.append(kt,On,be,tt,Xt),le.append(yt),D.append(V,ge,oe,Bt,et,Ut,Ve,le),i.append(D),i.classList.add("is-ready");let d={t:1,target:1,yaw:.62,pitch:.33,zoom:1,ox:0,oy:0},_=0,ue=0,qe=1,N={fg:"#1b1b1a",bg:"#f3f1ec",muted:"#6e6c67",line:"#d3cfc6",red:"#b0412e"},he=null,G=null,pe=!1,Qt=-1/0,je=f?-1/0:NaN,W=null,Me=null,He=[],Q=null,Ke=[],nt=!0,st=0,Pe=!0,J=performance.now()/1e3,ce=null,ot=[],en=()=>{let e=getComputedStyle(D),t=(n,r)=>e.getPropertyValue(n).trim()||r;N={fg:t("--sk-fg",N.fg),bg:t("--sk-bg",N.bg),muted:t("--sk-muted",N.muted),line:t("--sk-line",N.line),red:t("--sk-red",N.red)},Pe=!0},rt=e=>e.raw.status==="mastered"||e.raw.status==="learning"||b.has(e.id),Fe=()=>{for(let e of g.nodes)b.has(e.id)||e.raw.status==="mastered"?e.status="mastered":e.raw.status==="learning"?e.status="learning":(!e.parent||rt(e.parent))&&e.requires.every(rt)?e.status="reach":e.status="locked";Pe=!0},qn=()=>[...b].reduce((e,t)=>{let n=g.byId.get(t);return e+(n&&n.raw.status!=="mastered"&&n.raw.status!=="learning"?n.raw.cost??1:0)},0),wt=()=>(T.meta?.points??0)-qn(),Be=e=>{let t=[];for(let n=e;n;n=n.parent)t.unshift(n);return t},xt=e=>[...new Set([...e.children,...e.dependents])],ae=(e,t)=>{let n=$e(d.t),r=d.yaw*n,o=d.pitch*n,a=e[0]-fe[0],c=e[1]-fe[1],l=e[2]-fe[2],m=a*Math.cos(r)+l*Math.sin(r),u=-a*Math.sin(r)+l*Math.cos(r),z=c*Math.cos(o)-u*Math.sin(o),w=c*Math.sin(o)+u*Math.cos(o),q=1/Math.max(.3,1-w*n/ks),R=t??{x:0,y:0,z:0,s:1};return R.x=d.ox+d.zoom*m*q,R.y=d.oy-d.zoom*z*q,R.z=w,R.s=q,R},tn=e=>{let t=ae(e);return[(t.x-d.ox)/d.zoom,(t.y-d.oy)/d.zoom]},nn=()=>{let e=oe.hidden?null:oe.getBoundingClientRect(),t=D.getBoundingClientRect(),n=0,r=_,o=56,a=ue-44;return e&&(e.width<_*.7?r=e.left-t.left-8:a=e.top-t.top-8),{x0:n,x1:r,y0:o,y1:a}},Mt=e=>{let t=d.t;d.t=e;let n=1/0,r=-1/0,o=1/0,a=-1/0,c=u=>we(u.p2,u.p3,$e(e));for(let u of g.nodes){let[z,w]=tn(c(u));n=Math.min(n,z-40),r=Math.max(r,z+40),o=Math.min(o,w-30),a=Math.max(a,w+30)}d.t=t;let l=nn(),m=K(Math.min((l.x1-l.x0)/(r-n),(l.y1-l.y0)/(a-o))*.94,.15,8);return[m,(l.x0+l.x1)/2-m*((n+r)/2),(l.y0+l.y1)/2-m*((o+a)/2)]},at=(e,t=.7)=>{f?([d.zoom,d.ox,d.oy]=e,W=null):W={from:[d.zoom,d.ox,d.oy],to:e,start:J,dur:t},Pe=!0},St=(e=.7)=>at(Mt(d.target),e),vt=(e,t=d.zoom)=>{let n=d.t;d.t=d.target;let[r,o]=tn(we(e.p2,e.p3,$e(d.target)));d.t=n;let a=nn();at([t,(a.x0+a.x1)/2-t*r,(a.y0+a.y1)/2-t*o])},it=e=>{if(d.target===e)return;d.target=e,Ze.setAttribute("aria-pressed",String(e===0)),Qe.setAttribute("aria-pressed",String(e===1)),et.textContent=e===1?"Drag to orbit \\xB7 shift-drag to pan \\xB7 scroll to zoom":"Drag to pan \\xB7 scroll to zoom \\xB7 double-click a skill to zoom to it";let t=Mt(e);f?(d.t=e,at(t)):(Me={from:d.t,start:J,dur:1.15},at(t,1.15)),D.classList.toggle("is-2d",e===0)},Nt=(e,t)=>{if(!isFinite(t))return 1;let n=e.below?.3+e.depth*.32:e.depth===0?0:.55+(e.depth-1)*.34;return K((t-n)/(e.depth===0?.6:.5))},jn=(e,t)=>{if(!isFinite(t))return 1;let n=e.below?.3+e.depth*.32:e.depth===0?0:.55+(e.depth-1)*.34,r=K((t-n-(e.depth===0?.45:.35))/.35);return r<=0?0:Ms(r)},Hn=(e,t,n,r)=>{let o=Tn(e.p,t),a=Vn(o)||1,c=Z(o,1/a);if(r==="trunk"||e.stem)return e.tan=c,[t,xe(t,Z(o,1/3)),xe(t,Z(o,2/3)),e.p];let l=r==="root"?jt:Le,m=Ae(we(n,c,.4)),u=Ae(we(c,l,r==="root"?.3:.55));return e.tan=u,[t,xe(t,Z(m,a*.4)),Tn(e.p,Z(u,a*.38)),e.p]},sn={x:0,y:0,z:0,s:1},Et=(e,t,n,r,o)=>{let[a,c,l,m]=Hn(e,t,n,r),u=[],z=0;for(let R=0;R<Y;R++){let j=ae(xs(a,c,l,m,R/(Y-1)),sn);u.push(j.x,j.y),z+=j.z}let w=[];for(let R=0;R<Y;R++){let j=Math.max(0,R-1),S=Math.min(Y-1,R+1),M=u[2*S]-u[2*j],I=u[2*S+1]-u[2*j+1],ie=Math.hypot(M,I)||1;w.push(-I/ie,M/ie)}let q={node:e,kind:r,pts:u,nrm:w,z:z/Y,c0:0,w0:0,w1:0,grow:o};return e.edge=q,q},Se=(e,t,n)=>{let r=K(t)*(Y-1),o=Math.min(Y-2,Math.floor(r)),a=r-o,c=e.pts[2*o]+(e.pts[2*o+2]-e.pts[2*o])*a,l=e.pts[2*o+1]+(e.pts[2*o+3]-e.pts[2*o+1])*a,m=e.nrm[2*o]+(e.nrm[2*o+2]-e.nrm[2*o])*a,u=e.nrm[2*o+1]+(e.nrm[2*o+3]-e.nrm[2*o+1])*a;return[c+m*n,l+u*n]},on=(e,t)=>e.kind==="trunk"?e.w0*(1+1.7*Math.pow(1-t,4)):e.w0+(e.w1-e.w0)*Cn(t),lt=(e,t)=>e.kind==="trunk"?0:e.c0*(1-Cn(t)),rn=(e,t,n)=>lt(e,n)+((t+.5)/e.node.order.length-.5)*on(e,n),At=e=>{if(!e.children.length||!e.edge)return e.order=[e];let t=Y-1,n=e.edge.nrm[2*t],r=e.edge.nrm[2*t+1],o=e.children.map(l=>({c:l,s:(l.sx-e.sx)*n+(l.sy-e.sy)*r})).sort((l,m)=>l.s-m.s),a=o.filter(l=>l.s<0).flatMap(l=>At(l.c)),c=o.filter(l=>l.s>=0).flatMap(l=>At(l.c));return e.order=[...a,e,...c]},Kn=()=>{let e=$e(d.t),t=isNaN(je)?0:J-je;for(let o of g.nodes){o.p=we(o.p2,o.p3,e);let a=ae(o.p,sn);o.sx=a.x,o.sy=a.y,o.sz=a.z,o.ss=a.s;let c=o.depth===0?15:o.raw.capstone?12:o.depth===1&&!o.below?11:7.5;o.r=K(c*Math.sqrt(d.zoom*a.s),c*.55,c*2),o.pop=jn(o,t)}let n=g.trunk;ce=Et(n,pt,Le,"trunk",Nt(n,t)),ot=[];for(let o of g.above)o!==n&&ot.push(Et(o,o.parent.p,o.parent.tan,"limb",Nt(o,t)));let r=[];for(let o of g.nodes)o.below&&r.push(Et(o,o.parent?o.parent.p:pt,o.parent?o.parent.tan:jt,"root",Nt(o,t)));At(n),ce.w0=ce.w1=$t(n.order.length)*d.zoom*n.ss,n.wEnd=ce.w0;for(let o of g.above){if(o===n||!o.edge)continue;let a=o.parent,c=a.order.length,l=a.wEnd/c,m=a.order.indexOf(o.order[0]),u=o.order.length;o.edge.c0=(m+u/2-c/2)*l,o.edge.w0=Math.min(a.wEnd,$t(u)*d.zoom*a.ss)*.9,o.edge.w1=$t(u)*d.zoom*o.ss*.82,o.wEnd=o.edge.w1}return r},Ce=(e,t="0px")=>{s.font=e,s.letterSpacing=t},Ie=e=>{s.beginPath(),e.forEach(([t,n],r)=>r?s.lineTo(t,n):s.moveTo(t,n)),s.stroke()},ct=(e,t)=>{let n=ae(e),r=ae(t);s.moveTo(n.x,n.y),s.lineTo(r.x,r.y)},Fn=e=>{if(e<=.01)return;let t=d.zoom,n=(0-d.ox)/t+fe[0],r=(_-d.ox)/t+fe[0],o=(d.oy-0)/t+fe[1],a=(d.oy-ue)/t+fe[1],c=u=>d.ox+(u-fe[0])*t,l=u=>d.oy-(u-fe[1])*t;for(let[u,z]of[[25,.05],[125,.1]])if(!(u*t<7)){s.beginPath();for(let w=Math.ceil(n/u)*u;w<=r;w+=u)s.moveTo(Math.round(c(w))+.5,0),s.lineTo(Math.round(c(w))+.5,ue);for(let w=Math.ceil(a/u)*u;w<=o;w+=u)s.moveTo(0,Math.round(l(w))+.5),s.lineTo(_,Math.round(l(w))+.5);s.globalAlpha=z*e,s.strokeStyle=N.fg,s.lineWidth=1,s.stroke()}let m=ae(pt).y;s.globalAlpha=.7*e,s.beginPath(),s.moveTo(0,m),s.lineTo(_,m),s.stroke(),s.globalAlpha=.4*e,s.beginPath();for(let u=(d.ox%8+8)%8;u<_;u+=8)s.moveTo(u,m),s.lineTo(u-6,m+6);s.stroke(),s.globalAlpha=.75*e,s.fillStyle=N.muted,Ce(`400 9px ${mt}`,"0.08em"),s.textAlign="left",s.textBaseline="bottom",s.fillText("\\xB10.00 \\xB7 GROUND",12,m-4)},dt=(e,t=0,n=72)=>{let r=[];for(let o=0;o<=n;o++){let a=o/n*Math.PI*2,c=ae([Math.cos(a)*e,t,Math.sin(a)*e]);r.push([c.x,c.y])}return r},Bn=e=>{if(e<=.01)return;s.strokeStyle=N.fg,s.lineWidth=1,s.globalAlpha=.09*e,s.beginPath();let t=1e3;for(let r=-t;r<=t;r+=100)ct([r,0,-t],[r,0,t]),ct([-t,0,r],[t,0,r]);s.stroke(),s.strokeStyle=N.red,s.globalAlpha=.65*e,s.lineWidth=1,Ie(dt(150)),s.setLineDash([5,4]),s.globalAlpha=.5*e,Ie(dt(270)),s.globalAlpha=.3*e,Ie(dt(390)),s.setLineDash([]),s.globalAlpha=.55*e;let n=470;Ie(dt(n,0,120)),s.beginPath();for(let r=0;r<360;r+=10){let o=r*Math.PI/180,a=r%90===0?30:r%30===0?18:9;ct([Math.cos(o)*n,0,Math.sin(o)*n],[Math.cos(o)*(n+a),0,Math.sin(o)*(n+a)])}s.stroke(),s.fillStyle=N.red,Ce(`400 10px ${mt}`,"0.1em"),s.textAlign="center",s.textBaseline="middle",[["E",0],["S",90],["W",180],["N",270]].forEach(([r,o])=>{let a=o*Math.PI/180,c=ae([Math.cos(a)*(n+52),0,Math.sin(a)*(n+52)]);s.fillText(r,c.x,c.y)})},Wn=e=>{s.strokeStyle=N.red,s.fillStyle=N.red,s.lineWidth=.8,s.globalAlpha=.7,s.setLineDash([7,4,1,4]);let t=g.top+110;s.beginPath(),ct([0,-260,0],[0,t,0]),s.stroke(),s.setLineDash([]);let n=ae([0,t,0]);Ce(`400 9px ${mt}`,"0.12em"),s.textAlign="center",s.textBaseline="bottom",s.fillText("AXIS",n.x,n.y-4);let r=1-e;r>.01&&(s.setLineDash([2,4]),s.textAlign="left",s.textBaseline="middle",[1,2,3].forEach(o=>{let a=Dn(o),c=[];for(let m=0;m<=60;m++){let u=-1.75+3.5*m/60,z=ae(we([a*Math.sin(u),150+a*Math.cos(u),0],[a*Math.sin(u),150,a*Math.cos(u)],e));c.push([z.x,z.y])}s.globalAlpha=.5*r,Ie(c);let l=c[c.length-1];s.globalAlpha=.85*r,s.fillText(`R ${Math.round(a)}`,l[0]+6,l[1]+2)}),s.setLineDash([]))},an=(e,t=1)=>{let n=[],r=Math.max(2,Math.ceil(t*(Y-1))+1);for(let o=0;o<r;o++){let a=Math.min(t,o/(Y-1));n.push(Se(e,a,lt(e,a)))}return n},Jn=e=>Be(e).map(t=>t===g.trunk?ce:t.edge).filter(t=>!!t),ln=e=>(e.below?[]:[ce]).concat(Jn(e).filter(t=>t!==ce)),cn=(e,t=1/0)=>{let n=ln(e);s.strokeStyle=N.red,s.lineWidth=1.3,s.globalAlpha=.9,s.beginPath(),n.forEach((o,a)=>{let c=K(t-a);c<=0||an(o,Math.min(c,o.grow)).forEach(([l,m],u)=>u===0&&a===0?s.moveTo(l,m):s.lineTo(l,m))}),s.stroke();let r=ae(pt);s.beginPath(),s.moveTo(r.x-7,r.y),s.lineTo(r.x+7,r.y),s.moveTo(r.x,r.y-4),s.lineTo(r.x,r.y+4),s.stroke()},Un=e=>e.status==="mastered"?"m":e.status==="learning"?"l":"x",Gn=(e,t)=>{let n=K(.7*Math.sqrt(d.zoom),.6,1.3),r=new Map,o=new Path2D,a=.7071,c=.7071;for(let l of e){if(l.grow<=0)continue;let m=l.node.order,u=m.length,z=Math.min(l.w0,l.w1),w=Math.max(1,Math.ceil(.7*u/Math.max(z,.5))),q=l.grow*(Y-1),R=Math.ceil(q);for(let M=0;M<u;M++){let I=m[M],ie=t?.has(I)??!1;if(M%w!==Math.floor(w/2)%w&&!ie&&u>1)continue;let te=Un(I)+(t?ie?"+":"-":""),ne=r.get(te);ne||r.set(te,ne=new Path2D);for(let re=0;re<=R;re++){let H=Math.min(re,q)/(Y-1),[O,U]=Se(l,H,rn(l,M,H));re===0?ne.moveTo(O,U):ne.lineTo(O,U)}}if(d.zoom<.5||u<2)continue;let j=0,S=d.zoom>1.6?3.5:5.5;for(let M=1;M<=R;M++){let I=Math.min(M,q)/(Y-1),[ie,te]=Se(l,(M-1)/(Y-1),0),[ne,re]=Se(l,I,0);if(j+=Math.hypot(ne-ie,re-te),j<S)continue;j=0;let H=l.nrm[2*M],O=l.nrm[2*M+1],U=H*a+O*c>=0?1:-1,P=on(l,I),[E,A]=Se(l,I,lt(l,I)+U*P/2),C=2+Math.min(7,P*.3),se=O*-1,ys=H;o.moveTo(E-U*H*C*.9,A-U*O*C*.9),o.lineTo(E+U*H*C*.4+se*C*.5,A+U*O*C*.4+ys*C*.5)}}s.lineCap="round",s.lineJoin="round";for(let[l,m]of r){let u=l[0],z=l[1];s.setLineDash(u==="x"?[.5,2.6*Math.max(1,n)]:[]),s.strokeStyle=u==="x"?N.muted:N.fg;let w=u==="m"?.88:u==="l"?.42:.75;s.globalAlpha=z==="-"?w*.18:w,s.lineWidth=z==="+"?n*1.5:n,s.stroke(m)}s.setLineDash([]),s.strokeStyle=N.fg,s.lineWidth=.6,s.globalAlpha=(t?.12:.32)*K((d.zoom-.5)*3),s.stroke(o)},Xn=(e,t)=>{s.strokeStyle=N.fg,s.lineCap="round";for(let n of e){if(n.grow<=0)continue;let r=an(n,n.grow),o=t&&!t.has(n.node);s.globalAlpha=(n.node.status==="mastered"?.75:.4)*(o?.25:1),s.lineWidth=K(1.4-n.node.depth*.25,.6,1.2)*K(Math.sqrt(d.zoom),.7,1.4),s.setLineDash([3.5,3]),Ie(r)}s.setLineDash([])},_n=e=>{if(!(d.zoom<.95&&!e.size)){s.lineWidth=.8;for(let t of g.nodes)for(let n of t.requires){if(t.pop<=0||n.pop<=0)continue;let r=e.has(t)||e.has(n);if(!r&&d.zoom<.95)continue;let o=t.sx-n.sx,a=t.sy-n.sy,c=Math.hypot(o,a);if(c<1)continue;let l=(n.sx+t.sx)/2-a*.18,m=(n.sy+t.sy)/2+o*.18,u=1-(t.r+4)/c,z=(1-u)**2*n.sx+2*(1-u)*u*l+u**2*t.sx,w=(1-u)**2*n.sy+2*(1-u)*u*m+u**2*t.sy;s.strokeStyle=r?N.fg:N.muted,s.fillStyle=s.strokeStyle,s.globalAlpha=r?.85:.22,s.setLineDash([2.5,3]),s.beginPath(),s.moveTo(n.sx,n.sy),s.quadraticCurveTo(l+(z-t.sx)*.5,m+(w-t.sy)*.5,z,w),s.stroke(),s.setLineDash([]);let q=z-(l+(z-t.sx)*.5),R=w-(m+(w-t.sy)*.5),j=Math.hypot(q,R)||1,S=q/j,M=R/j;s.beginPath(),s.moveTo(z,w),s.lineTo(z-S*5-M*2.4,w-M*5+S*2.4),s.lineTo(z-S*5+M*2.4,w-M*5-S*2.4),s.closePath(),s.fill()}}},Yn=(e,t)=>{let n=e.raw.glyph??"\\xB7";return`italic 400 ${(t*(n.length>1?.95:1.25)).toFixed(1)}px ${In}`},dn=(e,t)=>{let n=e.r*e.pop;if(n<=.3)return;let{sx:r,sy:o}=e,a=e.raw.glyph??"\\xB7";if(s.globalAlpha=t,s.lineWidth=1,e.raw.capstone){s.strokeStyle=e.status==="locked"?N.muted:N.fg,s.beginPath(),s.arc(r,o,n+4,0,Math.PI*2),s.stroke(),s.beginPath();for(let l=0;l<24;l++){let m=l/24*Math.PI*2;s.moveTo(r+Math.cos(m)*(n+4),o+Math.sin(m)*(n+4)),s.lineTo(r+Math.cos(m)*(n+7),o+Math.sin(m)*(n+7))}s.globalAlpha=t*.6,s.stroke(),s.globalAlpha=t}s.beginPath(),s.arc(r,o,n,0,Math.PI*2);let c=e.status==="mastered";if(s.fillStyle=c?N.fg:N.bg,s.fill(),c||(s.strokeStyle=e.status==="locked"?N.muted:N.fg,s.globalAlpha=t*(e.status==="locked"?.5:1),s.stroke(),s.globalAlpha=t),e.status==="learning"&&n>3){let l=K(e.raw.progress??0);s.lineWidth=2,s.strokeStyle=N.fg,s.beginPath(),s.arc(r,o,n-1.5,-Math.PI/2,-Math.PI/2+l*Math.PI*2),s.stroke(),s.lineWidth=1}if(e.status==="reach"&&(s.strokeStyle=N.red,s.setLineDash([2.5,2.5]),s.lineDashOffset=f?0:-J*6,s.beginPath(),s.arc(r,o,n+3.5,0,Math.PI*2),s.stroke(),s.setLineDash([]),s.lineDashOffset=0),e===G){s.strokeStyle=N.fg,s.lineWidth=.8,s.beginPath(),s.arc(r,o,n+8,0,Math.PI*2);for(let[l,m]of[[1,0],[-1,0],[0,1],[0,-1]])s.moveTo(r+l*(n+5),o+m*(n+5)),s.lineTo(r+l*(n+12),o+m*(n+12));s.stroke()}n>4&&(s.fillStyle=c?N.bg:e.status==="locked"?N.muted:N.fg,s.globalAlpha=t*(e.status==="locked"?.6:1),Ce(Yn(e,n)),s.textAlign="center",s.textBaseline="middle",s.fillText(a,r,o+n*.04))},Zn=(e,t)=>t.some(n=>e[0]<n[2]&&e[2]>n[0]&&e[1]<n[3]&&e[3]>n[1]),Qn=e=>{let t=d.zoom,n=g.trunk.sx,r=[],o=[...g.nodes].filter(a=>a.pop>.9).sort((a,c)=>un(a)-un(c));s.lineJoin="round";for(let a of o){let c=t*a.ss,l=a===he||a===G,m=a.depth===1&&!a.below,u=a.depth===0||m||!!a.raw.capstone,z=!a.children.length;if(!(l||u||(a.below?c>.8:z?c>.75:c>1.05)))continue;let q=l||c>1.5,R=e&&!e.has(a)&&!l?.3:1,j=u||a.below,S=a.depth===0||m?16:a.raw.capstone?15:a.below?13:11,M=j?`italic 400 ${S}px ${In}`:`400 ${S}px ${Es}`;Ce(M);let I=a.raw.name,ie=s.measureText(I).width,te=a.depth===0||a.raw.capstone,ne=te?!1:a.sx>=n-2,re=a.r+6,H=te?a.sx:ne?a.sx+re:a.sx-re,O=te?a.sy+a.r+8+S*.6:a.sy,U=q?es(a):"",P=q?11:0,E=Math.max(ie,U.length*5.6),A=te?[H-E/2,O-S*.6,H+E/2,O+S*.6+P]:ne?[H,O-S*.6,H+E,O+S*.6+P]:[H-E,O-S*.6,H,O+S*.6+P];!l&&Zn(A,r)||(r.push(A),s.textAlign=te?"center":ne?"left":"right",s.textBaseline="middle",s.globalAlpha=R,s.strokeStyle=N.bg,s.lineWidth=3.5,s.strokeText(I,H,O),s.fillStyle=a.status==="locked"?N.muted:N.fg,s.fillText(I,H,O),U&&(Ce(`400 8px ${mt}`,"0.08em"),O+=S*.5+6,s.strokeText(U,H,O),s.fillStyle=N.muted,s.fillText(U,H,O)))}},un=e=>e===G||e===he?-1:e.depth===0||e.raw.capstone?0:e.depth===1&&!e.below?1:e.below?2:e.children.length?4:3,es=e=>{let t=e.status==="learning"?`${Math.round(K(e.raw.progress??0)*100)}%`:e.status==="mastered"?"MASTERED":e.status==="reach"?"IN REACH":"LOCKED",n=e.children.length?`${e.subtree.filter(r=>r.status==="mastered").length}/${e.subtree.length}`:"";return[e.code,n,t].filter(Boolean).join("  ")},ts=e=>{if(f)return;let t=Math.min(18,Math.round(g.above.length/5));if(He.length<t&&Math.random()<e*3){let n=g.above[Math.floor(Math.random()*g.above.length)],r=Be(n),o=r.findIndex(c=>c.status==="locked"||c.status==="reach"),a=o<0?r:r.slice(0,o+1);He.push({skill:n,path:a,u:0,speed:.55+Math.random()*.35,fade:1})}s.fillStyle=N.fg,He=He.filter(n=>{if(n.u>=n.path.length?n.fade-=e*2:n.u=Math.min(n.path.length,n.u+e*n.speed),n.fade<=0)return!1;let r=Math.min(n.path.length-1,Math.floor(n.u)),o=n.path[r],a=o===g.trunk?ce:o.edge;if(!a)return!1;let c=n.u>=n.path.length?1:n.u-r;if(c>a.grow)return!0;let l=a.node.order.indexOf(n.skill);if(l<0)return!1;let[m,u]=Se(a,c,rn(a,l,c));return s.globalAlpha=.85*n.fade,s.beginPath(),s.arc(m,u,1.5,0,Math.PI*2),s.fill(),!0})},ns=()=>{if(Q){let e=(J-Q.start)/1.1;if(cn(Q.node,e*Q.path.length),e>=1)mn(Q.node),Ke.push({node:Q.node,start:J}),Q=null;else{let t=ln(Q.node),n=e*t.length,r=Math.min(t.length-1,Math.floor(n)),o=t[r];if(o){let a=n-r,[c,l]=Se(o,a,lt(o,a));s.fillStyle=N.red,s.globalAlpha=1,s.beginPath(),s.arc(c,l,3,0,Math.PI*2),s.fill()}}}for(let e=Ke.length-1;e>=0;e--){let t=Ke[e],n=(J-t.start)/.8;if(n>=1){Ke.splice(e,1);continue}let r=t.node.r+4+30*Math.sqrt(n);s.strokeStyle=N.red,s.lineWidth=1.5*(1-n)+.3,s.globalAlpha=1-n,s.beginPath(),s.arc(t.node.sx,t.node.sy,r,0,Math.PI*2),s.stroke(),s.strokeStyle=N.fg,s.globalAlpha=(1-n)*.5,s.beginPath(),s.arc(t.node.sx,t.node.sy,r*.7,0,Math.PI*2),s.stroke()}},Lt=performance.now()/1e3,ss=()=>{st=0,J=performance.now()/1e3;let e=Math.min(.05,J-Lt);if(Lt=J,!nt||!_)return;isNaN(je)&&(je=J);let t=!1;if(Me){let o=K((J-Me.start)/Me.dur);d.t=Me.from+(d.target-Me.from)*o,o>=1&&(Me=null),t=!0}if(W){let o=$e(K((J-W.start)/W.dur));d.zoom=W.from[0]+(W.to[0]-W.from[0])*o,d.ox=W.from[1]+(W.to[1]-W.from[1])*o,d.oy=W.from[2]+(W.to[2]-W.from[2])*o,o>=1&&(W=null),t=!0}let n=J-Qt>3&&!G&&!he&&!ee;!f&&d.target===1&&d.t>.99&&n&&(d.yaw+=e*.07,t=!0);let r=J-je;isFinite(r)&&r<4.2&&(t=!0),!f&&(He.length||g.above.some(o=>o.status==="reach"))&&(t=!0),(Q||Ke.length)&&(t=!0),t&&hn(),(Pe||t)&&(Pe=!1,os(e),rs())},hn=()=>{st||(st=requestAnimationFrame(ss))},X=()=>{Pe=!0,hn()},os=e=>{let t=$e(d.t);s.setTransform(qe,0,0,qe,0,0),s.globalAlpha=1,s.fillStyle=N.bg,s.fillRect(0,0,_,ue);let n=Kn(),r=he??G,o=r?new Set([...r.subtree,...Be(r)]):null;Fn(1-t),Xn(n,o);for(let m of g.nodes)m.below&&dn(m,o&&!o.has(m)?.3:1);Bn(t),Wn(t);let a=[ce,...ot].sort((m,u)=>m.z-u.z);Gn(t>.05?a:[ce,...ot],o);let c=new Set;r&&[r,...r.requires,...r.dependents].forEach(m=>c.add(m)),_n(c),r&&!Q&&cn(r),ts(e);let l=g.above.slice().sort((m,u)=>m.sz-u.sz);for(let m of l)dn(m,o&&!o.has(m)?.3:1);ns(),Qn(o),s.globalAlpha=1},rs=()=>{let e=g.nodes.length,t=g.nodes.filter(a=>a.status==="mastered"||a.status==="learning").length,n=(d.yaw*180/Math.PI%360+360)%360,r=[`${t} / ${e} accessioned`,`${wt()} pt`,`scale 1 : ${(1/d.zoom).toFixed(2)}`];d.target===1&&r.push(`\\u03B8 ${Math.round(n)}\\xB0 \\u03C6 ${Math.round(d.pitch*180/Math.PI)}\\xB0`);let o=r.join(" \\xB7 ");bt.textContent!==o&&(bt.textContent=o)},as=(e,t=92)=>{let n=document.createElementNS(qt,"svg");n.setAttribute("viewBox","-50 -50 100 100"),n.setAttribute("width",String(t)),n.setAttribute("height",String(t)),n.setAttribute("aria-hidden","true"),n.classList.add("sk-medal",`is-${e.status}`);let r=(a,c)=>{let l=document.createElementNS(qt,"circle");return l.setAttribute("r",String(a)),l.setAttribute("class",c),n.append(l),l};if(e.raw.capstone&&r(40,"seal"),r(33,"disc"),e.status==="learning"){let a=r(30,"progress"),c=2*Math.PI*30;a.setAttribute("stroke-dasharray",`${c*K(e.raw.progress??0)} ${c}`),a.setAttribute("transform","rotate(-90)")}e.status==="reach"&&r(40,"reach");let o=document.createElementNS(qt,"text");return o.setAttribute("class","glyph"),o.setAttribute("y","1"),o.textContent=e.raw.glyph??"\\xB7",n.append(o),n},pn=e=>{let t=F("sk-chip",e.raw.name);return t.dataset.status=e.status,t.addEventListener("click",()=>Re(e,!0)),t},ye=()=>{oe.replaceChildren();let e=G;if(!e){oe.hidden=!0;return}oe.hidden=!1;let t=p("header","sk-panel-head"),n=e.below?"Foundations":e.domain?.raw.name??"Trunk";t.append(p("span","sk-k",`${T.meta?.ref??"GS-T"} \\xB7 Depth ${e.depth} \\xB7 ${n}`));let r=F("sk-link",pe?"View":"Edit",pe?"Back to the skill":"Edit this skill");r.addEventListener("click",()=>{pe=!pe,ye()});let o=F("sk-x","\\xD7","Close");o.addEventListener("click",()=>Re(null)),t.append(r,o),oe.append(t);let a=p("div","sk-panel-body");if(oe.append(a),pe){a.append(cs(e));return}a.append(as(e)),a.append(p("h3","sk-name",e.raw.name));let c=p("p","sk-stats"),l=(S,M)=>{c.append(p("span","",S),p("b","",M))};if(l("Status",Rn[e.status]),l("Cost",String(e.raw.cost??1)),l("Opens",String(xt(e).length)),a.append(c),e.status==="learning"){let S=K(e.raw.progress??0),M=p("div","sk-progress");M.style.setProperty("--p",String(S)),M.setAttribute("role","progressbar"),M.setAttribute("aria-valuenow",String(Math.round(S*100))),M.setAttribute("aria-valuemin","0"),M.setAttribute("aria-valuemax","100");let I=p("div","sk-progress-row");I.append(M,p("span","sk-k",`${Math.round(S*100)}%`)),a.append(I)}e.raw.summary&&a.append(p("p","sk-summary",e.raw.summary));let m=p("nav","sk-path");m.setAttribute("aria-label","Path from the ground"),m.append(p("span","","Ground")),Be(e).forEach((S,M)=>{m.append(p("span","sk-sep",M===0?"\\xB7":"\\u203A"));let I=F("sk-step",S.raw.name);S===e&&I.setAttribute("aria-current","true"),I.addEventListener("click",()=>Re(S,!0)),m.append(I)}),a.append(m);let u=[...e.parent?[e.parent]:[],...e.requires],z=xt(e);if(u.length||z.length){let S=p("div","sk-links");if(u.length){S.append(p("h4","sk-k","Requires"));let M=p("div","sk-chips");u.forEach(I=>M.append(pn(I))),S.append(M)}if(z.length){S.append(p("h4","sk-k","Unlocks"));let M=p("div","sk-chips");z.forEach(I=>M.append(pn(I))),S.append(M)}a.append(S)}if(e.raw.note){let S=p("a","sk-note internal","Open note \\u2197");S.href=`${x}${e.raw.note.replace(/^\\/+/,"")}`,a.append(S)}let w=F("sk-accession",""),q=e.raw.cost??1,R=wt();if(e.status==="mastered"||e.status==="learning")w.textContent=e.status==="learning"?"In progress":"Accessioned",w.disabled=!0;else if(e.status==="locked"){let S=[...e.parent&&!rt(e.parent)?[e.parent]:[],...e.requires.filter(M=>!rt(M))];w.textContent=`Locked \\xB7 needs ${S.map(M=>M.raw.name).join(", ")}`,w.disabled=!0}else R<q?(w.textContent=`Needs ${q} pt \\xB7 ${R} left`,w.disabled=!0):(w.append(p("span","",`Accession \\xB7 ${q} pt`),p("span","","\\u2192")),w.addEventListener("click",()=>is(e)));Q&&(w.disabled=!0),a.append(w);let j=p("footer","sk-panel-foot");j.append(p("span","",`Fig ${e.code}`),p("span","",`${e.subtree.length} strand${e.subtree.length===1?"":"s"}`)),oe.append(j)},Re=(e,t=!1)=>{e!==G&&(pe=!1),G=e,ye(),e&&(Ve.textContent=`${e.raw.name}, ${Rn[e.status]}.`,t?vt(e,Math.max(d.zoom,1.1)):vt(e)),X()},is=e=>{if(!(Q||e.status!=="reach"||wt()<(e.raw.cost??1))){if(f){mn(e);return}Q={node:e,path:Be(e),start:J},ye(),X()}},mn=e=>{b.add(e.id),ke.set(`${k}:accessioned`,[...b]),Fe(),Ve.textContent=`${e.raw.name} accessioned. ${xt(e).filter(t=>t.status==="reach").length} now within reach.`,ye(),X()},fn=()=>g.nodes.map(e=>e.raw),ls=e=>{let t=e;for(let n=2;g.byId.has(t);n++)t=`${e}-${n}`;return t},Tt=e=>{ke.set(`${k}:draft`,{source:$,tree:T}),ze.classList.add("is-draft"),ze.title="The tree has unsaved edits: download it from here",g=Vt(T),Fe(),G=e?g.byId.get(e)??null:null,ye(),X()},cs=e=>{let t=p("form","sk-form"),n=(P,E,A)=>{let C=p("label","sk-field");return C.append(p("span","sk-k",P),E),A&&C.append(p("small","",A)),t.append(C),E},r=(P,E={})=>{let A=p("input");A.value=P??"";for(let[C,se]of Object.entries(E))A.setAttribute(C,se);return A},o=n("Name",r(e.raw.name,{required:""})),a=n("Id",r(e.raw.id,{required:"",pattern:"[a-z0-9][a-z0-9-]*"})),c=n("Glyph",r(e.raw.glyph,{maxlength:"3"})),l=e.depth===1&&!e.below?n("Code",r(e.raw.code??e.code,{maxlength:"4"})):null,m=n("Cost",r(String(e.raw.cost??1),{type:"number",min:"0",step:"1"})),u=p("select");for(let[P,E]of[["","Not yet (computed)"],["mastered","Mastered"],["learning","Learning"],["locked","Locked"]]){let A=p("option","",E);A.value=P,u.append(A)}u.value=e.raw.status??"",n("Status",u);let z=n("Progress %",r(e.raw.progress!==void 0?String(Math.round(e.raw.progress*100)):"",{type:"number",min:"0",max:"100"}),"Shown while learning."),w=p("textarea");w.rows=3,w.value=e.raw.summary??"",n("Summary",w);let q=n("Note",r(e.raw.note,{placeholder:"backlog/some-note"}),"A page slug on this site."),R=n("Requires",r((e.raw.requires??[]).join(", "),{list:"sk-ids"}),"Skill ids, comma separated."),j=p("datalist");j.id="sk-ids",g.nodes.forEach(P=>{let E=p("option");E.value=P.id,E.label=P.raw.name,j.append(E)}),t.append(j);let S=p("div","sk-checks"),M=(P,E)=>{let A=p("label","sk-check"),C=p("input");return C.type="checkbox",C.checked=!!E,A.append(C,document.createTextNode(P)),S.append(A),C},I=e.depth===1&&!e.below?M("Leader (central stem)",e.raw.leader):null,ie=M("Capstone",e.raw.capstone);t.append(S);let te=p("p","sk-json-error");t.append(te);let ne=p("div","sk-form-actions"),re=F("sk-btn is-solid","Save");re.type="submit";let H=F("sk-btn","+ Child"),O=F("sk-btn","Delete");e===g.trunk&&(O.disabled=!0),ne.append(re,H,O),t.append(ne);let U=()=>{let P=Ls(a.value.trim()||o.value);if(P!==e.id&&g.byId.has(P))return te.textContent=`Another skill already has the id \\u201C${P}\\u201D.`,!1;let E=e.raw;if(P!==E.id){for(let C of fn())C.requires&&(C.requires=C.requires.map(se=>se===E.id?P:se));b.delete(E.id)&&b.add(P),ke.set(`${k}:accessioned`,[...b]),E.id=P}E.name=o.value.trim()||E.name;let A=(C,se)=>{se===void 0||se===""||Array.isArray(se)&&!se.length||se===!1?delete E[C]:E[C]=se};return A("glyph",c.value.trim()),l&&A("code",l.value.trim().toUpperCase()),A("cost",Math.max(0,Math.round(Number(m.value)||0))),A("status",u.value||void 0),A("progress",z.value===""?void 0:K(Number(z.value)/100)),A("summary",w.value.trim()),A("note",q.value.trim()),A("requires",R.value.split(/[\\s,]+/).filter(C=>C&&C!==P&&g.byId.has(C))),I&&(I.checked&&g.trunk.raw.children?.forEach(C=>delete C.leader),A("leader",I.checked)),A("capstone",ie.checked),P};return t.addEventListener("submit",P=>{P.preventDefault();let E=U();E!==!1&&(pe=!1,Tt(E))}),H.addEventListener("click",()=>{var A;if(U()===!1)return;let E={id:ls("new-skill"),name:"New skill",glyph:"\\xB7",cost:1,summary:""};((A=e.raw).children??(A.children=[])).push(E),pe=!0,Tt(E.id),oe.querySelector(".sk-form input")?.select()}),O.addEventListener("click",()=>{if(!window.confirm(`Delete \\u201C${e.raw.name}\\u201D and the ${e.subtree.length-1} skills above it?`))return;let P=new Set(e.subtree.map(A=>A.id)),E=e.parent?e.parent.raw.children:T.roots??[];E.splice(E.indexOf(e.raw),1);for(let A of fn())A.requires&&(A.requires=A.requires.filter(C=>!P.has(C)));pe=!1,Tt(e.parent?.id??null)}),t},zt=()=>{let e=JSON.parse(JSON.stringify(T)),t=n=>{b.has(n.id)&&n.status!=="mastered"&&(n.status="mastered",delete n.progress),n.children?.forEach(t)};return t(e.trunk),e.roots?.forEach(t),e},ds=()=>{be.value=JSON.stringify(zt(),null,2),tt.textContent="",typeof le.showModal=="function"?le.showModal():le.setAttribute("open","")},Pt=()=>typeof le.close=="function"?le.close():le.removeAttribute("open"),gn=(e,t)=>{T=e,g=Vt(T),Fe(),ke.set(`${k}:draft`,t?{source:$,tree:T}:null),ze.classList.toggle("is-draft",t),G=G?g.byId.get(G.id)??null:null,ye(),St(),X()};_t.addEventListener("click",()=>{let e;try{e=JSON.parse(be.value)}catch(n){tt.textContent=`Not valid JSON: ${n.message}`;return}let t=Dt(e);if(typeof t=="string"){tt.textContent=t;return}gn(t,!0),Pt()}),Yt.addEventListener("click",()=>{let e=new Blob([JSON.stringify(zt(),null,2)+`\n`],{type:"application/json"}),t=p("a");t.href=URL.createObjectURL(e),t.download="skill-tree.json",t.click(),setTimeout(()=>URL.revokeObjectURL(t.href),1e3)}),Oe.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(be.value),Oe.textContent="Copied"}catch{be.select(),Oe.textContent="Select all \\u2318C"}setTimeout(()=>Oe.textContent="Copy",1600)}),Zt.addEventListener("click",()=>{window.confirm("Discard your edits and go back to the tree on this page?")&&(gn(JSON.parse(y),!1),be.value=JSON.stringify(zt(),null,2))}),Gt.addEventListener("click",e=>{e.preventDefault(),Pt()});let ve=[],Ne=0,us=(e,t)=>{let n=e.raw.name.toLowerCase();if(e.code.toLowerCase().startsWith(t)||e.id.startsWith(t))return[3,[]];let r=n.indexOf(t);if(r===0)return[0,[...t].map((c,l)=>l)];if(r>0)return[n[r-1]===" "?1:2,[...t].map((c,l)=>r+l)];let o=[],a=0;for(let c=0;c<n.length&&a<t.length;c++)n[c]===t[a]&&(o.push(c),a++);return a===t.length?[4,o]:null},We=()=>{let e=B.value.trim().toLowerCase();if(de.replaceChildren(),!e){de.hidden=!0,ve=[];return}let t=g.nodes.map(n=>({n,s:us(n,e)})).filter(n=>!!n.s).sort((n,r)=>n.s[0]-r.s[0]||n.n.raw.name.localeCompare(r.n.raw.name)).slice(0,8);ve=t.map(n=>n.n),Ne=Math.min(Ne,Math.max(0,ve.length-1)),t.length||de.append(p("li","sk-empty","No skill by that name.")),t.forEach(({n,s:r},o)=>{let a=p("li","sk-result");a.setAttribute("role","option"),a.setAttribute("aria-selected",String(o===Ne));let c=p("span","sk-result-name");[...n.raw.name].forEach((l,m)=>c.append(r[1].includes(m)?p("u","",l):document.createTextNode(l))),a.append(c,p("span","sk-k",n.code)),a.addEventListener("pointerdown",l=>{l.preventDefault(),bn(n)}),de.append(a)}),de.hidden=!1},bn=e=>{B.value="",We(),B.blur(),Re(e,!0)};B.addEventListener("input",()=>{Ne=0,We()}),B.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!ve.length)return;Ne=(Ne+(e.key==="ArrowDown"?1:-1)+ve.length)%ve.length,We()}else if(e.key==="Enter"){e.preventDefault();let t=ve[Ne];t&&bn(t)}else e.key==="Escape"&&(B.value="",We(),B.blur())}),B.addEventListener("blur",()=>setTimeout(()=>de.hidden=!0,120)),B.addEventListener("focus",We);let me=new Map,ee=null,Ee=null,Je=e=>{let t=V.getBoundingClientRect();return{x:e.clientX-t.left,y:e.clientY-t.top}},Ct=(e,t)=>{let n=null,r=1/0;for(let o of g.nodes){if(o.pop<=0)continue;let a=Math.hypot(o.sx-e,o.sy-t);a<o.r+6&&a-o.sz*.001<r&&(n=o,r=a)}return n},Ue=(e,t,n)=>{let r=K(d.zoom*n,.15,8),o=r/d.zoom;d.ox=e-(e-d.ox)*o,d.oy=t-(t-d.oy)*o,d.zoom=r,W=null,X()},ut=()=>{Qt=J=performance.now()/1e3},hs=e=>{ut(),V.setPointerCapture(e.pointerId);let t=Je(e);if(me.set(e.pointerId,t),me.size===2){let[n,r]=[...me.values()];Ee={d:Math.hypot(n.x-r.x,n.y-r.y),x:(n.x+r.x)/2,y:(n.y+r.y)/2},ee=null}else ee={x:t.x,y:t.y,moved:0,shift:e.shiftKey};W=null,et.classList.add("is-gone")},ps=e=>{let t=Je(e);if(me.has(e.pointerId)&&me.set(e.pointerId,t),Ee&&me.size===2){ut();let[r,o]=[...me.values()],a=Math.hypot(r.x-o.x,r.y-o.y),c=(r.x+o.x)/2,l=(r.y+o.y)/2;d.ox+=c-Ee.x,d.oy+=l-Ee.y,Ue(c,l,a/(Ee.d||a)),Ee={d:a,x:c,y:l};return}if(ee){ut();let r=t.x-ee.x,o=t.y-ee.y;ee.moved+=Math.abs(r)+Math.abs(o),ee.x=t.x,ee.y=t.y,d.target===1&&!ee.shift&&!e.shiftKey?(d.yaw+=r*.006,d.pitch=K(d.pitch+o*.004,.02,1.25)):(d.ox+=r,d.oy+=o),X();return}let n=Ct(t.x,t.y);n!==he&&(he=n,V.style.cursor=n?"pointer":"",X())},yn=e=>{if(me.delete(e.pointerId),me.size<2&&(Ee=null),ee&&ee.moved<5){let t=Je(e),n=Ct(t.x,t.y);(n||G)&&Re(n)}ee=null,e.pointerType!=="mouse"&&(he=null),X()},ms=()=>{he&&(he=null,V.style.cursor="",X())},fs=e=>{e.preventDefault(),ut();let t=Je(e),n=e.deltaMode===1?e.deltaY*16:e.deltaY;Ue(t.x,t.y,Math.exp(-n*(e.ctrlKey?.01:.0015))),et.classList.add("is-gone")},gs=e=>{let t=Je(e),n=Ct(t.x,t.y);n?(G=n,ye(),vt(n,K(Math.max(d.zoom*1.8,2.2),.15,6))):Ue(t.x,t.y,1.6)};V.addEventListener("pointerdown",hs),V.addEventListener("pointermove",ps),V.addEventListener("pointerup",yn),V.addEventListener("pointercancel",yn),V.addEventListener("pointerleave",ms),V.addEventListener("wheel",fs,{passive:!1}),V.addEventListener("dblclick",gs),Ze.addEventListener("click",()=>it(0)),Qe.addEventListener("click",()=>it(1)),Kt.addEventListener("click",()=>St()),ze.addEventListener("click",ds),Ft.addEventListener("click",()=>{if(!b.size){Ve.textContent="Nothing to reset: no skills accessioned in this browser.";return}window.confirm("Clear the skills you accessioned in this browser?")&&(b=new Set,ke.set(`${k}:accessioned`,null),Fe(),ye(),X())}),gt.addEventListener("click",()=>{let e=document.querySelector("[data-gsn-action=\'theme\'], [data-gs-theme-toggle]");if(e)return e.click();let t=document.documentElement,n=t.getAttribute("saved-theme")==="dark"?"light":"dark";t.setAttribute("saved-theme",n),ke.set("theme",null);try{localStorage.setItem("theme",n)}catch{}document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:n}}))});let kn=e=>{D.classList.toggle("is-full",e),document.documentElement.classList.toggle("sk-locked",e),De.setAttribute("aria-pressed",String(e)),De.setAttribute("aria-label",e?"Leave full screen":"Full screen"),e&&D.focus({preventScroll:!0})};De.addEventListener("click",()=>kn(!D.classList.contains("is-full")));let bs=e=>e instanceof HTMLElement&&(e.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)),wn=e=>{if(!le.open){if((e.key==="k"||e.key==="K")&&(e.metaKey||e.ctrlKey)){e.preventDefault(),e.stopImmediatePropagation(),B.focus();return}if(!(bs(e.target)||e.metaKey||e.ctrlKey||e.altKey))switch(e.key){case"/":e.preventDefault(),e.stopImmediatePropagation(),B.focus();break;case"2":it(0);break;case"3":it(1);break;case"f":case"F":St();break;case"+":case"=":Ue(_/2,ue/2,1.25);break;case"-":Ue(_/2,ue/2,.8);break;case"Escape":G?Re(null):D.classList.contains("is-full")&&kn(!1);break}}};window.addEventListener("keydown",wn,!0);let It=!0,xn=()=>{let e=D.getBoundingClientRect(),t=Math.round(e.width),n=Math.round(e.height);!t||!n||(_&&!It&&(d.ox+=(t-_)/2,d.oy+=(n-ue)/2),_=t,ue=n,qe=Math.min(2,window.devicePixelRatio||1),V.width=Math.round(_*qe),V.height=Math.round(ue*qe),It&&(It=!1,[d.zoom,d.ox,d.oy]=Mt(d.target)),X())},Mn=new ResizeObserver(xn);Mn.observe(D);let Sn=new IntersectionObserver(([e])=>{nt=!!e?.isIntersecting,nt&&X()});Sn.observe(D);let Rt=()=>requestAnimationFrame(en);document.addEventListener("themechange",Rt);let vn=new MutationObserver(Rt);vn.observe(document.documentElement,{attributes:!0,attributeFilter:["saved-theme","class"]});let Nn=()=>{nt=!document.hidden,Lt=performance.now()/1e3,X()};document.addEventListener("visibilitychange",Nn),document.fonts?.ready.then(X).catch(()=>{});let En=T.meta?.title??"Accession of Skills";return Te.textContent=`${T.meta?.ref??"GS-S"} \\xB7 ${En}`,Jt.textContent=T.meta?.motto??"",V.setAttribute("aria-label",`${En}: ${g.nodes.length} skills drawn as a tree. Search to open any skill.`),Ze.setAttribute("aria-pressed","false"),Qe.setAttribute("aria-pressed","true"),L&&L.source===$&&ze.classList.add("is-draft"),en(),Fe(),xn(),()=>{cancelAnimationFrame(st),Mn.disconnect(),Sn.disconnect(),vn.disconnect(),window.removeEventListener("keydown",wn,!0),document.removeEventListener("themechange",Rt),document.removeEventListener("visibilitychange",Nn),document.documentElement.classList.remove("sk-locked"),le.open&&Pt(),D.remove(),i.classList.remove("is-ready")}}document.addEventListener("nav",()=>{document.querySelectorAll("[data-gs-skills]").forEach(i=>{let h=Ts(i);window.addCleanup?.(h)})});\n';
+
+// src/skills.ts
+var SKILL_TREE_TAG = "skill-tree";
+var isSkillTreeFence = (node2) => node2.lang === SKILL_TREE_TAG || node2.lang === "json" && (node2.meta ?? "").split(/\s+/).includes(SKILL_TREE_TAG);
+var isNode = (value) => !!value && typeof value === "object" && typeof value.id === "string" && typeof value.name === "string";
+function parseSkillTree(source) {
+  let value;
+  try {
+    value = JSON.parse(source);
+  } catch (error) {
+    return new Error(`not valid JSON (${error.message})`);
+  }
+  const tree = value;
+  if (!tree || typeof tree !== "object" || !isNode(tree.trunk))
+    return new Error("expected an object with a `trunk` node (each node needs `id` and `name`)");
+  const seen = /* @__PURE__ */ new Set();
+  const dupes = /* @__PURE__ */ new Set();
+  const walk2 = (node2) => {
+    if (seen.has(node2.id)) dupes.add(node2.id);
+    seen.add(node2.id);
+    (node2.children ?? []).forEach((child) => isNode(child) && walk2(child));
+  };
+  walk2(tree.trunk);
+  (tree.roots ?? []).forEach((root2) => isNode(root2) && walk2(root2));
+  if (dupes.size) return new Error(`duplicate ids: ${[...dupes].join(", ")}`);
+  return tree;
+}
+var h2 = (tagName, properties, children = []) => ({ type: "element", tagName, properties, children });
+var text = (value) => ({ type: "text", value });
+var outline = (nodes2) => h2(
+  "ul",
+  {},
+  nodes2.map(
+    (node2) => h2("li", {}, [
+      h2("strong", {}, [text(node2.name)]),
+      ...node2.summary ? [text(` \u2014 ${node2.summary}`)] : [],
+      ...node2.children?.length ? [outline(node2.children)] : []
+    ])
+  )
+);
+var pathToRoot3 = (slug2) => {
+  const depth = slug2.split("/").length - 1;
+  return depth ? "../".repeat(depth) : "./";
+};
+function skillTreeMount(tree, slug2 = "", fullscreen = false) {
+  const json = JSON.stringify(tree).replace(/</g, "\\u003c");
+  return h2(
+    "div",
+    {
+      className: fullscreen ? ["gs-skills", "gs-skills-fullscreen"] : ["gs-skills"],
+      dataGsSkills: "",
+      dataRoot: pathToRoot3(slug2)
+    },
+    [
+      h2("script", { type: "application/json", id: "tree-data" }, [text(json)]),
+      h2("div", { className: ["sk-outline"] }, [
+        h2("p", {}, [text(tree.meta?.title ?? "Skill tree")]),
+        h2("p", {}, [text("Foundations")]),
+        outline(tree.roots ?? []),
+        h2("p", {}, [text("Tree")]),
+        outline([tree.trunk])
+      ])
+    ]
+  );
+}
+var errorMount = (message) => h2("p", { className: ["gs-skills-error"] }, [text(`skill-tree: ${message}`)]);
+var asMdast = (element2) => ({
+  type: "paragraph",
+  children: [],
+  data: {
+    hName: element2.tagName,
+    hProperties: element2.properties,
+    hChildren: element2.children
+  }
+});
+var remarkSkillTree = () => (tree, file) => {
+  const frontmatter = file.data.frontmatter;
+  const fullscreen = frontmatter?.view === "skills-fullscreen";
+  if (frontmatter?.view !== "skills" && !fullscreen) return;
+  const where = String(file.data.relativePath ?? file.data.slug ?? "");
+  let found = false;
+  tree.children = tree.children.map((node2) => {
+    if (node2.type !== "code" || !isSkillTreeFence(node2)) return node2;
+    found = true;
+    const parsed = parseSkillTree(node2.value);
+    if (parsed instanceof Error) {
+      console.warn(`[graphcraft] ${where}: skill-tree ${parsed.message}`);
+      return asMdast(errorMount(parsed.message));
+    }
+    return asMdast(skillTreeMount(parsed, String(file.data.slug ?? ""), fullscreen));
+  });
+  if (!found) tree.children.push(asMdast(errorMount("add the tree in a ```json skill-tree fence")));
+};
+var SkillTree = () => ({
+  name: "SkillTree",
+  markdownPlugins: () => [remarkSkillTree],
+  externalResources: () => ({
+    css: [{ content: skills_default, inline: true }],
+    js: [{ script: skills_inline_default, loadTime: "afterDOMReady", contentType: "inline" }]
+  })
+});
 
 // node_modules/devlop/lib/default.js
 function ok() {
-}
-
-// node_modules/estree-util-is-identifier-name/lib/index.js
-var nameRe = /^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u;
-var nameReJsx = /^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u;
-var emptyOptions = {};
-function name(name2, options) {
-  const settings = emptyOptions;
-  const re2 = settings.jsx ? nameReJsx : nameRe;
-  return re2.test(name2);
-}
-
-// node_modules/hast-util-whitespace/lib/index.js
-var re = /[ \t\n\f\r]/g;
-function whitespace(thing) {
-  return typeof thing === "object" ? thing.type === "text" ? empty(thing.value) : false : empty(thing);
-}
-function empty(value) {
-  return value.replace(re, "") === "";
 }
 
 // node_modules/property-information/lib/util/schema.js
@@ -2059,27 +4362,6 @@ var xml = create({
   }
 });
 
-// node_modules/property-information/lib/hast-to-react.js
-var hastToReact = {
-  classId: "classID",
-  dataType: "datatype",
-  itemId: "itemID",
-  strokeDashArray: "strokeDasharray",
-  strokeDashOffset: "strokeDashoffset",
-  strokeLineCap: "strokeLinecap",
-  strokeLineJoin: "strokeLinejoin",
-  strokeMiterLimit: "strokeMiterlimit",
-  typeOf: "typeof",
-  xLinkActuate: "xlinkActuate",
-  xLinkArcRole: "xlinkArcrole",
-  xLinkHref: "xlinkHref",
-  xLinkRole: "xlinkRole",
-  xLinkShow: "xlinkShow",
-  xLinkTitle: "xlinkTitle",
-  xLinkType: "xlinkType",
-  xmlnsXLink: "xmlnsXlink"
-};
-
 // node_modules/property-information/lib/find.js
 var cap = /[A-Z]/g;
 var dash = /-[a-z]/g;
@@ -2120,3167 +4402,40 @@ function camelcase($0) {
 var html2 = merge([aria, html, xlink, xmlns, xml], "html");
 var svg2 = merge([aria, svg, xlink, xmlns, xml], "svg");
 
-// node_modules/space-separated-tokens/index.js
-function parse2(value) {
-  const input = String(value || "").trim();
-  return input ? input.split(/[ \t\n\r\f]+/g) : [];
+// node_modules/comma-separated-tokens/index.js
+function parse(value) {
+  const tokens = [];
+  const input = String(value || "");
+  let index3 = input.indexOf(",");
+  let start = 0;
+  let end = false;
+  while (!end) {
+    if (index3 === -1) {
+      index3 = input.length;
+      end = true;
+    }
+    const token = input.slice(start, index3).trim();
+    if (token || !end) {
+      tokens.push(token);
+    }
+    start = index3 + 1;
+    index3 = input.indexOf(",", start);
+  }
+  return tokens;
 }
-function stringify2(values) {
-  return values.join(" ").trim();
-}
-
-// node_modules/hast-util-to-jsx-runtime/lib/index.js
-var import_style_to_js = __toESM(require_cjs3());
-var pointStart = point("start");
-function point(type) {
-  return point5;
-  function point5(node2) {
-    const point6 = node2 && node2.position && node2.position[type] || {};
-    if (typeof point6.line === "number" && point6.line > 0 && typeof point6.column === "number" && point6.column > 0) {
-      return {
-        line: point6.line,
-        column: point6.column,
-        offset: typeof point6.offset === "number" && point6.offset > -1 ? point6.offset : void 0
-      };
-    }
-  }
-}
-
-// node_modules/unist-util-stringify-position/lib/index.js
-function stringifyPosition(value) {
-  if (!value || typeof value !== "object") {
-    return "";
-  }
-  if ("position" in value || "type" in value) {
-    return position2(value.position);
-  }
-  if ("start" in value || "end" in value) {
-    return position2(value);
-  }
-  if ("line" in value || "column" in value) {
-    return point2(value);
-  }
-  return "";
-}
-function point2(point5) {
-  return index(point5 && point5.line) + ":" + index(point5 && point5.column);
-}
-function position2(pos) {
-  return point2(pos && pos.start) + "-" + point2(pos && pos.end);
-}
-function index(value) {
-  return value && typeof value === "number" ? value : 1;
-}
-
-// node_modules/vfile-message/lib/index.js
-var VFileMessage = class extends Error {
-  /**
-   * Create a message for `reason`.
-   *
-   * > 🪦 **Note**: also has obsolete signatures.
-   *
-   * @overload
-   * @param {string} reason
-   * @param {Options | null | undefined} [options]
-   * @returns
-   *
-   * @overload
-   * @param {string} reason
-   * @param {Node | NodeLike | null | undefined} parent
-   * @param {string | null | undefined} [origin]
-   * @returns
-   *
-   * @overload
-   * @param {string} reason
-   * @param {Point | Position | null | undefined} place
-   * @param {string | null | undefined} [origin]
-   * @returns
-   *
-   * @overload
-   * @param {string} reason
-   * @param {string | null | undefined} [origin]
-   * @returns
-   *
-   * @overload
-   * @param {Error | VFileMessage} cause
-   * @param {Node | NodeLike | null | undefined} parent
-   * @param {string | null | undefined} [origin]
-   * @returns
-   *
-   * @overload
-   * @param {Error | VFileMessage} cause
-   * @param {Point | Position | null | undefined} place
-   * @param {string | null | undefined} [origin]
-   * @returns
-   *
-   * @overload
-   * @param {Error | VFileMessage} cause
-   * @param {string | null | undefined} [origin]
-   * @returns
-   *
-   * @param {Error | VFileMessage | string} causeOrReason
-   *   Reason for message, should use markdown.
-   * @param {Node | NodeLike | Options | Point | Position | string | null | undefined} [optionsOrParentOrPlace]
-   *   Configuration (optional).
-   * @param {string | null | undefined} [origin]
-   *   Place in code where the message originates (example:
-   *   `'my-package:my-rule'` or `'my-rule'`).
-   * @returns
-   *   Instance of `VFileMessage`.
-   */
-  // eslint-disable-next-line complexity
-  constructor(causeOrReason, optionsOrParentOrPlace, origin) {
-    super();
-    if (typeof optionsOrParentOrPlace === "string") {
-      origin = optionsOrParentOrPlace;
-      optionsOrParentOrPlace = void 0;
-    }
-    let reason = "";
-    let options = {};
-    let legacyCause = false;
-    if (optionsOrParentOrPlace) {
-      if ("line" in optionsOrParentOrPlace && "column" in optionsOrParentOrPlace) {
-        options = { place: optionsOrParentOrPlace };
-      } else if ("start" in optionsOrParentOrPlace && "end" in optionsOrParentOrPlace) {
-        options = { place: optionsOrParentOrPlace };
-      } else if ("type" in optionsOrParentOrPlace) {
-        options = {
-          ancestors: [optionsOrParentOrPlace],
-          place: optionsOrParentOrPlace.position
-        };
-      } else {
-        options = { ...optionsOrParentOrPlace };
-      }
-    }
-    if (typeof causeOrReason === "string") {
-      reason = causeOrReason;
-    } else if (!options.cause && causeOrReason) {
-      legacyCause = true;
-      reason = causeOrReason.message;
-      options.cause = causeOrReason;
-    }
-    if (!options.ruleId && !options.source && typeof origin === "string") {
-      const index3 = origin.indexOf(":");
-      if (index3 === -1) {
-        options.ruleId = origin;
-      } else {
-        options.source = origin.slice(0, index3);
-        options.ruleId = origin.slice(index3 + 1);
-      }
-    }
-    if (!options.place && options.ancestors && options.ancestors) {
-      const parent = options.ancestors[options.ancestors.length - 1];
-      if (parent) {
-        options.place = parent.position;
-      }
-    }
-    const start2 = options.place && "start" in options.place ? options.place.start : options.place;
-    this.ancestors = options.ancestors || void 0;
-    this.cause = options.cause || void 0;
-    this.column = start2 ? start2.column : void 0;
-    this.fatal = void 0;
-    this.file = "";
-    this.message = reason;
-    this.line = start2 ? start2.line : void 0;
-    this.name = stringifyPosition(options.place) || "1:1";
-    this.place = options.place || void 0;
-    this.reason = this.message;
-    this.ruleId = options.ruleId || void 0;
-    this.source = options.source || void 0;
-    this.stack = legacyCause && options.cause && typeof options.cause.stack === "string" ? options.cause.stack : "";
-    this.actual = void 0;
-    this.expected = void 0;
-    this.note = void 0;
-    this.url = void 0;
-  }
-};
-VFileMessage.prototype.file = "";
-VFileMessage.prototype.name = "";
-VFileMessage.prototype.reason = "";
-VFileMessage.prototype.message = "";
-VFileMessage.prototype.stack = "";
-VFileMessage.prototype.column = void 0;
-VFileMessage.prototype.line = void 0;
-VFileMessage.prototype.ancestors = void 0;
-VFileMessage.prototype.cause = void 0;
-VFileMessage.prototype.fatal = void 0;
-VFileMessage.prototype.place = void 0;
-VFileMessage.prototype.ruleId = void 0;
-VFileMessage.prototype.source = void 0;
-
-// node_modules/hast-util-to-jsx-runtime/lib/index.js
-var own = {}.hasOwnProperty;
-var emptyMap = /* @__PURE__ */ new Map();
-var cap2 = /[A-Z]/g;
-var tableElements = /* @__PURE__ */ new Set(["table", "tbody", "thead", "tfoot", "tr"]);
-var tableCellElement = /* @__PURE__ */ new Set(["td", "th"]);
-var docs = "https://github.com/syntax-tree/hast-util-to-jsx-runtime";
-function toJsxRuntime(tree, options) {
-  if (!options || options.Fragment === void 0) {
-    throw new TypeError("Expected `Fragment` in options");
-  }
-  const filePath = options.filePath || void 0;
-  let create2;
-  if (options.development) {
-    if (typeof options.jsxDEV !== "function") {
-      throw new TypeError(
-        "Expected `jsxDEV` in options when `development: true`"
-      );
-    }
-    create2 = developmentCreate(filePath, options.jsxDEV);
-  } else {
-    if (typeof options.jsx !== "function") {
-      throw new TypeError("Expected `jsx` in production options");
-    }
-    if (typeof options.jsxs !== "function") {
-      throw new TypeError("Expected `jsxs` in production options");
-    }
-    create2 = productionCreate(filePath, options.jsx, options.jsxs);
-  }
-  const state = {
-    Fragment: options.Fragment,
-    ancestors: [],
-    components: options.components || {},
-    create: create2,
-    elementAttributeNameCase: options.elementAttributeNameCase || "react",
-    evaluater: options.createEvaluater ? options.createEvaluater() : void 0,
-    filePath,
-    ignoreInvalidStyle: options.ignoreInvalidStyle || false,
-    passKeys: options.passKeys !== false,
-    passNode: options.passNode || false,
-    schema: options.space === "svg" ? svg2 : html2,
-    stylePropertyNameCase: options.stylePropertyNameCase || "dom",
-    tableCellAlignToStyle: options.tableCellAlignToStyle !== false
-  };
-  const result = one(state, tree, void 0);
-  if (result && typeof result !== "string") {
-    return result;
-  }
-  return state.create(
-    tree,
-    state.Fragment,
-    { children: result || void 0 },
-    void 0
-  );
-}
-function one(state, node2, key) {
-  if (node2.type === "element") {
-    return element(state, node2, key);
-  }
-  if (node2.type === "mdxFlowExpression" || node2.type === "mdxTextExpression") {
-    return mdxExpression(state, node2);
-  }
-  if (node2.type === "mdxJsxFlowElement" || node2.type === "mdxJsxTextElement") {
-    return mdxJsxElement(state, node2, key);
-  }
-  if (node2.type === "mdxjsEsm") {
-    return mdxEsm(state, node2);
-  }
-  if (node2.type === "root") {
-    return root(state, node2, key);
-  }
-  if (node2.type === "text") {
-    return text(state, node2);
-  }
-}
-function element(state, node2, key) {
-  const parentSchema = state.schema;
-  let schema = parentSchema;
-  if (node2.tagName.toLowerCase() === "svg" && parentSchema.space === "html") {
-    schema = svg2;
-    state.schema = schema;
-  }
-  state.ancestors.push(node2);
-  const type = findComponentFromName(state, node2.tagName, false);
-  const props = createElementProps(state, node2);
-  let children = createChildren(state, node2);
-  if (tableElements.has(node2.tagName)) {
-    children = children.filter(function(child) {
-      return typeof child === "string" ? !whitespace(child) : true;
-    });
-  }
-  addNode(state, props, type, node2);
-  addChildren(props, children);
-  state.ancestors.pop();
-  state.schema = parentSchema;
-  return state.create(node2, type, props, key);
-}
-function mdxExpression(state, node2) {
-  if (node2.data && node2.data.estree && state.evaluater) {
-    const program = node2.data.estree;
-    const expression = program.body[0];
-    ok(expression.type === "ExpressionStatement");
-    return (
-      /** @type {Child | undefined} */
-      state.evaluater.evaluateExpression(expression.expression)
-    );
-  }
-  crashEstree(state, node2.position);
-}
-function mdxEsm(state, node2) {
-  if (node2.data && node2.data.estree && state.evaluater) {
-    return (
-      /** @type {Child | undefined} */
-      state.evaluater.evaluateProgram(node2.data.estree)
-    );
-  }
-  crashEstree(state, node2.position);
-}
-function mdxJsxElement(state, node2, key) {
-  const parentSchema = state.schema;
-  let schema = parentSchema;
-  if (node2.name === "svg" && parentSchema.space === "html") {
-    schema = svg2;
-    state.schema = schema;
-  }
-  state.ancestors.push(node2);
-  const type = node2.name === null ? state.Fragment : findComponentFromName(state, node2.name, true);
-  const props = createJsxElementProps(state, node2);
-  const children = createChildren(state, node2);
-  addNode(state, props, type, node2);
-  addChildren(props, children);
-  state.ancestors.pop();
-  state.schema = parentSchema;
-  return state.create(node2, type, props, key);
-}
-function root(state, node2, key) {
-  const props = {};
-  addChildren(props, createChildren(state, node2));
-  return state.create(node2, state.Fragment, props, key);
-}
-function text(_2, node2) {
-  return node2.value;
-}
-function addNode(state, props, type, node2) {
-  if (typeof type !== "string" && type !== state.Fragment && state.passNode) {
-    props.node = node2;
-  }
-}
-function addChildren(props, children) {
-  if (children.length > 0) {
-    const value = children.length > 1 ? children : children[0];
-    if (value) {
-      props.children = value;
-    }
-  }
-}
-function productionCreate(_2, jsx, jsxs) {
-  return create2;
-  function create2(_3, type, props, key) {
-    const isStaticChildren = Array.isArray(props.children);
-    const fn = isStaticChildren ? jsxs : jsx;
-    return key ? fn(type, props, key) : fn(type, props);
-  }
-}
-function developmentCreate(filePath, jsxDEV) {
-  return create2;
-  function create2(node2, type, props, key) {
-    const isStaticChildren = Array.isArray(props.children);
-    const point5 = pointStart(node2);
-    return jsxDEV(
-      type,
-      props,
-      key,
-      isStaticChildren,
-      {
-        columnNumber: point5 ? point5.column - 1 : void 0,
-        fileName: filePath,
-        lineNumber: point5 ? point5.line : void 0
-      },
-      void 0
-    );
-  }
-}
-function createElementProps(state, node2) {
-  const props = {};
-  let alignValue;
-  let prop;
-  for (prop in node2.properties) {
-    if (prop !== "children" && own.call(node2.properties, prop)) {
-      const result = createProperty(state, prop, node2.properties[prop]);
-      if (result) {
-        const [key, value] = result;
-        if (state.tableCellAlignToStyle && key === "align" && typeof value === "string" && tableCellElement.has(node2.tagName)) {
-          alignValue = value;
-        } else {
-          props[key] = value;
-        }
-      }
-    }
-  }
-  if (alignValue) {
-    const style2 = (
-      /** @type {Style} */
-      props.style || (props.style = {})
-    );
-    style2[state.stylePropertyNameCase === "css" ? "text-align" : "textAlign"] = alignValue;
-  }
-  return props;
-}
-function createJsxElementProps(state, node2) {
-  const props = {};
-  for (const attribute of node2.attributes) {
-    if (attribute.type === "mdxJsxExpressionAttribute") {
-      if (attribute.data && attribute.data.estree && state.evaluater) {
-        const program = attribute.data.estree;
-        const expression = program.body[0];
-        ok(expression.type === "ExpressionStatement");
-        const objectExpression = expression.expression;
-        ok(objectExpression.type === "ObjectExpression");
-        const property = objectExpression.properties[0];
-        ok(property.type === "SpreadElement");
-        Object.assign(
-          props,
-          state.evaluater.evaluateExpression(property.argument)
-        );
-      } else {
-        crashEstree(state, node2.position);
-      }
-    } else {
-      const name2 = attribute.name;
-      let value;
-      if (attribute.value && typeof attribute.value === "object") {
-        if (attribute.value.data && attribute.value.data.estree && state.evaluater) {
-          const program = attribute.value.data.estree;
-          const expression = program.body[0];
-          ok(expression.type === "ExpressionStatement");
-          value = state.evaluater.evaluateExpression(expression.expression);
-        } else {
-          crashEstree(state, node2.position);
-        }
-      } else {
-        value = attribute.value === null ? true : attribute.value;
-      }
-      props[name2] = /** @type {Props[keyof Props]} */
-      value;
-    }
-  }
-  return props;
-}
-function createChildren(state, node2) {
-  const children = [];
-  let index3 = -1;
-  const countsByName = state.passKeys ? /* @__PURE__ */ new Map() : emptyMap;
-  while (++index3 < node2.children.length) {
-    const child = node2.children[index3];
-    let key;
-    if (state.passKeys) {
-      const name2 = child.type === "element" ? child.tagName : child.type === "mdxJsxFlowElement" || child.type === "mdxJsxTextElement" ? child.name : void 0;
-      if (name2) {
-        const count = countsByName.get(name2) || 0;
-        key = name2 + "-" + count;
-        countsByName.set(name2, count + 1);
-      }
-    }
-    const result = one(state, child, key);
-    if (result !== void 0) children.push(result);
-  }
-  return children;
-}
-function createProperty(state, prop, value) {
-  const info = find(state.schema, prop);
-  if (value === null || value === void 0 || typeof value === "number" && Number.isNaN(value)) {
-    return;
-  }
-  if (Array.isArray(value)) {
-    value = info.commaSeparated ? stringify(value) : stringify2(value);
-  }
-  if (info.property === "style") {
-    let styleObject = typeof value === "object" ? value : parseStyle(state, String(value));
-    if (state.stylePropertyNameCase === "css") {
-      styleObject = transformStylesToCssCasing(styleObject);
-    }
-    return ["style", styleObject];
-  }
-  return [
-    state.elementAttributeNameCase === "react" && info.space ? hastToReact[info.property] || info.property : info.attribute,
-    value
-  ];
-}
-function parseStyle(state, value) {
-  try {
-    return (0, import_style_to_js.default)(value, { reactCompat: true });
-  } catch (error) {
-    if (state.ignoreInvalidStyle) {
-      return {};
-    }
-    const cause = (
-      /** @type {Error} */
-      error
-    );
-    const message = new VFileMessage("Cannot parse `style` attribute", {
-      ancestors: state.ancestors,
-      cause,
-      ruleId: "style",
-      source: "hast-util-to-jsx-runtime"
-    });
-    message.file = state.filePath || void 0;
-    message.url = docs + "#cannot-parse-style-attribute";
-    throw message;
-  }
-}
-function findComponentFromName(state, name2, allowExpression) {
-  let result;
-  if (!allowExpression) {
-    result = { type: "Literal", value: name2 };
-  } else if (name2.includes(".")) {
-    const identifiers = name2.split(".");
-    let index3 = -1;
-    let node2;
-    while (++index3 < identifiers.length) {
-      const prop = name(identifiers[index3]) ? { type: "Identifier", name: identifiers[index3] } : { type: "Literal", value: identifiers[index3] };
-      node2 = node2 ? {
-        type: "MemberExpression",
-        object: node2,
-        property: prop,
-        computed: Boolean(index3 && prop.type === "Literal"),
-        optional: false
-      } : prop;
-    }
-    result = node2;
-  } else {
-    result = name(name2) && !/^[a-z]/.test(name2) ? { type: "Identifier", name: name2 } : { type: "Literal", value: name2 };
-  }
-  if (result.type === "Literal") {
-    const name3 = (
-      /** @type {string | number} */
-      result.value
-    );
-    return own.call(state.components, name3) ? state.components[name3] : name3;
-  }
-  if (state.evaluater) {
-    return state.evaluater.evaluateExpression(result);
-  }
-  crashEstree(state);
-}
-function crashEstree(state, place) {
-  const message = new VFileMessage(
-    "Cannot handle MDX estrees without `createEvaluater`",
-    {
-      ancestors: state.ancestors,
-      place,
-      ruleId: "mdx-estree",
-      source: "hast-util-to-jsx-runtime"
-    }
-  );
-  message.file = state.filePath || void 0;
-  message.url = docs + "#cannot-handle-mdx-estrees-without-createevaluater";
-  throw message;
-}
-function transformStylesToCssCasing(domCasing) {
-  const cssCasing = {};
-  let from;
-  for (from in domCasing) {
-    if (own.call(domCasing, from)) {
-      cssCasing[transformStyleToCssCasing(from)] = domCasing[from];
-    }
-  }
-  return cssCasing;
-}
-function transformStyleToCssCasing(from) {
-  let to = from.replace(cap2, toDash);
-  if (to.slice(0, 3) === "ms-") to = "-" + to;
-  return to;
-}
-function toDash($0) {
-  return "-" + $0.toLowerCase();
-}
-var l;
-function S(n3) {
-  return n3.children;
-}
-l = { __e: function(n3, l3, u3, t3) {
-  for (var i2, r2, o2; l3 = l3.__; ) if ((i2 = l3.__c) && !i2.__) try {
-    if ((r2 = i2.constructor) && null != r2.getDerivedStateFromError && (i2.setState(r2.getDerivedStateFromError(n3)), o2 = i2.__d), null != i2.componentDidCatch && (i2.componentDidCatch(n3, t3 || {}), o2 = i2.__d), o2) return i2.__E = i2;
-  } catch (l4) {
-    n3 = l4;
-  }
-  throw n3;
-} }, "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, Math.random().toString(8);
-
-// node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
-var f2 = 0;
-function u2(e2, t3, n3, o2, i2, u3) {
-  t3 || (t3 = {});
-  var a2, c2, p2 = t3;
-  if ("ref" in p2) for (c2 in p2 = {}, t3) "ref" == c2 ? a2 = t3[c2] : p2[c2] = t3[c2];
-  var l3 = { type: e2, props: p2, key: n3, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f2, __i: -1, __u: 0, __source: i2, __self: u3 };
-  if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
-  return l.vnode && l.vnode(l3), l3;
-}
-
-// node_modules/@quartz-community/recent-notes/dist/index.js
-function formatDate(d2, locale = "en-US") {
-  return d2.toLocaleDateString(locale, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit"
-  });
-}
-function getDate(data2) {
-  const defaultDateType = data2.defaultDateType;
-  if (!defaultDateType) {
-    return void 0;
-  }
-  const dates = data2.dates;
-  return dates?.[defaultDateType];
-}
-function byDateAndAlphabetical() {
-  return (f12, f222) => {
-    const f1Date = getDate(f12);
-    const f2Date = getDate(f222);
-    if (f1Date && f2Date) {
-      return f2Date.getTime() - f1Date.getTime();
-    } else if (f1Date && !f2Date) {
-      return -1;
-    } else if (!f1Date && f2Date) {
-      return 1;
-    }
-    const f1Title = (f12.frontmatter?.title ?? "").toLowerCase();
-    const f2Title = (f222.frontmatter?.title ?? "").toLowerCase();
-    return f1Title.localeCompare(f2Title);
-  };
-}
-function endsWith(s22, suffix) {
-  return s22 === suffix || s22.endsWith("/" + suffix);
-}
-function isFolderPath(fplike) {
-  return fplike.endsWith("/") || endsWith(fplike, "index") || endsWith(fplike, "index.md") || endsWith(fplike, "index.html");
-}
-function classNames(...classes) {
-  return classes.filter(Boolean).join(" ");
-}
-var en_US_default = {
-  components: {
-    recentNotes: {
-      title: "Recent Notes",
-      seeRemainingMore: ({ remaining }) => `See ${remaining} more \u2192`
-    }
-  }
-};
-var ar_SA_default = {
-  components: {
-    recentNotes: {
-      title: "\u0622\u062E\u0631 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A",
-      seeRemainingMore: ({ remaining }) => `\u062A\u0635\u0641\u062D ${remaining} \u0623\u0643\u062B\u0631 \u2192`
-    }
-  }
-};
-var ca_ES_default = {
-  components: {
-    recentNotes: {
-      title: "Notes Recents",
-      seeRemainingMore: ({ remaining }) => `Vegi ${remaining} m\xE9s \u2192`
-    }
-  }
-};
-var cs_CZ_default = {
-  components: {
-    recentNotes: {
-      title: "Nejnov\u011Bj\u0161\xED pozn\xE1mky",
-      seeRemainingMore: ({ remaining }) => `Zobraz ${remaining} dal\u0161\xEDch \u2192`
-    }
-  }
-};
-var de_DE_default = {
-  components: {
-    recentNotes: {
-      title: "Zuletzt bearbeitete Seiten",
-      seeRemainingMore: ({ remaining }) => `${remaining} weitere ansehen \u2192`
-    }
-  }
-};
-var en_GB_default = {
-  components: {
-    recentNotes: {
-      title: "Recent Notes",
-      seeRemainingMore: ({ remaining }) => `See ${remaining} more \u2192`
-    }
-  }
-};
-var es_ES_default = {
-  components: {
-    recentNotes: {
-      title: "Notas Recientes",
-      seeRemainingMore: ({ remaining }) => `Vea ${remaining} m\xE1s \u2192`
-    }
-  }
-};
-var fa_IR_default = {
-  components: {
-    recentNotes: {
-      title: "\u06CC\u0627\u062F\u062F\u0627\u0634\u062A\u200C\u0647\u0627\u06CC \u0627\u062E\u06CC\u0631",
-      seeRemainingMore: ({ remaining }) => `${remaining} \u06CC\u0627\u062F\u062F\u0627\u0634\u062A \u062F\u06CC\u06AF\u0631 \u2192`
-    }
-  }
-};
-var fi_FI_default = {
-  components: {
-    recentNotes: {
-      title: "Viimeisimm\xE4t muistiinpanot",
-      seeRemainingMore: ({ remaining }) => `N\xE4yt\xE4 ${remaining} lis\xE4\xE4 \u2192`
-    }
-  }
-};
-var fr_FR_default = {
-  components: {
-    recentNotes: {
-      title: "Notes R\xE9centes",
-      seeRemainingMore: ({ remaining }) => `Voir ${remaining} de plus \u2192`
-    }
-  }
-};
-var he_IL_default = {
-  components: {
-    recentNotes: {
-      title: "\u05D4\u05E2\u05E8\u05D5\u05EA \u05D0\u05D7\u05E8\u05D5\u05E0\u05D5\u05EA",
-      seeRemainingMore: ({ remaining }) => `\u05E2\u05D9\u05D9\u05DF \u05D1 ${remaining} \u05E0\u05D5\u05E1\u05E4\u05D9\u05DD \u2192`
-    }
-  }
-};
-var hu_HU_default = {
-  components: {
-    recentNotes: {
-      title: "Legut\xF3bbi jegyzetek",
-      seeRemainingMore: ({ remaining }) => `${remaining} tov\xE1bbi megtekint\xE9se \u2192`
-    }
-  }
-};
-var id_ID_default = {
-  components: {
-    recentNotes: {
-      title: "Catatan Terbaru",
-      seeRemainingMore: ({ remaining }) => `Lihat ${remaining} lagi \u2192`
-    }
-  }
-};
-var it_IT_default = {
-  components: {
-    recentNotes: {
-      title: "Note recenti",
-      seeRemainingMore: ({ remaining }) => remaining === 1 ? "Vedi 1 altra \u2192" : `Vedi altre ${remaining} \u2192`
-    }
-  }
-};
-var ja_JP_default = {
-  components: {
-    recentNotes: {
-      title: "\u6700\u8FD1\u306E\u8A18\u4E8B",
-      seeRemainingMore: ({ remaining }) => `\u3055\u3089\u306B${remaining}\u4EF6 \u2192`
-    }
-  }
-};
-var kk_KZ_default = {
-  components: {
-    recentNotes: {
-      title: "\u0421\u043E\u04A3\u0493\u044B \u0436\u0430\u0437\u0431\u0430\u043B\u0430\u0440",
-      seeRemainingMore: ({ remaining }) => `\u0422\u0430\u0493\u044B ${remaining} \u0436\u0430\u0437\u0431\u0430\u043D\u044B \u049B\u0430\u0440\u0430\u0443 \u2192`
-    }
-  }
-};
-var ko_KR_default = {
-  components: {
-    recentNotes: {
-      title: "\uCD5C\uADFC \uAC8C\uC2DC\uAE00",
-      seeRemainingMore: ({ remaining }) => `${remaining}\uAC74 \uB354\uBCF4\uAE30 \u2192`
-    }
-  }
-};
-var lt_LT_default = {
-  components: {
-    recentNotes: {
-      title: "Naujausi U\u017Era\u0161ai",
-      seeRemainingMore: ({ remaining }) => `Per\u017Ei\u016Br\u0117ti dar ${remaining} \u2192`
-    }
-  }
-};
-var nb_NO_default = {
-  components: {
-    recentNotes: {
-      title: "Nylige notater",
-      seeRemainingMore: ({ remaining }) => `Se ${remaining} til \u2192`
-    }
-  }
-};
-var nl_NL_default = {
-  components: {
-    recentNotes: {
-      title: "Recente notities",
-      seeRemainingMore: ({ remaining }) => `Zie ${remaining} meer \u2192`
-    }
-  }
-};
-var pl_PL_default = {
-  components: {
-    recentNotes: {
-      title: "Najnowsze notatki",
-      seeRemainingMore: ({ remaining }) => `Zobacz ${remaining} nastepnych \u2192`
-    }
-  }
-};
-var pt_BR_default = {
-  components: {
-    recentNotes: {
-      title: "Notas recentes",
-      seeRemainingMore: ({ remaining }) => `Veja mais ${remaining} \u2192`
-    }
-  }
-};
-var ro_RO_default = {
-  components: {
-    recentNotes: {
-      title: "Noti\u021Be recente",
-      seeRemainingMore: ({ remaining }) => `Vezi \xEEnc\u0103 ${remaining} \u2192`
-    }
-  }
-};
-var ru_RU_default = {
-  components: {
-    recentNotes: {
-      title: "\u041D\u0435\u0434\u0430\u0432\u043D\u0438\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438",
-      seeRemainingMore: ({ remaining }) => `\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043E\u0441\u0442\u0430\u0432\u0448${getForm(remaining, "\u0443\u044E\u0441\u044F", "\u0438\u0435\u0441\u044F", "\u0438\u0435\u0441\u044F")} ${remaining} \u2192`
-    }
-  }
-};
-function getForm(number3, form1, form2, form5) {
-  const remainder100 = number3 % 100;
-  const remainder10 = remainder100 % 10;
-  if (remainder100 >= 10 && remainder100 <= 20) return form5;
-  if (remainder10 > 1 && remainder10 < 5) return form2;
-  if (remainder10 == 1) return form1;
-  return form5;
-}
-var th_TH_default = {
-  components: {
-    recentNotes: {
-      title: "\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E25\u0E48\u0E32\u0E2A\u0E38\u0E14",
-      seeRemainingMore: ({ remaining }) => `\u0E14\u0E39\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2D\u0E35\u0E01 ${remaining} \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23 \u2192`
-    }
-  }
-};
-var tr_TR_default = {
-  components: {
-    recentNotes: {
-      title: "Son Notlar",
-      seeRemainingMore: ({ remaining }) => `${remaining} tane daha g\xF6r \u2192`
-    }
-  }
-};
-var uk_UA_default = {
-  components: {
-    recentNotes: {
-      title: "\u041E\u0441\u0442\u0430\u043D\u043D\u0456 \u043D\u043E\u0442\u0430\u0442\u043A\u0438",
-      seeRemainingMore: ({ remaining }) => `\u041F\u0435\u0440\u0435\u0433\u043B\u044F\u043D\u0443\u0442\u0438 \u0449\u0435 ${remaining} \u2192`
-    }
-  }
-};
-var vi_VN_default = {
-  components: {
-    recentNotes: {
-      title: "Ghi ch\xFA g\u1EA7n \u0111\xE2y",
-      seeRemainingMore: ({ remaining }) => `Xem th\xEAm ${remaining} ghi ch\xFA \u2192`
-    }
-  }
-};
-var zh_CN_default = {
-  components: {
-    recentNotes: {
-      title: "\u6700\u8FD1\u7684\u7B14\u8BB0",
-      seeRemainingMore: ({ remaining }) => `\u67E5\u770B\u66F4\u591A${remaining}\u7BC7\u7B14\u8BB0 \u2192`
-    }
-  }
-};
-var zh_TW_default = {
-  components: {
-    recentNotes: {
-      title: "\u6700\u8FD1\u7684\u7B46\u8A18",
-      seeRemainingMore: ({ remaining }) => `\u67E5\u770B\u66F4\u591A ${remaining} \u7BC7\u7B46\u8A18 \u2192`
-    }
-  }
-};
-var locales = {
-  "en-US": en_US_default,
-  "ar-SA": ar_SA_default,
-  "ca-ES": ca_ES_default,
-  "cs-CZ": cs_CZ_default,
-  "de-DE": de_DE_default,
-  "en-GB": en_GB_default,
-  "es-ES": es_ES_default,
-  "fa-IR": fa_IR_default,
-  "fi-FI": fi_FI_default,
-  "fr-FR": fr_FR_default,
-  "he-IL": he_IL_default,
-  "hu-HU": hu_HU_default,
-  "id-ID": id_ID_default,
-  "it-IT": it_IT_default,
-  "ja-JP": ja_JP_default,
-  "kk-KZ": kk_KZ_default,
-  "ko-KR": ko_KR_default,
-  "lt-LT": lt_LT_default,
-  "nb-NO": nb_NO_default,
-  "nl-NL": nl_NL_default,
-  "pl-PL": pl_PL_default,
-  "pt-BR": pt_BR_default,
-  "ro-RO": ro_RO_default,
-  "ru-RU": ru_RU_default,
-  "th-TH": th_TH_default,
-  "tr-TR": tr_TR_default,
-  "uk-UA": uk_UA_default,
-  "vi-VN": vi_VN_default,
-  "zh-CN": zh_CN_default,
-  "zh-TW": zh_TW_default
-};
-function i18n(locale) {
-  return locales[locale] || en_US_default;
-}
-var l2;
-l2 = { __e: function(n22, l22, u3, t22) {
-  for (var i2, r2, o2; l22 = l22.__; ) if ((i2 = l22.__c) && !i2.__) try {
-    if ((r2 = i2.constructor) && null != r2.getDerivedStateFromError && (i2.setState(r2.getDerivedStateFromError(n22)), o2 = i2.__d), null != i2.componentDidCatch && (i2.componentDidCatch(n22, t22 || {}), o2 = i2.__d), o2) return i2.__E = i2;
-  } catch (l3) {
-    n22 = l3;
-  }
-  throw n22;
-} }, "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, Math.random().toString(8);
-var f22 = 0;
-function u22(e2, t22, n22, o2, i2, u3) {
-  t22 || (t22 = {});
-  var a2, c2, p2 = t22;
-  if ("ref" in p2) for (c2 in p2 = {}, t22) "ref" == c2 ? a2 = t22[c2] : p2[c2] = t22[c2];
-  var l22 = { type: e2, props: p2, key: n22, ref: a2, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f22, __i: -1, __u: 0, __source: i2, __self: u3 };
-  if ("function" == typeof e2 && (a2 = e2.defaultProps)) for (c2 in a2) void 0 === p2[c2] && (p2[c2] = a2[c2]);
-  return l2.vnode && l2.vnode(l22), l22;
-}
-function simplifySlug(fp) {
-  const res = stripSlashes(trimSuffix(fp, "index"), true);
-  return res.length === 0 ? "/" : res;
-}
-function joinSegments(...args) {
-  if (args.length === 0) {
-    return "";
-  }
-  let joined = args.filter((segment) => segment !== "" && segment !== "/").map((segment) => stripSlashes(segment)).join("/");
-  const first = args[0];
-  const last = args[args.length - 1];
-  if (first?.startsWith("/")) {
-    joined = "/" + joined;
-  }
-  if (last?.endsWith("/")) {
-    joined = joined + "/";
-  }
-  return joined;
-}
-function endsWith2(s22, suffix) {
-  return s22 === suffix || s22.endsWith("/" + suffix);
-}
-function trimSuffix(s22, suffix) {
-  if (endsWith2(s22, suffix)) {
-    s22 = s22.slice(0, -suffix.length);
-  }
-  return s22;
-}
-function stripSlashes(s22, onlyStripPrefix) {
-  if (s22.startsWith("/")) {
-    s22 = s22.substring(1);
-  }
-  if (!onlyStripPrefix && s22.endsWith("/")) {
-    s22 = s22.slice(0, -1);
-  }
-  return s22;
-}
-function simplifySlug2(fp) {
-  return simplifySlug(fp);
-}
-function resolveRelative(current, target) {
-  const simplified = simplifySlug2(target);
-  const rootPath = pathToRoot(current);
-  return joinSegments(rootPath, simplified);
-}
-function pathToRoot(slug2) {
-  let rootPath = slug2.split("/").filter((x2) => x2 !== "").slice(0, -1).map((_2) => "..").join("/");
-  if (rootPath.length === 0) {
-    rootPath = ".";
-  }
-  return rootPath;
-}
-var recentNotes_default = ".recent-notes > h3 {\n  margin: 0.5rem 0 0 0;\n  font-size: 1rem;\n}\n.recent-notes > ul.recent-ul {\n  list-style: none;\n  margin-top: 1rem;\n  padding-left: 0;\n}\n.recent-notes > ul.recent-ul > li {\n  margin: 1rem 0;\n}\n.recent-notes > ul.recent-ul > li .section > .desc > h3 > a {\n  background-color: transparent;\n}\n.recent-notes > ul.recent-ul > li .section > .meta {\n  margin: 0 0 0.5rem 0;\n  opacity: 0.6;\n}";
-function resolveDefaultDateType(data2, cfg) {
-  return data2.defaultDateType ?? cfg.defaultDateType;
-}
-var withResolvedDateType = (data2, cfg) => {
-  const resolved = resolveDefaultDateType(data2, cfg);
-  if (!resolved) return data2;
-  return { ...data2, defaultDateType: resolved };
-};
-function filterListedPages(pages) {
-  return pages.filter((p2) => p2.unlisted !== true);
-}
-function isTagPageSlug(slug2) {
-  if (!slug2) return false;
-  return slug2 === "tags" || slug2 === "tags/index" || slug2.startsWith("tags/");
-}
-function isFolderPageSlug(slug2) {
-  if (!slug2) return false;
-  return isFolderPath(slug2);
-}
-var byDateAndAlphabeticalWithConfig = (cfg) => {
-  const sortFn = byDateAndAlphabetical();
-  return (f12, f222) => sortFn(
-    withResolvedDateType(f12, cfg),
-    withResolvedDateType(f222, cfg)
-  );
-};
-var defaultOptions = (cfg) => ({
-  limit: 3,
-  linkToMore: false,
-  showTags: true,
-  hideTagPages: false,
-  hideFolderPages: false,
-  filter: () => true,
-  sort: byDateAndAlphabeticalWithConfig(cfg)
-});
-var RecentNotes_default = ((userOpts) => {
-  const RecentNotes = ({
-    allFiles,
-    fileData,
-    displayClass,
-    cfg
-  }) => {
-    const opts = { ...defaultOptions(cfg), ...userOpts };
-    const pages = filterListedPages(allFiles).filter((p2) => !opts.hideTagPages || !isTagPageSlug(p2.slug)).filter((p2) => !opts.hideFolderPages || !isFolderPageSlug(p2.slug)).filter(opts.filter).sort(opts.sort);
-    const remaining = Math.max(0, pages.length - opts.limit);
-    const slug2 = fileData.slug;
-    const locale = cfg.locale ?? "en-US";
-    return /* @__PURE__ */ u22("div", { class: classNames(displayClass, "recent-notes"), children: [
-      /* @__PURE__ */ u22("h3", { children: opts.title ?? i18n(locale).components.recentNotes.title }),
-      /* @__PURE__ */ u22("ul", { class: "recent-ul", children: pages.slice(0, opts.limit).map((page) => {
-        const title = page.frontmatter?.title ?? "Untitled";
-        const tags = page.frontmatter?.tags ?? [];
-        return /* @__PURE__ */ u22("li", { class: "recent-li", children: /* @__PURE__ */ u22("div", { class: "section", children: [
-          /* @__PURE__ */ u22("div", { class: "desc", children: /* @__PURE__ */ u22("h3", { children: /* @__PURE__ */ u22("a", { href: resolveRelative(slug2, page.slug), class: "internal", children: title }) }) }),
-          page.dates && getDate(withResolvedDateType(page, cfg)) && /* @__PURE__ */ u22("p", { class: "meta", children: /* @__PURE__ */ u22("time", { datetime: getDate(withResolvedDateType(page, cfg)).toISOString(), children: formatDate(getDate(withResolvedDateType(page, cfg)), locale) }) }),
-          opts.showTags && /* @__PURE__ */ u22("ul", { class: "tags", children: tags.map((tag) => /* @__PURE__ */ u22("li", { children: /* @__PURE__ */ u22("a", { class: "internal tag-link", href: resolveRelative(slug2, `tags/${tag}`), children: tag }) })) })
-        ] }) });
-      }) }),
-      opts.linkToMore && remaining > 0 && /* @__PURE__ */ u22("p", { children: /* @__PURE__ */ u22("a", { href: resolveRelative(slug2, opts.linkToMore), children: i18n(locale).components.recentNotes.seeRemainingMore({ remaining }) }) })
-    ] });
-  };
-  RecentNotes.css = recentNotes_default;
-  return RecentNotes;
-});
-
-// src/assets/gs-mark-luminous.svg
-var gs_mark_luminous_default = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 782 900" preserveAspectRatio="xMidYMid meet" aria-label="Graph Society mark, constructed">
-  <!--
-    Animated construction sheet for gs-mark.
-    1. Guides draw in: 0s to 2.4s (axes, cap/base, circles, radials, angle arcs, dimensions).
-    2. Logo outline draws in from 1.2s (halfway through the guides), lasting 1.8s.
-    3. Logo fill comes in at 2.4s (when the guides finish), lasting 0.9s.
-    Dotted and dashed guides are revealed through an animated mask so their dot pattern stays intact.
-  -->
-  <style>
-    .m { font-family: 'Cormorant Garamond', serif; font-style: italic; fill: #1b1b19; font-variant-numeric: oldstyle-nums; }
-    .c { font-family: 'DM Sans', sans-serif; fill: #8b8a84; letter-spacing: .2em; font-weight: 400; }
-    .n { font-family: 'DM Sans', sans-serif; fill: #8b8a84; font-size: 11.5px; letter-spacing: .01em; }
-    .h { font-family: 'Cormorant Garamond', serif; fill: #1b1b19; }
-
-    .draw {
-      stroke-dasharray: 1 1; stroke-dashoffset: 1;
-      animation: draw var(--dur, 1s) cubic-bezier(.65,0,.25,1) var(--delay, 0s) both;
-    }
-    .fade { opacity: 0; animation: fade var(--dur, .5s) ease-out var(--delay, 0s) both; }
-    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-
-    @media (prefers-reduced-motion: reduce) {
-      .draw, .fade { animation: none; }
-      .draw { stroke-dashoffset: 0; }
-      .fade { opacity: 1; }
-    }
-  </style>
-  <defs>
-    <clipPath id="gs-clip" clipPathUnits="userSpaceOnUse"><rect x="-10" y="-1.2" width="700" height="61.2" /></clipPath>
-    <g id="m-g" fill="none" stroke="currentColor">
-      <path d="M26.03 20.36A22 22 0 0 0 24.53 63.31" />
-      <path d="M33.97 63.64A22 22 0 0 0 52 42H30" />
-    </g>
-    <g id="m-s">
-      <path d="M44 9C40 2.5 32 4 31 14L29 70C28 80 20 81.5 16 75" fill="none" stroke="currentColor" />
-      <circle cx="44" cy="9" r="4.4" fill="currentColor" />
-      <circle cx="16" cy="75" r="4.4" fill="currentColor" />
-    </g>
-    <circle id="m-hub" cx="30" cy="42" r="5.2" fill="currentColor" />
-    <g id="gs-mark"><use href="#m-g" xlink:href="#m-g" /><use href="#m-s" xlink:href="#m-s" /><use href="#m-hub" xlink:href="#m-hub" /></g>
-    <mask id="rv0" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M142 230L744 230" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.25s;--dur:1.0s" /></mask>
-    <mask id="rv1" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M142 650L744 650" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.35s;--dur:1.0s" /></mask>
-    <mask id="rv2" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M450 286.00A154 154 0 1 1 450 594.00A154 154 0 1 1 450 286.00" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.5s;--dur:1.1s" /></mask>
-    <mask id="rv3" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M450 189.07A250.93 250.93 0 1 1 450 690.93A250.93 250.93 0 1 1 450 189.07" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.6s;--dur:1.2s" /></mask>
-    <mask id="rv4" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M572.6 151L327.4 729" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.8s;--dur:0.8s" /></mask>
-    <mask id="rv5" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M450 440L413.37 240.33" fill="none" stroke="#fff" stroke-width="8" style="--delay:0.9s;--dur:0.6s" /></mask>
-    <mask id="rv6" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M443 636L437 804" fill="none" stroke="#fff" stroke-width="8" style="--delay:1.0s;--dur:0.6s" /></mask>
-    <mask id="rv7" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M548 209L646 209" fill="none" stroke="#fff" stroke-width="8" style="--delay:1.1s;--dur:0.5s" /></mask>
-    <mask id="rv8" maskUnits="userSpaceOnUse" x="0" y="0" width="1240" height="1040"><path class="draw" pathLength="1" d="M352 671L254 671" fill="none" stroke="#fff" stroke-width="8" style="--delay:1.1s;--dur:0.5s" /></mask>
-  </defs>
-  <g id="gs-lum-guides">
-  <path class="draw" pathLength="1" d="M450 118L450 814.5" fill="none" stroke="#a7a69f" stroke-width="1" style="--delay:0.0s;--dur:1.0s" />
-  <path class="draw" pathLength="1" d="M121 440L744 440" fill="none" stroke="#a7a69f" stroke-width="1" style="--delay:0.1s;--dur:1.0s" />
-  <path d="M142 230L744 230" fill="none" stroke="#8b8a84" stroke-width="1.6" stroke-dasharray=".01 6" stroke-linecap="round" mask="url(#rv0)" />
-  <path d="M142 650L744 650" fill="none" stroke="#8b8a84" stroke-width="1.6" stroke-dasharray=".01 6" stroke-linecap="round" mask="url(#rv1)" />
-  <path d="M450 286.00A154 154 0 1 1 450 594.00A154 154 0 1 1 450 286.00" fill="none" stroke="#8b8a84" stroke-width="0.9" stroke-dasharray="5 4" mask="url(#rv2)" />
-  <path d="M450 189.07A250.93 250.93 0 1 1 450 690.93A250.93 250.93 0 1 1 450 189.07" fill="none" stroke="#bcbbb4" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv3)" />
-  <path d="M572.6 151L327.4 729" fill="none" stroke="#8b8a84" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv4)" />
-  <path d="M450 440L413.37 240.33" fill="none" stroke="#8b8a84" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv5)" />
-  <path d="M443 636L437 804" fill="none" stroke="#8b8a84" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv6)" />
-  <path d="M548 209L646 209" fill="none" stroke="#bcbbb4" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv7)" />
-  <path d="M352 671L254 671" fill="none" stroke="#bcbbb4" stroke-width="1.15" stroke-dasharray=".01 3.6" stroke-linecap="round" mask="url(#rv8)" />
-  <path class="draw" pathLength="1" d="M485.54 356.23A91 91 0 0 0 450 349" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.3s;--dur:0.6s" />
-  <path class="draw" pathLength="1" d="M507.4 440A57.4 57.4 0 0 0 439.64 383.54" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.35s;--dur:0.6s" />
-  <path class="draw" pathLength="1" d="M484.31 359.13L486.77 353.33" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.75s;--dur:0.25s" />
-  <path class="draw" pathLength="1" d="M450 352.15L450 345.85" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.75s;--dur:0.25s" />
-  <path class="draw" pathLength="1" d="M436.88 807.27A367.5 367.5 0 0 0 450 807.5" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.45s;--dur:0.5s" />
-  <path class="draw" pathLength="1" d="M450 491.8H501.8V450.85" fill="none" stroke="#1b1b19" stroke-width="0.8" style="--delay:1.5s;--dur:0.5s" />
-  <path class="draw" pathLength="1" d="M422.21 262.2L445.5 262.2" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.6s;--dur:0.45s" />
-  <path class="draw" pathLength="1" d="M422.21 257.2L422.21 267.2" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.9s;--dur:0.25s" />
-  <path class="draw" pathLength="1" d="M445.5 257.2L445.5 267.2" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.9s;--dur:0.25s" />
-  <path class="draw" pathLength="1" d="M639 209L639 230" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.8s;--dur:0.4s" />
-  <path class="draw" pathLength="1" d="M635 209L643 209" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
-  <path class="draw" pathLength="1" d="M635 230L643 230" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
-  <path class="draw" pathLength="1" d="M261 650L261 671" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:1.8s;--dur:0.4s" />
-  <path class="draw" pathLength="1" d="M257 650L265 650" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
-  <path class="draw" pathLength="1" d="M257 671L265 671" fill="none" stroke="#8b8a84" stroke-width="0.8" style="--delay:2.1s;--dur:0.3s" />
-  </g>
-  <!-- 3. logo fill (opacity), sits under the outline -->
-  <g id="gs-lum-fill" class="fade" style="--delay:2.4s;--dur:0.9s" transform="translate(240 146) scale(7)" color="#1b1b19" stroke-width="3.1"><use href="#gs-mark" xlink:href="#gs-mark" /></g>
-  <!-- 2. logo outline -->
-  <g id="gs-lum-outline" transform="translate(240 146) scale(7)" fill="none" stroke="#1b1b19" stroke-linejoin="round">
-    <path class="draw" pathLength="1" stroke-width="0.16" style="--delay:1.2s;--dur:1.8s" d="M48.395 8.784L48.367 8.461L48.315 8.142L48.241 7.826L48.178 7.620L48.105 7.416L47.978 7.119L47.828 6.831L47.658 6.555L47.534 6.379L47.332 6.126L47.111 5.889L46.874 5.668L46.621 5.466L46.445 5.342L46.262 5.226L45.978 5.070L45.783 4.977L45.584 4.895L45.380 4.822L45.069 4.732L44.858 4.685L44.646 4.648L44.431 4.621L44.108 4.601L43.892 4.601L43.569 4.621L43.354 4.648L43.142 4.685L42.931 4.732L42.723 4.789L42.518 4.857L42.312 4.937L42.040 4.756L41.803 4.610L41.563 4.474L41.320 4.346L41.075 4.227L40.827 4.117L40.577 4.016L40.325 3.924L40.070 3.841L39.814 3.768L39.557 3.704L39.298 3.649L39.037 3.604L38.776 3.569L38.514 3.543L38.252 3.528L37.990 3.522L37.727 3.526L37.465 3.540L37.204 3.563L36.944 3.597L36.684 3.641L36.427 3.695L36.171 3.758L35.917 3.832L35.665 3.915L35.416 4.008L35.169 4.110L34.926 4.222L34.685 4.344L34.449 4.475L34.216 4.615L33.986 4.765L33.761 4.923L33.540 5.091L33.324 5.267L33.112 5.452L32.905 5.645L32.702 5.847L32.505 6.058L32.313 6.277L32.126 6.503L31.944 6.738L31.767 6.981L31.597 7.232L31.431 7.491L31.272 7.758L31.118 8.032L30.970 8.314L30.828 8.604L30.691 8.901L30.561 9.206L30.437 9.518L30.320 9.838L30.208 10.166L30.103 10.500L30.005 10.842L29.913 11.192L29.827 11.549L29.748 11.913L29.676 12.285L29.611 12.664L29.502 13.444L29.453 13.888L28.628 36.984L28.248 37.104L27.893 37.246L27.549 37.414L27.218 37.607L26.902 37.823L26.701 37.980L26.508 38.147L26.234 38.414L25.980 38.701L25.749 39.006L25.540 39.327L25.414 39.549L25.299 39.777L25.148 40.129L25.024 40.491L24.926 40.861L24.877 41.111L24.839 41.363L24.806 41.745L24.802 42.128L24.825 42.510L24.877 42.889L24.926 43.139L24.988 43.387L25.062 43.631L25.148 43.871L25.299 44.223L25.476 44.563L25.676 44.889L25.901 45.199L26.147 45.492L26.323 45.677L26.508 45.853L26.801 46.099L27.006 46.251L27.218 46.393L27.549 46.586L27.893 46.754L28.274 46.905L27.453 69.888L27.377 70.519L27.328 70.842L27.274 71.158L27.150 71.762L27.007 72.333L26.928 72.606L26.758 73.127L26.572 73.614L26.473 73.845L26.266 74.282L26.046 74.687L25.932 74.878L25.696 75.235L25.452 75.562L25.327 75.714L25.071 75.995L24.810 76.247L24.678 76.363L24.410 76.573L24.274 76.669L24.001 76.840L23.864 76.916L23.587 77.050L23.447 77.108L23.167 77.207L23.026 77.247L22.742 77.312L22.599 77.336L22.312 77.368L22.022 77.378L21.876 77.374L21.582 77.351L21.434 77.331L21.136 77.274L20.987 77.237L20.686 77.145L20.535 77.090L20.231 76.961L19.995 76.843L20.065 76.684L20.143 76.482L20.241 76.174L20.315 75.858L20.352 75.646L20.379 75.431L20.399 75.108L20.399 74.892L20.388 74.676L20.352 74.354L20.315 74.142L20.268 73.931L20.211 73.723L20.143 73.518L20.023 73.217L19.880 72.926L19.717 72.646L19.597 72.466L19.469 72.293L19.260 72.045L19.111 71.889L18.955 71.740L18.707 71.531L18.445 71.342L18.169 71.172L17.881 71.022L17.584 70.895L17.277 70.789L16.964 70.707L16.752 70.665L16.431 70.621L16.108 70.601L15.784 70.605L15.461 70.633L15.142 70.685L14.826 70.759L14.518 70.857L14.217 70.977L13.926 71.120L13.646 71.283L13.379 71.466L13.126 71.668L12.966 71.813L12.813 71.966L12.599 72.209L12.403 72.466L12.226 72.738L12.120 72.926L11.977 73.217L11.857 73.518L11.759 73.826L11.685 74.142L11.648 74.354L11.612 74.676L11.600 75.000L11.612 75.324L11.648 75.646L11.685 75.858L11.759 76.174L11.857 76.482L11.977 76.783L12.120 77.074L12.226 77.262L12.403 77.534L12.599 77.791L12.813 78.034L13.045 78.260L13.293 78.469L13.555 78.658L13.738 78.774L14.022 78.930L14.217 79.023L14.416 79.105L14.723 79.211L14.931 79.268L15.142 79.315L15.461 79.367L15.676 79.388L15.892 79.399L16.108 79.399L16.431 79.379L16.646 79.352L16.858 79.315L17.069 79.268L17.277 79.211L17.482 79.143L17.688 79.063L17.960 79.244L18.197 79.390L18.437 79.526L18.680 79.654L18.925 79.773L19.173 79.883L19.423 79.984L19.675 80.076L19.930 80.159L20.186 80.232L20.443 80.296L20.702 80.351L20.963 80.396L21.224 80.431L21.486 80.457L21.748 80.472L22.010 80.478L22.273 80.474L22.535 80.460L22.796 80.437L23.056 80.403L23.316 80.359L23.573 80.305L23.829 80.242L24.083 80.168L24.335 80.085L24.584 79.992L24.831 79.890L25.074 79.778L25.315 79.656L25.551 79.525L25.784 79.385L26.014 79.235L26.239 79.077L26.460 78.909L26.676 78.733L26.888 78.548L27.095 78.355L27.298 78.153L27.495 77.942L27.687 77.723L27.874 77.497L28.056 77.262L28.233 77.019L28.403 76.768L28.569 76.509L28.728 76.242L28.882 75.968L29.030 75.686L29.172 75.396L29.309 75.099L29.439 74.794L29.563 74.482L29.680 74.162L29.792 73.834L29.897 73.500L29.995 73.158L30.087 72.808L30.173 72.451L30.252 72.087L30.324 71.715L30.389 71.336L30.447 70.949L30.498 70.556L30.547 70.112L31.372 47.016L31.631 46.938L31.990 46.804L32.223 46.701L32.563 46.524L32.889 46.324L33.098 46.177L33.299 46.020L33.586 45.766L33.766 45.586L34.020 45.299L34.251 44.994L34.393 44.782L34.524 44.563L34.701 44.223L34.852 43.871L34.963 43.550L50.391 43.550L50.320 44.304L50.228 45.008L50.111 45.708L49.970 46.405L49.805 47.095L49.616 47.780L49.404 48.458L49.168 49.128L48.908 49.789L48.627 50.441L48.322 51.083L47.996 51.714L47.648 52.333L47.372 52.789L47.182 53.089L46.787 53.679L46.371 54.255L46.047 54.677L45.711 55.091L45.365 55.496L45.128 55.760L44.764 56.150L44.391 56.530L44.007 56.899L43.747 57.140L43.482 57.377L43.076 57.723L42.662 58.058L42.382 58.276L41.954 58.593L41.517 58.898L41.222 59.096L40.773 59.382L40.317 59.657L39.853 59.920L39.540 60.088L39.066 60.331L38.746 60.485L38.262 60.707L37.772 60.916L37.277 61.112L36.944 61.235L36.440 61.409L35.932 61.571L35.421 61.718L34.905 61.853L34.560 61.935L34.039 62.047L33.683 62.116L34.256 65.162L35.051 65.002L35.649 64.863L36.242 64.708L37.027 64.477L37.610 64.286L38.188 64.081L38.950 63.783L39.514 63.543L40.257 63.199L40.805 62.925L41.347 62.636L42.057 62.230L42.752 61.799L43.263 61.460L43.766 61.108L44.259 60.743L44.901 60.236L45.371 59.842L45.830 59.436L46.279 59.017L46.717 58.588L47.283 57.997L47.694 57.541L48.223 56.918L48.605 56.438L49.095 55.783L49.448 55.281L49.897 54.598L50.219 54.075L50.526 53.544L50.820 53.006L51.190 52.276L51.534 51.534L51.852 50.781L52.144 50.016L52.345 49.437L52.590 48.656L52.755 48.066L52.906 47.471L53.082 46.672L53.196 46.069L53.323 45.261L53.422 44.450L53.478 43.839L53.518 43.226L53.542 42.613L53.549 42.204L53.557 40.450L34.963 40.450L34.852 40.129L34.754 39.893L34.645 39.662L34.460 39.327L34.251 39.006L34.099 38.801L33.937 38.604L33.766 38.414L33.492 38.147L33.299 37.980L32.994 37.749L32.782 37.607L32.563 37.476L32.223 37.299L31.990 37.196L31.726 37.095L32.547 14.112L32.623 13.481L32.726 12.842L32.850 12.238L32.919 11.948L33.072 11.394L33.242 10.873L33.428 10.386L33.629 9.932L33.734 9.718L33.954 9.313L34.185 8.939L34.425 8.598L34.673 8.286L34.800 8.142L35.059 7.875L35.322 7.637L35.456 7.529L35.726 7.331L35.999 7.160L36.136 7.084L36.413 6.950L36.693 6.840L36.833 6.793L37.116 6.718L37.258 6.688L37.544 6.645L37.833 6.624L37.978 6.622L38.271 6.634L38.418 6.649L38.714 6.694L39.013 6.763L39.164 6.806L39.465 6.910L39.769 7.039L40.005 7.157L39.895 7.416L39.789 7.723L39.707 8.036L39.665 8.248L39.621 8.569L39.601 8.892L39.601 9.108L39.621 9.431L39.665 9.752L39.707 9.964L39.789 10.277L39.895 10.584L39.977 10.783L40.120 11.074L40.226 11.262L40.403 11.534L40.599 11.791L40.740 11.955L40.889 12.111L41.126 12.332L41.379 12.534L41.555 12.658L41.738 12.774L42.022 12.930L42.217 13.023L42.518 13.143L42.723 13.211L43.036 13.293L43.354 13.352L43.569 13.379L43.784 13.395L44.108 13.399L44.324 13.388L44.539 13.367L44.752 13.335L44.964 13.293L45.174 13.241L45.380 13.178L45.584 13.105L45.783 13.023L45.978 12.930L46.169 12.828L46.354 12.717L46.534 12.597L46.707 12.469L46.874 12.332L47.034 12.187L47.187 12.034L47.332 11.874L47.469 11.707L47.597 11.534L47.717 11.354L47.828 11.169L47.930 10.978L48.023 10.783L48.105 10.584L48.178 10.380L48.241 10.174L48.293 9.964L48.335 9.752L48.379 9.431L48.395 9.216L48.400 9.000Z" />
-    <path class="draw" pathLength="1" stroke-width="0.16" style="--delay:1.2s;--dur:1.8s" d="M24.193 19.177L23.423 19.387L23.042 19.501L22.284 19.750L21.535 20.024L20.796 20.323L20.067 20.647L19.350 20.996L18.996 21.179L18.297 21.563L17.953 21.764L17.275 22.184L16.611 22.626L16.285 22.855L15.645 23.331L15.331 23.576L14.716 24.084L14.118 24.611L13.826 24.883L13.256 25.440L12.705 26.016L12.173 26.611L11.663 27.224L11.415 27.536L10.936 28.174L10.479 28.827L10.259 29.159L9.835 29.835L9.632 30.178L9.244 30.874L8.879 31.584L8.706 31.943L8.377 32.669L8.222 33.037L7.931 33.779L7.666 34.531L7.426 35.291L7.315 35.674L7.114 36.446L7.023 36.834L6.862 37.615L6.727 38.401L6.618 39.191L6.536 39.984L6.506 40.382L6.464 41.178L6.450 41.975L6.463 42.773L6.502 43.569L6.532 43.967L6.612 44.760L6.662 45.155L6.783 45.944L6.929 46.728L7.103 47.506L7.199 47.893L7.302 48.278L7.528 49.043L7.779 49.799L8.056 50.547L8.204 50.918L8.518 51.650L8.684 52.013L9.036 52.729L9.411 53.432L9.810 54.123L10.018 54.463L10.451 55.132L10.907 55.786L11.385 56.425L11.884 57.047L12.404 57.651L12.671 57.947L13.221 58.525L13.503 58.806L14.081 59.355L14.678 59.884L15.292 60.393L15.923 60.880L16.245 61.116L16.900 61.570L17.570 62.003L17.911 62.210L18.602 62.608L19.306 62.982L20.022 63.332L20.385 63.498L21.118 63.811L21.489 63.958L22.237 64.234L22.994 64.484L23.376 64.599L24.132 64.807L24.928 61.811L24.248 61.624L23.587 61.418L23.259 61.307L22.609 61.068L22.287 60.940L21.651 60.668L21.336 60.524L20.714 60.220L20.407 60.060L19.801 59.725L19.206 59.369L18.914 59.184L18.339 58.799L18.056 58.599L17.501 58.185L17.228 57.971L16.960 57.753L16.434 57.302L16.177 57.071L15.675 56.594L15.189 56.101L14.952 55.848L14.492 55.330L14.050 54.798L13.835 54.526L13.420 53.972L13.025 53.403L12.834 53.114L12.468 52.527L12.121 51.927L11.956 51.623L11.640 51.007L11.346 50.380L11.073 49.744L10.822 49.098L10.592 48.445L10.385 47.784L10.201 47.117L10.117 46.781L9.966 46.105L9.839 45.425L9.734 44.740L9.653 44.052L9.595 43.362L9.561 42.671L9.550 41.979L9.563 41.286L9.578 40.940L9.625 40.250L9.696 39.561L9.740 39.217L9.846 38.533L9.908 38.192L10.048 37.514L10.127 37.177L10.302 36.507L10.499 35.843L10.606 35.514L10.837 34.861L10.960 34.538L11.224 33.898L11.509 33.267L11.659 32.955L11.976 32.339L12.313 31.734L12.671 31.141L13.049 30.561L13.245 30.276L13.651 29.715L14.077 29.169L14.296 28.901L14.748 28.377L14.981 28.121L15.460 27.620L15.955 27.136L16.209 26.900L16.466 26.669L16.993 26.220L17.535 25.788L18.091 25.376L18.374 25.176L18.950 24.792L19.243 24.608L19.838 24.254L20.445 23.920L20.752 23.761L21.375 23.458L22.007 23.177L22.649 22.917L22.973 22.795L23.300 22.679L23.958 22.463L24.622 22.270L25.293 22.099L25.631 22.022L26.323 21.883L25.738 18.839L24.969 18.994Z" />
-  </g>
-  <g id="gs-lum-labels">
-  <text style="--delay:0.95s;--dur:0.4s" class="c fade" x="758" y="234" font-size="11.5">CAP 60</text>
-  <text style="--delay:1.05s;--dur:0.4s" class="c fade" x="758" y="654" font-size="11.5">BASE</text>
-  <text style="--delay:0.85s;--dur:0.4s" class="c fade" x="758" y="444" font-size="11.5">MID 30</text>
-  <text style="--delay:1.3s;--dur:0.4s" class="m fade" x="276.4" y="431" text-anchor="end" font-size="18">r = 22</text>
-  <text style="--delay:1.45s;--dur:0.4s" class="m fade" x="214.85" y="314.97" text-anchor="end" font-size="18">\u03C1 = 35.85</text>
-  <text style="--delay:1.65s;--dur:0.4s" class="m fade" x="478.88" y="331.5" font-size="16">\u03B8 = 23\xB0</text>
-  <text style="--delay:1.7s;--dur:0.4s" class="m fade" x="515.51" y="410.17" font-size="17">\u03B1</text>
-  <text style="--delay:1.75s;--dur:0.4s" class="m fade" x="444.4" y="827.8" text-anchor="end" font-size="16">\u03C6 = 2\xB0</text>
-  <text style="--delay:1.95s;--dur:0.4s" class="m fade" x="433.86" y="253.2" text-anchor="middle" font-size="17">g</text>
-  <text style="--delay:2.05s;--dur:0.4s" class="m fade" x="648" y="224.5" font-size="16">o</text>
-  <text style="--delay:2.05s;--dur:0.4s" class="m fade" x="252" y="665.5" text-anchor="end" font-size="16">o</text>
-  <text style="--delay:2.1s;--dur:0.4s" class="m fade" x="406.6" y="505.8" text-anchor="end" font-size="19">v<tspan font-size="11.8" dy="4.2">0</tspan></text>
-  <text style="--delay:2.15s;--dur:0.4s" class="m fade" x="591.4" y="182.4" font-size="19">v<tspan font-size="11.8" dy="4.2">1</tspan></text>
-  <text style="--delay:2.2s;--dur:0.4s" class="m fade" x="305.8" y="717.2" text-anchor="end" font-size="19">v<tspan font-size="11.8" dy="4.2">2</tspan></text>
-  <text style="--delay:2.1s;--dur:0.4s" class="m fade" x="572.5" y="426" text-anchor="middle" font-size="18">e<tspan font-size="11.2" dy="4.0">0</tspan></text>
-  <text style="--delay:2.15s;--dur:0.4s" class="m fade" x="430.4" y="359.5" text-anchor="end" font-size="18">e<tspan font-size="11.2" dy="4.0">1</tspan></text>
-  <text style="--delay:2.2s;--dur:0.4s" class="m fade" x="469.6" y="548.5" font-size="18">e<tspan font-size="11.2" dy="4.0">2</tspan></text>
-  </g>
-</svg>
-`;
-
-// src/util/svg.ts
-var PLATE_CLASSES = /* @__PURE__ */ new Set(["m", "c", "n", "h", "draw", "fade"]);
-var stripSize = (svg3, attrs) => svg3.replace(
-  /<svg\b([^>]*)>/,
-  (_2, rest) => `<svg${rest.replace(/\s(width|height)="[^"]*"/g, "")} ${attrs}>`
-);
-function inlineSheet(raw3, attrs) {
-  const svg3 = raw3.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<rect\b[^>]*fill="#f1f0ec"[^>]*\/>/i, "").replace(
-    /class="([^"]*)"/g,
-    (_2, cls) => `class="${cls.split(/\s+/).map((c2) => PLATE_CLASSES.has(c2) ? `gs-${c2}` : c2).join(" ")}"`
-  );
-  return stripSize(svg3, attrs);
-}
-var inlineLuminous = (raw3) => inlineSheet(raw3, 'class="gs-lum-sheet" aria-hidden="true" focusable="false"');
-function inlineWordstack(raw3) {
-  return stripSize(
-    raw3,
-    'class="gs-wordstack-svg" fill="currentColor" aria-hidden="true" focusable="false"'
-  );
-}
-function wordstackPaths(raw3) {
-  return [...raw3.matchAll(/\sd="([^"]+)"/g)].map((m2) => m2[1]);
-}
-
-// src/components/styles/construction.scss
-var construction_default = 'html:has(.gs-lum) {\n  overflow: hidden;\n}\n\n.gs-lum {\n  --gs-lum-paper: #dedbd4;\n  --gs-lum-night: #181714;\n  --gs-lum-light: #efece7;\n  --gs-lum-ink: #181714;\n  --gs-lum-annot: #6b6863;\n  --gs-lum-carrot: #ff973f;\n  position: fixed;\n  inset: 0;\n  z-index: 100;\n  display: grid;\n  grid-template-rows: minmax(0, 1fr) auto;\n  background: var(--gs-lum-paper);\n  color: var(--gs-lum-ink);\n  transition: background-color 1.2s ease;\n}\n.gs-lum.n1 {\n  background: var(--gs-lum-night);\n}\n\n.gs-lum-stage {\n  position: relative;\n  min-height: 0;\n}\n\n.gs-lum-sheet-slot,\n.gs-lum-sheet {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.gs-lum-rays {\n  position: fixed;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  mix-blend-mode: screen;\n  opacity: 0;\n  transition: opacity 1.8s ease;\n}\n.n3 .gs-lum-rays {\n  opacity: 1;\n}\n\n.gs-lum-sheet .gs-m,\n.gs-lum-sheet .gs-h {\n  font-family: var(--headerFont, "Cormorant Garamond"), Georgia, serif;\n  fill: var(--gs-lum-ink);\n}\n.gs-lum-sheet .gs-m {\n  font-style: italic;\n  font-variant-numeric: oldstyle-nums;\n}\n.gs-lum-sheet .gs-c,\n.gs-lum-sheet .gs-n {\n  font-family: var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  fill: var(--gs-lum-annot);\n}\n.gs-lum-sheet .gs-c {\n  letter-spacing: 0.2em;\n}\n.gs-lum-sheet .gs-n {\n  font-size: 11.5px;\n  letter-spacing: 0.01em;\n}\n.gs-lum-sheet .gs-draw {\n  stroke-dasharray: 1 1;\n  stroke-dashoffset: 1;\n  animation: gs-lum-draw var(--dur, 1s) cubic-bezier(0.65, 0, 0.25, 1) var(--delay, 0s) both;\n}\n.gs-lum-sheet .gs-fade {\n  opacity: 0;\n  animation: gs-lum-fade var(--dur, 0.5s) ease-out var(--delay, 0s) both;\n}\n.gs-lum-sheet #gs-lum-guides path {\n  transition: stroke 1.3s ease;\n}\n.gs-lum-sheet #gs-lum-labels text {\n  transition: fill 1.3s ease;\n}\n.gs-lum-sheet #gs-lum-fill {\n  transition: color 1.1s ease;\n}\n.gs-lum-sheet #gs-lum-outline path {\n  transition: stroke 1.1s ease;\n}\n.n2 .gs-lum-sheet #gs-lum-guides path {\n  stroke: var(--gs-lum-night);\n}\n.n2 .gs-lum-sheet #gs-lum-labels text {\n  fill: var(--gs-lum-night);\n}\n.n2 .gs-lum-sheet #gs-lum-fill {\n  color: var(--gs-lum-light);\n}\n.n2 .gs-lum-sheet #gs-lum-outline path {\n  stroke: var(--gs-lum-light);\n}\n\n.gs-lum-caption {\n  position: relative;\n  padding: 0 24px max(48px, env(safe-area-inset-bottom));\n  text-align: center;\n  transition: color 1.2s ease;\n}\n.n1 .gs-lum-caption {\n  color: var(--gs-lum-light);\n}\n\n.gs-lum-caption::before {\n  content: "";\n  display: block;\n  width: 120px;\n  height: 12px;\n  margin: 0 auto 18px;\n  background: repeating-linear-gradient(-45deg, var(--gs-lum-carrot) 0 5px, transparent 5px 10px);\n}\n\n.gs-lum-kicker {\n  margin: 0 0 12px;\n  font-family: var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  font-size: 11px;\n  letter-spacing: 0.2em;\n  text-transform: uppercase;\n  color: var(--gs-lum-annot);\n}\n\n.gs-lum-title {\n  margin: 0;\n  font-family: var(--headerFont, "Cormorant Garamond"), Georgia, serif;\n  font-size: clamp(28px, 4vw, 48px);\n  font-weight: 400;\n  line-height: 1.1;\n  color: inherit;\n}\n\n.gs-lum-back,\n.gs-lum-home {\n  position: fixed;\n  top: max(18px, env(safe-area-inset-top));\n  z-index: 1;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 4px;\n  font: 11px/1 var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  letter-spacing: 0.2em;\n  text-transform: uppercase;\n  text-decoration: none;\n  color: var(--gs-lum-annot) !important;\n  background: none !important;\n  transition: color 0.3s ease;\n}\n.gs-lum-back svg,\n.gs-lum-home svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.4;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  transition: transform 0.3s ease;\n}\n.gs-lum-back:hover,\n.gs-lum-home:hover {\n  color: var(--gs-lum-ink) !important;\n}\n.n1 .gs-lum-back:hover,\n.n1 .gs-lum-home:hover {\n  color: var(--gs-lum-light) !important;\n}\n.gs-lum-back:focus-visible,\n.gs-lum-home:focus-visible {\n  outline: 1px solid currentColor;\n  outline-offset: 3px;\n}\n\n.gs-lum-back {\n  left: max(20px, env(safe-area-inset-left));\n}\n.gs-lum-back:hover svg {\n  transform: translateX(-3px);\n}\n\n.gs-lum-home {\n  right: max(20px, env(safe-area-inset-right));\n}\n.gs-lum-home svg {\n  width: 18px;\n  height: 18px;\n}\n\n.gs-lum-replay {\n  position: fixed;\n  right: max(20px, env(safe-area-inset-right));\n  bottom: max(18px, env(safe-area-inset-bottom));\n  padding: 8px 12px;\n  font: 12px/1 var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  letter-spacing: 0.04em;\n  color: var(--gs-lum-annot);\n  background: none;\n  border: 1px solid currentColor;\n  border-radius: 0;\n  cursor: pointer;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.6s ease, color 0.3s ease;\n}\n.n3 .gs-lum-replay {\n  opacity: 0.55;\n  pointer-events: auto;\n}\n.gs-lum-replay:hover {\n  opacity: 0.9;\n}\n.gs-lum-replay:focus-visible {\n  outline: 1px solid var(--gs-lum-light);\n  outline-offset: 3px;\n  opacity: 0.9;\n}\n\n@keyframes gs-lum-draw {\n  to {\n    stroke-dashoffset: 0;\n  }\n}\n@keyframes gs-lum-fade {\n  to {\n    opacity: 1;\n  }\n}\n@media (max-width: 600px) {\n  .gs-lum-caption {\n    padding-bottom: max(72px, env(safe-area-inset-bottom));\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .gs-lum,\n  .gs-lum-caption,\n  .gs-lum-rays,\n  .gs-lum-sheet * {\n    transition: none !important;\n  }\n  .gs-lum-sheet .gs-draw,\n  .gs-lum-sheet .gs-fade {\n    animation: none;\n  }\n  .gs-lum-sheet .gs-draw {\n    stroke-dashoffset: 0;\n  }\n  .gs-lum-sheet .gs-fade {\n    opacity: 1;\n  }\n}';
-
-// src/components/scripts/construction.inline.ts
-var construction_inline_default = 'var k={night:4,logo:4.8,rays:5.9},O=.55,K=["M26.03 20.36A22 22 0 0 0 24.53 63.31","M33.97 63.64A22 22 0 0 0 52 42H30","M44 9C40 2.5 32 4 31 14L29 70C28 80 20 81.5 16 75"],z=[[44,9,4.4],[16,75,4.4],[30,42,5.2]],Y="attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }",V=`\n  precision highp float;\n  uniform sampler2D uMask;\n  uniform vec2  uRes;\n  uniform vec2  uLight;      // light position, uv (y up)\n  uniform float uTime;\n  uniform float uGain;\n  uniform vec2  uCenter;     // logo centre, canvas px\n  uniform float uSpan;       // logo size, canvas px\n  const int N = 72;\n\n  float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\n\n  void main(){\n    vec2 uv = gl_FragCoord.xy / uRes;\n    float frame = floor(uTime * 24.0);\n    // per-pixel jitter: removes banding and gives the sand-grain texture\n    float j = hash(gl_FragCoord.xy + frame * 17.31);\n    vec2 delta = (uv - uLight) / float(N);\n    vec2 c = uv - delta * j;\n    float illum = 1.0, acc = 0.0;\n    for (int i = 0; i < N; i++) {\n      acc += texture2D(uMask, c).r * illum;\n      illum *= 0.986;\n      c -= delta;\n    }\n    float v = acc / float(N);\n    // inverse-square-ish bloom close to the source silhouette\n    float near = texture2D(uMask, uv).g;\n    float d = distance(gl_FragCoord.xy, uCenter) / uSpan;\n    float fall = 0.18 + 0.82 * exp(-d * 0.5);   // shafts thin out with distance\n    v = v * 3.9 * fall + near * 0.5;\n    v = 1.0 - exp(-v * 1.35);                 // soft tone map\n    float grain = hash(gl_FragCoord.yx * 1.37 + frame * 3.1);\n    v *= 0.72 + 0.56 * grain;                 // film grain inside the beams\n    v *= uGain;\n    gl_FragColor = vec4(vec3(v * 0.96, v * 0.955, v * 0.94), 1.0);\n  }`;function j(a){let e=a.getContext("webgl",{premultipliedAlpha:!1,antialias:!1,alpha:!1});if(!e)return null;try{let o=(n,P)=>{let d=e.createShader(n);if(e.shaderSource(d,P),e.compileShader(d),!e.getShaderParameter(d,e.COMPILE_STATUS))throw e.getShaderInfoLog(d);return d},u=e.createProgram();e.attachShader(u,o(e.VERTEX_SHADER,Y)),e.attachShader(u,o(e.FRAGMENT_SHADER,V)),e.linkProgram(u),e.useProgram(u),e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),e.STATIC_DRAW);let y=e.getAttribLocation(u,"p");e.enableVertexAttribArray(y),e.vertexAttribPointer(y,2,e.FLOAT,!1,0,0);let g=e.createTexture();e.bindTexture(e.TEXTURE_2D,g),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!0);let s=n=>e.getUniformLocation(u,n);return{gl:e,prog:u,tex:g,u:{res:s("uRes"),light:s("uLight"),time:s("uTime"),gain:s("uGain"),center:s("uCenter"),span:s("uSpan")}}}catch(o){return console.warn(o),null}}var J=(a,e)=>{let o=(e-a)%(Math.PI*2);return o>Math.PI&&(o-=Math.PI*2),o<-Math.PI&&(o+=Math.PI*2),o};document.addEventListener("nav",()=>{let a=document.querySelector("[data-gs-construction]"),e=a?.querySelector(".gs-lum-sheet-slot"),o=a?.querySelector(".gs-lum-rays");if(!a||!e||!o)return;let u=window.matchMedia("(prefers-reduced-motion: reduce)").matches,y=e.innerHTML,g=j(o),s=document.createElement("canvas"),n=s.getContext("2d"),P=K.map(t=>new Path2D(t)),d=[],S=0,E=0,T=0,p={x:0,y:0},R=100;function x(){let t=a.getBoundingClientRect();E=t.width,T=t.height;let c=Math.min(window.devicePixelRatio||1,1.5);o.width=Math.round(E*c),o.height=Math.round(T*c);let i=a.querySelector("#gs-lum-fill")?.getScreenCTM();if(!i||(p={x:i.a*30+i.c*42+i.e-t.left,y:i.b*30+i.d*42+i.f-t.top},R=72*Math.hypot(i.a,i.b),!g))return;let l=.5;s.width=Math.round(E*l),s.height=Math.round(T*l),n.setTransform(1,0,0,1,0,0),n.fillStyle="#000",n.fillRect(0,0,s.width,s.height);let b=_=>{n.setTransform(i.a*l,i.b*l,i.c*l,i.d*l,(i.e-t.left)*l,(i.f-t.top)*l),n.strokeStyle=_,n.fillStyle=_,n.lineWidth=3.1,n.lineCap="butt",n.lineJoin="miter",P.forEach(h=>n.stroke(h));for(let[h,L,v]of z)n.beginPath(),n.arc(h,L,v,0,Math.PI*2),n.fill();n.setTransform(1,0,0,1,0,0)};n.globalCompositeOperation="lighter",n.filter=`blur(${Math.max(4,R*l*.09)}px)`,b("#00ff00"),n.filter="none",b("#ff0000"),n.globalCompositeOperation="source-over";let{gl:f,tex:m}=g;f.bindTexture(f.TEXTURE_2D,m),f.texImage2D(f.TEXTURE_2D,0,f.RGBA,f.RGBA,f.UNSIGNED_BYTE,s),f.viewport(0,0,o.width,o.height)}let r={ang:Math.PI*.25,rad:.32,locked:!1,cursor:null},w=t=>{if(!a.classList.contains("n3"))return;let c=a.getBoundingClientRect();r.cursor={x:t.clientX-c.left,y:t.clientY-c.top},r.locked=!0},F=()=>{r.locked=!1},A=0,G=performance.now(),C=performance.now();function I(t){let c=Math.min(.05,(t-G)/1e3);G=t;let M=a.classList.contains("n3")?1:0;if(A+=(M-A)*(1-Math.exp(-c*(M?1.3:6))),g&&A>.002){let i=Math.min(E,T);if(r.locked&&r.cursor){let v=r.cursor.x-p.x,X=p.y-r.cursor.y,W=Math.atan2(X,v),q=Math.min(1,Math.hypot(v,X)/(.6*i)),N=1-Math.exp(-c*(u?20:5.5));r.ang+=J(r.ang,W)*N,r.rad+=(q-r.rad)*N}else if(!u){let v=(t-C)/1e3;r.ang+=O*(.75+.45*Math.sin(v*1.3))*c,r.rad+=(.45+.2*Math.sin(v*.7)-r.rad)*(1-Math.exp(-c*1.5))}let l=R*(.32+1.15*r.rad),b=p.x-Math.cos(r.ang)*l,f=p.y+Math.sin(r.ang)*l,{gl:m,prog:_,u:h}=g,L=o.width/E;m.useProgram(_),m.uniform2f(h.res,o.width,o.height),m.uniform2f(h.light,b/E,1-f/T),m.uniform1f(h.time,(t-C)/1e3),m.uniform1f(h.gain,A),m.uniform2f(h.center,p.x*L,(T-p.y)*L),m.uniform1f(h.span,R*L),m.drawArrays(m.TRIANGLES,0,3)}S=requestAnimationFrame(I)}function D(){d.forEach(clearTimeout),d=[],a.classList.remove("n1","n2","n3"),r.locked=!1,r.cursor=null,r.ang=Math.PI*.25,r.rad=.32,e.innerHTML=y,requestAnimationFrame(x);let t=(c,M)=>d.push(window.setTimeout(M,(u?.2:c)*1e3));t(k.night,()=>a.classList.add("n1")),t(k.logo,()=>a.classList.add("n2")),t(k.rays,()=>{x(),a.classList.add("n3"),C=performance.now()})}let U=a.querySelector(".gs-lum-back"),H=t=>{t.metaKey||t.ctrlKey||t.shiftKey||t.button!==0||window.history.length<=1||(t.preventDefault(),t.stopPropagation(),window.history.back())},B=a.querySelector(".gs-lum-replay");window.addEventListener("resize",x),window.addEventListener("pointermove",w,{passive:!0}),window.addEventListener("pointerdown",w,{passive:!0}),document.documentElement.addEventListener("pointerleave",F),B?.addEventListener("click",D),U?.addEventListener("click",H),x(),D(),S=requestAnimationFrame(I),window.addCleanup?.(()=>{d.forEach(clearTimeout),cancelAnimationFrame(S),window.removeEventListener("resize",x),window.removeEventListener("pointermove",w),window.removeEventListener("pointerdown",w),document.documentElement.removeEventListener("pointerleave",F),B?.removeEventListener("click",D),U?.removeEventListener("click",H),g?.gl.getExtension("WEBGL_lose_context")?.loseContext()})});\n';
-
-// src/components/ConstructionView.tsx
-var sheet = inlineLuminous(gs_mark_luminous_default);
-var ConstructionView = ({ fileData }) => {
-  const title = String(fileData.frontmatter?.title ?? "Graph Society");
-  return /* @__PURE__ */ u2("main", { id: "main", class: "gs-lum", "data-gs-construction": true, children: [
-    /* @__PURE__ */ u2("a", { class: "gs-lum-back", href: "/", "aria-label": "Back to the previous page", children: [
-      /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ u2("path", { d: "M19 12H5M11 6l-6 6 6 6" }) }),
-      /* @__PURE__ */ u2("span", { children: "Back" })
-    ] }),
-    /* @__PURE__ */ u2("a", { class: "gs-lum-home", href: "/", "aria-label": "Home", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ u2("path", { d: "M4 11l8-7 8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" }) }) }),
-    /* @__PURE__ */ u2("div", { class: "gs-lum-stage", children: [
-      /* @__PURE__ */ u2("div", { class: "gs-lum-sheet-slot", dangerouslySetInnerHTML: { __html: sheet } }),
-      /* @__PURE__ */ u2("canvas", { class: "gs-lum-rays", "aria-hidden": "true" })
-    ] }),
-    /* @__PURE__ */ u2("header", { class: "gs-lum-caption", children: [
-      /* @__PURE__ */ u2("p", { class: "gs-lum-kicker", children: "This article is under construction." }),
-      /* @__PURE__ */ u2("h1", { class: "gs-lum-title", children: title })
-    ] }),
-    /* @__PURE__ */ u2("button", { type: "button", class: "gs-lum-replay", children: "Replay" })
-  ] });
-};
-ConstructionView.css = construction_default;
-ConstructionView.afterDOMLoaded = construction_inline_default;
-var ConstructionView_default = ConstructionView;
-
-// src/assets/wordstack.svg
-var wordstack_default = '<svg width="1765.5" height="685.97" version="1.1" viewBox="0 0 467.12 181.5" xml:space="preserve" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-400.64 -199.16)"><g stroke-width="33.499" aria-label="GRAPHSOCIETY"><path d="m469.44 239.13v31.011q-12.634 11.715-27.68 11.715-8.1548 0-15.391-3.216-7.2359-3.3308-12.634-8.8439-5.3982-5.6279-8.6142-13.094-3.1011-7.5805-3.1011-16.08 0-8.4993 3.1011-16.08 3.216-7.5805 8.4993-13.208 5.3982-5.6279 12.519-8.8439 7.1211-3.3308 15.046-3.3308 7.6954 0 14.587 2.7565 7.0062 2.7566 11.256 7.0062l-4.2497 7.2359q-9.1885-8.8439-21.019-8.8439-6.4319 0-12.06 2.6417-5.6279 2.5268-9.8776 7.0062-4.1348 4.4794-6.5468 10.567-2.412 5.9725-2.412 12.749 0 6.8914 2.412 12.979 2.412 6.0874 6.5468 10.682 4.2497 4.4794 9.7628 7.1211 5.5131 2.6417 11.715 2.6417 5.5131 0 10.911-1.9526 5.3982-2.0674 8.6142-5.2834v-19.066h-18.147v-8.2696zm16.769 41.578v-80.399h31.126q5.7428 0 10.682 1.8377 4.9388 1.8377 8.4994 5.1685 3.6754 3.216 5.7428 7.6954 2.0674 4.3645 2.0674 9.533 0 5.0537-2.0674 9.533-2.0674 4.3645-5.7428 7.6954-3.5605 3.216-8.4994 5.0537-4.824 1.8377-10.567 1.8377h-2.5268l28.369 32.045h-11.486l-28.369-32.045h-8.6142v32.045zm8.6142-72.359v32.275h22.512q3.7902 0 7.1211-1.2634 3.4457-1.2634 5.8576-3.4457 2.5268-2.1823 3.9051-5.0537 1.4931-2.9862 1.4931-6.3171 0-3.4457-1.3783-6.4319-1.3783-2.9863-3.9051-5.1685-2.412-2.1823-5.7428-3.3308-3.3308-1.2634-7.3508-1.2634zm95.79 2.7565-14.816 37.443h29.633zm4.824-10.796 31.815 80.399h-9.0736l-9.533-24.12h-36.065l-9.533 24.12h-9.0736l31.815-80.399zm53.408 40.314h22.397q3.6754 0 7.0062-1.2634 3.3308-1.3783 5.8577-3.5605 2.5268-2.2971 4.02-5.1685 1.4931-2.9862 1.4931-6.2022 0-3.4457-1.3783-6.4319-1.3783-2.9862-3.9051-5.0537-2.412-2.1823-5.8576-3.4457-3.3308-1.2634-7.2359-1.2634h-22.397zm-8.6142-40.429h31.011q5.7428 0 10.682 1.8377 4.9388 1.8377 8.4993 5.1685 3.6754 3.216 5.7428 7.6954 2.0674 4.3645 2.0674 9.533 0 4.9388-2.1823 9.3033-2.1823 4.3645-5.8576 7.6954-3.6754 3.3308-8.6142 5.2834-4.824 1.9526-10.337 1.9526h-22.397v32.045h-8.6142zm124.16 32.275v-32.275h8.6142v80.514h-8.6142v-40.2h-41.693v40.2h-8.6142v-80.514h8.6142v32.275z"/><path d="m407.77 358.95q0.80399 2.7566 2.8714 5.1685 2.0674 2.412 4.9388 4.1348 2.9862 1.7228 6.5468 2.7565 3.6754 0.91885 7.5805 0.91885 4.2497 0 7.8102-1.1486 3.5605-1.2634 6.0874-3.3308 2.6417-2.0674 4.1348-4.9388 1.4931-2.8714 1.4931-6.2022 0-5.7428-4.7091-9.1885-4.5942-3.5605-15.276-5.8576-27.565-5.8577-27.565-22.512 0-4.5942 1.9526-8.3845 2.0674-3.9051 5.628-6.6616 3.5605-2.7566 8.4993-4.2497 4.9388-1.608 10.911-1.608 5.0537 0 9.4182 1.1486 4.4794 1.0337 8.0399 3.1011 3.5605 2.0674 5.9725 5.0537 2.5268 2.8714 3.6754 6.5468l-7.0062 3.216q-1.4931-4.7091-7.1211-7.6954-5.628-2.9862-13.208-2.9862-8.2696 0-13.323 3.4457-5.0537 3.3308-5.0537 8.8439 0 5.1685 5.1685 8.9588 5.2834 3.6754 16.424 6.0874 13.553 2.9862 19.87 8.3845 6.3171 5.2834 6.3171 13.898 0 5.1685-2.1823 9.7628-2.1823 4.4794-6.0874 7.8102-3.7902 3.216-9.0736 5.1685-5.1685 1.8377-11.141 1.8377-4.9388 0-9.533-1.2634-4.5942-1.3783-8.3845-3.7902t-6.6616-5.7428q-2.7565-3.3308-4.1348-7.4656zm130.48-19.755q0-6.8914-2.412-12.864-2.412-6.0874-6.5468-10.567-4.1348-4.4794-9.7628-7.1211-5.6279-2.6417-12.06-2.6417-6.4319 0-12.06 2.6417-5.6279 2.6417-9.7628 7.1211-4.1348 4.4794-6.5468 10.567-2.412 5.9725-2.412 12.864t2.412 12.979q2.412 5.9725 6.6616 10.452 4.2497 4.4794 9.8776 7.1211 5.628 2.6417 11.945 2.6417 6.4319 0 11.945-2.6417 5.628-2.6417 9.7628-7.1211 4.1348-4.4794 6.5468-10.452 2.412-6.0874 2.412-12.979zm-70.292 0.11486q0-8.6142 3.1011-16.195t8.4993-13.094q5.3982-5.628 12.634-8.8439 7.2359-3.3308 15.391-3.3308 8.1548 0 15.276 3.216 7.2359 3.216 12.519 8.8439 5.3982 5.6279 8.4994 13.208 3.1011 7.4656 3.1011 16.08t-3.1011 16.195q-3.1011 7.4656-8.4994 13.094-5.2834 5.6279-12.519 8.8439-7.1211 3.216-15.276 3.216-8.1548 0-15.391-3.216-7.2359-3.216-12.634-8.729-5.3982-5.628-8.4993-13.094-3.1011-7.5805-3.1011-16.195zm157.12 29.977q-4.7091 5.1685-12.175 8.2696-7.4656 3.1011-15.391 3.1011-7.9251 0-15.046-3.216-7.0062-3.3308-12.404-8.9588-5.2834-5.6279-8.4993-13.094-3.1011-7.5805-3.1011-16.08 0-8.4994 3.1011-16.08 3.216-7.5805 8.4993-13.208 5.3982-5.628 12.519-8.8439 7.1211-3.3308 15.161-3.3308 7.9251 0 15.161 3.216 7.3508 3.1011 12.175 8.3845l-5.7428 5.7428q-4.2497-4.3645-9.7628-6.6616-5.3982-2.412-11.486-2.412-6.4319 0-12.06 2.6417-5.628 2.5268-9.8776 7.0062-4.2497 4.4794-6.6616 10.567-2.412 5.9725-2.412 12.864t2.412 12.979q2.5268 5.9725 6.6616 10.567 4.2497 4.4794 9.8776 7.1211 5.7428 2.5268 12.06 2.5268 6.0874 0 11.486-2.2971 5.5131-2.2971 9.6479-6.6616zm24.464-70.292v80.399h-8.6142v-80.399zm20.559 80.399v-80.399h54.097v8.0399h-45.483v24.12h39.97v8.0399h-39.97v32.16h45.483v8.0399zm123.81-72.359h-25.728v72.359h-8.6142v-72.359h-25.728v-8.0399h60.07zm7.6954-8.0399h9.9925l22.971 37.213 23.201-37.213h9.9925l-28.944 46.402 0.11486 33.997h-8.6142l-0.11486-33.997z"/></g></g></svg>\n';
-
-// src/components/styles/hairline.scss
-var hairline_default = ".gs-plate {\n  --hairline-plate: var(--gs-steel);\n  --hairline-hi: var(--gs-carrot-ink);\n  --hairline-edge: var(--gs-graphite);\n  --hairline-mid: var(--gs-guide);\n  --hairline-lo: var(--gs-rule);\n  position: relative;\n  width: 100%;\n  margin: 0;\n  background: var(--gs-steel);\n}\n\n.gs-plate-stage {\n  aspect-ratio: 5/4;\n}\n\n.gs-plate-tag {\n  position: absolute;\n  z-index: 1;\n  font-family: var(--gs-mono);\n  font-size: 10.5px;\n  line-height: 1;\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  color: var(--gs-graphite);\n  pointer-events: none;\n}\n\n.gs-plate-tl,\n.gs-plate-tr {\n  top: clamp(14px, 3.4%, 20px);\n}\n\n.gs-plate > .gs-plate-tl {\n  color: var(--gs-signal-text);\n}\n\n.gs-plate-bl,\n.gs-plate-br {\n  bottom: clamp(14px, 3.4%, 20px);\n}\n\n.gs-plate-tl,\n.gs-plate-bl {\n  left: clamp(14px, 3%, 20px);\n}\n\n.gs-plate-tr,\n.gs-plate-br {\n  right: clamp(14px, 3%, 20px);\n}\n\n.gs-plate-br {\n  color: var(--gs-ink);\n  text-transform: none;\n  letter-spacing: 0.08em;\n}\n\n@media (max-width: 479px) {\n  .gs-plate-tag {\n    font-size: 9px;\n    letter-spacing: 0.1em;\n  }\n}";
-
-// src/components/scripts/hairline-mount.inline.ts
-var hairline_mount_inline_default = 'var d=new Map;function s(){for(let e of document.querySelectorAll("[data-gs-hairline]")){let n=d.get(e.dataset.gsHairline??""),t=e.querySelector("[data-gs-hairline-stage]"),r=e.querySelector("[data-gs-hairline-read]");if(!n||!t||e.dataset.gsHairlineMounted)continue;e.dataset.gsHairlineMounted="",HL.inject(document),t.setAttribute("data-hairline",n.name),t.setAttribute("role","img"),t.setAttribute("aria-label",n.means);let l=HL.mk("svg",{viewBox:"0 0 400 320","aria-hidden":"true"},t),i=r?.textContent??"",a="rest",u={get textContent(){return a},set textContent(o){a=o==null?"":String(o),r&&(r.textContent=a==="rest"?i:a)}},g=n.mount({stage:t,svg:l,read:u},n.range[1]);window.addCleanup?.(()=>{g.destroy(),t.removeAttribute("data-hairline"),r&&(r.textContent=i),delete e.dataset.gsHairlineMounted})}}typeof document<"u"&&(window.gsHairline=e=>{d.set(e.name,e)},document.addEventListener("nav",s),window.addCleanup?.(()=>document.removeEventListener("nav",s)));\n';
-
-// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/kernel.js
-var kernel_default = '/* hairline kernel sha256:8e2abcbdf63c7755195ee942c39e9c8ea6a539d1147e986dd1c153559121f075 */\n/*\n * HL: everything a figure may call. Read this index; the code under it is the\n * package\'s src/core, unchanged, and a figure should not need to read it.\n *\n * Every figure is drawn in a 400 \xD7 320 viewBox. World space is x/y on the\n * ground and z up. Plates are filled with the ground colour and painted back\n * to front, so a nearer one covers a farther one: append in that order. At\n * the default camera, Cam(45, 0.5, S), +x runs down to the right and +y down\n * to the left, so the corner with the largest x and y is nearest the viewer:\n * append by ascending x + y, from the far corner (smallest x and y) to it.\n *\n * Camera\n *   Cam(azDeg, k, S)                       a camera: azimuth in degrees, k = sin(elevation) (0.5 is the 2:1 view), S = scale\n *   fit(C, points, cx, cy)                 centres the box of [x, y, z] points on (cx, cy); call it once, before proj\n *                                          it only centres, it never scales: choose S by trying values, with the most extreme pose in points.\n *                                          The six figures use S 1.42 to 2.12; the boxes they fit come out 230 to 310 wide and 180 to 245 tall\n *   proj(C)                                returns P(x, y, z), which gives [sx, sy]\n *   unproj(C, sx, sy, z)                   the world [x, y] under a screen point, on the plane at height z\n *   facing(C)                              returns front(sample): whether a ring sample faces the camera\n * Rounded solids\n *   rrect(u0, v0, u1, v1, r, n)            a rounded rectangle, as a ring of samples {u, v, nu, nv}\n *   circ(R, n)                             a circle, as a ring\n *   rings(x0, y0, x1, y1, r, b)            [ring, inner]: a rounded footprint and its crease ring, inset by b\n *                                          r, the corner radius, is cut to half the shorter side. b, the crease\'s inset in world units\n *                                          (0.6 to 2.2 in the figures), must stay under half the shorter side or the crease turns inside out\n *   prism(P, front, ring, inner, z0, z1)   {sil, crease}: a solid standing from z0 to z1, as two path strings\n *   ringAt(P, ring, z)                     the ring\'s points, projected at height z\n *   run(ring, keep)                        the one cyclic run of samples that pass keep\n *   hull(points)                           the convex hull of screen points\n *   extremes(P, ring)                      [left, right, nearest] samples: where dashed drops fall from\n *   fillet(points, radii, n)               rounds every vertex of a closed polygon; returns the new points\n *                                          radii is an array, one radius per vertex, each cut to half its shorter edge; a single number gives NaN.\n *                                          n is the steps round each corner, default 4: each vertex becomes n + 1 points\n *   ghost(P, front, ring, z0, depth)       a reflection\'s path {d, y0, y1}; reflect() draws it for you\n * Paths and numbers\n *   poly(points)                           a closed path string\n *   open(points)                           an open polyline string\n *   seg(a, b)                              one segment between two screen points [sx, sy], as its own subpath; project world points with P first\n *   clamp(v, a, b)\n *   lerp(a, b, t)\n *   rad(deg)\n *   r2(n)                                  two decimals\n * The continuous clock: one spring per moving number\n *   spring(x, opts)                        at rest on x; write .t to retarget; opts {k, c, m, eps}, default k 100, c 18, m 1\n *   stepS(sp, dt)                          advances by dt seconds; returns whether it is still moving\n * The discrete clock: a 700ms tween on (.32, .72, 0, 1)\n *   tween(v, dur)                          at rest on v; dur defaults to 700 (ms)\n *   tset(tw, to, now, delay)               retargets from where it is, after delay ms: the stagger\n *                                          the same target again does nothing, so calling it on every pointer move is safe\n *   tval(tw, now)                          its value at now\n *   tdone(tw, now)                         whether it has landed\n *   bezier(x1, y1, x2, y2)                 a CSS cubic-bezier, as a function of progress\n *   EASE_LIFT                              the lift curve itself\n *   reducedMotion()                        true when the reader asked for less motion; springs and tweens already land at once\n *   setReducedMotion(on)                   the loop\'s business, not a figure\'s\n * Drawing\n *   mk(tag, attrs, parent)                 one svg element: the only way a figure makes a node\n *   solid(parent)                          {g, sil, cr}: a group holding a silhouette path and a crease path\n *   put(solid, paths)                      writes prism()\'s {sil, crease} into solid()\'s {sil, cr}: sil into sil, crease into cr\n *   flatDot(parent, C, r, cls)             a dot lying on the ground plane; cls is "dot", "dot m" or "dot off"\n *   place(el, point)                       moves a dot or a circle to [sx, sy]\n *   reflect(svg, parent, P, front, ring, z0, depth)   a fading mirror under a solid\n *   fade(svg, y0, y1, a0)                  a vertical fade, as a mask; returns the value for a mask attribute\n * Life\n *   register(stage, tick)                  joins the one frame loop; tick(dt in seconds, now in ms) returns true to ask for another frame; gives {wake, unregister}\n *   pointer(stage, handlers)               {move(point), down(point), leave()}, points in viewBox units; returns its disposer\n *   disposer()                             {add, on, dispose}: collects tear-down, so destroy is bag.dispose\n * The bench\'s business, not a figure\'s\n *   css(lightDark)\n *   inject(root)\n *\n * Classes, on path, polygon, ellipse and line. They are the whole palette; a\n * figure sets no colour, width or fill of its own.\n *     (none)   filled with the ground colour, medium stroke\n *     sil      the silhouette\'s stroke        hi    the bright stroke: the only highlight\n *     lo       the dim stroke                 nf    no fill        fo   fill only, no stroke\n *     dash     a dashed guide\n *     dot      a bright dot                   dot m   a medium dot     dot off   a dim dot\n */\nvar HL = (() => {\n  var __defProp = Object.defineProperty;\n  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;\n  var __getOwnPropNames = Object.getOwnPropertyNames;\n  var __hasOwnProp = Object.prototype.hasOwnProperty;\n  var __export = (target, all) => {\n    for (var name in all)\n      __defProp(target, name, { get: all[name], enumerable: true });\n  };\n  var __copyProps = (to, from, except, desc) => {\n    if (from && typeof from === "object" || typeof from === "function") {\n      for (let key of __getOwnPropNames(from))\n        if (!__hasOwnProp.call(to, key) && key !== except)\n          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n    }\n    return to;\n  };\n  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);\n\n  // packages/hairline/src/core/kernel.ts\n  var kernel_exports = {};\n  __export(kernel_exports, {\n    Cam: () => Cam,\n    EASE_LIFT: () => EASE_LIFT,\n    bezier: () => bezier,\n    circ: () => circ,\n    clamp: () => clamp,\n    css: () => css,\n    disposer: () => disposer,\n    extremes: () => extremes,\n    facing: () => facing,\n    fade: () => fade,\n    fillet: () => fillet,\n    fit: () => fit,\n    flatDot: () => flatDot,\n    ghost: () => ghost,\n    hull: () => hull,\n    inject: () => inject,\n    lerp: () => lerp,\n    mk: () => mk,\n    open: () => open,\n    place: () => place,\n    pointer: () => pointer,\n    poly: () => poly,\n    prism: () => prism,\n    proj: () => proj,\n    put: () => put,\n    r2: () => r2,\n    rad: () => rad,\n    reducedMotion: () => reducedMotion,\n    reflect: () => reflect,\n    register: () => register,\n    ringAt: () => ringAt,\n    rings: () => rings,\n    rrect: () => rrect,\n    run: () => run,\n    seg: () => seg,\n    setReducedMotion: () => setReducedMotion,\n    solid: () => solid,\n    spring: () => spring,\n    stepS: () => stepS,\n    tdone: () => tdone,\n    tset: () => tset,\n    tval: () => tval,\n    tween: () => tween,\n    unproj: () => unproj\n  });\n\n  // packages/hairline/src/core/iso.ts\n  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));\n  var lerp = (a, b, t) => a + (b - a) * t;\n  var rad = (d) => d * Math.PI / 180;\n  var r2 = (n) => Math.round(n * 100) / 100;\n  var poly = (pts) => "M" + pts.map((p) => r2(p[0]) + " " + r2(p[1])).join("L") + "Z";\n  var seg = (a, b) => `M${r2(a[0])} ${r2(a[1])}L${r2(b[0])} ${r2(b[1])}`;\n  var open = (pts) => pts.length < 2 ? "" : "M" + pts.map((p) => r2(p[0]) + " " + r2(p[1])).join("L");\n  var Cam = (azDeg, k, S) => ({ az: rad(azDeg), k, S, ox: 0, oy: 0 });\n  function proj(C) {\n    const c = Math.cos(C.az), s = Math.sin(C.az), zf = Math.sqrt(1 - C.k * C.k);\n    return (x, y, z) => {\n      const X = x * c - y * s, Y = x * s + y * c;\n      return [C.ox + C.S * X, C.oy + C.S * (Y * C.k - z * zf)];\n    };\n  }\n  function unproj(C, sx, sy, z) {\n    const c = Math.cos(C.az), s = Math.sin(C.az), zf = Math.sqrt(1 - C.k * C.k);\n    const X = (sx - C.ox) / C.S, Y = ((sy - C.oy) / C.S + z * zf) / C.k;\n    return [X * c + Y * s, -X * s + Y * c];\n  }\n  function fit(C, pts, cx, cy) {\n    C.ox = 0;\n    C.oy = 0;\n    const P = proj(C);\n    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;\n    for (const p of pts) {\n      const q = P(p[0], p[1], p[2]);\n      a = Math.min(a, q[0]);\n      b = Math.max(b, q[0]);\n      c = Math.min(c, q[1]);\n      d = Math.max(d, q[1]);\n    }\n    C.ox = cx - (a + b) / 2;\n    C.oy = cy - (c + d) / 2;\n  }\n  function rrect(u0, v0, u1, v1, r, n = 4) {\n    r = Math.max(0, Math.min(r, (u1 - u0) / 2, (v1 - v0) / 2));\n    const out = [];\n    for (const [cu, cv, a0] of [[u1 - r, v1 - r, 0], [u0 + r, v1 - r, 90], [u0 + r, v0 + r, 180], [u1 - r, v0 + r, 270]])\n      for (let k = 0; k <= n; k++) {\n        const a = rad(a0 + 90 * k / n), ca = Math.cos(a), sa = Math.sin(a);\n        out.push({ u: cu + r * ca, v: cv + r * sa, nu: ca, nv: sa });\n      }\n    return out;\n  }\n  function circ(R, n = 96) {\n    const out = [];\n    for (let k = 0; k < n; k++) {\n      const a = k / n * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);\n      out.push({ u: R * ca, v: R * sa, nu: ca, nv: sa });\n    }\n    return out;\n  }\n  function hull(input) {\n    const pts = input.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n    const x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);\n    const lo = [], up = [];\n    for (const p of pts) {\n      while (lo.length > 1 && x(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();\n      lo.push(p);\n    }\n    for (let i = pts.length - 1; i >= 0; i--) {\n      const p = pts[i];\n      while (up.length > 1 && x(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop();\n      up.push(p);\n    }\n    lo.pop();\n    up.pop();\n    return lo.concat(up);\n  }\n  var ringAt = (P, ring, z) => ring.map((q) => P(q.u, q.v, z));\n  var facing = (C) => {\n    const s = Math.sin(C.az), c = Math.cos(C.az);\n    return (q) => q.nu * s + q.nv * c >= -1e-6;\n  };\n  function run(ring, keep) {\n    const n = ring.length;\n    let s = -1;\n    for (let i = 0; i < n; i++) if (keep(ring[i]) && !keep(ring[(i + n - 1) % n])) {\n      s = i;\n      break;\n    }\n    if (s < 0) return keep(ring[0]) ? ring.slice() : [];\n    const out = [];\n    for (let k = 0; k < n && keep(ring[(s + k) % n]); k++) out.push(ring[(s + k) % n]);\n    return out;\n  }\n  function prism(P, front, ring, inner, z0, z1) {\n    return {\n      sil: poly(hull(ringAt(P, ring, z1).concat(ringAt(P, ring, z0)))),\n      crease: inner ? open(ringAt(P, run(inner, front), z1)) : ""\n    };\n  }\n  var rings = (x0, y0, x1, y1, r, b) => [\n    rrect(x0, y0, x1, y1, r),\n    rrect(x0 + b, y0 + b, x1 - b, y1 - b, Math.max(0.3, r - b))\n  ];\n  function extremes(P, ring) {\n    const pr = ring.map((q) => P(q.u, q.v, 0));\n    let a = 0, b = 0, c = 0;\n    pr.forEach((p, k) => {\n      if (p[0] < pr[a][0]) a = k;\n      if (p[0] > pr[b][0]) b = k;\n      if (p[1] > pr[c][1]) c = k;\n    });\n    return [ring[a], ring[b], ring[c]];\n  }\n  function fillet(pts, rs, n = 4) {\n    const m = pts.length, out = [];\n    for (let i = 0; i < m; i++) {\n      const a = pts[(i + m - 1) % m], p = pts[i], b = pts[(i + 1) % m];\n      const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);\n      const t = Math.min(rs[i], la / 2, lb / 2);\n      const p1 = [p[0] + (a[0] - p[0]) / la * t, p[1] + (a[1] - p[1]) / la * t];\n      const p2 = [p[0] + (b[0] - p[0]) / lb * t, p[1] + (b[1] - p[1]) / lb * t];\n      for (let k = 0; k <= n; k++) {\n        const s = k / n, w = 1 - s;\n        out.push([w * w * p1[0] + 2 * w * s * p[0] + s * s * p2[0], w * w * p1[1] + 2 * w * s * p[1] + s * s * p2[1]]);\n      }\n    }\n    return out;\n  }\n  function ghost(P, front, ring, z0, depth) {\n    const f = run(ring, front), lowP = ringAt(P, f, z0 - depth);\n    return {\n      d: open(lowP) + [f[0], f[f.length - 1]].map((q) => seg(P(q.u, q.v, z0), P(q.u, q.v, z0 - depth))).join(""),\n      y0: Math.min(...ringAt(P, f, z0).map((p) => p[1])),\n      y1: Math.max(...lowP.map((p) => p[1])) + 2\n    };\n  }\n\n  // packages/hairline/src/core/motion.ts\n  var reduced = false;\n  var setReducedMotion = (on) => {\n    reduced = on;\n  };\n  var reducedMotion = () => reduced;\n  function spring(x, o = {}) {\n    return { x, v: 0, t: x, k: o.k ?? 100, c: o.c ?? 18, m: o.m ?? 1, eps: o.eps ?? 0.01 };\n  }\n  function stepS(sp, dt) {\n    if (reduced) {\n      sp.x = sp.t;\n      sp.v = 0;\n      return false;\n    }\n    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;\n    for (let i = 0; i < n; i++) {\n      const a = (-sp.k * (sp.x - sp.t) - sp.c * sp.v) / sp.m;\n      sp.v += a * h;\n      sp.x += sp.v * h;\n    }\n    if (Math.abs(sp.x - sp.t) < sp.eps && Math.abs(sp.v) < sp.eps * 10) {\n      sp.x = sp.t;\n      sp.v = 0;\n      return false;\n    }\n    return true;\n  }\n  function bezier(x1, y1, x2, y2) {\n    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;\n    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;\n    const X = (u) => ((ax * u + bx) * u + cx) * u;\n    const Y = (u) => ((ay * u + by) * u + cy) * u;\n    const dX = (u) => (3 * ax * u + 2 * bx) * u + cx;\n    return (t) => {\n      if (t <= 0) return 0;\n      if (t >= 1) return 1;\n      let u = t;\n      for (let i = 0; i < 8; i++) {\n        const e = X(u) - t;\n        if (Math.abs(e) < 1e-5) break;\n        const d = dX(u);\n        if (Math.abs(d) < 1e-6) break;\n        u -= e / d;\n      }\n      if (!(u >= 0 && u <= 1) || Math.abs(X(u) - t) > 1e-4) {\n        let lo = 0, hi = 1;\n        u = t;\n        for (let i = 0; i < 24; i++) {\n          if (X(u) < t) lo = u;\n          else hi = u;\n          u = (lo + hi) / 2;\n        }\n      }\n      return Y(u);\n    };\n  }\n  var EASE_LIFT = bezier(0.32, 0.72, 0, 1);\n  var tween = (v, dur = 700) => ({ from: v, to: v, t0: -1e9, dur });\n  var tval = (tw, now) => {\n    const p = clamp((now - tw.t0) / tw.dur, 0, 1);\n    return tw.from + (tw.to - tw.from) * (reduced ? 1 : EASE_LIFT(p));\n  };\n  var tset = (tw, to, now, delay) => {\n    if (tw.to === to) return;\n    tw.from = tval(tw, now);\n    tw.to = to;\n    tw.t0 = now + delay;\n  };\n  var tdone = (tw, now) => reduced || now >= tw.t0 + tw.dur;\n\n  // packages/hairline/src/core/stage.ts\n  var NS = "http://www.w3.org/2000/svg";\n  function mk(tag, attrs, parent) {\n    const e = document.createElementNS(NS, tag);\n    if (attrs) for (const k in attrs) e.setAttribute(k, String(attrs[k]));\n    if (parent) parent.appendChild(e);\n    return e;\n  }\n  function solid(parent) {\n    const g = mk("g", {}, parent);\n    return { g, sil: mk("path", { class: "sil" }, g), cr: mk("path", { class: "nf lo" }, g) };\n  }\n  var put = (el, s) => {\n    el.sil.setAttribute("d", s.sil);\n    el.cr.setAttribute("d", s.crease);\n  };\n  var flatDot = (parent, C, r, cls) => mk("ellipse", { rx: r2(r * C.S), ry: r2(r * C.S * C.k), class: cls }, parent);\n  var place = (el, q) => {\n    el.setAttribute("cx", String(r2(q[0])));\n    el.setAttribute("cy", String(r2(q[1])));\n  };\n  var fid = 0;\n  function fade(svg, y0, y1, a0 = 0.7) {\n    const id = "hl-fd" + ++fid, defs = mk("defs", {}, svg);\n    const lg = mk("linearGradient", { id: id + "g", gradientUnits: "userSpaceOnUse", x1: 0, y1: r2(y0), x2: 0, y2: r2(y1) }, defs);\n    mk("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": a0 }, lg);\n    mk("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }, lg);\n    const m = mk("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 400, height: 320 }, defs);\n    mk("rect", { x: 0, y: 0, width: 400, height: 320, fill: `url(#${id}g)` }, m);\n    return `url(#${id})`;\n  }\n  function reflect(svg, parent, P, front, ring, z0, depth) {\n    const r = ghost(P, front, ring, z0, depth);\n    const gh = mk("g", { class: "ghost", mask: fade(svg, r.y0, r.y1) }, parent);\n    mk("path", { d: r.d }, gh);\n  }\n  var boards = [];\n  var byStage = /* @__PURE__ */ new Map();\n  var raf = 0;\n  var last = 0;\n  var io = null;\n  var rm = null;\n  function frame(now) {\n    const dt = Math.min(0.05, Math.max(0, (now - last) / 1e3));\n    last = now;\n    let any = false;\n    for (const b of boards.slice()) if (b.vis && b.awake) {\n      b.awake = !!b.tick(dt, now);\n      any = any || b.awake;\n    }\n    raf = any ? requestAnimationFrame(frame) : 0;\n  }\n  function wake(b) {\n    b.awake = true;\n    if (!raf) {\n      last = performance.now();\n      raf = requestAnimationFrame(frame);\n    }\n  }\n  var onMotion = () => {\n    setReducedMotion(!!rm?.matches);\n    boards.forEach(wake);\n  };\n  function start() {\n    if (io) return;\n    io = new IntersectionObserver((es) => {\n      for (const e of es) {\n        const b = byStage.get(e.target);\n        if (!b) continue;\n        b.vis = e.isIntersecting;\n        if (b.vis) wake(b);\n      }\n    }, { rootMargin: "80px" });\n    rm = matchMedia("(prefers-reduced-motion: reduce)");\n    setReducedMotion(rm.matches);\n    rm.addEventListener("change", onMotion);\n  }\n  function stop() {\n    if (raf) cancelAnimationFrame(raf);\n    raf = 0;\n    io?.disconnect();\n    io = null;\n    rm?.removeEventListener("change", onMotion);\n    rm = null;\n  }\n  function register(stage, tick) {\n    start();\n    const b = { stage, tick, vis: false, awake: true };\n    boards.push(b);\n    byStage.set(stage, b);\n    io.observe(stage);\n    tick(0, performance.now());\n    let gone = false;\n    return {\n      wake: () => {\n        if (!gone) wake(b);\n      },\n      unregister: () => {\n        if (gone) return;\n        gone = true;\n        boards = boards.filter((x) => x !== b);\n        if (byStage.get(stage) === b) {\n          byStage.delete(stage);\n          io?.unobserve(stage);\n        }\n        if (!boards.length) stop();\n      }\n    };\n  }\n  function pointer(stage, on) {\n    let tm = 0;\n    const pt = (e) => {\n      const r = stage.getBoundingClientRect();\n      return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 320];\n    };\n    const move = (e) => {\n      clearTimeout(tm);\n      on.move(pt(e), e);\n    };\n    const down = (e) => {\n      clearTimeout(tm);\n      if (e.pointerType !== "mouse") stage.releasePointerCapture?.(e.pointerId);\n      if (on.down) on.down(pt(e), e);\n      else on.move(pt(e), e);\n    };\n    const leave = (e) => {\n      clearTimeout(tm);\n      tm = window.setTimeout(() => on.leave(e), e.pointerType === "mouse" ? 0 : 1400);\n    };\n    stage.addEventListener("pointermove", move);\n    stage.addEventListener("pointerdown", down);\n    stage.addEventListener("pointerleave", leave);\n    return () => {\n      clearTimeout(tm);\n      stage.removeEventListener("pointermove", move);\n      stage.removeEventListener("pointerdown", down);\n      stage.removeEventListener("pointerleave", leave);\n    };\n  }\n  function disposer() {\n    let fns = [];\n    return {\n      add: (fn) => {\n        fns.push(fn);\n      },\n      on: (target, type, fn, opts) => {\n        const h = fn;\n        target.addEventListener(type, h, opts);\n        fns.push(() => target.removeEventListener(type, h, opts));\n      },\n      dispose: () => {\n        const run2 = fns;\n        fns = [];\n        for (let i = run2.length - 1; i >= 0; i--) run2[i]();\n      }\n    };\n  }\n\n  // packages/hairline/src/core/styles.ts\n  var LIGHT = { plate: "#ffffff", hi: "#232327", edge: "#a4a4ac", mid: "#c3c3c9", lo: "#e0e0e4" };\n  var DARK = { plate: "#08090a", hi: "#d0d6e0", edge: "#5b5d64", mid: "#3e3e44", lo: "#29292d" };\n  var KEYS = ["plate", "hi", "edge", "mid", "lo"];\n  var vars = (p) => KEYS.map((k) => `--hl-${k}:var(--hairline-${k},${p[k]});`).join("");\n  var EASE = "cubic-bezier(0.5,0,0.1,1)";\n  var SVG = ":where([data-hairline]>svg)";\n  function css(lightDark) {\n    const both = Object.fromEntries(KEYS.map((k) => [k, `light-dark(${LIGHT[k]},${DARK[k]})`]));\n    return [\n      // the box, and the palette: light unless something below says otherwise\n      `:where([data-hairline]){display:block;position:relative;aspect-ratio:5/4;touch-action:pan-y;user-select:none;-webkit-user-select:none;--hl-sw:var(--hairline-stroke,0.9);${vars(LIGHT)}}`,\n      // the page\'s color-scheme\n      lightDark ? `:where([data-hairline]){${vars(both)}}` : "",\n      // an ancestor that says dark\n      `:where(.dark,[data-theme="dark"]) :where([data-hairline]){${vars(DARK)}}`,\n      // the figure\'s own theme option\n      `:where([data-hairline][data-hairline-theme="light"]){${vars(LIGHT)}}`,\n      `:where([data-hairline][data-hairline-theme="dark"]){${vars(DARK)}}`,\n      `:where([data-hairline]:focus-visible){outline:1.5px solid var(--hl-hi);outline-offset:2px}`,\n      `${SVG}{position:absolute;inset:0;width:100%;height:100%;display:block}`,\n      // Riffle\'s live region: read, not seen\n      `:where([data-hairline]>[data-hairline-live]){position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`,\n      // the drawing: plates are filled with the plate colour and painted back to front\n      `${SVG} :where(path,polygon,ellipse,line){fill:var(--hl-plate);stroke:var(--hl-mid);stroke-width:var(--hl-sw);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;transition:stroke 260ms ${EASE}}`,\n      `${SVG} :where(.nf){fill:none}`,\n      `${SVG} :where(.fo){stroke:none}`,\n      `${SVG} :where(.sil){stroke:var(--hl-edge)}`,\n      `${SVG} :where(.hi){stroke:var(--hl-hi)}`,\n      `${SVG} :where(.lo){stroke:var(--hl-lo)}`,\n      `${SVG} :where(.dash){stroke-dasharray:1 3}`,\n      `${SVG} :where(.dot){stroke:none;fill:var(--hl-hi);transition:fill 260ms ${EASE}}`,\n      `${SVG} :where(.dot.m){fill:var(--hl-edge)}`,\n      `${SVG} :where(.dot.off){fill:var(--hl-lo)}`,\n      `${SVG} :where(.ghost path){fill:none;stroke:var(--hl-mid)}`\n    ].join("");\n  }\n  var done = /* @__PURE__ */ new WeakSet();\n  function inject(root) {\n    if (done.has(root)) return;\n    done.add(root);\n    const doc = root.nodeType === 9 ? root : root.ownerDocument;\n    const win = doc.defaultView;\n    const text = css(!!win?.CSS?.supports?.("color", "light-dark(#000,#fff)"));\n    if (win && "adoptedStyleSheets" in root) {\n      try {\n        const sheet = new win.CSSStyleSheet();\n        sheet.replaceSync(text);\n        root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];\n        return;\n      } catch {\n      }\n    }\n    const style = doc.createElement("style");\n    style.setAttribute("data-hairline-style", "");\n    style.textContent = text;\n    (root.nodeType === 9 ? doc.head ?? doc.documentElement : root).appendChild(style);\n  }\n  return __toCommonJS(kernel_exports);\n})();\n/* /hairline kernel */\n';
-
-// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/gel.js
-var gel_default = '/**\n * Gel: a glass tank of polymer gel with silver nanoparticles suspended through\n * its depth, five electrode pads on its floor. The pointer picks a pad; from\n * it a network grows particle to particle in curved filaments, hop by hop,\n * each particle lighting as a filament reaches it. The first route to touch\n * another pad conducts: it, and the two pads it joins, take the bright edge.\n * At rest, a network has already grown from one pad. The slider is the\n * reach, in hops.\n *\n * The tank is glass, so it is drawn last and unfilled: its outline, rim and\n * gel level lie over what is inside without hiding it.\n */\nconst {\n  Cam, clamp, facing, fit, hull, open, poly, prism, proj, rings, ringAt, rrect,\n  tdone, tset, tval, tween, disposer, mk, place, pointer, put, register, solid,\n} = HL;\n\nconst W = 100, H = 58, R = 12, PB = 6, NP = 64, STEP = 60, PADS = [[16, 16], [84, 18], [50, 50], [18, 84], [82, 82]];\nconst REST_PAD = 3;\n\nfunction rng(seed) {\n  return () => {\n    seed = (seed + 0x6d2b79f5) | 0;\n    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);\n    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\n/** Pads, then particles, each a world point; edges join each particle to its three nearest, and each pad to the nearest low ones. */\nfunction graph() {\n  const rand = rng(11), nodes = PADS.map(([x, y]) => ({ w: [x, y, 2], pad: true }));\n  while (nodes.length < PADS.length + NP) {\n    const w = [9 + rand() * (W - 18), 9 + rand() * (W - 18), 7 + rand() * (H - 18)];\n    if (nodes.some((n) => !n.pad && Math.hypot(n.w[0] - w[0], n.w[1] - w[1], n.w[2] - w[2]) < 8)) continue;\n    nodes.push({ w, pad: false, big: rand() < 0.2 });\n  }\n  const d = (a, b) => Math.hypot(nodes[a].w[0] - nodes[b].w[0], nodes[a].w[1] - nodes[b].w[1], nodes[a].w[2] - nodes[b].w[2]);\n  const adj = nodes.map(() => new Set()), parts = nodes.map((_, i) => i).filter((i) => !nodes[i].pad);\n  nodes.forEach((n, i) => {\n    const near = parts.filter((j) => j !== i).sort((a, b) => d(i, a) - d(i, b)).slice(0, n.pad ? 2 : 3);\n    for (const j of near) { adj[i].add(j); adj[j].add(i); }\n  });\n  return { nodes, adj, d };\n}\n\n/** The network grown from pad s within `hops`: each node sends up to two filaments to its nearest unreached neighbours. */\nfunction grow({ nodes, adj, d }, s, hops) {\n  const parent = new Map([[s, -1]]), depth = new Map([[s, 0]]), q = [s];\n  let target = -1;\n  while (q.length) {\n    const u = q.shift();\n    if ((nodes[u].pad && u !== s) || depth.get(u) >= hops) continue;\n    const next = [...adj[u]].filter((v) => !parent.has(v)).sort((a, b) => d(u, a) - d(u, b)).slice(0, 2);\n    for (const v of next) {\n      parent.set(v, u); depth.set(v, depth.get(u) + 1); q.push(v);\n      if (nodes[v].pad && target < 0) target = v;\n    }\n  }\n  const path = new Set();\n  for (let v = target; v >= 0; v = parent.get(v)) path.add(v);\n  return { s, parent, depth, target, path };\n}\n\nfunction mount({ stage, svg, read }, value) {\n  const bag = disposer();\n  let hops = Math.round(value), over = -1;\n  const C = Cam(45, 0.5, 1.72);\n  fit(C, [[-PB, -PB, -PB], [W + PB, W + PB, -PB], [W + PB, -PB, -PB], [-PB, W + PB, -PB], [0, 0, H]], 200, 166);\n  const P = proj(C), front = facing(C), G = graph(), g = mk("g", {}, svg);\n  const S = (n) => P(n.w[0], n.w[1], n.w[2]);\n\n  // the plinth, and the pads on the tank\'s floor\n  const [br, bi] = rings(-PB, -PB, W + PB, W + PB, R + 4, 2.2);\n  put(solid(g), prism(P, front, br, bi, -PB, 0));\n  const pads = PADS.map(([x, y]) => {\n    const [r, ri] = rings(x - 6, y - 6, x + 6, y + 6, 2.4, 1), el = solid(g);\n    put(el, prism(P, front, r, ri, 0, 2));\n    return el;\n  });\n\n  // every filament the gel could grow, as a curve from one node to the other; drawn only as far as it has grown\n  const edges = [], key = (a, b) => (a < b ? a + "-" + b : b + "-" + a), byKey = new Map();\n  const eg = mk("g", {}, g);\n  G.adj.forEach((set, a) => set.forEach((b) => {\n    if (byKey.has(key(a, b))) return;\n    const e = { a, b, from: a, to: b, el: mk("path", { class: "nf" }, eg), tw: tween(0), drawn: NaN, bend: (a * 7 + b * 13) % 2 ? 0.24 : -0.24 };\n    byKey.set(key(a, b), e); edges.push(e);\n  }));\n  const dots = G.nodes.map((n) => (n.pad ? null : mk("circle", { r: n.big ? 1.5 : 1, class: "dot off" }, g)));\n  G.nodes.forEach((n, i) => dots[i] && place(dots[i], S(n)));\n  const cls = G.nodes.map(() => "dot off");\n\n  // the glass, last and unfilled: outline, gel level and rim\n  const tank = rrect(0, 0, W, W, R, 8);\n  mk("path", { d: poly(hull(ringAt(P, tank, 0).concat(ringAt(P, tank, H)))), class: "nf sil" }, g);\n  mk("path", { d: poly(ringAt(P, rrect(1.5, 1.5, W - 1.5, W - 1.5, R - 1.5, 8), H - 6)), class: "nf lo" }, g);\n  mk("path", { d: poly(ringAt(P, tank, H)), class: "nf" }, g);\n\n  function curve(e, f) {\n    const A = S(G.nodes[e.from]), B = S(G.nodes[e.to]), dx = B[0] - A[0], dy = B[1] - A[1];\n    const c = [(A[0] + B[0]) / 2 - dy * e.bend, (A[1] + B[1]) / 2 + dx * e.bend], pts = [];\n    for (let k = 0; k <= 10; k++) {\n      const t = (k / 10) * f, u = 1 - t;\n      pts.push([u * u * A[0] + 2 * u * t * c[0] + t * t * B[0], u * u * A[1] + 2 * u * t * c[1] + t * t * B[1]]);\n    }\n    return open(pts);\n  }\n\n  let net = grow(G, REST_PAD, hops);\n  const B = register(stage, (_dt, now) => {\n    let moving = false;\n    for (const e of edges) {\n      const f = clamp(tval(e.tw, now), 0, 1);\n      if (f !== e.drawn) { e.drawn = f; e.el.setAttribute("d", f > 0.001 ? curve(e, f) : ""); }\n      if (!tdone(e.tw, now)) moving = true;\n    }\n    // a node lights once the filament into it has arrived\n    G.nodes.forEach((n, i) => {\n      const p = net.parent.get(i), e = p >= 0 && p !== undefined ? byKey.get(key(p, i)) : null;\n      const reached = p === -1 || (e && e.drawn > 0.98);\n      if (n.pad) { pads[i].sil.classList.toggle("hi", i === net.s || (!!reached && net.path.has(i))); return; }\n      const c = reached ? (net.path.has(i) ? "dot" : "dot m") : "dot off";\n      if (c !== cls[i]) { cls[i] = c; dots[i].setAttribute("class", c); }\n    });\n    return moving;\n  });\n  bag.add(B.unregister);\n\n  /** Grows the network from pad s, staggered outwards by hop; filaments outside it withdraw. */\n  function choose(s, force) {\n    if (s === over && !force) return;\n    over = s;\n    const src = s < 0 ? REST_PAD : s, now = performance.now();\n    net = grow(G, src, hops);\n    for (const e of edges) {\n      const pa = net.parent.get(e.b) === e.a ? e.a : net.parent.get(e.a) === e.b ? e.b : -1;\n      if (pa < 0) { tset(e.tw, 0, now, 0); e.el.setAttribute("class", "nf"); continue; }\n      if (e.drawn <= 0.001 || !(e.drawn >= 0)) { e.from = pa; e.to = pa === e.a ? e.b : e.a; }\n      tset(e.tw, 1, now, net.depth.get(pa) * STEP);\n      e.el.setAttribute("class", net.path.has(e.a) && net.path.has(e.b) ? "nf hi" : "nf");\n    }\n    read.textContent = s < 0 ? "rest" : net.target >= 0 ? `pad ${s + 1}\u2013${net.target + 1}` : `pad ${s + 1}`;\n    B.wake();\n  }\n\n  bag.add(pointer(stage, {\n    move: ([x, y]) => {\n      let best = -1, bd = 26;\n      PADS.forEach(([px, py], i) => { const q = P(px, py, 0), dd = Math.hypot(q[0] - x, q[1] - y); if (dd < bd) { bd = dd; best = i; } });\n      choose(best);\n    },\n    leave: () => choose(-1),\n  }));\n  bag.add(() => svg.replaceChildren());\n  choose(-1, true);\n\n  return {\n    set: (v) => { hops = Math.round(v); choose(over, true); },\n    destroy: bag.dispose,\n  };\n}\n\nhairline({\n  name: "gel",\n  means: "Silver nanoparticles suspended in a gel: from the pad under the pointer, a network of filaments grows until it reaches another pad.",\n  rules: [1, 2, 4, 6],\n  range: [3, 5, 8],\n  mount,\n});\n';
-
-// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/readout.js
-var readout_default = '/**\n * Readout: the output layer of a physical reservoir computer. A round dish of\n * polymer gel, dusted with silver nanoparticles, sits on a board; six wires\n * run from under it to six small readout channels. While the pointer is on the\n * figure, signals leave the gel at random, staggered times, course down the\n * wires and vanish into their channel, which takes the bright edge as it\n * reads. Off the figure, the pulses in flight land and the loop sleeps. The\n * slider is the mean gap between pulses, in ms.\n *\n * Pulses are born under the dish and die under a channel: both are opaque and\n * painted after the wires, so a pulse appears and vanishes by occlusion alone.\n */\nconst {\n  Cam, clamp, facing, fit, lerp, open, prism, proj, rings, rrect, seg,\n  tset, tval, tween, disposer, flatDot, mk, place, pointer, put, register, solid,\n} = HL;\n\nconst N = 6, GX = 30, GY = 40, GR = 30, GH = 8, BX = 120, BW = 11, BH = 8, PITCH = 15, Y0 = 5;\nconst WX0 = 36, WX1 = 72, WX2 = 102, WEND = BX + BW - 2, TRAIL = 12, PB = 5;\n\n/** A small seeded random, so the nanoparticles sit in the same places every time. */\nfunction rand(seed) {\n  let s = seed >>> 0;\n  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);\n}\n\n/** Wire i in world points: out of the gel, a smooth jog, then straight into channel i. */\nfunction wire(i) {\n  const ys = GY + (i - (N - 1) / 2) * 5.2, yb = Y0 + i * PITCH + BW / 2, pts = [];\n  for (let x = WX0; x <= WEND; x += 2) {\n    const t = clamp((x - WX1) / (WX2 - WX1), 0, 1), e = t * t * (3 - 2 * t);\n    pts.push([x, lerp(ys, yb, e)]);\n  }\n  const len = [0];\n  for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));\n  return { pts, len, L: len[len.length - 1] };\n}\n\n/** The world point at arc length s along a wire. */\nfunction at(w, s) {\n  s = clamp(s, 0, w.L);\n  let k = 1;\n  while (k < w.len.length - 1 && w.len[k] < s) k++;\n  const t = (s - w.len[k - 1]) / (w.len[k] - w.len[k - 1] || 1), a = w.pts[k - 1], b = w.pts[k];\n  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];\n}\n\nfunction mount({ stage, svg, read }, value) {\n  const bag = disposer();\n  let gap = value, over = false, next = 0, lit = 2;\n\n  const C = Cam(45, 0.5, 1.78);\n  fit(C, [[-4, -2, -PB], [140, 90, -PB], [140, -2, -PB], [-4, 90, -PB], [GX - GR, GY - GR, GH], [BX, Y0, BH]], 200, 166);\n  const P = proj(C), front = facing(C), g = mk("g", {}, svg);\n\n  // the board everything stands on\n  const [br, bi] = rings(-4, -2, 140, 90, 8, 2.2);\n  put(solid(g), prism(P, front, br, bi, -PB, 0));\n\n  // wires and their pulses lie on the board, painted before the dish and the channels that hide their ends\n  const wires = [], pulses = [];\n  for (let i = 0; i < N; i++) {\n    const w = wire(i);\n    wires.push(w);\n    mk("path", { d: open(w.pts.map((p) => P(p[0], p[1], 0))), class: "nf lo" }, g);\n  }\n  for (let i = 0; i < N; i++) {\n    const trail = mk("path", { class: "nf hi" }, g), dot = flatDot(g, C, 1.5, "dot");\n    pulses.push({ i, trail, dot, tw: tween(0), live: false, drawn: NaN });\n  }\n\n  // the dish of gel: a round wall, its lip as the crease, the meniscus a dim ring just inside\n  const dish = rrect(GX - GR, GY - GR, GX + GR, GY + GR, GR, 14), lip = rrect(GX - GR + 2.4, GY - GR + 2.4, GX + GR - 2.4, GY + GR - 2.4, GR - 2.4, 14);\n  put(solid(g), prism(P, front, dish, lip, 0, GH));\n  const men = rrect(GX - GR + 5, GY - GR + 5, GX + GR - 5, GY + GR - 5, GR - 5, 14);\n  mk("path", { d: open(men.map((q) => P(q.u, q.v, GH)).concat([P(men[0].u, men[0].v, GH)])), class: "nf lo" }, g);\n\n  // silver nanoparticles suspended in the gel: a scatter of dim grains, a few larger ones\n  const rnd = rand(7);\n  for (let k = 0; k < 90; k++) {\n    const x = GX + (rnd() * 2 - 1) * (GR - 7), y = GY + (rnd() * 2 - 1) * (GR - 7);\n    if (Math.hypot(x - GX, y - GY) > GR - 7) continue;\n    const big = rnd() < 0.12;\n    place(flatDot(g, C, big ? 0.8 : 0.45, big ? "dot m" : "dot off"), P(x, y, GH));\n  }\n\n  // the readout channels, far to near, each numbered by one dot in a 2 \xD7 3 grid on its lid\n  const boxes = [];\n  for (let i = 0; i < N; i++) {\n    const y0 = Y0 + i * PITCH, [r, ri] = rings(BX, y0, BX + BW, y0 + BW, 2.4, 0.9), el = solid(g);\n    put(el, prism(P, front, r, ri, 0, BH));\n    for (let k = 0; k < 6; k++) {\n      const cx = BX + BW / 2 + ((k % 2) - 0.5) * 3, cy = y0 + BW / 2 + (Math.floor(k / 2) - 1) * 2.8;\n      place(flatDot(el.g, C, 0.5, k === i ? "dot m" : "dot off"), P(cx, cy, BH));\n    }\n    boxes.push(el);\n  }\n  boxes[lit].sil.classList.add("hi");\n\n  /** Hands the bright edge to channel i. */\n  function light(i) {\n    if (i === lit) return;\n    boxes[lit].sil.classList.remove("hi");\n    boxes[i].sil.classList.add("hi");\n    lit = i;\n    read.textContent = "ch " + (i + 1);\n  }\n\n  function draw(p, f) {\n    if (f === p.drawn) return;\n    p.drawn = f;\n    const w = wires[p.i], s = f * (w.L + TRAIL), a = at(w, s - TRAIL), b = at(w, s), m = at(w, s - TRAIL / 2);\n    p.trail.setAttribute("d", seg(P(a[0], a[1], 0), P(m[0], m[1], 0)) + seg(P(m[0], m[1], 0), P(b[0], b[1], 0)));\n    place(p.dot, P(b[0], b[1], 0));\n  }\n\n  /** Sends a pulse down a quiet wire, chosen at random. */\n  function launch(now) {\n    const idle = pulses.filter((p) => !p.live);\n    if (!idle.length) return;\n    const p = idle[Math.floor(Math.random() * idle.length)];\n    p.live = true;\n    p.tw = tween(0);\n    tset(p.tw, 1, now, Math.random() * gap * 0.5);\n  }\n\n  const B = register(stage, (_dt, now) => {\n    if (over && now >= next) { launch(now); next = now + gap * (0.5 + Math.random()); }\n    let busy = false;\n    for (const p of pulses) {\n      const f = p.live ? tval(p.tw, now) : 0;\n      draw(p, f);\n      if (!p.live) continue;\n      if (f >= 1) { p.live = false; light(p.i); draw(p, 0); }\n      else busy = true;\n    }\n    return over || busy;\n  });\n  bag.add(B.unregister);\n\n  bag.add(pointer(stage, {\n    move: () => {\n      if (over) return;\n      over = true; next = performance.now();\n      read.textContent = "ch " + (lit + 1);\n      B.wake();\n    },\n    leave: () => { over = false; read.textContent = "rest"; B.wake(); },\n  }));\n  bag.add(() => svg.replaceChildren());\n  read.textContent = "rest";\n\n  return {\n    set: (v) => { gap = v; },\n    destroy: bag.dispose,\n  };\n}\n\nhairline({\n  name: "readout",\n  means: "Silver nanoparticles in a gel: under the pointer, signals leave at random and vanish into six readout channels.",\n  rules: [4, 5, 6, 7],\n  range: [520, 300, 140],\n  mount,\n});\n';
-
-// raw-text:/home/jerlendds/Projects/graphsociety.org/graphcraft/src/components/hairline/feed.js
-var feed_default = `/**
- * Feed: six input lines converge on a reservoir board. They arrive as dashed
- * leads from beyond its far edge, gather into a connector, and fan out as
- * traces across an etched well to the first column of a 6 \xD7 6 electrode
- * array. A signal runs down one feed, vanishes under the connector, comes out
- * on its trace, and enters the array, where it hops from electrode to
- * electrode, each one it leaves dimming behind it. Alone, the board feeds
- * itself on a random line; the pointer picks the line nearest it, whose trace
- * takes the bright edge and fires again and again. The slider is the hops per
- * signal.
- *
- * Paint and decay, fed down a line: a tween per signal, a decay per
- * electrode, and a hit test on the feeds' rest paths, which never move.
- */
-const {
-  Cam, clamp, facing, fit, lerp, open, prism, proj, rings, seg, unproj,
-  tset, tval, tween, reducedMotion, disposer, flatDot, mk, place, pointer, put, register, solid,
-} = HL;
-
-const N = 6, PITCH = 8, GX = 54, GY = 35, WX = 74, WY = 55, WR = 33, BX1 = 114, BY1 = 108, PB = 5;
-const FAR = -36, KX0 = 6, KX1 = 16, PIN = 4.4, STEP = 150, TAU = 450, GAP = 420, TRAIL = 12;
-// Rest: a signal three hops into the array, its trail dimming behind it.
-const REST = [[0, 2, 0.2], [1, 2, 0.4], [1, 3, 0.65], [2, 3, 1]];
-
-const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-
-/** Feed i's world y at x: a wide fan beyond the board, the connector's pin, then its row of the array. */
-function yAt(i, x) {
-  const far = WY + (i - (N - 1) / 2) * 20, pin = WY + (i - (N - 1) / 2) * PIN, row = GY + i * PITCH;
-  if (x < KX0) return lerp(far, pin, smooth((x - FAR) / (KX0 - 10 - FAR)));
-  return lerp(pin, row, smooth((x - KX1 - 4) / (GX - 10 - KX1 - 4)));
-}
-
-/** Feed i in world points, x from a to b, with its running length. */
-function path(i, a, b) {
-  const pts = [];
-  for (let x = a; x <= b + 1e-6; x += 2) pts.push([x, yAt(i, x)]);
-  const len = [0];
-  for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-  return { pts, len, L: len[len.length - 1] };
-}
-
-/** The world point at length s along a path. */
-function at(w, s) {
-  s = clamp(s, 0, w.L);
-  let k = 1;
-  while (k < w.len.length - 1 && w.len[k] < s) k++;
-  const t = (s - w.len[k - 1]) / (w.len[k] - w.len[k - 1] || 1), p = w.pts[k - 1], q = w.pts[k];
-  return [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
-}
-
-function mount({ stage, svg, read }, value) {
-  const bag = disposer();
-  let hops = Math.round(value), over = -1;
-
-  const C = Cam(45, 0.5, 1.66);
-  fit(C, [[FAR, WY - 50, 0], [FAR, WY + 50, 0], [0, 0, -PB], [BX1, BY1, -PB], [BX1, 0, -PB], [0, BY1, -PB]], 200, 166);
-  const P = proj(C), front = facing(C), g = mk("g", {}, svg);
-  const G = (p) => P(p[0], p[1], 0);
-
-  // the board, and the well etched into it: two rings flush with its top
-  const [br, bi] = rings(0, 0, BX1, BY1, 8, 2.2);
-  put(solid(g), prism(P, front, br, bi, -PB, 0));
-  for (const [r, cls] of [[WR, "nf"], [WR - 4, "nf lo"]]) {
-    const ring = [];
-    for (let k = 0; k <= 56; k++) ring.push(P(WX + r * Math.cos((k / 56) * Math.PI * 2), WY + r * Math.sin((k / 56) * Math.PI * 2), 0));
-    mk("path", { d: open(ring), class: cls }, g);
-  }
-  // two mounting holes, in the corners the array leaves free
-  for (const [x, y] of [[8, 8], [BX1 - 8, BY1 - 8]]) place(flatDot(g, C, 2.2, "dot off"), P(x, y, 0));
-
-  // each feed: a dashed lead beyond the board, a trace across it, and the whole as one path for its signal
-  const feeds = [];
-  for (let i = 0; i < N; i++) {
-    mk("path", { d: open(path(i, FAR, 0).pts.map(G)), class: "nf dash" }, g);
-    const trace = mk("path", { d: open(path(i, 0, GX).pts.map(G)), class: "nf lo" }, g);
-    feeds.push({ trace, w: path(i, FAR, GX) });
-  }
-  const trail = mk("path", { class: "nf hi" }, g), pulse = flatDot(g, C, 1.5, "dot");
-
-  // the connector the feeds gather into, its six pins in a row on its lid
-  const [kr, ki] = rings(KX0, WY - 15, KX1, WY + 15, 2.6, 1);
-  const kel = solid(g);
-  put(kel, prism(P, front, kr, ki, 0, 6));
-  for (let i = 0; i < N; i++) place(flatDot(kel.g, C, 0.75, "dot m"), P((KX0 + KX1) / 2, WY + (i - (N - 1) / 2) * PIN, 6));
-  const hidden = P((KX0 + KX1) / 2, WY, 0);
-
-  // the array: one contact dot per electrode, and the hop just made as one bright segment under them
-  const hop = mk("path", { class: "nf hi" }, g), els = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const dot = flatDot(g, C, 1.6, "dot off"), p = P(GX + j * PITCH, GY + i * PITCH, 0);
-    place(dot, p);
-    els.push({ i, j, p, dot, e: 0, cls: "dot off" });
-  }
-  const el = (i, j) => els[i * N + j];
-
-  // the state of the one signal in flight: travelling a feed, walking the array, or a pause before the next
-  let phase = "walk", feed = 2, sig = tween(0), head = null, prev = null, left = 0, last = 0, until = 0, drawn = NaN;
-
-  function rest() {
-    for (const e of els) e.e = 0;
-    for (const [i, j, v] of REST) el(i, j).e = v;
-    prev = el(1, 2); head = el(2, 3); phase = "walk"; left = 0; feed = 2;
-  }
-  rest();
-
-  function launch(now) {
-    feed = over >= 0 ? over : Math.floor(Math.random() * N);
-    phase = "travel"; sig = tween(0); tset(sig, 1, now, 0);
-  }
-  function step() {
-    const next = els.filter((e) => Math.abs(e.i - head.i) + Math.abs(e.j - head.j) === 1 && e !== prev);
-    const forward = next.filter((e) => e.j > head.j);
-    prev = head;
-    const pool = forward.length && Math.random() < 0.55 ? forward : next;
-    head = pool[Math.floor(Math.random() * pool.length)];
-    head.e = 1;
-  }
-  function drawSignal(f) {
-    if (f === drawn) return;
-    drawn = f;
-    if (f <= 0 || f >= 1) { trail.setAttribute("d", ""); place(pulse, hidden); return; }
-    const w = feeds[feed].w, s = f * w.L;
-    trail.setAttribute("d", open([at(w, s - TRAIL), at(w, s - TRAIL / 2), at(w, s)].map(G)));
-    place(pulse, G(at(w, s)));
-  }
-
-  const B = register(stage, (dt, now) => {
-    if (reducedMotion() && over < 0) { rest(); drawSignal(0); }
-    else if (phase === "travel") {
-      const f = tval(sig, now);
-      drawSignal(f);
-      if (f >= 1) { phase = "walk"; prev = null; head = el(feed, 0); head.e = 1; left = hops; last = now; }
-    } else if (phase === "walk" && now - last >= STEP) {
-      last = now;
-      if (left-- > 0) step(); else { phase = "gap"; until = now + GAP; }
-    } else if (phase === "gap" && now >= until) launch(now);
-    for (const e of els) {
-      if (!reducedMotion()) e.e *= Math.exp((-dt * 1000) / TAU);
-      const cls = e === head && phase === "walk" ? "dot" : e.e > 0.22 ? "dot m" : "dot off";
-      if (cls !== e.cls) { e.cls = cls; e.dot.setAttribute("class", cls); }
-    }
-    hop.setAttribute("d", prev && head && phase === "walk" ? seg(prev.p, head.p) : "");
-    return !reducedMotion() || over >= 0;
-  });
-  bag.add(B.unregister);
-
-  /** Picks feed a (-1 lets the board feed itself): its trace takes the bright edge. */
-  function choose(a) {
-    if (a === over) return;
-    feeds.forEach((f, i) => f.trace.setAttribute("class", i === a ? "nf hi" : "nf lo"));
-    over = a;
-    read.textContent = a < 0 ? "rest" : "in " + (a + 1);
-    B.wake();
-  }
-
-  bag.add(pointer(stage, {
-    move: (q) => {
-      const [x, y] = unproj(C, q[0], q[1], 0), cx = clamp(x, FAR, GX);
-      let best = -1, d = 9;
-      for (let i = 0; i < N; i++) if (Math.abs(yAt(i, cx) - y) < d && x > FAR - 6 && x < BX1) { d = Math.abs(yAt(i, cx) - y); best = i; }
-      choose(best);
-    },
-    leave: () => choose(-1),
-  }));
-  bag.add(() => svg.replaceChildren());
-  read.textContent = "rest";
-
-  return {
-    set: (v) => { hops = Math.round(v); },
-    destroy: bag.dispose,
-  };
-}
-
-hairline({
-  name: "feed",
-  means: "Six feed lines converge on an electrode array: signals run in, then hop from electrode to electrode, each dimming behind them.",
-  rules: [1, 4, 5, 6],
-  range: [2, 5, 9],
-  mount,
-});
-`;
-
-// src/components/HairlineFigure.tsx
-var figureScript = (source) => `((hairline) => {
-${source}
-})(window.gsHairline);`;
-var Plate = ({ name: name2, fig, title, caption, spec }) => /* @__PURE__ */ u2("figure", { class: "gs-plate", "data-gs-hairline": name2, children: [
-  /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tl", children: fig }),
-  /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tr", children: title }),
-  /* @__PURE__ */ u2("div", { class: "gs-plate-stage", "data-gs-hairline-stage": true }),
-  /* @__PURE__ */ u2("figcaption", { class: "gs-plate-tag gs-plate-bl", children: caption }),
-  /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-br", "data-gs-hairline-read": true, "aria-live": "polite", children: spec })
-] });
-var ReservoirPlate = () => /* @__PURE__ */ u2(
-  Plate,
-  {
-    name: "gel",
-    fig: "Fig 1.2",
-    title: "Reservoir",
-    caption: "Ag nanoparticles in polymer gel",
-    spec: "5 pads \xB7 3D"
-  }
-);
-var ReadoutPlate = () => /* @__PURE__ */ u2(
-  Plate,
-  {
-    name: "readout",
-    fig: "Fig 1.3",
-    title: "Readout",
-    caption: "Six-channel readout",
-    spec: "Ag \xB7 gel"
-  }
-);
-var FeedPlate = () => /* @__PURE__ */ u2(Plate, { name: "feed", fig: "Fig 1.1", title: "Feed", caption: "Six-line input", spec: "6 \xD7 6 \xB7 electrodes" });
-var HairlineFigures = ReservoirPlate;
-HairlineFigures.css = hairline_default;
-HairlineFigures.afterDOMLoaded = [
-  kernel_default,
-  hairline_mount_inline_default,
-  figureScript(gel_default),
-  figureScript(readout_default),
-  figureScript(feed_default)
-].join("\n;\n");
-var HairlineFigure_default = HairlineFigures;
-
-// src/components/Masthead.tsx
-var navItems = [{ label: "Links", path: "links" }];
-var landingNav = [
-  { label: "Programme", href: "#programme" },
-  { label: "Apparatus", href: "#apparatus" },
-  { label: "About", href: "/about" },
-  { label: "Chat", href: "/chat" }
-];
-var ledger = ["Strange systems department", "Fig 1.1\u20141.3", "Do not let the network escape"];
-var [graphPath, societyPath] = wordstackPaths(wordstack_default);
-var Glyph = () => /* @__PURE__ */ u2("svg", { class: "gs-glyph", viewBox: "5 2.5 50 80", "aria-hidden": "true", focusable: "false", children: [
-  /* @__PURE__ */ u2("g", { fill: "none", stroke: "currentColor", "stroke-width": "3.1", children: [
-    /* @__PURE__ */ u2("path", { d: "M26.03 20.36A22 22 0 0 0 24.53 63.31" }),
-    /* @__PURE__ */ u2("path", { d: "M33.97 63.64A22 22 0 0 0 52 42H30" }),
-    /* @__PURE__ */ u2("path", { d: "M44 9C40 2.5 32 4 31 14L29 70C28 80 20 81.5 16 75" })
-  ] }),
-  /* @__PURE__ */ u2("g", { fill: "currentColor", children: [
-    /* @__PURE__ */ u2("circle", { cx: "44", cy: "9", r: "4.4" }),
-    /* @__PURE__ */ u2("circle", { cx: "16", cy: "75", r: "4.4" }),
-    /* @__PURE__ */ u2("circle", { cx: "30", cy: "42", r: "5.2" })
-  ] })
-] });
-var Wordline = () => /* @__PURE__ */ u2("svg", { class: "gs-wordline", viewBox: "401 198.6 875.2 83.8", "aria-hidden": "true", focusable: "false", children: [
-  /* @__PURE__ */ u2("path", { d: graphPath }),
-  /* @__PURE__ */ u2("path", { d: societyPath, transform: "translate(408.35 -98.69)" })
-] });
-var ThemeToggle = () => /* @__PURE__ */ u2(
-  "button",
-  {
-    type: "button",
-    class: "gs-theme-toggle",
-    "data-gs-theme-toggle": true,
-    "aria-label": "Dark mode",
-    "aria-pressed": "false",
-    children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", children: [
-      /* @__PURE__ */ u2("mask", { id: "gs-theme-mask", children: [
-        /* @__PURE__ */ u2("rect", { width: "24", height: "24", fill: "#fff" }),
-        /* @__PURE__ */ u2("circle", { class: "gs-theme-cutout", cx: "12", cy: "12", r: "7.5", fill: "#000" })
-      ] }),
-      /* @__PURE__ */ u2("circle", { class: "gs-theme-core", cx: "12", cy: "12", r: "8.5", mask: "url(#gs-theme-mask)" }),
-      /* @__PURE__ */ u2("g", { class: "gs-theme-rays", children: [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => /* @__PURE__ */ u2("line", { x1: "12", y1: "1.75", x2: "12", y2: "3.75", transform: `rotate(${deg} 12 12)` })) })
-    ] })
-  }
-);
-var UserButton = () => /* @__PURE__ */ u2(
-  "button",
-  {
-    type: "button",
-    class: "gs-user",
-    "data-gs-clearance": true,
-    "aria-label": "Clearance",
-    "aria-haspopup": "dialog",
-    "aria-expanded": "false",
-    title: "Clearance",
-    children: /* @__PURE__ */ u2(
-      "svg",
-      {
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "1.5",
-        "stroke-linecap": "round",
-        "aria-hidden": "true",
-        focusable: "false",
-        children: [
-          /* @__PURE__ */ u2("circle", { cx: "12", cy: "8.5", r: "3.5" }),
-          /* @__PURE__ */ u2("path", { d: "M5.5 19.5c.9-3.5 3.5-5.4 6.5-5.4s5.6 1.9 6.5 5.4" })
-        ]
-      }
-    )
-  }
-);
-var Nav = ({ slug: slug2 }) => /* @__PURE__ */ u2("nav", { class: "gs-nav", "aria-label": "Primary", children: navItems.map(({ label: label2, path: path8 }) => /* @__PURE__ */ u2("a", { href: `/${path8}`, "aria-current": slug2.startsWith(path8) ? "page" : void 0, children: label2 })) });
-var Masthead = ({ slug: slug2 = "", landing = false }) => /* @__PURE__ */ u2(S, { children: [
-  /* @__PURE__ */ u2("a", { class: "gs-skip", href: "#main", children: "Skip to content" }),
-  landing ? /* @__PURE__ */ u2("header", { class: "gs-masthead gs-landing-bar", children: [
-    /* @__PURE__ */ u2("nav", { class: "gs-nav", "aria-label": "Primary", children: landingNav.map(({ label: label2, href }) => /* @__PURE__ */ u2("a", { href, children: label2 })) }),
-    /* @__PURE__ */ u2("p", { class: "gs-motto", children: "Strange systems for strange times." }),
-    /* @__PURE__ */ u2(ThemeToggle, {})
-  ] }) : /* @__PURE__ */ u2("header", { class: "gs-masthead", children: [
-    /* @__PURE__ */ u2("div", { class: "gs-masthead-bar", children: [
-      /* @__PURE__ */ u2("a", { class: "gs-brand", href: "/", "aria-label": "Graph Society \u2014 home", children: [
-        /* @__PURE__ */ u2(Glyph, {}),
-        /* @__PURE__ */ u2(Wordline, {})
-      ] }),
-      /* @__PURE__ */ u2(Nav, { slug: slug2 }),
-      /* @__PURE__ */ u2(ThemeToggle, {}),
-      /* @__PURE__ */ u2(UserButton, {})
-    ] }),
-    /* @__PURE__ */ u2("div", { class: "gs-ledger", children: ledger.map((item) => /* @__PURE__ */ u2("span", { children: item }, item)) })
-  ] })
-] });
-
-// src/components/styles/footer.scss
-var footer_default = ".gs-sheet-footer {\n  margin: 0 !important;\n  opacity: 1;\n  border-top: 1px solid var(--gs-rule);\n}\n\n.gs-sheet-footer-inner {\n  --gs-footer-pad: clamp(24px, 4vh, 32px);\n  position: relative;\n  box-sizing: content-box;\n  display: flex;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 32px;\n  width: calc(100% - 2 * clamp(16px, 3vw, 48px));\n  margin-inline: auto;\n  padding-block: var(--gs-footer-pad);\n  font: 400 10.5px/1.75 var(--gs-mono);\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n}\n.gs-sheet-footer-inner p {\n  margin: 0;\n  line-height: 1.75 !important;\n}\n\n.gs-back-top {\n  position: absolute;\n  top: -0.5px;\n  right: -12px;\n  transform: translateY(-50%);\n  padding-inline: 12px;\n  background: var(--gs-paper);\n  color: var(--gs-graphite);\n  line-height: 1.75;\n  text-decoration: none;\n  transition: color 0.2s;\n}\n.gs-back-top span {\n  display: inline-block;\n  margin-left: 4px;\n  transition: transform 0.2s ease;\n}\n.gs-back-top:hover, .gs-back-top:focus-visible {\n  color: var(--gs-ink);\n}\n.gs-back-top:hover span, .gs-back-top:focus-visible span {\n  transform: translateY(-2px);\n}\n\n.gs-barcode {\n  display: block;\n  width: calc(var(--gs-barcode-units) * 2px);\n  height: 46px;\n  margin-bottom: 18px;\n  fill: var(--gs-ink);\n  shape-rendering: crispEdges;\n}\n\n.gs-sheet-id p {\n  color: var(--gs-ink);\n}\n\n.gs-sheet-mark {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n}\n\n.gs-sheet-lockup {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  height: 46px;\n  margin-bottom: 18px;\n  color: var(--gs-ink);\n  background: none;\n  line-height: 0;\n}\n.gs-sheet-lockup .gs-glyph {\n  height: 46px;\n  width: auto;\n  transform: none;\n}\n.gs-sheet-lockup .gs-wordstack-svg {\n  display: block;\n  width: auto;\n  height: 36px;\n  overflow: visible;\n}\n\n.gs-sheet-stamp {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  text-align: right;\n  color: var(--gs-graphite);\n}\n\n@media (max-width: 767px) {\n  .gs-sheet-footer-inner {\n    width: calc(100% - 44px);\n    flex-direction: column;\n    align-items: flex-start;\n  }\n  .gs-sheet-mark,\n  .gs-sheet-stamp {\n    align-items: flex-start;\n    text-align: left;\n  }\n}";
-
-// src/components/SheetFooter.tsx
-var wordstack = inlineWordstack(wordstack_default);
-var CODE39 = {
-  "0": "000110100",
-  "1": "100100001",
-  "2": "001100001",
-  "3": "101100000",
-  "4": "000110001",
-  "5": "100110000",
-  "6": "001110000",
-  "7": "000100101",
-  "8": "100100100",
-  "9": "001100100",
-  G: "000001101",
-  S: "001000110",
-  "-": "010000101",
-  "*": "010010100"
-};
-var WIDE = 3;
-function code39(text8) {
-  const bars2 = [];
-  let x2 = 0;
-  for (const ch of `*${text8}*`) {
-    [...CODE39[ch]].forEach((bit, k) => {
-      const w2 = bit === "1" ? WIDE : 1;
-      if (k % 2 === 0) bars2.push([x2, w2]);
-      x2 += w2;
-    });
-    x2 += 1;
-  }
-  return { bars: bars2, width: x2 - 1 };
-}
-var SHEET = "GS-0001";
-var { bars, width } = code39(SHEET);
-var Barcode = () => /* @__PURE__ */ u2(
-  "svg",
-  {
-    class: "gs-barcode",
-    viewBox: `0 0 ${width} 32`,
-    preserveAspectRatio: "none",
-    style: `--gs-barcode-units: ${width}`,
-    role: "img",
-    "aria-label": `Barcode: ${SHEET}`,
-    children: bars.map(([x2, w2]) => /* @__PURE__ */ u2("rect", { x: x2, width: w2, height: 32 }))
-  }
-);
-var SheetFooter = () => /* @__PURE__ */ u2("footer", { class: "gs-sheet-footer", children: /* @__PURE__ */ u2("div", { class: "gs-sheet-footer-inner", children: [
-  /* @__PURE__ */ u2("a", { class: "gs-back-top", href: "#top", children: [
-    "Back to top ",
-    /* @__PURE__ */ u2("span", { "aria-hidden": "true", children: "\u2191" })
-  ] }),
-  /* @__PURE__ */ u2("div", { class: "gs-sheet-id", children: [
-    /* @__PURE__ */ u2(Barcode, {}),
-    /* @__PURE__ */ u2("p", { children: [
-      SHEET,
-      " \xB7 graphsociety.org"
-    ] })
-  ] }),
-  /* @__PURE__ */ u2("div", { class: "gs-sheet-mark", children: [
-    /* @__PURE__ */ u2("a", { class: "gs-sheet-lockup", href: "/", "aria-label": "Graph Society home", children: [
-      /* @__PURE__ */ u2(Glyph, {}),
-      /* @__PURE__ */ u2("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack } })
-    ] }),
-    /* @__PURE__ */ u2("p", { class: "gs-sheet-stamp", children: [
-      /* @__PURE__ */ u2("span", { children: "Do not scale drawing" }),
-      /* @__PURE__ */ u2("span", { children: "Experimental systems lab" }),
-      /* @__PURE__ */ u2("span", { children: "Change the graph, change the world" })
-    ] })
-  ] })
-] }) });
-var sheetFooterStyle = footer_default;
-
-// src/components/SpecimenFigure.tsx
-var SEED = 43;
-function rng(seed) {
-  return () => {
-    seed = seed + 1831565813 | 0;
-    let t3 = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t3 = t3 + Math.imul(t3 ^ t3 >>> 7, 61 | t3) ^ t3;
-    return ((t3 ^ t3 >>> 14) >>> 0) / 4294967296;
-  };
-}
-var rand = rng(SEED);
-var f1 = (n3) => Math.round(n3 * 10) / 10;
-var CX = 340;
-var RX = 232;
-var RY = 74;
-var RIM = 418;
-var BASE = 486;
-var GEL = 436;
-var IN_RX = 221;
-var IN_RY = 69;
-var front = (cy, rx = RX, ry = RY) => `M${CX - rx} ${cy}A${rx} ${ry} 0 0 0 ${CX + rx} ${cy}`;
-var wallHatch = (() => {
-  let d2 = "";
-  const N2 = 150;
-  for (let i2 = 1; i2 < N2; i2++) {
-    const th = i2 / N2 * Math.PI;
-    const lit = Math.max(0, Math.cos(th - 0.55));
-    if (i2 % 3 !== 0 && rand() < lit * 0.95) continue;
-    if (i2 > N2 * 0.9 && i2 % 2) continue;
-    const x2 = CX - RX * Math.cos(th);
-    const s3 = RY * Math.sin(th);
-    const top = RIM + s3 + 3 + lit * lit * 26;
-    const bottom = BASE + s3 - 3;
-    d2 += `M${f1(x2)} ${f1(top)}V${f1(bottom)}`;
-  }
-  return d2;
-})();
-var dots = (pts) => pts.map(([x2, y2]) => `M${f1(x2)} ${f1(y2)}h0`).join("");
-var gelDots = (() => {
-  const pts = [];
-  while (pts.length < 900) {
-    const a2 = rand() * Math.PI * 2;
-    const r2 = Math.sqrt(rand());
-    const x2 = Math.cos(a2) * r2;
-    const y2 = Math.sin(a2) * r2;
-    if (rand() > (y2 < 0 ? 0.9 : 0.45) * (0.4 + 0.6 * r2)) continue;
-    pts.push([CX + x2 * (IN_RX - 6), GEL + y2 * (IN_RY - 5)]);
-  }
-  return dots(pts);
-})();
-var ROOTS = 4;
-var nodes = [
-  { x: -96, y: 10, z: 0, r: 9, parent: -1, depth: 0 },
-  { x: -8, y: -18, z: 0, r: 11, parent: -1, depth: 0 },
-  { x: 70, y: 22, z: 0, r: 8, parent: -1, depth: 0 },
-  { x: 140, y: -6, z: 0, r: 7, parent: -1, depth: 0 }
-];
-var dist = (a2, b2) => Math.hypot(a2.x - b2.x, a2.y - b2.y, (a2.z - b2.z) * 0.9);
-for (let tries = 0; nodes.length < 78 && tries < 8e3; tries++) {
-  const p2 = Math.floor(rand() ** 0.85 * nodes.length);
-  const parent = nodes[p2];
-  const step = 26 + rand() * 22;
-  const a2 = rand() * Math.PI * 2;
-  const up = 0.45 + rand() * 0.55;
-  const c2 = {
-    x: parent.x + Math.cos(a2) * step * (1 - up * 0.6),
-    y: parent.y + Math.sin(a2) * step * 0.5,
-    z: parent.z + step * up
-  };
-  if (Math.abs(c2.x) > 215 - c2.z * 0.25 || Math.abs(c2.y) > 64 || c2.z > 300) continue;
-  if (nodes.some((n3) => dist(n3, c2) < 25)) continue;
-  const big = rand();
-  nodes.push({ ...c2, r: 2.5 + big * big * 12, parent: p2, depth: parent.depth + 1 });
-}
-var edges = nodes.flatMap(
-  (n3, i2) => n3.parent >= 0 ? [[n3.parent, i2]] : []
-);
-var linked = new Set(edges.map(([a2, b2]) => `${Math.min(a2, b2)}:${Math.max(a2, b2)}`));
-nodes.forEach((n3, i2) => {
-  const near = nodes.map((m2, j2) => [j2, dist(n3, m2)]).filter(([j2, d2]) => j2 !== i2 && d2 < 52).sort((a2, b2) => a2[1] - b2[1]);
-  for (const [j2] of near.slice(0, 2)) {
-    const key = `${Math.min(i2, j2)}:${Math.max(i2, j2)}`;
-    if (linked.has(key) || rand() > 0.36) continue;
-    linked.add(key);
-    edges.push([i2, j2]);
-  }
-});
-var screen = (n3) => ({
-  sx: CX + n3.x + n3.y * 0.25,
-  sy: GEL - n3.z - n3.y * 0.32
-});
-var bow = /* @__PURE__ */ new Map();
-var curve = (a2, b2) => {
-  const key = `${Math.min(a2, b2)}:${Math.max(a2, b2)}`;
-  if (!bow.has(key)) bow.set(key, (rand() - 0.5) * 0.36);
-  const k = bow.get(key) * (a2 < b2 ? 1 : -1);
-  const p2 = screen(nodes[a2]);
-  const q2 = screen(nodes[b2]);
-  const mx = (p2.sx + q2.sx) / 2 - (q2.sy - p2.sy) * k;
-  const my = (p2.sy + q2.sy) / 2 + (q2.sx - p2.sx) * k;
-  return { p: p2, q: q2, mx, my };
-};
-var at = (c2, t3) => ({
-  x: (1 - t3) ** 2 * c2.p.sx + 2 * (1 - t3) * t3 * c2.mx + t3 * t3 * c2.q.sx,
-  y: (1 - t3) ** 2 * c2.p.sy + 2 * (1 - t3) * t3 * c2.my + t3 * t3 * c2.q.sy
-});
-var qlen = (c2) => {
-  let len = 0;
-  let prev = at(c2, 0);
-  for (let t3 = 0.1; t3 <= 1.0001; t3 += 0.1) {
-    const next2 = at(c2, t3);
-    len += Math.hypot(next2.x - prev.x, next2.y - prev.y);
-    prev = next2;
-  }
-  return len;
-};
-var height = Math.max(...nodes.map((n3) => n3.depth));
-var stages = Array.from({ length: height + 1 }, () => ({
-  filament: "",
-  beads: []
-}));
-for (const [a2, b2] of edges) {
-  const c2 = curve(a2, b2);
-  const stage = stages[Math.max(nodes[a2].depth, nodes[b2].depth)];
-  stage.filament += `M${f1(c2.p.sx)} ${f1(c2.p.sy)}Q${f1(c2.mx)} ${f1(c2.my)} ${f1(c2.q.sx)} ${f1(c2.q.sy)}`;
-  const n3 = Math.floor(qlen(c2) / 6.5);
-  for (let i2 = 1; i2 < n3; i2++) {
-    const pt = at(c2, i2 / n3);
-    stage.beads.push([pt.x + (rand() - 0.5) * 1.6, pt.y + (rand() - 0.5) * 1.6]);
-  }
-}
-var filaments = stages.map((st, d2) => ({ d: d2, filament: st.filament, beads: dots(st.beads) }));
-var L2 = (() => {
-  const v2 = [-0.5, -0.62, 0.6];
-  const m2 = Math.hypot(...v2);
-  return v2.map((c2) => c2 / m2);
-})();
-var spheres = nodes.map((n3, i2) => ({ ...screen(n3), r: n3.r, y: n3.y, depth: n3.depth, i: i2 })).sort((a2, b2) => b2.y - a2.y).map(({ sx, sy, r: r2, depth, i: i2 }) => {
-  const pts = [];
-  const count = Math.round(r2 * r2 * 3.4);
-  for (let k = 0; k < count; k++) {
-    const a2 = rand() * Math.PI * 2;
-    const rr = Math.sqrt(rand()) * 0.94;
-    const u3 = Math.cos(a2) * rr;
-    const v2 = Math.sin(a2) * rr;
-    const w2 = Math.sqrt(Math.max(0, 1 - u3 * u3 - v2 * v2));
-    const lit = Math.max(0, u3 * L2[0] + v2 * L2[1] + w2 * L2[2]);
-    if (rand() > (1 - lit) ** 1.35) continue;
-    pts.push([sx + u3 * r2, sy + v2 * r2]);
-  }
-  return { sx, sy, r: r2, depth, at: i2, d: dots(pts) };
-});
-var PERIOD = 16;
-var SPREAD = 5.2;
-var edgeLen = /* @__PURE__ */ new Map();
-var adj = nodes.map(() => []);
-for (const [a2, b2] of edges) {
-  const len = qlen(curve(a2, b2));
-  edgeLen.set(`${Math.min(a2, b2)}:${Math.max(a2, b2)}`, len);
-  adj[a2].push([b2, len]);
-  adj[b2].push([a2, len]);
-}
-var ROOT_LAG = [0, 0.35, 0.7, 0.2];
-var reach = nodes.map((_2, i2) => i2 < ROOTS ? ROOT_LAG[i2] * 120 : Infinity);
-{
-  const done = /* @__PURE__ */ new Set();
-  while (done.size < nodes.length) {
-    let u3 = -1;
-    reach.forEach((d2, i2) => {
-      if (!done.has(i2) && (u3 < 0 || d2 < reach[u3])) u3 = i2;
-    });
-    if (!Number.isFinite(reach[u3])) break;
-    done.add(u3);
-    for (const [v2, len] of adj[u3]) reach[v2] = Math.min(reach[v2], reach[u3] + len);
-  }
-}
-var SPEED = Math.max(...reach.filter(Number.isFinite)) / SPREAD;
-var arrive = reach.map((d2) => Number.isFinite(d2) ? d2 / SPEED : 0);
-var sec = (t3) => `${Math.round(t3 * 100) / 100}s`;
-var tips = nodes.map((n3, i2) => [i2, n3]).filter(([i2]) => !nodes.some((m2) => m2.parent === i2)).sort((a2, b2) => b2[1].z - a2[1].z).slice(0, 3).map(([i2]) => i2);
-var mainRoute = /* @__PURE__ */ new Set();
-for (const tip of tips)
-  for (let i2 = tip; nodes[i2].parent >= 0; i2 = nodes[i2].parent) {
-    const p2 = nodes[i2].parent;
-    mainRoute.add(`${Math.min(i2, p2)}:${Math.max(i2, p2)}`);
-  }
-var energy = edges.map(([a2, b2]) => {
-  const [from, to] = arrive[a2] <= arrive[b2] ? [a2, b2] : [b2, a2];
-  const c2 = curve(from, to);
-  const key = `${Math.min(a2, b2)}:${Math.max(a2, b2)}`;
-  return {
-    d: `M${f1(c2.p.sx)} ${f1(c2.p.sy)}Q${f1(c2.mx)} ${f1(c2.my)} ${f1(c2.q.sx)} ${f1(c2.q.sy)}`,
-    delay: sec(arrive[from]),
-    main: mainRoute.has(key)
-  };
-});
-var travel = Math.ceil(SPEED * PERIOD);
-var leftmost = nodes.filter((n3) => n3.z > 120).reduce((a2, b2) => screen(a2).sx < screen(b2).sx ? a2 : b2);
-var leftAnchor = screen(leftmost);
-var leftEdge = { x: leftAnchor.sx - leftmost.r - 3, y: leftAnchor.sy };
-var signalAt = (() => {
-  const route = [];
-  for (let i2 = tips[0]; i2 >= 0; i2 = nodes[i2].parent) route.unshift(i2);
-  const k = Math.min(route.length - 2, Math.floor(route.length / 2));
-  const c2 = curve(route[k], route[k + 1]);
-  return at(c2, 0.5);
-})();
-var roots = nodes.slice(0, ROOTS).map(screen);
-var SpecimenFigure = ({ labelledBy }) => /* @__PURE__ */ u2(
-  "svg",
-  {
-    class: "gs-specimen-svg",
-    style: `--hops:${height};--period:${PERIOD}s;--travel:${travel}`,
-    viewBox: "0 0 720 640",
-    role: "img",
-    "aria-labelledby": labelledBy,
-    focusable: "false",
-    children: [
-      /* @__PURE__ */ u2("defs", { children: [
-        /* @__PURE__ */ u2("filter", { id: "gs-specimen-glow", x: "-10%", y: "-10%", width: "120%", height: "120%", children: /* @__PURE__ */ u2("feGaussianBlur", { stdDeviation: "2.4" }) }),
-        /* @__PURE__ */ u2("clipPath", { id: "gs-specimen-well", children: /* @__PURE__ */ u2("ellipse", { cx: CX, cy: RIM + 3, rx: IN_RX, ry: IN_RY }) })
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-guide", children: [
-        /* @__PURE__ */ u2("path", { d: `M${CX - 290} ${GEL - 10}A290 290 0 0 1 ${CX + 290} ${GEL - 10}` }),
-        /* @__PURE__ */ u2("path", { d: `M${CX} ${GEL - 318}v16M${CX - 8} ${GEL - 310}h16` }),
-        /* @__PURE__ */ u2("path", { d: `M${CX - 206} ${GEL - 214}v12M${CX - 212} ${GEL - 208}h12` }),
-        /* @__PURE__ */ u2("path", { d: `M${CX + 206} ${GEL - 214}v12M${CX + 200} ${GEL - 208}h12` })
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-dish", children: [
-        /* @__PURE__ */ u2("path", { class: "gs-sp-hatch", d: wallHatch }),
-        /* @__PURE__ */ u2("g", { "clip-path": "url(#gs-specimen-well)", children: [
-          /* @__PURE__ */ u2("ellipse", { class: "gs-sp-thin", cx: CX, cy: GEL, rx: IN_RX - 1, ry: IN_RY - 1 }),
-          /* @__PURE__ */ u2("path", { class: "gs-sp-stipple", d: gelDots })
-        ] }),
-        /* @__PURE__ */ u2("ellipse", { cx: CX, cy: RIM, rx: RX, ry: RY }),
-        /* @__PURE__ */ u2("ellipse", { class: "gs-sp-thin", cx: CX, cy: RIM + 3, rx: IN_RX, ry: IN_RY }),
-        /* @__PURE__ */ u2("path", { d: `${front(BASE)}M${CX - RX} ${RIM}V${BASE}M${CX + RX} ${RIM}V${BASE}` }),
-        /* @__PURE__ */ u2("path", { class: "gs-sp-thin", d: front(BASE - 5, RX - 3, RY - 2) })
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-foot", children: roots.map((r2) => /* @__PURE__ */ u2("ellipse", { cx: f1(r2.sx), cy: f1(r2.sy + 2), rx: "22", ry: "6.5" })) }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-source", "aria-hidden": "true", children: roots.map((r2, i2) => /* @__PURE__ */ u2(
-        "ellipse",
-        {
-          cx: f1(r2.sx),
-          cy: f1(r2.sy + 2),
-          rx: "22",
-          ry: "6.5",
-          style: `--delay:${sec(arrive[i2])}`
-        }
-      )) }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-net", children: [
-        filaments.map((f3) => /* @__PURE__ */ u2("g", { class: "gs-sp-grow", style: `--hop:${f3.d}`, children: [
-          /* @__PURE__ */ u2("path", { class: "gs-sp-filament", d: f3.filament }),
-          /* @__PURE__ */ u2("path", { class: "gs-sp-bead", d: f3.beads })
-        ] })),
-        /* @__PURE__ */ u2("g", { class: "gs-sp-energy", "aria-hidden": "true", children: [
-          /* @__PURE__ */ u2("g", { class: "gs-sp-glow", filter: "url(#gs-specimen-glow)", children: energy.map((e2) => /* @__PURE__ */ u2("path", { d: e2.d, style: `--delay:${e2.delay}` })) }),
-          /* @__PURE__ */ u2("g", { class: "gs-sp-core", children: energy.map((e2) => /* @__PURE__ */ u2("path", { class: e2.main ? "gs-sp-main" : void 0, d: e2.d, style: `--delay:${e2.delay}` })) })
-        ] }),
-        spheres.map((s3) => /* @__PURE__ */ u2("g", { class: "gs-sp-grow gs-sp-particle", style: `--hop:${s3.depth}`, children: [
-          /* @__PURE__ */ u2("circle", { cx: f1(s3.sx), cy: f1(s3.sy), r: f1(s3.r) }),
-          /* @__PURE__ */ u2("path", { class: "gs-sp-stipple", d: s3.d })
-        ] })),
-        /* @__PURE__ */ u2("g", { class: "gs-sp-flare", "aria-hidden": "true", children: spheres.map((s3) => /* @__PURE__ */ u2(
-          "circle",
-          {
-            cx: f1(s3.sx),
-            cy: f1(s3.sy),
-            r: f1(s3.r + 0.6),
-            style: `--delay:${sec(arrive[s3.at])}`
-          }
-        )) })
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-dim", children: [
-        /* @__PURE__ */ u2(
-          "path",
-          {
-            d: `M${CX - RX - 30} ${RIM}V${BASE}M${CX - RX - 36} ${RIM}h12M${CX - RX - 36} ${BASE}h12`
-          }
-        ),
-        /* @__PURE__ */ u2(
-          "path",
-          {
-            d: `M${CX - RX} ${BASE + RY + 30}H${CX + RX}M${CX - RX} ${BASE + RY + 22}v16M${CX + RX} ${BASE + RY + 22}v16`
-          }
-        ),
-        /* @__PURE__ */ u2(
-          "path",
-          {
-            class: "gs-sp-guide",
-            d: `M${CX - RX} ${BASE + 6}V${BASE + RY + 18}M${CX + RX} ${BASE + 6}V${BASE + RY + 18}`
-          }
-        )
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-num", children: [
-        /* @__PURE__ */ u2("text", { x: CX - RX - 42, y: (RIM + BASE) / 2 + 4, "text-anchor": "end", children: "h" }),
-        /* @__PURE__ */ u2("text", { x: CX, y: BASE + RY + 54, "text-anchor": "middle", children: "\u2300 60 mm" })
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-leader", children: [
-        /* @__PURE__ */ u2(
-          "path",
-          {
-            d: `M${f1(leftEdge.x)} ${f1(leftEdge.y)}L${f1(leftEdge.x - 40)} ${f1(leftEdge.y - 40)}H20`
-          }
-        ),
-        /* @__PURE__ */ u2("circle", { cx: f1(leftEdge.x), cy: f1(leftEdge.y), r: "2" }),
-        /* @__PURE__ */ u2("path", { d: `M${CX + 168} ${GEL + 28}L612 ${GEL + 74}H712` }),
-        /* @__PURE__ */ u2("circle", { cx: CX + 168, cy: GEL + 28, r: "2" }),
-        /* @__PURE__ */ u2(
-          "path",
-          {
-            d: `M${f1(signalAt.x + 3)} ${f1(signalAt.y - 3)}L${f1(signalAt.x + 50)} ${f1(signalAt.y - 50)}H712`
-          }
-        ),
-        /* @__PURE__ */ u2("circle", { cx: f1(signalAt.x), cy: f1(signalAt.y), r: "2" })
-      ] }),
-      /* @__PURE__ */ u2("g", { class: "gs-sp-label", children: [
-        /* @__PURE__ */ u2("text", { x: "20", y: f1(leftEdge.y - 70), children: [
-          /* @__PURE__ */ u2("tspan", { x: "20", children: "self-assembling" }),
-          /* @__PURE__ */ u2("tspan", { x: "20", dy: "20", children: "nanoparticle network" })
-        ] }),
-        /* @__PURE__ */ u2("text", { x: "712", y: GEL + 94, "text-anchor": "end", children: "gel reservoir" }),
-        /* @__PURE__ */ u2("text", { x: "712", y: f1(signalAt.y - 58), "text-anchor": "end", children: "20-50nm Ag nanoparticles" })
-      ] })
-    ]
-  }
-);
-
-// src/components/styles/masthead.scss
-var masthead_default = 'html:has(.gs-masthead) {\n  --gs-paper: #f3f1ec;\n  --gs-ink: #181714;\n  --gs-graphite: #5d5a55;\n  --gs-rule: #d0cec9;\n  --gs-annot: #7f7b75;\n  --gs-guide: #95928a;\n  --gs-dot: #b0aca4;\n  --gs-carrot: #ff973f;\n  --gs-carrot-ink: #ca5b00;\n  --gs-signal-text: #9d4600;\n  --gs-steel: #ccc8c0;\n  --gs-serif: var(--headerFont, "Cormorant Garamond"), Georgia, serif;\n  --gs-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  --gs-gutter: clamp(16px, 2.6vw, 48px);\n  --gs-ease: cubic-bezier(0.65, 0, 0.25, 1);\n  color-scheme: light;\n  background: var(--gs-paper);\n}\n\nhtml[saved-theme=dark]:has(.gs-masthead) {\n  --gs-paper: #12110f;\n  --gs-ink: #efece7;\n  --gs-graphite: #a19e98;\n  --gs-rule: #2d2b28;\n  --gs-annot: #888680;\n  --gs-guide: #575550;\n  --gs-dot: #3e3d3a;\n  --gs-carrot-ink: #ff973f;\n  --gs-signal-text: #ff973f;\n  --gs-steel: #1f1e1b;\n  color-scheme: dark;\n}\n\nhtml:has(.gs-masthead) body {\n  background: var(--gs-paper) !important;\n  color: var(--gs-ink) !important;\n}\n\nhtml.gs-theming:has(.gs-masthead),\nhtml.gs-theming:has(.gs-masthead) body,\n:where(html.gs-theming:has(.gs-masthead)) body :where(*) {\n  transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease, fill 0.45s ease, stroke 0.45s ease;\n}\n\n.gs-masthead *,\n.gs-masthead *::before,\n.gs-masthead *::after {\n  box-sizing: border-box;\n}\n.gs-masthead a {\n  color: inherit !important;\n  font-weight: inherit !important;\n  text-decoration: none;\n}\n.gs-masthead :is(a, button):focus-visible {\n  outline: 1px solid var(--gs-ink);\n  outline-offset: 4px;\n}\n\n.gs-skip {\n  position: absolute;\n  top: 8px;\n  left: var(--gs-gutter);\n  z-index: 10;\n  padding: 8px 12px;\n  background: var(--gs-ink);\n  color: var(--gs-paper) !important;\n  font: 11px/1 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  transform: translateY(-200%);\n}\n.gs-skip:focus {\n  transform: none;\n}\n\n.gs-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n}\n\n.gs-masthead {\n  padding-inline: var(--gs-gutter);\n}\n\n.gs-masthead-bar {\n  display: flex;\n  align-items: center;\n  gap: clamp(20px, 3vw, 36px);\n  padding-block: clamp(18px, 2.4vw, 28px);\n}\n\n.gs-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4em;\n  margin-right: auto;\n  height: 26px;\n  font-size: 22px;\n}\n\n.gs-glyph {\n  height: 1.12em;\n  width: auto;\n  flex: none;\n  transform: translateY(-0.03em);\n}\n\n.gs-wordline {\n  height: 0.98em;\n  width: auto;\n  fill: currentColor;\n}\n\n.gs-nav {\n  display: flex;\n  align-items: center;\n  gap: clamp(20px, 2.6vw, 38px);\n}\n.gs-nav a {\n  position: relative;\n  font: 400 11px/1 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--gs-graphite) !important;\n  transition: color 0.2s ease;\n}\n.gs-nav a::after {\n  content: "";\n  position: absolute;\n  left: 0;\n  right: 0.14em;\n  bottom: -6px;\n  height: 2px;\n  background: var(--gs-carrot);\n  transform: scaleX(0);\n  transform-origin: left;\n  transition: transform 0.35s var(--gs-ease);\n}\n.gs-nav a:hover {\n  color: var(--gs-ink) !important;\n}\n.gs-nav a:hover::after {\n  transform: scaleX(1);\n}\n\n.gs-ledger {\n  display: flex;\n  justify-content: space-between;\n  gap: 24px;\n  padding-block: 13px;\n  border-bottom: 2px solid transparent;\n  border-image: linear-gradient(90deg, var(--gs-carrot) 0 72px, var(--gs-ink) 72px 92px, var(--gs-rule) 92px) 0 0 2 0;\n  font: 400 10.5px/1.2 var(--gs-mono);\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--gs-graphite);\n}\n.gs-ledger span {\n  white-space: nowrap;\n}\n\n.gs-theme-toggle {\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  margin: 0 -6px 0 0;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--gs-graphite);\n  cursor: pointer;\n  transition: color 0.2s ease;\n}\n.gs-theme-toggle:hover {\n  color: var(--gs-ink);\n}\n.gs-theme-toggle svg {\n  width: 20px;\n  height: 20px;\n  overflow: visible;\n  transition: transform 0.6s var(--gs-ease);\n}\n.gs-theme-toggle .gs-theme-core {\n  fill: currentColor;\n  transform: scale(0.52);\n  transform-origin: 12px 12px;\n  transition: transform 0.6s var(--gs-ease);\n}\n.gs-theme-toggle .gs-theme-cutout {\n  transform: translate(13px, -11px);\n  transition: transform 0.6s var(--gs-ease);\n}\n.gs-theme-toggle .gs-theme-rays {\n  stroke: currentColor;\n  stroke-width: 1.5;\n  stroke-linecap: round;\n  transform-origin: 12px 12px;\n  transition: transform 0.6s var(--gs-ease), opacity 0.35s ease;\n}\n.gs-theme-toggle[aria-pressed=true] svg {\n  transform: translate(0.5px, -2.5px) rotate(-40deg);\n}\n.gs-theme-toggle[aria-pressed=true] .gs-theme-core {\n  transform: scale(1);\n}\n.gs-theme-toggle[aria-pressed=true] .gs-theme-cutout {\n  transform: translate(5px, -4px);\n}\n.gs-theme-toggle[aria-pressed=true] .gs-theme-rays {\n  opacity: 0;\n  transform: rotate(-90deg) scale(0.4);\n}\n\n@media (max-width: 1080px) {\n  .gs-ledger span:nth-child(3) {\n    display: none;\n  }\n}\n@media (max-width: 960px) {\n  .gs-masthead-bar {\n    flex-wrap: wrap;\n    row-gap: 18px;\n  }\n  .gs-brand {\n    font-size: 19px;\n  }\n  .gs-ledger span:nth-child(2) {\n    display: none;\n  }\n}\n@media (max-width: 420px) {\n  .gs-nav a {\n    font-size: 10px;\n    letter-spacing: 0.1em;\n  }\n  .gs-ledger span:nth-child(4) {\n    display: none;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  html:has(.gs-masthead) *,\n  html:has(.gs-masthead) {\n    transition: none !important;\n  }\n}';
-
-// src/components/styles/home.scss
-var home_default = '@charset "UTF-8";\nbody:has(.gs-home) #quartz-root {\n  max-width: none !important;\n  padding: 0;\n}\nbody:has(.gs-home) #quartz-body {\n  padding: 0;\n}\nbody:has(.gs-home) .center.minimal {\n  margin: 0;\n  padding: 0;\n  width: 100%;\n}\nbody:has(.gs-home) #quartz-root > footer,\nbody:has(.gs-home) #quartz-body > footer {\n  display: none;\n}\n\n.gs-home {\n  --gs-measure: 1440px;\n  --gs-home-gutter: clamp(20px, 4vw, 64px);\n  --gs-signal: var(--gs-carrot-ink);\n  --gs-sans: var(--bodyFont, "DM Sans"), system-ui, sans-serif;\n  --gs-section: clamp(88px, 13vh, 168px);\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  min-height: 100vh;\n  min-height: 100svh;\n  overflow: clip;\n  color: var(--gs-ink);\n  font-family: var(--gs-sans);\n  isolation: isolate;\n}\n.gs-home *,\n.gs-home *::before,\n.gs-home *::after {\n  box-sizing: border-box;\n}\n.gs-home :is(p, li, dd, dt, h2, h3) {\n  color: inherit !important;\n}\n.gs-home p {\n  margin: 0;\n}\n.gs-home a {\n  color: inherit !important;\n  font-weight: inherit !important;\n  text-decoration: none;\n}\n.gs-home :is(a, button):focus-visible {\n  outline: 1px solid var(--gs-ink);\n  outline-offset: 4px;\n}\n\n.gs-landing-bar {\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: clamp(20px, 3vw, 48px);\n  width: min(100% - 2 * var(--gs-home-gutter), var(--gs-measure));\n  height: 56px;\n  margin-inline: auto;\n  padding: 0;\n  border-bottom: 1px solid var(--gs-rule);\n}\n.gs-landing-bar .gs-nav a::after {\n  height: 1px;\n  background: var(--gs-ink);\n}\n.gs-landing-bar .gs-motto {\n  margin: 0 0 0 auto;\n  color: var(--gs-graphite) !important;\n  white-space: nowrap;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n.gs-landing-bar .gs-theme-toggle {\n  margin: 0 -6px 0 0;\n}\n\n.gs-doc {\n  flex: 1;\n  width: min(100% - 2 * var(--gs-home-gutter), var(--gs-measure));\n  margin-inline: auto;\n}\n\n.gs-front {\n  display: grid;\n  grid-template-columns: minmax(0, 21fr) minmax(0, 19fr) 56px;\n  gap: clamp(28px, 4vw, 72px);\n  align-items: start;\n  --gs-front-top: clamp(12px, 1.6vh, 20px);\n  --gs-front-bottom: clamp(16px, 2vh, 24px);\n  padding-block: var(--gs-front-top) var(--gs-front-bottom);\n}\n\n.gs-strip {\n  align-self: stretch;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  margin-block: calc(-1 * var(--gs-front-top)) calc(-1 * var(--gs-front-bottom));\n  color: color-mix(in oklab, var(--gs-ink) 60%, transparent);\n}\n.gs-strip svg {\n  flex: none;\n  display: block;\n  width: calc(100% + 16px);\n  height: auto;\n  overflow: visible;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1;\n  vector-effect: non-scaling-stroke;\n}\n.gs-strip svg * {\n  vector-effect: non-scaling-stroke;\n}\n\n.gs-strip-shaft {\n  position: relative;\n  flex: 1;\n  width: calc((100% + 16px) * 52 / 72);\n  border-inline: 1px solid currentColor;\n}\n.gs-strip-shaft::before {\n  content: "";\n  position: absolute;\n  inset: 0 3px;\n  background: color-mix(in oklab, var(--gs-ink) 78%, transparent);\n  mask: url("/static/art/strip-ink.png") center top/100% 330px repeat-y;\n  image-rendering: pixelated;\n  transform: scaleX(-1);\n  opacity: 0.6;\n}\nhtml[saved-theme=dark] .gs-strip-shaft::before {\n  mask-image: url("/static/art/strip-light.png");\n}\n\n.gs-front-copy {\n  container-type: inline-size;\n  padding-top: 8px;\n  animation: gs-rise 1.1s var(--gs-ease) 0.05s both;\n}\n\n.gs-lockup {\n  display: flex;\n  align-items: center;\n  gap: clamp(12px, 1.4vw, 20px);\n  margin: 0 !important;\n  font-size: clamp(64px, 6.4vw, 92px) !important;\n  line-height: 0;\n}\n.gs-lockup .gs-glyph {\n  height: 1em;\n  transform: none;\n}\n.gs-lockup .gs-wordstack-svg {\n  display: block;\n  width: auto;\n  height: 0.78em;\n  overflow: visible;\n}\n\n.gs-headline {\n  margin-top: clamp(28px, 4vh, 44px) !important;\n  font: 400 clamp(30px, 7.4cqi, 48px)/1.04 var(--gs-serif);\n  letter-spacing: -0.005em;\n  line-height: 1.04 !important;\n  text-wrap: balance;\n}\n.gs-headline::after {\n  content: "";\n  display: block;\n  width: 48px;\n  height: 1px;\n  margin-top: clamp(22px, 3vh, 32px);\n  background: var(--gs-ink);\n}\n\n.gs-lede {\n  max-width: 50ch;\n  margin-top: clamp(24px, 3.4vh, 32px) !important;\n  font-size: 17px;\n  line-height: 1.65 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n\n.gs-front-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 14px 32px;\n  margin-top: clamp(36px, 5vh, 52px);\n}\n.gs-front-links a {\n  padding-bottom: 6px;\n  border-bottom: 1px solid var(--gs-rule);\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  transition: border-color 0.3s var(--gs-ease);\n}\n.gs-front-links a:hover {\n  border-color: var(--gs-ink);\n}\n\n.gs-frontis {\n  position: relative;\n  margin: 0;\n  animation: gs-rise 1.3s var(--gs-ease) 0.2s both;\n}\n.gs-frontis figcaption {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  gap: 16px;\n  max-width: 62ch;\n  margin: 12px 0 0 auto;\n  padding-top: 14px;\n  border-top: 1px solid var(--gs-rule);\n  font: 400 15px/1.5 var(--gs-serif);\n  color: var(--gs-graphite);\n}\n.gs-frontis figcaption em {\n  color: var(--gs-ink);\n}\n\n.gs-fig-no {\n  color: var(--gs-signal-text) !important;\n  white-space: nowrap;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 2.1;\n}\n\n.gs-specimen-svg {\n  display: block;\n  width: 100%;\n  height: auto;\n  overflow: visible;\n}\n.gs-specimen-svg :is(path, ellipse, circle) {\n  fill: none;\n  stroke: var(--gs-ink);\n  stroke-width: 1;\n}\n.gs-specimen-svg .gs-sp-thin,\n.gs-specimen-svg .gs-sp-hatch {\n  stroke-width: 0.55;\n}\n.gs-specimen-svg .gs-sp-hatch {\n  stroke: color-mix(in srgb, var(--gs-ink) 78%, var(--gs-paper));\n}\n.gs-specimen-svg .gs-sp-guide,\n.gs-specimen-svg .gs-sp-guide path {\n  stroke: var(--gs-guide);\n  stroke-width: 0.6;\n  stroke-dasharray: 3 4;\n}\n.gs-specimen-svg .gs-sp-foot ellipse {\n  stroke: var(--gs-graphite);\n  stroke-width: 0.55;\n  stroke-dasharray: 2 2.5;\n}\n.gs-specimen-svg .gs-sp-stipple,\n.gs-specimen-svg .gs-sp-bead {\n  stroke-linecap: round;\n  stroke-width: 1.3;\n}\n.gs-specimen-svg .gs-sp-bead {\n  stroke-width: 2.3;\n}\n.gs-specimen-svg .gs-sp-filament {\n  stroke-width: 0.6;\n}\n.gs-specimen-svg .gs-sp-net circle {\n  fill: var(--gs-paper);\n  stroke-width: 0.9;\n}\n.gs-specimen-svg .gs-sp-leader {\n  stroke-width: 0.7;\n}\n.gs-specimen-svg .gs-sp-leader circle {\n  fill: var(--gs-ink);\n  stroke: none;\n}\n.gs-specimen-svg .gs-sp-dim {\n  stroke-width: 0.8;\n}\n.gs-specimen-svg text {\n  fill: var(--gs-ink) !important;\n  stroke: none;\n}\n.gs-specimen-svg tspan {\n  fill: var(--gs-ink);\n}\n.gs-specimen-svg .gs-sp-label text {\n  font: 400 16px var(--gs-serif);\n  paint-order: stroke;\n  stroke: var(--gs-paper);\n  stroke-width: 6px;\n  stroke-linejoin: round;\n}\n.gs-specimen-svg .gs-sp-num text {\n  font: 400 12px var(--gs-mono);\n  letter-spacing: 0.08em;\n}\n.gs-specimen-svg .gs-sp-energy path {\n  stroke: var(--gs-signal);\n  stroke-linecap: round;\n  stroke-dasharray: var(--dash) 4000;\n  stroke-dashoffset: var(--dash);\n  animation: gs-energy var(--period) linear calc(var(--assembled) + var(--delay)) infinite both;\n}\n.gs-specimen-svg .gs-sp-glow path {\n  --dash: 22;\n  stroke-width: 3;\n  opacity: 0.16;\n}\n.gs-specimen-svg .gs-sp-core path {\n  --dash: 12;\n  stroke-width: 0.9;\n  opacity: 0.6;\n}\n.gs-specimen-svg .gs-sp-flare circle,\n.gs-specimen-svg .gs-sp-source ellipse {\n  fill: none;\n  stroke: var(--gs-signal);\n  stroke-width: 0.7;\n  opacity: 0;\n  transform-box: fill-box;\n  transform-origin: center;\n  animation: gs-flare var(--period) var(--gs-ease) calc(var(--assembled) + var(--delay)) infinite;\n}\n.gs-specimen-svg .gs-sp-source ellipse {\n  animation-name: gs-source;\n}\n.gs-specimen-svg {\n  --hop-step: 0.17s;\n  --assembled: calc(0.9s + var(--hops) * var(--hop-step) + 0.6s);\n}\n.gs-specimen-svg .gs-sp-grow {\n  animation: gs-assemble 0.9s var(--gs-ease) calc(0.6s + var(--hop) * var(--hop-step)) both;\n}\n.gs-specimen-svg .gs-sp-particle {\n  transform-box: fill-box;\n  transform-origin: center;\n  animation-name: gs-settle;\n}\n.gs-specimen-svg .gs-sp-foot {\n  animation: gs-assemble 0.9s var(--gs-ease) 0.4s both;\n}\n\n@keyframes gs-assemble {\n  from {\n    opacity: 0;\n  }\n}\n@keyframes gs-settle {\n  from {\n    opacity: 0;\n    transform: scale(0.55);\n  }\n}\n@keyframes gs-energy {\n  from {\n    stroke-dashoffset: calc(var(--dash) * 1px);\n  }\n  to {\n    stroke-dashoffset: calc((var(--dash) - var(--travel)) * 1px);\n  }\n}\n@keyframes gs-flare {\n  0% {\n    opacity: 0.45;\n    transform: scale(1);\n  }\n  5% {\n    opacity: 0;\n    transform: scale(1.35);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(1.35);\n  }\n}\n@keyframes gs-source {\n  0% {\n    opacity: 0.3;\n    transform: scale(0.6);\n  }\n  8% {\n    opacity: 0;\n    transform: scale(1.25);\n  }\n  100% {\n    opacity: 0;\n    transform: scale(1.25);\n  }\n}\n.gs-define {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);\n  align-items: stretch;\n  border-block: 1px solid var(--gs-rule);\n}\n.gs-define > * {\n  --gs-cell-l: clamp(20px, 3vw, 48px);\n  --gs-cell-r: clamp(20px, 3vw, 48px);\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  padding: calc(clamp(32px, 5vh, 48px) + 22px) var(--gs-cell-r) clamp(32px, 5vh, 48px) var(--gs-cell-l);\n}\n.gs-define > * + * {\n  border-left: 1px solid var(--gs-rule);\n}\n.gs-define > :first-child {\n  --gs-cell-l: 0px;\n}\n.gs-define > :last-child {\n  --gs-cell-r: 0px;\n}\n.gs-define > * > .gs-plate-tag {\n  top: 16px;\n}\n.gs-define > * > .gs-plate-tl {\n  left: var(--gs-cell-l);\n}\n.gs-define > .gs-define-fig > .gs-plate-tl {\n  color: var(--gs-signal-text);\n}\n.gs-define > * > .gs-plate-tr {\n  right: var(--gs-cell-r);\n}\n.gs-define > .gs-define-verse {\n  align-items: flex-start;\n}\n\n.gs-formula {\n  font: 400 clamp(22px, 2vw, 30px)/1 var(--gs-serif);\n  line-height: 1 !important;\n  white-space: nowrap;\n}\n.gs-formula > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.28em;\n}\n.gs-formula .gs-glyph {\n  height: 1.7em;\n  transform: none;\n}\n.gs-formula i {\n  font-style: italic;\n}\n\n.gs-formula-brace {\n  font-size: 2.3em;\n  font-weight: 300;\n  line-height: 1;\n  transform: translateY(-0.06em);\n}\n\n.gs-formula-bar {\n  align-self: stretch;\n  width: 1px;\n  margin-inline: 0.1em 0.2em;\n  background: var(--gs-ink);\n}\n\n.gs-legend {\n  display: grid;\n  gap: 4px;\n  margin: 28px 0 0;\n  font: 400 17px/1.35 var(--gs-serif);\n}\n.gs-legend div {\n  display: flex;\n  gap: 0.6em;\n}\n.gs-legend dt {\n  font-style: italic;\n  white-space: nowrap;\n}\n.gs-legend dt::after {\n  content: "\u2009=";\n  font-style: normal;\n}\n.gs-legend dd {\n  margin: 0;\n  color: var(--gs-graphite) !important;\n}\n\n.gs-venn {\n  display: block;\n  width: 216px;\n  max-width: 100%;\n  margin-inline: auto;\n  overflow: visible;\n}\n.gs-venn circle {\n  fill: none;\n  stroke: var(--gs-ink);\n  stroke-width: 0.9;\n}\n.gs-venn .gs-venn-core {\n  fill: url(#gs-venn-hatch);\n  stroke: none;\n}\n.gs-venn pattern path {\n  stroke: var(--gs-ink);\n  stroke-width: 0.8;\n}\n.gs-venn text {\n  fill: var(--gs-ink) !important;\n  font: italic 400 20px var(--gs-serif);\n}\n\n.gs-formula-cap {\n  display: inline-flex;\n  align-items: center;\n  gap: inherit;\n  transition: color 0.2s ease;\n}\n\n.gs-legend [data-set] {\n  transition: color 0.2s ease;\n}\n\n.gs-venn .gs-venn-ring {\n  pointer-events: stroke;\n  transition: stroke 0.2s ease, stroke-width 0.2s ease;\n}\n.gs-venn .gs-venn-core {\n  pointer-events: fill;\n}\n.gs-venn text,\n.gs-venn pattern path {\n  transition: fill 0.2s ease, stroke 0.2s ease;\n}\n\n.gs-define:is(:has(.gs-legend [data-set=p]:hover),\n:has(.gs-venn-ring[data-set=p]:hover)) .gs-legend [data-set=p] {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-legend [data-set=p]:hover),\n:has(.gs-venn-ring[data-set=p]:hover)) .gs-venn-ring[data-set=p] {\n  stroke: var(--gs-signal);\n  stroke-width: 1.4;\n}\n.gs-define:is(:has(.gs-legend [data-set=p]:hover),\n:has(.gs-venn-ring[data-set=p]:hover)) .gs-venn text[data-set=p] {\n  fill: var(--gs-signal) !important;\n}\n\n.gs-define:is(:has(.gs-legend [data-set=u]:hover),\n:has(.gs-venn-ring[data-set=u]:hover)) .gs-legend [data-set=u] {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-legend [data-set=u]:hover),\n:has(.gs-venn-ring[data-set=u]:hover)) .gs-venn-ring[data-set=u] {\n  stroke: var(--gs-signal);\n  stroke-width: 1.4;\n}\n.gs-define:is(:has(.gs-legend [data-set=u]:hover),\n:has(.gs-venn-ring[data-set=u]:hover)) .gs-venn text[data-set=u] {\n  fill: var(--gs-signal) !important;\n}\n\n.gs-define:is(:has(.gs-legend [data-set=a]:hover),\n:has(.gs-venn-ring[data-set=a]:hover)) .gs-legend [data-set=a] {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-legend [data-set=a]:hover),\n:has(.gs-venn-ring[data-set=a]:hover)) .gs-venn-ring[data-set=a] {\n  stroke: var(--gs-signal);\n  stroke-width: 1.4;\n}\n.gs-define:is(:has(.gs-legend [data-set=a]:hover),\n:has(.gs-venn-ring[data-set=a]:hover)) .gs-venn text[data-set=a] {\n  fill: var(--gs-signal) !important;\n}\n\n.gs-define:is(:has(.gs-venn-core:hover), :has(.gs-formula-cap:hover)) .gs-formula-cap {\n  color: var(--gs-signal);\n}\n.gs-define:is(:has(.gs-venn-core:hover), :has(.gs-formula-cap:hover)) .gs-venn pattern path {\n  stroke: var(--gs-signal);\n}\n\n.gs-venn.is-armed .gs-venn-ring {\n  stroke-dasharray: 352;\n  stroke-dashoffset: 352;\n}\n.gs-venn.is-armed text,\n.gs-venn.is-armed .gs-venn-core {\n  opacity: 0;\n}\n.gs-venn.is-armed [data-set=p] {\n  --gs-ring-delay: 0s;\n}\n.gs-venn.is-armed [data-set=u] {\n  --gs-ring-delay: 0.5s;\n}\n.gs-venn.is-armed [data-set=a] {\n  --gs-ring-delay: 1s;\n}\n.gs-venn.is-armed.is-in .gs-venn-ring {\n  stroke-dashoffset: 0;\n  transition: stroke-dashoffset 1s cubic-bezier(0.65, 0, 0.35, 1) var(--gs-ring-delay), stroke 0.2s ease, stroke-width 0.2s ease;\n}\n.gs-venn.is-armed.is-in text {\n  opacity: 1;\n  transition: opacity 0.6s ease calc(var(--gs-ring-delay) + 0.5s), fill 0.2s;\n}\n.gs-venn.is-armed.is-in .gs-venn-core {\n  opacity: 1;\n  transition: opacity 0.8s ease 2s;\n}\n\n.gs-poem {\n  display: block;\n  padding: 0;\n  border: 0;\n  background: none;\n  color: inherit;\n  font: 400 clamp(17px, 1.35vw, 21px)/1.35 var(--gs-serif);\n  text-align: left;\n  cursor: pointer;\n}\n.gs-poem .gs-poem-verse {\n  display: block;\n  white-space: nowrap;\n}\n.gs-poem .tc-layer {\n  white-space: nowrap;\n}\n.gs-poem .gs-poem-verse + .gs-poem-verse {\n  margin-top: 0.4em;\n}\n.gs-poem .gs-poem-cite {\n  display: block;\n  margin-top: 16px;\n  color: var(--gs-graphite);\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n.gs-poem .gs-poem-cite cite {\n  font-style: normal;\n}\n.gs-poem .gs-poem-hint {\n  display: block;\n  margin-top: 8px;\n  color: var(--gs-graphite);\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  opacity: 0;\n  transition: opacity 0.4s var(--gs-ease);\n}\n.gs-poem:is(:hover, :focus-visible) .gs-poem-hint {\n  opacity: 1;\n}\n\n.gs-section {\n  padding-top: var(--gs-section);\n  scroll-margin-top: 0;\n}\n\n.gs-section + .gs-section {\n  margin-top: 0;\n}\n\n.gs-section-head {\n  display: grid;\n  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);\n  column-gap: clamp(24px, 3vw, 48px);\n  margin-bottom: clamp(48px, 8vh, 88px);\n}\n.gs-section-head h2 {\n  grid-column: 2/-1;\n  max-width: 20ch;\n  margin: 0 !important;\n  font: 400 clamp(36px, 4vw, 60px)/1.04 var(--gs-serif) !important;\n  letter-spacing: -0.01em;\n  text-wrap: balance;\n}\n\n.gs-section-no {\n  grid-row: 1;\n  padding-top: 0.9em;\n  border-top: 1px solid var(--gs-carrot-ink);\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 1.4 !important;\n  align-self: start;\n  margin-top: 0.6em !important;\n}\n\n.gs-section-body {\n  grid-column: 2/-1;\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 24px clamp(24px, 3vw, 48px);\n  max-width: 900px;\n  margin-top: clamp(28px, 4vh, 40px);\n}\n.gs-section-body p {\n  font-size: 16.5px;\n  line-height: 1.65 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n\n.gs-note {\n  margin-top: 28px !important;\n  color: var(--gs-graphite) !important;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 1.7 !important;\n  letter-spacing: 0.08em;\n}\n.gs-note a {\n  border-bottom: 1px solid var(--gs-rule);\n}\n\n.gs-statement {\n  display: grid;\n  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);\n  column-gap: clamp(24px, 3vw, 48px);\n  padding-top: var(--gs-section);\n}\n.gs-statement .gs-section-no {\n  grid-column: 1;\n}\n\n.gs-statement-text {\n  grid-column: 2/-1;\n  max-width: 31ch;\n  font: 400 clamp(30px, 3.3vw, 50px)/1.14 var(--gs-serif);\n  line-height: 1.14 !important;\n  letter-spacing: -0.012em;\n  text-wrap: pretty;\n}\n.gs-statement-text span {\n  color: color-mix(in srgb, var(--gs-ink) 42%, var(--gs-paper));\n}\n.gs-statement-text .gs-ink-word {\n  font-style: normal;\n  color: color-mix(in srgb, var(--gs-ink) var(--ink, 42%), var(--gs-paper));\n}\n\n.gs-ladder-key,\n.gs-programme > li {\n  display: grid;\n  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);\n  column-gap: clamp(24px, 3vw, 48px);\n}\n\n.gs-ladder-key {\n  align-items: end;\n  padding-bottom: 14px;\n}\n.gs-ladder-key ol {\n  grid-column: 3;\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 4px;\n  align-items: stretch;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.gs-ladder-key li {\n  position: relative;\n  padding-top: 76px;\n  margin: 0;\n  line-height: 1 !important;\n}\n.gs-ladder-key span {\n  position: absolute;\n  left: 2px;\n  bottom: 18px;\n  white-space: nowrap;\n  transform: rotate(-45deg);\n  transform-origin: 0 100%;\n  color: var(--gs-graphite);\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  line-height: 1;\n}\n.gs-ladder-key b {\n  display: block;\n  font: 400 10px/1 var(--gs-mono);\n  color: var(--gs-signal-text) !important;\n}\n\n.gs-programme {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  border-bottom: 1px solid var(--gs-rule);\n}\n.gs-programme > li {\n  margin: 0;\n  padding-block: clamp(26px, 4vh, 36px);\n  border-top: 1px solid var(--gs-rule);\n  line-height: inherit !important;\n}\n.gs-programme > li:first-child {\n  border-top-color: var(--gs-ink);\n}\n\n.gs-programme-id {\n  color: var(--gs-signal-text) !important;\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  padding-top: 0.5em;\n}\n\n.gs-programme-text h3 {\n  margin: 0 !important;\n  font: 500 clamp(22px, 1.8vw, 27px)/1.15 var(--gs-serif) !important;\n}\n.gs-programme-text p {\n  max-width: 60ch;\n  margin-top: 10px !important;\n  font-size: 16px;\n  line-height: 1.6 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n\n.gs-programme-next {\n  font-size: 14.5px !important;\n  color: var(--gs-graphite) !important;\n}\n.gs-programme-next span {\n  margin-right: 10px;\n  color: var(--gs-signal-text) !important;\n  font: 400 10px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n\n.gs-programme-stage {\n  padding-top: 0.55em;\n}\n\n.gs-rungs {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 4px;\n}\n.gs-rungs i {\n  height: 12px;\n  border: 1px solid var(--gs-rule);\n}\n.gs-rungs .is-reached {\n  border-color: var(--gs-ink);\n  background: var(--gs-ink);\n}\n.gs-rungs .is-next {\n  border: 1px dashed var(--gs-ink);\n}\n\n.gs-programme-rung {\n  display: block;\n  margin-top: 10px;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n\n.gs-programme.is-armed > li {\n  opacity: 0;\n  transform: translateY(22px);\n  transition: opacity 0.9s cubic-bezier(0.33, 0, 0.2, 1) var(--gs-in-delay, 0ms), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--gs-in-delay, 0ms);\n}\n.gs-programme.is-armed .gs-rungs i {\n  opacity: 0.15;\n  transition: opacity 0.45s ease calc(var(--gs-in-delay, 0ms) + 600ms + var(--gs-rung, 0) * 90ms);\n}\n.gs-programme.is-armed.is-in > li {\n  opacity: 1;\n  transform: none;\n}\n.gs-programme.is-armed.is-in .gs-rungs i {\n  opacity: 1;\n}\n\n.gs-bench {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr);\n  align-items: start;\n  container-type: inline-size;\n}\n.gs-bench .gs-plate {\n  --gs-steel: color-mix(in srgb, var(--gs-ink) 3.5%, var(--gs-paper));\n  border: 1px solid var(--gs-rule);\n}\n\n.gs-bench.is-armed > .gs-bench-fig {\n  opacity: 0;\n  transform: translateY(28px);\n  transition: opacity 0.9s cubic-bezier(0.33, 0, 0.2, 1) var(--gs-in-delay, 0ms), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--gs-in-delay, 0ms);\n}\n.gs-bench.is-armed > .gs-bench-arrow {\n  opacity: 0;\n  transition: opacity 0.6s ease calc(var(--gs-in-delay, 0ms) + 200ms);\n}\n.gs-bench.is-armed.is-in > * {\n  opacity: 1;\n  transform: none;\n}\n\n.gs-bench-arrow {\n  position: relative;\n  align-self: start;\n  margin-top: calc((100cqw - 80px) / 3 * 0.4);\n  height: 1px;\n  margin-inline: 8px;\n  background: var(--gs-ink);\n}\n.gs-bench-arrow::after {\n  content: "";\n  position: absolute;\n  right: 0;\n  top: 50%;\n  width: 6px;\n  height: 7px;\n  transform: translateY(-50%);\n  background: var(--gs-ink);\n  clip-path: polygon(0 0, 100% 50%, 0 100%);\n}\n\n.gs-caption {\n  max-width: 44ch;\n  margin-top: 18px !important;\n  font: 400 16px/1.5 var(--gs-serif);\n  line-height: 1.5 !important;\n  color: var(--gs-graphite) !important;\n}\n.gs-caption b {\n  font-weight: 600;\n  color: var(--gs-ink);\n}\n.gs-caption .gs-fig-no {\n  margin-right: 6px;\n}\n\n.gs-letters {\n  padding-bottom: var(--gs-section);\n}\n.gs-letters .gs-section-head h2 {\n  grid-column: 1/-1;\n  grid-row: 1;\n  justify-self: center;\n  text-align: center;\n}\n\n.gs-letters .gs-section-head {\n  margin-bottom: clamp(24px, 3.4vh, 40px);\n}\n\n.gs-portico {\n  --gs-pediment: clamp(56px, 6.4vw, 104px);\n  display: grid;\n  grid-template-columns: 72px minmax(0, 1fr) 72px;\n  grid-template-rows: auto auto;\n  border-bottom: 1px solid var(--gs-rule);\n}\n.gs-portico > .gs-columns {\n  grid-column: 2;\n  grid-row: 2;\n  align-self: stretch;\n  padding-block: clamp(32px, 5vh, 56px) clamp(28px, 4vh, 48px);\n  border-top: 0;\n}\n.gs-portico > .gs-columns > div:nth-child(n) {\n  padding-inline: clamp(20px, 2.6vw, 40px);\n}\n\n.gs-portico-roof {\n  grid-column: 1/-1;\n  grid-row: 1;\n  position: relative;\n  color: color-mix(in oklab, var(--gs-ink) 60%, transparent);\n}\n\n.gs-portico-pediment {\n  display: block;\n  width: 100%;\n  height: var(--gs-pediment);\n  overflow: visible;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1;\n}\n.gs-portico-pediment path {\n  vector-effect: non-scaling-stroke;\n}\n\n.gs-portico-tympanum {\n  position: absolute;\n  inset: 0 0 auto;\n  height: var(--gs-pediment);\n  clip-path: polygon(4.4% 100%, 50% 12%, 95.6% 100%);\n  background: color-mix(in oklab, var(--gs-ink) 78%, transparent);\n  mask: url("/static/art/roof-ink.png") center bottom/330px 56px repeat;\n  image-rendering: pixelated;\n  opacity: 0.6;\n}\nhtml[saved-theme=dark] .gs-portico-tympanum {\n  mask-image: url("/static/art/roof-light.png");\n}\n\n.gs-portico-beam {\n  position: relative;\n  display: block;\n  height: 26px;\n  border-block: 1px solid currentColor;\n}\n.gs-portico-beam::before, .gs-portico-beam::after {\n  content: "";\n  position: absolute;\n  inset-inline: 0;\n}\n.gs-portico-beam::before {\n  top: 4px;\n  height: 7px;\n  background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 12px);\n  border-bottom: 1px solid currentColor;\n}\n.gs-portico-beam::after {\n  bottom: 5px;\n  border-top: 1px solid currentColor;\n}\n\n.gs-portico > .gs-portico-col {\n  grid-row: 2;\n  grid-column: 3;\n  justify-self: center;\n  width: 56px;\n  margin-block: 0;\n}\n\n.gs-portico > .gs-portico-col-l {\n  grid-column: 1;\n}\n.gs-portico > .gs-portico-col-l .gs-strip-shaft::before {\n  transform: none;\n}\n\n.gs-columns {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  border-top: 1px solid var(--gs-ink);\n}\n.gs-columns > div {\n  display: flex;\n  flex-direction: column;\n  padding: 28px clamp(20px, 2.6vw, 40px) 8px;\n}\n.gs-columns > div:first-child {\n  padding-left: 0;\n}\n.gs-columns > div + div {\n  border-left: 1px solid var(--gs-rule);\n}\n.gs-columns h3 {\n  margin: 0 0 14px !important;\n  font: 500 26px/1.1 var(--gs-serif) !important;\n}\n.gs-columns p {\n  max-width: 40ch;\n  font-size: 16px;\n  line-height: 1.6 !important;\n  color: color-mix(in srgb, var(--gs-ink) 82%, var(--gs-paper)) !important;\n}\n.gs-columns .gs-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 12px 28px;\n  margin-top: auto !important;\n  padding-top: 28px;\n}\n.gs-columns .gs-links a {\n  padding-bottom: 5px;\n  border-bottom: 1px solid var(--gs-rule);\n  font: 400 11px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n  transition: border-color 0.3s var(--gs-ease);\n}\n.gs-columns .gs-links a:hover {\n  border-color: var(--gs-ink);\n}\n\n.gs-write {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n  width: fit-content;\n  max-width: 100%;\n  margin: clamp(88px, 13vh, 160px) auto 0;\n}\n.gs-write a {\n  padding-bottom: 0.08em;\n  font: 400 clamp(40px, 5.4vw, 84px)/1 var(--gs-serif);\n  letter-spacing: -0.015em;\n  background: linear-gradient(var(--gs-ink), var(--gs-ink)) 0 100%/0 1px no-repeat, linear-gradient(var(--gs-rule), var(--gs-rule)) 0 100%/100% 1px no-repeat;\n  transition: background-size 0.6s var(--gs-ease);\n}\n.gs-write a .gs-write-icon {\n  width: 0.62em;\n  height: 0.62em;\n  margin-left: 0.12em;\n  vertical-align: 0.02em;\n  overflow: visible;\n  transform-origin: 50% 60%;\n}\n.gs-write a:is(:hover, :focus-visible) {\n  background-size: 100% 1px, 100% 1px;\n}\n.gs-write .gs-write-who {\n  margin-top: 24px !important;\n  color: var(--gs-graphite) !important;\n  font: 400 10.5px/1.4 var(--gs-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  font-variant-numeric: tabular-nums;\n}\n.gs-write .gs-write-rule {\n  align-self: stretch;\n  height: 1px;\n  margin: 22px 0 0;\n  border: 0;\n  background: var(--gs-rule);\n}\n.gs-write .gs-write-note {\n  margin-top: 20px !important;\n  font-size: 14px;\n  color: var(--gs-graphite) !important;\n}\n\n.gs-home .gs-sheet-footer-inner {\n  width: min(100% - 2 * var(--gs-home-gutter), var(--gs-measure));\n}\n\n@keyframes gs-rise {\n  from {\n    opacity: 0;\n    transform: translateY(8px);\n  }\n}\n@media (max-width: 1180px) {\n  .gs-landing-bar .gs-motto {\n    display: none;\n  }\n  .gs-landing-bar .gs-theme-toggle {\n    margin-left: auto;\n  }\n  .gs-define {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  }\n  .gs-define > :nth-child(2) {\n    display: none;\n  }\n}\n@media (max-width: 1020px) {\n  .gs-front {\n    grid-template-columns: minmax(0, 1fr) 40px;\n  }\n  .gs-strip {\n    grid-column: 2;\n    grid-row: 1/span 2;\n  }\n  .gs-strip-shaft::before {\n    mask-size: 100% 236px;\n  }\n  .gs-front-copy,\n  .gs-frontis {\n    grid-column: 1;\n  }\n  .gs-section-head,\n  .gs-ladder-key,\n  .gs-programme > li,\n  .gs-statement,\n  .gs-statement-text {\n    grid-column: 1;\n  }\n  .gs-section-head,\n  .gs-statement,\n  .gs-programme > li {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-statement .gs-section-no {\n    justify-self: start;\n    margin-bottom: 28px !important;\n  }\n  .gs-section-head h2,\n  .gs-section-body {\n    grid-column: 1;\n  }\n  .gs-section-no {\n    justify-self: start;\n    margin-bottom: 28px !important;\n  }\n  .gs-section-head h2 {\n    grid-row: 2;\n  }\n  .gs-section-body {\n    grid-row: 3;\n  }\n  .gs-ladder-key {\n    display: none;\n  }\n  .gs-programme > li {\n    row-gap: 14px;\n  }\n  .gs-programme-stage {\n    max-width: 320px;\n  }\n  .gs-bench {\n    grid-template-columns: minmax(0, 1fr);\n    row-gap: 48px;\n  }\n  .gs-bench-arrow {\n    display: none;\n  }\n}\n@media (max-width: 860px) {\n  .gs-landing-bar .gs-nav {\n    flex: 1;\n    min-width: 0;\n    gap: 20px;\n    overflow-x: auto;\n  }\n  .gs-define {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-define > * {\n    --gs-cell-l: 0px;\n    --gs-cell-r: 0px;\n  }\n  .gs-define > * + * {\n    border-left: 0;\n    border-top: 1px solid var(--gs-rule);\n  }\n  .gs-section-body {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-columns {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-columns > div {\n    padding-inline: 0;\n    padding-bottom: 28px;\n  }\n  .gs-columns > div + div {\n    border-left: 0;\n    border-top: 1px solid var(--gs-rule);\n  }\n}\n@media (max-width: 620px) {\n  .gs-front {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .gs-portico {\n    grid-template-columns: 0 minmax(0, 1fr) 0;\n  }\n  .gs-portico > .gs-columns > div:nth-child(n) {\n    padding-inline: 0;\n  }\n  .gs-strip {\n    display: none;\n  }\n  .gs-frontis {\n    grid-column: 1;\n  }\n  .gs-specimen-svg :is(.gs-sp-label, .gs-sp-leader, .gs-sp-num) {\n    display: none;\n  }\n  .gs-formula {\n    font-size: 19px;\n  }\n  .gs-poem .gs-poem-verse,\n  .gs-poem .tc-layer {\n    white-space: normal;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .gs-home * {\n    animation: none !important;\n  }\n  .gs-specimen-svg :is(.gs-sp-glow, .gs-sp-flare, .gs-sp-source) {\n    display: none;\n  }\n  .gs-specimen-svg .gs-sp-core path {\n    display: none;\n  }\n  .gs-specimen-svg .gs-sp-core path.gs-sp-main {\n    display: inline;\n    stroke-width: 1.2;\n    stroke-dasharray: none;\n    stroke-dashoffset: 0;\n  }\n}\nhtml:has(.gs-masthead) .gs-arrow {\n  color: var(--gs-carrot-ink);\n}';
-
-// src/components/scripts/theme.inline.ts
-var theme_inline_default = 'var a=document.documentElement,d=window.matchMedia("(prefers-color-scheme: dark)"),c=()=>{try{let e=localStorage.getItem("theme");return e==="light"||e==="dark"?e:null}catch{return null}},r=()=>a.getAttribute("saved-theme")==="dark"?"dark":"light",l=e=>{document.body?.classList.remove("theme-dark","theme-light"),document.body?.classList.add(`theme-${e}`),document.querySelectorAll("[data-gs-theme-toggle]").forEach(t=>t.setAttribute("aria-pressed",String(e==="dark")))},s=0,o=(e,t)=>{if(a.classList.add("gs-theming"),window.clearTimeout(s),s=window.setTimeout(()=>a.classList.remove("gs-theming"),600),a.setAttribute("saved-theme",e),t)try{localStorage.setItem("theme",e)}catch{}l(e),document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:e}}))};a.setAttribute("saved-theme",c()??(d.matches?"dark":"light"));document.addEventListener("nav",()=>{l(r());let e=()=>o(r()==="dark"?"light":"dark",!0),t=n=>{c()||o(n.matches?"dark":"light",!1)};document.querySelectorAll("[data-gs-theme-toggle]").forEach(n=>{n.addEventListener("click",e),window.addCleanup?.(()=>n.removeEventListener("click",e))}),d.addEventListener("change",t),window.addCleanup?.(()=>d.removeEventListener("change",t))});\n';
-
-// src/components/scripts/poem.inline.ts
-var poem_inline_default = 'var a={stagger:22,duration:520,blur:8};document.addEventListener("nav",()=>{let o=[...document.querySelectorAll(".gs-poem .gs-poem-line")],m=window.gsTextCycler;if(o.length===0)return;let n=o[0].closest(".gs-poem"),h=o.map(e=>e.textContent?.trim()??""),i=!1,l=[],g=()=>{l.forEach(clearTimeout),c(),i=!i,o.forEach((t,s)=>{t.style.visibility="",t.textContent=i?t.dataset.english??h[s]:h[s]}),n.lang=i?"en":"la";let e=`Lines after Lucretius, De rerum natura. Translate to ${i?"Latin":"English"}`;n.setAttribute("aria-label",e),n.title=i?"Translate to Latin":"Translate to English"};n.addEventListener("click",g),window.addCleanup?.(()=>n.removeEventListener("click",g));let r=n.cloneNode(!0),d=()=>{let e=n.parentElement;if(!e)return;let t=getComputedStyle(e),s=e.clientWidth-parseFloat(t.paddingLeft)-parseFloat(t.paddingRight);r.style.cssText="position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:max-content;animation:none",e.appendChild(r);let y=Math.min(r.getBoundingClientRect().width,s);r.remove(),n.style.width=`${Math.ceil(y)}px`},p=!0,c=()=>{p=!1,n.style.width="",window.removeEventListener("resize",d)};if(!m)return;d(),document.fonts?.ready.then(()=>p&&d()),window.addEventListener("resize",d),o.forEach(e=>e.style.visibility="hidden");let u=900,w=0;for(let e of o){let t=e.textContent??"";l.push(window.setTimeout(()=>{e.style.visibility="";let s=m.reveal(e,a);l.push(window.setTimeout(()=>e.textContent=t,s+60))},u)),w=u+Array.from(t).length*a.stagger+a.duration+60,u+=Math.round((Array.from(t).length*a.stagger+a.duration)*.42)}l.push(window.setTimeout(c,w+50)),window.addCleanup?.(()=>{l.forEach(clearTimeout),c(),o.forEach(e=>e.style.visibility="")})});\n';
-
-// src/components/scripts/programme.inline.ts
-var programme_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".gs-programme");if(!e||e.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches||e.getBoundingClientRect().top<window.innerHeight*.85)return;[...e.querySelectorAll(":scope > li")].forEach((t,s)=>{t.style.setProperty("--gs-in-delay",`${280+s*220}ms`),t.querySelectorAll(".gs-rungs i").forEach((r,i)=>{r.style.setProperty("--gs-rung",String(i))})}),e.classList.add("is-armed");let n=new IntersectionObserver(t=>{t.some(s=>s.isIntersecting)&&(n.disconnect(),e.classList.add("is-in"))},{rootMargin:"0px 0px -28% 0px"});n.observe(e),window.addCleanup?.(()=>n.disconnect())});\n';
-
-// src/components/scripts/bench.inline.ts
-var bench_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".gs-bench");if(!e||e.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches||e.getBoundingClientRect().top<window.innerHeight)return;let i=0;for(let s of e.children){let n=s;n.classList.contains("gs-bench-fig")&&i++,n.style.setProperty("--gs-in-delay",`${120+Math.max(0,i-1)*200}ms`)}e.classList.add("is-armed");let t=new IntersectionObserver(s=>{s.some(n=>n.isIntersecting)&&(t.disconnect(),e.classList.add("is-in"))},{threshold:.5});t.observe(e),window.addCleanup?.(()=>t.disconnect())});\n';
-
-// src/components/scripts/venn.inline.ts
-var venn_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".gs-venn");if(!e||e.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;e.classList.add("is-armed");let s=e.querySelector(".gs-venn-ring");s&&getComputedStyle(s).strokeDashoffset;let n=new IntersectionObserver(t=>{t.some(r=>r.isIntersecting)&&(n.disconnect(),requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add("is-in"))))},{threshold:.5});n.observe(e),window.addCleanup?.(()=>n.disconnect())});\n';
-
-// src/components/scripts/statement.inline.ts
-var statement_inline_default = 'document.addEventListener("nav",()=>{let i=document.querySelector(".gs-statement-text");if(!i||i.classList.contains("is-armed")||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;let a=[];for(let o of[...i.childNodes]){if(o.nodeType!==Node.TEXT_NODE)break;let r=document.createDocumentFragment();for(let e of(o.textContent??"").split(/(\\s+)/)){if(!e)continue;if(/^\\s+$/.test(e)){r.append(e);continue}let s=document.createElement("i");s.className="gs-ink-word",s.textContent=e,a.push(s),r.append(s)}o.replaceWith(r)}if(a.length===0)return;i.classList.add("is-armed");let t=0,n=0,d=()=>{n=0;let o=window.innerHeight,r=i.getBoundingClientRect().top,e=Math.min(1,Math.max(0,(.92*o-r)/((.92-.42)*o)));if(e<=t&&t>0)return;t=Math.max(t,e);let s=a.length+3-1;a.forEach((l,p)=>{let u=Math.min(1,Math.max(0,(t*s-p)/3));l.style.setProperty("--ink",`${(42+58*u).toFixed(1)}%`)}),t>=1&&m()},c=()=>{n||(n=requestAnimationFrame(d))},m=()=>{window.removeEventListener("scroll",c),window.removeEventListener("resize",c),n&&cancelAnimationFrame(n),n=0};window.addEventListener("scroll",c,{passive:!0}),window.addEventListener("resize",c),d(),window.addCleanup?.(m)});\n';
-
-// src/components/scripts/send.inline.ts
-var send_inline_default = 'var b=(e,r,t)=>[e[0]+(r[0]-e[0])*t,e[1]+(r[1]-e[1])*t],o=(e,r,t=[])=>{let i=[0,...t,1],m=[];for(let s=1;s<i.length;s++){let l=b(e,r,i[s-1]),a=b(e,r,i[s]);m.push(...b(l,a,.3333333333333333),...b(l,a,.6666666666666666),...a)}return m},c=(e,...r)=>[...e,...r.flat()],q=[.47,.83,.94],D=[.7],B=[.25],C=[.43,.57],L=[20,12],x=[14,18],F=[14,6],v=[21,3],G=[14,21.3],w=[10,14],I=[2.7,10],E=[c(L,o(L,x,q),o(x,L,D),o(L,F,B),o(F,L)),c([4,12],o([4,12],[20,12],C)),c([8,12],o([8,12],[16,12]))],O=[c(v,o(v,G,q),o(G,w,D),o(w,I,B),o(I,v)),c(w,o(w,v,C)),c([13,11],o([13,11],[18,6]))],H=[c([12,2],[16.418,2,20,5.582,20,10],[20,12.774,17.347,15.831,15,18],o([15,18],[15,21]),[15,21.552,14.552,22,14,22],o([14,22],[10,22]),[9.448,22,9,21.552,9,21],o([9,21],[9,18]),[6.653,15.831,4,12.774,4,10],[4,5.582,7.582,2,12,2]),c([10,14],[8.31,9.288,9.076,5.803,10,2.398],o([10,2.398],[14,2.398]),[15.19,6.265,15.469,10.133,14,14]),c([5.5,14],o([5.5,14],[18.5,14]))],f=(e=0)=>String(Math.round(e*1e3)/1e3),V=e=>{let r=`M${f(e[0])} ${f(e[1])}`;for(let t=2;t<e.length;t+=6)r+=`C${f(e[t])} ${f(e[t+1])} ${f(e[t+2])} ${f(e[t+3])} ${f(e[t+4])} ${f(e[t+5])}`;return r};var W=1500,X=520,z=55,ne=e=>{let t=e-1,i=1+(1.15+1)*t*t*t+1.15*t*t;return e<1?1-Math.pow(1-e,4)*.35-(1-i)*.65:1};document.addEventListener("nav",()=>{let e=document.querySelector(".gs-write a"),r=e?.querySelector(".gs-write-icon"),t=r?[...r.querySelectorAll("path")]:[];if(!e||!r||t.length!==3)return;let i=window.matchMedia("(prefers-reduced-motion: reduce)"),m=E.map(n=>n.slice()),s=E,l=0,a=!1,P=[],k,A=()=>t.forEach((n,u)=>n.setAttribute("d",V(m[u]))),K=(n,u=null)=>{if(n===s)return;if(s=n,cancelAnimationFrame(l),i.matches){n.forEach((h,S)=>m[S]=h.slice()),A();return}let Q=m.map(h=>h.slice()),Z=performance.now(),T=h=>{let S=!1;for(let d=0;d<3;d++){let $=Math.min(Math.max((h-Z-d*z)/X,0),1);$<1&&(S=!0);let _=ne($),M=Q[d],ee=n[d],te=m[d];for(let p=0;p<M.length;p++)te[p]=M[p]+(ee[p]-M[p])*_}A(),S&&(l=requestAnimationFrame(T))};l=requestAnimationFrame(T),u&&r.animate(u,{duration:X+2*z,easing:"ease-out"})},U=[{transform:"none"},{transform:"skewX(-10deg) scale(1.08, 0.9)",offset:.35},{transform:"skewX(3deg) scale(0.97, 1.03)",offset:.7},{transform:"none"}],Y=[{transform:"none"},{transform:"skewX(8deg) scale(0.92, 1.06)",offset:.35},{transform:"none"}],j=[{transform:"none"},{transform:"scale(0.82, 1.12)",offset:.3},{transform:"scale(1.1, 0.94)",offset:.65},{transform:"none"}],N=()=>e.matches(":hover")||e.matches(":focus-visible"),g=()=>!a&&K(O,U),y=()=>!a&&!N()&&K(E,Y),R=n=>{n.defaultPrevented||n.button!==0||n.metaKey||n.ctrlKey||n.shiftKey||n.altKey||i.matches||(n.preventDefault(),!a&&(a=!0,e.classList.add("is-sending"),K(H,j),k=r.animate([{transform:"translate(0, 0) rotate(0)",opacity:1},{transform:"translate(0, -0.04em) rotate(-3deg)",opacity:1,offset:.18},{transform:"translate(0.06em, -0.6em) rotate(4deg) scale(0.9)",opacity:1,offset:.55},{transform:"translate(0.02em, -1.5em) rotate(-2deg) scale(0.7)",opacity:0}],{duration:W-480,delay:480,easing:"cubic-bezier(0.45, 0, 0.7, 1)",fill:"forwards"}),P.push(window.setTimeout(()=>{window.location.href=e.href,P.push(window.setTimeout(J,800))},W))))},J=()=>{a=!1,e.classList.remove("is-sending"),cancelAnimationFrame(l),k?.cancel(),s=N()?O:E,s.forEach((n,u)=>m[u]=n.slice()),A(),r.animate([{transform:"translateY(0.3em)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(0.2, 0.8, 0.2, 1)"})};e.addEventListener("pointerenter",g),e.addEventListener("pointerleave",y),e.addEventListener("focus",g),e.addEventListener("blur",y),e.addEventListener("click",R),window.addCleanup?.(()=>{e.removeEventListener("pointerenter",g),e.removeEventListener("pointerleave",y),e.removeEventListener("focus",g),e.removeEventListener("blur",y),e.removeEventListener("click",R),P.forEach(n=>window.clearTimeout(n)),cancelAnimationFrame(l),k?.cancel(),e.classList.remove("is-sending")})});\n';
-
-// src/components/scripts/back-top.inline.ts
-var back_top_inline_default = '{let e=t=>{if(!t.target?.closest?.(".gs-back-top")||t.button!==0||t.metaKey||t.ctrlKey||t.shiftKey)return;t.preventDefault(),t.stopPropagation();let o=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,left:0,behavior:o?"auto":"smooth"}),location.hash&&history.replaceState(history.state,"",location.pathname+location.search)};document.addEventListener("nav",()=>{document.addEventListener("click",e,{capture:!0}),window.addCleanup?.(()=>document.removeEventListener("click",e,{capture:!0}))})}\n';
-
-// src/components/scripts/send-shapes.ts
-var lerp = (a2, b2, t3) => [a2[0] + (b2[0] - a2[0]) * t3, a2[1] + (b2[1] - a2[1]) * t3];
-var run = (a2, b2, cuts = []) => {
-  const stops = [0, ...cuts, 1];
-  const out = [];
-  for (let i2 = 1; i2 < stops.length; i2++) {
-    const p2 = lerp(a2, b2, stops[i2 - 1]);
-    const q2 = lerp(a2, b2, stops[i2]);
-    out.push(...lerp(p2, q2, 1 / 3), ...lerp(p2, q2, 2 / 3), ...q2);
-  }
-  return out;
-};
-var stroke = (start2, ...segs) => [...start2, ...segs.flat()];
-var LEAD = [0.47, 0.83, 0.94];
-var UNDER = [0.7];
-var TRAIL = [0.25];
-var SPINE = [0.43, 0.57];
-var C2 = [20, 12];
-var LO = [14, 18];
-var UP = [14, 6];
-var T2 = [21, 3];
-var B2 = [14, 21.3];
-var I2 = [10, 14];
-var L3 = [2.7, 10];
-var ARROW = [
-  // the chevron, as a loop that runs out and back along each barb
-  stroke(C2, run(C2, LO, LEAD), run(LO, C2, UNDER), run(C2, UP, TRAIL), run(UP, C2)),
-  stroke([4, 12], run([4, 12], [20, 12], SPINE)),
-  stroke([8, 12], run([8, 12], [16, 12]))
-];
-[
-  stroke(T2, run(T2, B2, LEAD), run(B2, I2, UNDER), run(I2, L3, TRAIL), run(L3, T2)),
-  stroke(I2, run(I2, T2, SPINE)),
-  stroke([13, 11], run([13, 11], [18, 6]))
-];
-[
-  stroke(
-    [12, 2],
-    [16.418, 2, 20, 5.582, 20, 10],
-    // envelope, upper right
-    [20, 12.774, 17.347, 15.831, 15, 18],
-    // lower right, into the basket
-    run([15, 18], [15, 21]),
-    [15, 21.552, 14.552, 22, 14, 22],
-    run([14, 22], [10, 22]),
-    [9.448, 22, 9, 21.552, 9, 21],
-    run([9, 21], [9, 18]),
-    [6.653, 15.831, 4, 12.774, 4, 10],
-    // lower left
-    [4, 5.582, 7.582, 2, 12, 2]
-    // upper left, back to the crown
-  ),
-  stroke(
-    [10, 14],
-    [8.31, 9.288, 9.076, 5.803, 10, 2.398],
-    run([10, 2.398], [14, 2.398]),
-    [15.19, 6.265, 15.469, 10.133, 14, 14]
-  ),
-  stroke([5.5, 14], run([5.5, 14], [18.5, 14]))
-];
-var n2 = (v2 = 0) => String(Math.round(v2 * 1e3) / 1e3);
-var toD = (s3) => {
-  let d2 = `M${n2(s3[0])} ${n2(s3[1])}`;
-  for (let i2 = 2; i2 < s3.length; i2 += 6) {
-    d2 += `C${n2(s3[i2])} ${n2(s3[i2 + 1])} ${n2(s3[i2 + 2])} ${n2(s3[i2 + 3])} ${n2(s3[i2 + 4])} ${n2(s3[i2 + 5])}`;
-  }
-  return d2;
-};
-
-// src/components/HomeHero.tsx
-var wordstack2 = inlineWordstack(wordstack_default);
-var ladder = ["Speculation", "Hypothesis", "Simulation", "Observation", "Demonstration"];
-var Venn = () => /* @__PURE__ */ u2(
-  "svg",
-  {
-    class: "gs-venn",
-    viewBox: "14 6 212 182",
-    role: "img",
-    "aria-label": "Venn diagram of the physically possible, the unexplored and the conceptually absurd; their common intersection is shaded.",
-    focusable: "false",
-    children: [
-      /* @__PURE__ */ u2("defs", { children: [
-        /* @__PURE__ */ u2(
-          "pattern",
-          {
-            id: "gs-venn-hatch",
-            width: "4",
-            height: "4",
-            patternUnits: "userSpaceOnUse",
-            patternTransform: "rotate(45)",
-            children: /* @__PURE__ */ u2("path", { d: "M0 0V4" })
-          }
-        ),
-        /* @__PURE__ */ u2("clipPath", { id: "gs-venn-p", children: /* @__PURE__ */ u2("circle", { cx: "92", cy: "74", r: "56" }) }),
-        /* @__PURE__ */ u2("clipPath", { id: "gs-venn-u", children: /* @__PURE__ */ u2("circle", { cx: "148", cy: "74", r: "56" }) })
-      ] }),
-      /* @__PURE__ */ u2("g", { "clip-path": "url(#gs-venn-p)", children: /* @__PURE__ */ u2("g", { "clip-path": "url(#gs-venn-u)", children: /* @__PURE__ */ u2("circle", { class: "gs-venn-core", cx: "120", cy: "122", r: "56" }) }) }),
-      /* @__PURE__ */ u2("circle", { class: "gs-venn-ring", "data-set": "p", cx: "92", cy: "74", r: "56" }),
-      /* @__PURE__ */ u2("circle", { class: "gs-venn-ring", "data-set": "u", cx: "148", cy: "74", r: "56" }),
-      /* @__PURE__ */ u2("circle", { class: "gs-venn-ring", "data-set": "a", cx: "120", cy: "122", r: "56" }),
-      /* @__PURE__ */ u2("text", { "data-set": "p", x: "22", y: "34", children: "P" }),
-      /* @__PURE__ */ u2("text", { "data-set": "u", x: "210", y: "34", children: "U" }),
-      /* @__PURE__ */ u2("text", { "data-set": "a", x: "186", y: "178", children: "A" })
-    ]
-  }
-);
-var Rungs = ({ stage }) => /* @__PURE__ */ u2("span", { class: "gs-rungs", role: "img", "aria-label": `Evidence: ${ladder[stage]}`, children: ladder.map((_2, i2) => /* @__PURE__ */ u2("i", { class: i2 <= stage ? "is-reached" : i2 === stage + 1 ? "is-next" : void 0 })) });
-var Column = ({ class: cls }) => /* @__PURE__ */ u2("span", { class: `gs-strip${cls ? ` ${cls}` : ""}`, "aria-hidden": "true", children: [
-  /* @__PURE__ */ u2("svg", { class: "gs-strip-cap", viewBox: "0 0 72 36", children: [
-    /* @__PURE__ */ u2("rect", { x: "0.5", y: "0.5", width: "71", height: "6" }),
-    /* @__PURE__ */ u2("path", { d: "M2 6.5v2h68v-2" }),
-    /* @__PURE__ */ u2("path", { d: "M4 8.5c0 5 2 9 7 9.5M68 8.5c0 5-2 9-7 9.5" }),
-    /* @__PURE__ */ u2("path", { d: "M13 9.5h46" }),
-    /* @__PURE__ */ u2("circle", { cx: "10", cy: "15", r: "5.5" }),
-    /* @__PURE__ */ u2("circle", { cx: "10", cy: "15", r: "3" }),
-    /* @__PURE__ */ u2("circle", { cx: "10", cy: "15", r: "0.9" }),
-    /* @__PURE__ */ u2("circle", { cx: "62", cy: "15", r: "5.5" }),
-    /* @__PURE__ */ u2("circle", { cx: "62", cy: "15", r: "3" }),
-    /* @__PURE__ */ u2("circle", { cx: "62", cy: "15", r: "0.9" }),
-    /* @__PURE__ */ u2("path", { d: "M15.5 16c6 6.5 35 6.5 41 0" }),
-    /* @__PURE__ */ u2("path", { d: "M22 13.5c1.5 3.5 4.5 3.5 6 0M33 13.5c1.5 3.5 4.5 3.5 6 0M44 13.5c1.5 3.5 4.5 3.5 6 0" }),
-    /* @__PURE__ */ u2("rect", { x: "8.5", y: "24.5", width: "55", height: "3", rx: "1.5" }),
-    /* @__PURE__ */ u2("path", { d: "M10 27.5v8.5M62 27.5v8.5M10 31.5h52" })
-  ] }),
-  /* @__PURE__ */ u2("span", { class: "gs-strip-shaft" }),
-  /* @__PURE__ */ u2("svg", { class: "gs-strip-base", viewBox: "0 0 72 32", children: [
-    /* @__PURE__ */ u2("path", { d: "M10 0v3.5M62 0v3.5M8.5 3.5h55" }),
-    /* @__PURE__ */ u2("rect", { x: "6.5", y: "3.5", width: "59", height: "5", rx: "2.5" }),
-    /* @__PURE__ */ u2("path", { d: "M8.5 8.5c2.5 1.5 2.5 3.5 0 5M63.5 8.5c-2.5 1.5-2.5 3.5 0 5M10 11h52" }),
-    /* @__PURE__ */ u2("rect", { x: "3.5", y: "13.5", width: "65", height: "6", rx: "3" }),
-    /* @__PURE__ */ u2("rect", { x: "0.5", y: "19.5", width: "71", height: "12" }),
-    /* @__PURE__ */ u2("path", { d: "M12 22v7M24 22v7M36 22v7M48 22v7M60 22v7" })
-  ] })
-] });
-var HomeHero = ({ fileData }) => {
-  const frontmatter = fileData.frontmatter;
-  const programme = (fileData.programme ?? []).map((line) => ({
-    ...line,
-    stage: Math.min(line.stage, ladder.length - 1)
-  }));
-  const headline = frontmatter?.title ?? "Novelty, nanotech, and nonsense: the three stages of speculative engineering.";
-  const lede = frontmatter?.description ?? frontmatter?.intro;
-  return /* @__PURE__ */ u2("div", { class: "gs-home", children: [
-    /* @__PURE__ */ u2(Masthead, { landing: true }),
-    /* @__PURE__ */ u2("main", { id: "main", class: "gs-doc", children: [
-      /* @__PURE__ */ u2("section", { class: "gs-front", "aria-labelledby": "gs-front-title", children: [
-        /* @__PURE__ */ u2("div", { class: "gs-front-copy", children: [
-          /* @__PURE__ */ u2("h1", { class: "gs-lockup", children: [
-            /* @__PURE__ */ u2("span", { class: "gs-sr", children: "Graph Society" }),
-            /* @__PURE__ */ u2(Glyph, {}),
-            /* @__PURE__ */ u2("span", { class: "gs-wordstack", dangerouslySetInnerHTML: { __html: wordstack2 } })
-          ] }),
-          /* @__PURE__ */ u2("p", { class: "gs-headline", id: "gs-front-title", children: headline }),
-          lede && /* @__PURE__ */ u2("p", { class: "gs-lede", children: lede }),
-          /* @__PURE__ */ u2("nav", { class: "gs-front-links", "aria-label": "Start here", children: [
-            /* @__PURE__ */ u2("a", { href: "#programme", children: [
-              "The programme",
-              " ",
-              /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2193" })
-            ] }),
-            /* @__PURE__ */ u2("a", { href: "/now", children: [
-              "Current work",
-              " ",
-              /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2192" })
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ u2("figure", { class: "gs-frontis", children: [
-          /* @__PURE__ */ u2(SpecimenFigure, { labelledBy: "gs-frontis-cap" }),
-          /* @__PURE__ */ u2("figcaption", { id: "gs-frontis-cap", children: [
-            /* @__PURE__ */ u2("span", { class: "gs-fig-no", children: "Fig. 0" }),
-            /* @__PURE__ */ u2("span", { children: [
-              "A self-assembling nanoparticle network grown",
-              /* @__PURE__ */ u2("br", {}),
-              "from a gel reservoir. Not to scale."
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ u2(Column, {})
-      ] }),
-      /* @__PURE__ */ u2("section", { class: "gs-define", "aria-label": "Definition", children: [
-        /* @__PURE__ */ u2("div", { class: "gs-define-set", children: [
-          /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tl", children: "Def 0" }),
-          /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tr", children: "Set" }),
-          /* @__PURE__ */ u2(
-            "p",
-            {
-              class: "gs-formula",
-              "aria-label": "Graph Society is the set of x such that x is in P, U and A",
-              children: /* @__PURE__ */ u2("span", { "aria-hidden": "true", children: [
-                /* @__PURE__ */ u2(Glyph, {}),
-                /* @__PURE__ */ u2("span", { class: "gs-formula-eq", children: "=" }),
-                /* @__PURE__ */ u2("span", { class: "gs-formula-brace", children: "{" }),
-                /* @__PURE__ */ u2("i", { children: "x" }),
-                /* @__PURE__ */ u2("span", { class: "gs-formula-bar" }),
-                /* @__PURE__ */ u2("i", { children: "x" }),
-                "\xA0\u2208\xA0",
-                /* @__PURE__ */ u2("span", { class: "gs-formula-cap", children: [
-                  /* @__PURE__ */ u2("i", { children: "P" }),
-                  "\xA0\u2229\xA0",
-                  /* @__PURE__ */ u2("i", { children: "U" }),
-                  "\xA0\u2229\xA0",
-                  /* @__PURE__ */ u2("i", { children: "A" })
-                ] }),
-                /* @__PURE__ */ u2("span", { class: "gs-formula-brace", children: "}" })
-              ] })
-            }
-          ),
-          /* @__PURE__ */ u2("dl", { class: "gs-legend", children: [
-            /* @__PURE__ */ u2("div", { "data-set": "p", children: [
-              /* @__PURE__ */ u2("dt", { children: "P" }),
-              /* @__PURE__ */ u2("dd", { children: "physically possible" })
-            ] }),
-            /* @__PURE__ */ u2("div", { "data-set": "u", children: [
-              /* @__PURE__ */ u2("dt", { children: "U" }),
-              /* @__PURE__ */ u2("dd", { children: "unexplored" })
-            ] }),
-            /* @__PURE__ */ u2("div", { "data-set": "a", children: [
-              /* @__PURE__ */ u2("dt", { children: "A" }),
-              /* @__PURE__ */ u2("dd", { children: "conceptually absurd" })
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "gs-define-fig", children: [
-          /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tl", children: "Fig 0.1" }),
-          /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tr", children: "P \u2229 U \u2229 A" }),
-          /* @__PURE__ */ u2(Venn, {})
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "gs-define-verse", children: [
-          /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tl", children: "Epigraph" }),
-          /* @__PURE__ */ u2("span", { class: "gs-plate-tag gs-plate-tr", children: "Book II" }),
-          /* @__PURE__ */ u2(
-            "button",
-            {
-              type: "button",
-              class: "gs-poem",
-              lang: "la",
-              "aria-label": "Lines after Lucretius, De rerum natura. Translate to English",
-              title: "Translate to English",
-              children: [
-                /* @__PURE__ */ u2("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u2("span", { class: "gs-poem-line", "data-english": "Nothing changes without combination.", children: "Nec quicquam commutari sine conciliatu." }) }),
-                /* @__PURE__ */ u2("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u2(
-                  "span",
-                  {
-                    class: "gs-poem-line",
-                    "data-english": "It joins one thing to another and produces.",
-                    children: "Inde aliis aliud coniungit et efficit."
-                  }
-                ) }),
-                /* @__PURE__ */ u2("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u2(
-                  "span",
-                  {
-                    class: "gs-poem-line",
-                    "data-english": "Thus motion ascends from first principles.",
-                    children: "Sic a principiis ascendit motus."
-                  }
-                ) }),
-                /* @__PURE__ */ u2("span", { class: "gs-poem-verse", children: /* @__PURE__ */ u2("span", { class: "gs-poem-line", "data-english": "Sensation from non-sentient things.", children: "Ex non sensibus sensus." }) }),
-                /* @__PURE__ */ u2("span", { class: "gs-poem-cite", children: [
-                  "After Lucretius, ",
-                  /* @__PURE__ */ u2("cite", { children: "De rerum natura" }),
-                  " II"
-                ] }),
-                /* @__PURE__ */ u2("span", { class: "gs-poem-hint", "aria-hidden": "true", children: "Select to translate" })
-              ]
-            }
-          )
-        ] })
-      ] }),
-      /* @__PURE__ */ u2("section", { class: "gs-statement", "aria-label": "Premise", children: [
-        /* @__PURE__ */ u2("p", { class: "gs-section-no", children: "Premise" }),
-        /* @__PURE__ */ u2("p", { class: "gs-statement-text", children: [
-          "We study matter that computes: networks of particles that assemble themselves, conduct, and remember.",
-          " ",
-          /* @__PURE__ */ u2("span", { children: "We suspect that some engineering problems are easier to grow than to design. For better or worse." })
-        ] })
-      ] }),
-      /* @__PURE__ */ u2("section", { class: "gs-section", id: "programme", "aria-labelledby": "gs-programme-title", children: [
-        /* @__PURE__ */ u2("header", { class: "gs-section-head", children: [
-          /* @__PURE__ */ u2("p", { class: "gs-section-no", children: "\xA7 1 \xB7 Programme" }),
-          /* @__PURE__ */ u2("h2", { id: "gs-programme-title", children: "Every computation has physics." }),
-          /* @__PURE__ */ u2("div", { class: "gs-section-body", children: [
-            /* @__PURE__ */ u2("p", { children: "Conventional computers operate through transistor switching allowing engineers to design the logic elsewhere. We study the inverse: nanoparticle networks, gels, and continuous voltage whose own dynamics perform computation through self-assembly. We train a readout. Otherwise we try not to interfere." }),
-            /* @__PURE__ */ u2("p", { children: "The following lines of inquiry show the evidence we have as of now and sometimes this is only an argument, idea, or speculative thought which means little of this is established yet." })
-          ] })
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "gs-ladder-key", "aria-hidden": "true", children: [
-          /* @__PURE__ */ u2("span", {}),
-          /* @__PURE__ */ u2("span", {}),
-          /* @__PURE__ */ u2("ol", { children: ladder.map((rung, i2) => /* @__PURE__ */ u2("li", { children: [
-            /* @__PURE__ */ u2("span", { children: rung }),
-            /* @__PURE__ */ u2("b", { children: i2 })
-          ] })) })
-        ] }),
-        /* @__PURE__ */ u2("ol", { class: "gs-programme", children: programme.map(({ id, title, question, stage, next: next2 }) => /* @__PURE__ */ u2("li", { children: [
-          /* @__PURE__ */ u2("span", { class: "gs-programme-id", children: id }),
-          /* @__PURE__ */ u2("div", { class: "gs-programme-text", children: [
-            /* @__PURE__ */ u2("h3", { children: title }),
-            /* @__PURE__ */ u2("p", { children: question }),
-            /* @__PURE__ */ u2("p", { class: "gs-programme-next", children: [
-              /* @__PURE__ */ u2("span", { children: "Next" }),
-              " ",
-              next2
-            ] })
-          ] }),
-          /* @__PURE__ */ u2("div", { class: "gs-programme-stage", children: [
-            /* @__PURE__ */ u2(Rungs, { stage }),
-            /* @__PURE__ */ u2("span", { class: "gs-programme-rung", children: ladder[stage] })
-          ] })
-        ] })) }),
-        /* @__PURE__ */ u2("p", { class: "gs-note", children: "Last updated in December 2026." })
-      ] }),
-      /* @__PURE__ */ u2("section", { class: "gs-section", id: "apparatus", "aria-label": "Apparatus", children: [
-        /* @__PURE__ */ u2("div", { class: "gs-bench", children: [
-          /* @__PURE__ */ u2("div", { class: "gs-bench-fig", children: [
-            /* @__PURE__ */ u2(FeedPlate, {}),
-            /* @__PURE__ */ u2("p", { class: "gs-caption", children: [
-              /* @__PURE__ */ u2("b", { children: "Feed." }),
-              " Six input lines converge on a 6 x 6 microelectrode array. Point at the array to send a signal across it."
-            ] })
-          ] }),
-          /* @__PURE__ */ u2("span", { class: "gs-bench-arrow", "aria-hidden": "true" }),
-          /* @__PURE__ */ u2("div", { class: "gs-bench-fig", children: [
-            /* @__PURE__ */ u2(ReservoirPlate, {}),
-            /* @__PURE__ */ u2("p", { class: "gs-caption", children: [
-              /* @__PURE__ */ u2("b", { children: "Reservoir." }),
-              " Silver nanoparticles suspended in polymer gel over five electrode pads. Point at a pad: filaments grow until one route conducts."
-            ] })
-          ] }),
-          /* @__PURE__ */ u2("span", { class: "gs-bench-arrow", "aria-hidden": "true" }),
-          /* @__PURE__ */ u2("div", { class: "gs-bench-fig", children: [
-            /* @__PURE__ */ u2(ReadoutPlate, {}),
-            /* @__PURE__ */ u2("p", { class: "gs-caption", children: [
-              /* @__PURE__ */ u2("b", { children: "Readout." }),
-              " Pulses leave the gel along six wires into separate channels. Only this layer is trained."
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ u2("p", { class: "gs-note", children: "Illustrative schematics, not simulated." })
-      ] }),
-      /* @__PURE__ */ u2("section", { class: "gs-section gs-letters", "aria-labelledby": "gs-letters-title", children: [
-        /* @__PURE__ */ u2("header", { class: "gs-section-head", children: /* @__PURE__ */ u2("h2", { id: "gs-letters-title", children: "Research in public." }) }),
-        /* @__PURE__ */ u2("div", { class: "gs-portico", children: [
-          /* @__PURE__ */ u2("div", { class: "gs-portico-roof", "aria-hidden": "true", children: [
-            /* @__PURE__ */ u2("span", { class: "gs-portico-tympanum" }),
-            /* @__PURE__ */ u2("svg", { class: "gs-portico-pediment", viewBox: "0 0 1000 100", preserveAspectRatio: "none", children: [
-              /* @__PURE__ */ u2("path", { d: "M0 100L500 0L1000 100Z" }),
-              /* @__PURE__ */ u2("path", { d: "M36 100L500 9L964 100" })
-            ] }),
-            /* @__PURE__ */ u2("span", { class: "gs-portico-beam" })
-          ] }),
-          /* @__PURE__ */ u2(Column, { class: "gs-portico-col gs-portico-col-l" }),
-          /* @__PURE__ */ u2("div", { class: "gs-columns", children: [
-            /* @__PURE__ */ u2("div", { children: [
-              /* @__PURE__ */ u2("h3", { children: "Read" }),
-              /* @__PURE__ */ u2("p", { children: "We encourage publishing working notes as they are written including unfinished ones. Some things will prove wrong, we expect this to stay published. This lets us fail faster." }),
-              /* @__PURE__ */ u2("p", { class: "gs-links", children: /* @__PURE__ */ u2("a", { href: "/now", children: [
-                "Now",
-                " ",
-                /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2192" })
-              ] }) })
-            ] }),
-            /* @__PURE__ */ u2("div", { children: [
-              /* @__PURE__ */ u2("h3", { children: "Verify" }),
-              /* @__PURE__ */ u2("p", { children: "Code, figures, and notes should be open source so any results can be checked against its methods. If it cannot be reproduced please note it down as speculation." }),
-              /* @__PURE__ */ u2("p", { class: "gs-links", children: [
-                /* @__PURE__ */ u2("a", { href: "https://github.com/graphsociety", children: [
-                  "GitHub",
-                  " ",
-                  /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-                ] }),
-                /* @__PURE__ */ u2("a", { href: "/feed.xml", children: [
-                  "RSS",
-                  " ",
-                  /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ u2("div", { children: [
-              /* @__PURE__ */ u2("h3", { children: "Write" }),
-              /* @__PURE__ */ u2("p", { children: "Researchers, laboratories, and funders of unconventional systems are welcome to reach out. Send questions, objections, or requests to collaborate." }),
-              /* @__PURE__ */ u2("p", { class: "gs-links", children: [
-                /* @__PURE__ */ u2("a", { href: "mailto:graphsociety@proton.me", children: [
-                  "Email",
-                  " ",
-                  /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-                ] }),
-                /* @__PURE__ */ u2("a", { href: "https://github.com/graphsociety/content", children: [
-                  "Write articles for us",
-                  /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-                ] })
-              ] })
-            ] })
-          ] }),
-          /* @__PURE__ */ u2(Column, { class: "gs-portico-col" })
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "gs-write", children: [
-          /* @__PURE__ */ u2("a", { href: "mailto:graphsociety@proton.me", children: [
-            "Write to Graph Society",
-            " ",
-            /* @__PURE__ */ u2(
-              "svg",
-              {
-                class: "gs-write-icon",
-                viewBox: "0 0 24 24",
-                fill: "none",
-                stroke: "currentColor",
-                "stroke-width": "1.6",
-                "stroke-linecap": "round",
-                "stroke-linejoin": "round",
-                "aria-hidden": "true",
-                children: ARROW.map((stroke2) => /* @__PURE__ */ u2("path", { d: toD(stroke2) }))
-              }
-            )
-          ] }),
-          /* @__PURE__ */ u2("p", { class: "gs-write-who", children: "Researchers \xB7 Laboratories \xB7 Funders \xB7 Field builders \xB7 Writers" }),
-          /* @__PURE__ */ u2("hr", { class: "gs-write-rule" }),
-          /* @__PURE__ */ u2("p", { class: "gs-write-note", children: [
-            "Unsolicited greetings are accepted and logged.",
-            /* @__PURE__ */ u2("br", {}),
-            "Correspondence need not have a purpose."
-          ] })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ u2(SheetFooter, {})
-  ] });
-};
-HomeHero.css = [masthead_default, home_default, HairlineFigure_default.css, sheetFooterStyle].join("\n");
-HomeHero.beforeDOMLoaded = theme_inline_default;
-HomeHero.afterDOMLoaded = [
-  HairlineFigure_default.afterDOMLoaded,
-  poem_inline_default,
-  programme_inline_default,
-  bench_inline_default,
-  venn_inline_default,
-  statement_inline_default,
-  send_inline_default,
-  back_top_inline_default
-].flat();
-var HomeHero_default = HomeHero;
-
-// src/components/styles/text-cycler.scss
-var text_cycler_default = ".tc {\n  display: inline-grid;\n  font: inherit;\n  color: inherit;\n}\n\n.tc-layer {\n  grid-area: 1/1;\n  justify-self: var(--tc-align, start);\n  white-space: pre;\n}\n\n.tc-char {\n  display: inline-block;\n  white-space: pre;\n}\n\n.tc-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n.tc-in .tc-char {\n  animation: tc-in var(--tc-duration, 420ms) cubic-bezier(0.25, 0.6, 0.3, 1) both;\n}\n\n.tc-out .tc-char {\n  animation: tc-out var(--tc-duration, 420ms) cubic-bezier(0.5, 0, 0.75, 0.4) both;\n}\n\n@keyframes tc-in {\n  from {\n    opacity: 0;\n    filter: blur(var(--tc-blur, 8px));\n  }\n  to {\n    opacity: 1;\n    filter: blur(0);\n  }\n}\n@keyframes tc-out {\n  from {\n    opacity: 1;\n    filter: blur(0);\n  }\n  to {\n    opacity: 0;\n    filter: blur(var(--tc-blur, 8px));\n  }\n}\n@keyframes tc-fade-in {\n  from {\n    opacity: 0;\n  }\n}\n@keyframes tc-fade-out {\n  to {\n    opacity: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .tc-in .tc-char {\n    animation-name: tc-fade-in;\n  }\n  .tc-out .tc-char {\n    animation-name: tc-fade-out;\n  }\n}";
-
-// src/components/scripts/text-cycler.inline.ts
-var text_cycler_inline_default = 'var g={stagger:32,duration:420,blur:8},u=window.matchMedia("(prefers-reduced-motion: reduce)");function d(n,e,r){let s=document.createElement("span");return s.className=`tc-layer tc-${e}`,s.setAttribute("aria-hidden","true"),Array.from(n).forEach((c,a)=>{if(c===" "){s.append(" ");return}let t=document.createElement("span");t.className="tc-char",t.textContent=c,e!=="static"&&(t.style.animationDelay=`${a*r}ms`),s.appendChild(t)}),s}function h(n){if(n.classList.contains("tc"))return n;let e=n.querySelector(":scope > .tc");if(e)return e;let r=(n.textContent??"").trim(),s=document.createElement("span");s.className="tc",s.dataset.tcOrigin=r,s.dataset.tcText=r;let c=document.createElement("span");return c.className="tc-sr",c.textContent=r,s.append(c,d(r,"static",0)),n.replaceChildren(s),s}function p(n,e,r={}){let{stagger:s,duration:c,blur:a}={...g,...r},t=h(n);if(t.dataset.tcOrigin===void 0&&(t.dataset.tcOrigin=t.dataset.tcText??""),t.dataset.tcText===e)return;let o=u.matches?0:s;t.style.setProperty("--tc-duration",`${u.matches?200:c}ms`),t.style.setProperty("--tc-blur",`${a}px`),t.querySelectorAll(":scope > .tc-out").forEach(m=>m.remove());let i=t.querySelector(":scope > .tc-layer:not(.tc-out)"),l=t.dataset.tcText??"";i&&i.replaceWith(d(l,"out",o)),t.appendChild(d(e,"in",o)),t.dataset.tcText=e;let y=t.querySelector(":scope > .tc-sr");y&&(y.textContent=e);let E=Math.max(Array.from(l).length,Array.from(e).length),f=String(Number(t.dataset.tcGen??0)+1);t.dataset.tcGen=f,window.setTimeout(()=>{t.dataset.tcGen===f&&t.querySelectorAll(":scope > .tc-out").forEach(m=>m.remove())},E*o+c+50)}function T(n,e){let r=n.classList.contains("tc")?n:n.querySelector(":scope > .tc");r?.dataset.tcOrigin!==void 0&&p(n,r.dataset.tcOrigin,e)}function C(n,e={}){let{stagger:r,duration:s,blur:c}={...g,...e},a=h(n),t=a.dataset.tcText??"",o=u.matches?0:r,i=u.matches?200:s;return a.style.setProperty("--tc-duration",`${i}ms`),a.style.setProperty("--tc-blur",`${c}px`),a.querySelectorAll(":scope > .tc-layer").forEach(l=>l.remove()),a.appendChild(d(t,"in",o)),Array.from(t).length*o+i}var b={swap:p,restore:T,reveal:C};window.gsTextCycler=b;document.addEventListener("nav",()=>{let n=[];document.querySelectorAll(".tc[data-tc-words]").forEach(e=>{let r=[];try{r=JSON.parse(e.dataset.tcWords??"[]")}catch{return}if(r.length<2||e.dataset.tcPaused==="true")return;let s={stagger:Number(e.dataset.tcStagger)||void 0,duration:Number(e.dataset.tcDuration)||void 0,blur:Number(e.dataset.tcBlur)||void 0},c=0;n.push(window.setInterval(()=>{c=(c+1)%r.length,p(e,r[c]??"",s)},Number(e.dataset.tcInterval)||2e3))}),window.addCleanup?.(()=>n.forEach(clearInterval))});\n';
-
-// src/components/TextCycler.tsx
-var TextCycler = ({
-  words,
-  interval = 2e3,
-  stagger = 32,
-  duration = 420,
-  blur = 8,
-  paused = false,
-  class: className = ""
-}) => {
-  const first = words[0] ?? "";
-  return /* @__PURE__ */ u2(
-    "span",
-    {
-      class: `tc ${className}`.trim(),
-      "data-tc-words": JSON.stringify(words),
-      "data-tc-interval": interval,
-      "data-tc-stagger": stagger,
-      "data-tc-duration": duration,
-      "data-tc-blur": blur,
-      "data-tc-paused": paused ? "true" : void 0,
-      "data-tc-text": first,
-      "data-tc-origin": first,
-      "aria-live": "polite",
-      children: [
-        /* @__PURE__ */ u2("span", { class: "tc-sr", children: first }),
-        /* @__PURE__ */ u2("span", { class: "tc-layer tc-static", "aria-hidden": "true", children: Array.from(first).map((ch) => /* @__PURE__ */ u2("span", { class: "tc-char", children: ch })) })
-      ]
-    }
-  );
-};
-TextCycler.css = text_cycler_default;
-TextCycler.afterDOMLoaded = text_cycler_inline_default;
-var TextCycler_default = TextCycler;
-
-// src/components/scripts/notes.inline.ts
-var notes_inline_default = 'var d=e=>e.replace(/(^|\\/)index$/,"$1").replace(/^\\//,"")||"/";function a(e){let o=Object.entries(e),n=new Set(o.map(([t])=>d(t)));return{nodes:n.size,edges:o.reduce((t,[,r])=>t+(r.links??[]).filter(i=>n.has(d(i))).length,0)}}function s(){let e=document.querySelector(".notes-graph");e&&fetchData.then(o=>{if(!e.isConnected)return;let n=a(o),t=e.querySelector("[data-notes-graph-nodes]"),r=e.querySelector("[data-notes-graph-edges]");t&&(t.textContent=String(n.nodes)),r&&(r.textContent=String(n.edges))}).catch(()=>{})}document.addEventListener("nav",s);document.addEventListener("render",s);document.readyState!=="loading"?s():document.addEventListener("DOMContentLoaded",s,{once:!0});\n';
-
-// src/components/LandingBody.tsx
-var label = (text8) => /* @__PURE__ */ u2("span", { class: "label", children: text8 });
-var LandingBody_default = ((options = {
-  featuredLimit: 4,
-  recentLimit: 6,
-  showEditorial: true,
-  enableInteraction: true
-}) => {
-  const ConnectionRecentNotes = RecentNotes_default({
-    title: "Recent notes",
-    limit: options.recentLimit,
-    showTags: false,
-    hideFolderPages: true,
-    hideTagPages: true,
-    filter: (file) => String(file.slug).startsWith("notes/") && file.frontmatter?.view === "article" && ![true, "true"].includes(file.frontmatter?.draft) && ![true, "true"].includes(file.frontmatter?.unlisted)
-  });
-  const LandingBody = (props) => {
-    const { fileData, allFiles, tree } = props;
-    const f3 = fileData.frontmatter;
-    const view = f3.view ?? "article";
-    if (view === "home") return HomeHero_default(props);
-    if (view === "construction") return ConstructionView_default(props);
-    toJsxRuntime(tree, {
-      Fragment: S,
-      jsx: u2,
-      jsxs: u2,
-      elementAttributeNameCase: "html",
-      stylePropertyNameCase: "css"
-    });
-    if (view === "notes" || String(fileData.slug).startsWith("notes/")) {
-      return /* @__PURE__ */ u2(S, { children: "todo..." });
-    }
-    return /* @__PURE__ */ u2("div", { class: "archive", children: [
-      /* @__PURE__ */ u2(Masthead, { slug: String(fileData.slug) }),
-      /* @__PURE__ */ u2("main", { id: "main", children: /* @__PURE__ */ u2("header", { class: "page-heading", children: [
-        label(view === "article" ? `${f3.kind} / ${f3.maturity}` : "Graph Society / Archive"),
-        /* @__PURE__ */ u2("h1", { children: f3.title }),
-        /* @__PURE__ */ u2("p", { children: f3.description }),
-        view === "article" && /* @__PURE__ */ u2("div", { class: "article-meta", children: [
-          /* @__PURE__ */ u2("span", { children: [
-            "STATUS // ",
-            f3.maturity
-          ] }),
-          /* @__PURE__ */ u2("span", { children: [
-            "UPDATED // ",
-            String(f3.date).slice(0, 10)
-          ] }),
-          f3.stack && /* @__PURE__ */ u2("span", { children: [
-            "STACK // ",
-            f3.stack
-          ] })
-        ] })
-      ] }) }),
-      /* @__PURE__ */ u2("footer", { class: "site-footer", children: [
-        /* @__PURE__ */ u2("div", { children: [
-          /* @__PURE__ */ u2("a", { class: "brand", href: "/", "aria-label": "Graph Society \u2014 home", children: [
-            /* @__PURE__ */ u2(Glyph, {}),
-            /* @__PURE__ */ u2(Wordline, {})
-          ] }),
-          /* @__PURE__ */ u2("p", { children: "Physical networks for stochastic computation." })
-        ] }),
-        /* @__PURE__ */ u2("div", { class: "footer-links", children: [
-          /* @__PURE__ */ u2("a", { href: "https://github.com/graphsociety", children: [
-            "GITHUB",
-            " ",
-            /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-          ] }),
-          /* @__PURE__ */ u2("a", { href: "/feed.xml", children: [
-            "RSS",
-            " ",
-            /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-          ] }),
-          /* @__PURE__ */ u2("a", { href: "mailto:graphsociety@proton.me", children: [
-            "EMAIL",
-            " ",
-            /* @__PURE__ */ u2("span", { class: "gs-arrow", "aria-hidden": "true", children: "\u2197" })
-          ] })
-        ] })
-      ] })
-    ] });
-  };
-  LandingBody.css = [
-    ConnectionRecentNotes.css,
-    HomeHero_default.css,
-    ConstructionView_default.css,
-    TextCycler_default.css
-  ].flat().join("\n");
-  LandingBody.beforeDOMLoaded = HomeHero_default.beforeDOMLoaded;
-  LandingBody.afterDOMLoaded = [
-    notes_inline_default,
-    HomeHero_default.afterDOMLoaded,
-    ConstructionView_default.afterDOMLoaded,
-    TextCycler_default.afterDOMLoaded,
-    ...options.enableInteraction ? [
-      /* script */
-    ] : []
-  ].flat();
-  return LandingBody;
-});
-
-// src/landing-page.ts
-var defaults = {
-  featuredLimit: 3,
-  recentLimit: 6,
-  showEditorial: true,
-  enableInteraction: true
-};
-var landingPageMatcher = ({ fileData }) => {
-  const frontmatter = fileData.frontmatter;
-  return frontmatter?.pageType === "landing" || frontmatter?.view === "home" || frontmatter?.view === "construction";
-};
-var LandingPage = (userOptions) => {
-  const options = { ...defaults, ...userOptions };
-  return {
-    name: "LandingPage",
-    priority: 100,
-    match: landingPageMatcher,
-    layout: "landing",
-    frame: "minimal",
-    body: () => LandingBody_default(options)
-  };
-};
-var RS = "";
-var US = "";
-var LOG_FORMAT = `${RS}%H${US}%aI${US}%s`;
-var statusOf = (code3) => code3.startsWith("A") ? "added" : code3.startsWith("D") ? "deleted" : code3.startsWith("R") ? "renamed" : "modified";
-function parseGitLog(output) {
-  return output.split(RS).filter((record) => record.trim()).map((record) => {
-    const [header = "", ...lines] = record.split("\n");
-    const [hash = "", date = "", subject = ""] = header.split(US);
-    const files = lines.filter((line) => line.trim()).map((line) => {
-      const [code3 = "", a2 = "", b2 = ""] = line.split("	");
-      const status = statusOf(code3);
-      return status === "renamed" || code3.startsWith("C") ? { status, path: b2, from: a2 } : { status, path: a2 };
-    });
-    return { hash, date, subject, files };
-  });
-}
-var within = (file, dir) => dir === "" || dir === "." || file === dir || file.startsWith(`${dir}/`);
-function buildChangelog(commits, options) {
-  const contentDir = options.contentDir.replace(/^\.\/|\/$/g, "");
-  const entries = [];
-  for (const commit of commits) {
-    const content3 = [];
-    const notices = /* @__PURE__ */ new Set();
-    for (const file of commit.files) {
-      for (const p2 of [file.path, file.from].filter((p3) => !!p3)) {
-        if (within(p2, contentDir)) continue;
-        notices.add(options.pluginPaths.some((dir) => within(p2, dir)) ? "plugins" : "source");
-      }
-      const touchesContent = [file.path, file.from].some((p2) => p2 && within(p2, contentDir));
-      if (!touchesContent) continue;
-      const rel = (p2) => within(p2, contentDir) ? default2.posix.relative(contentDir, p2) : p2;
-      content3.push(
-        file.from ? { status: file.status, path: rel(file.path), from: rel(file.from) } : { status: file.status, path: rel(file.path) }
-      );
-    }
-    const ordered = ["source", "plugins"].filter((n3) => notices.has(n3));
-    const date = commit.date.slice(0, 10);
-    if (content3.length) {
-      entries.push({
-        kind: "content",
-        hash: commit.hash,
-        date,
-        subject: commit.subject,
-        files: content3,
-        notices: ordered
-      });
-    } else if (ordered.length) {
-      const last = entries.at(-1);
-      if (last?.kind === "notice" && last.date === date) {
-        last.notices = ["source", "plugins"].filter(
-          (n3) => last.notices.includes(n3) || notices.has(n3)
-        );
-      } else {
-        entries.push({ kind: "notice", date, notices: ordered });
-      }
-    }
-  }
-  return entries;
-}
-var git = (cwd, args) => execFileSync("git", args, {
-  cwd,
-  encoding: "utf8",
-  maxBuffer: 256 * 1024 * 1024,
-  stdio: ["ignore", "pipe", "ignore"]
-});
-function browsableRemote(remote) {
-  const url = remote.trim().replace(/\.git$/, "");
-  const ssh = /^(?:ssh:\/\/)?git@([^:/]+)[:/](.+)$/.exec(url);
-  if (ssh) return `https://${ssh[1]}/${ssh[2]}`;
-  if (/^https?:\/\//.test(url)) return url.replace(/^http:/, "https:").replace(/\/\/[^@/]+@/, "//");
-  return void 0;
-}
-var cache;
-function readChangelog(contentDirectory) {
-  const absContent = default2.resolve(contentDirectory);
-  let root3;
-  let head;
-  try {
-    root3 = git(absContent, ["rev-parse", "--show-toplevel"]).trim();
-    head = git(root3, ["rev-parse", "HEAD"]).trim();
-  } catch {
-    return { entries: [], contentDir: contentDirectory, branch: "main" };
-  }
-  const key = `${root3}\0${absContent}\0${head}`;
-  if (cache?.key === key) return cache.changelog;
-  const optional = (args) => {
-    try {
-      return git(root3, args).trim();
-    } catch {
-      return "";
-    }
-  };
-  const submodules = optional(["config", "-f", ".gitmodules", "--get-regexp", "path"]).split("\n").map((line) => line.split(" ").slice(1).join(" ").trim()).filter(Boolean);
-  const log = git(root3, [
-    "-c",
-    "core.quotePath=false",
-    "log",
-    `--format=${LOG_FORMAT}`,
-    "--name-status",
-    "-M"
-  ]);
-  const contentDir = default2.relative(root3, absContent).split(default2.sep).join("/");
-  const changelog = {
-    entries: buildChangelog(parseGitLog(log), {
-      contentDir,
-      pluginPaths: [...submodules, "quartz.lock.json"]
-    }),
-    contentDir,
-    repoUrl: browsableRemote(optional(["remote", "get-url", "origin"])),
-    branch: optional(["symbolic-ref", "--short", "HEAD"]) || "main"
-  };
-  cache = { key, changelog };
-  return changelog;
-}
-var RS2 = "";
-var US2 = "";
-var LOG_FORMAT2 = `${RS2}%H${US2}%aI`;
-function splitRename(spec) {
-  const brace = /^(.*)\{(.*) => (.*)\}(.*)$/.exec(spec);
-  if (brace) {
-    const [, pre = "", a2 = "", b2 = "", post = ""] = brace;
-    const join = (mid) => `${pre}${mid}${post}`.replace(/\/{2,}/g, "/");
-    return { from: join(a2), path: join(b2) };
-  }
-  const plain3 = spec.split(" => ");
-  return plain3.length === 2 ? { from: plain3[0], path: plain3[1] } : { path: spec };
-}
-function parseNumstatLog(output) {
-  return output.split(RS2).filter((record) => record.trim()).map((record) => {
-    const [header = "", ...lines] = record.split("\n");
-    const [hash = "", date = ""] = header.split(US2);
-    const commit = { hash, date, files: [], deleted: [] };
-    for (const line of lines) {
-      const deleted = /^ delete mode \d+ (.+)$/.exec(line);
-      if (deleted) {
-        commit.deleted.push(deleted[1]);
-        continue;
-      }
-      const stat = /^(-|\d+)\t(-|\d+)\t(.+)$/.exec(line);
-      if (!stat) continue;
-      const count = (n3) => n3 === "-" ? null : Number(n3);
-      commit.files.push({ ...splitRename(stat[3]), add: count(stat[1]), del: count(stat[2]) });
-    }
-    return commit;
-  });
-}
-var LANGUAGES = {
-  ts: "TypeScript",
-  tsx: "TypeScript",
-  mts: "TypeScript",
-  cts: "TypeScript",
-  js: "JavaScript",
-  jsx: "JavaScript",
-  mjs: "JavaScript",
-  cjs: "JavaScript",
-  scss: "SCSS",
-  sass: "SCSS",
-  css: "CSS",
-  md: "Markdown",
-  mdx: "Markdown",
-  json: "JSON",
-  yaml: "YAML",
-  yml: "YAML",
-  html: "HTML",
-  sh: "Shell",
-  bash: "Shell",
-  svg: "SVG",
-  py: "Python",
-  rs: "Rust",
-  toml: "TOML"
-};
-var languageOf = (file) => LANGUAGES[default2.posix.extname(file).slice(1).toLowerCase()] ?? "Other";
-var GENERATED = /(^|\/)(package-lock\.json|[^/]*\.lock(\.json)?|[^/]*\.tsbuildinfo)$/;
-var within2 = (file, dir) => file === dir || file.startsWith(`${dir}/`);
-var noteHref = (slug2) => slug2.replace(/(^|\/)index$/, "$1");
-var folderOf = (slug2) => slug2.includes("/") ? slug2.slice(0, slug2.indexOf("/")) : "";
-function buildStats(commits, published, options, generatedAt) {
-  const contentDir = options.contentDir.replace(/^\.\/|\/$/g, "");
-  const skip = (p2) => GENERATED.test(p2) || options.ignore.some((dir) => within2(p2, dir));
-  const live = /* @__PURE__ */ new Map();
-  const days = [];
-  const snapshot = (day) => {
-    let loc = 0;
-    const dirs = /* @__PURE__ */ new Set();
-    const byLang = /* @__PURE__ */ new Map();
-    for (const [file, life] of live) {
-      loc += life.lines;
-      byLang.set(languageOf(file), (byLang.get(languageOf(file)) ?? 0) + life.lines);
-      for (let d2 = default2.posix.dirname(file); d2 !== "."; d2 = default2.posix.dirname(d2)) dirs.add(d2);
-    }
-    const last = days.at(-1);
-    Object.assign(last, { day, loc, files: live.size, dirs: dirs.size, byLang });
-  };
-  for (const commit of commits) {
-    const day = commit.date.slice(0, 10);
-    const current = days.at(-1);
-    if (current && current.day !== day) snapshot(current.day);
-    if (!current || current.day !== day) {
-      days.push({ day, commits: 0, add: 0, del: 0, loc: 0, files: 0, dirs: 0, byLang: /* @__PURE__ */ new Map() });
-    }
-    const today = days.at(-1);
-    today.commits++;
-    for (const file of commit.files) {
-      if (skip(file.path)) continue;
-      const add = file.add ?? 0;
-      const del = file.del ?? 0;
-      let life = live.get(file.path);
-      if (file.from && file.from !== file.path) {
-        life = live.get(file.from) ?? life;
-        live.delete(file.from);
-      }
-      life ??= { lines: 0, add: 0, del: 0, count: 0, created: day, modified: day };
-      life.lines = file.add === null ? 0 : Math.max(0, life.lines + add - del);
-      life.add += add;
-      life.del += del;
-      life.count++;
-      life.modified = day;
-      live.set(file.path, life);
-      today.add += add;
-      today.del += del;
-    }
-    for (const gone of commit.deleted) live.delete(gone);
-  }
-  const lastDay = days.at(-1);
-  if (lastDay) snapshot(lastDay.day);
-  const finalLangs = [...lastDay?.byLang ?? /* @__PURE__ */ new Map()].filter(([lang, n3]) => lang !== "Other" && n3 > 0).sort((a2, b2) => b2[1] - a2[1]).slice(0, options.languageLimit ?? 5).map(([lang]) => lang);
-  const languages = [...finalLangs, "Other"];
-  const articles = [];
-  const tallies = [];
-  for (const [file, life] of live) {
-    if (!within2(file, contentDir) && contentDir) continue;
-    const note2 = published.get(contentDir ? default2.posix.relative(contentDir, file) : file);
-    if (!note2) continue;
-    const ref2 = { title: note2.title, href: noteHref(note2.slug), folder: folderOf(note2.slug) };
-    articles.push({ ...ref2, created: life.created, modified: life.modified });
-    tallies.push({ ...ref2, ...life });
-  }
-  articles.sort((a2, b2) => a2.created.localeCompare(b2.created) || a2.title.localeCompare(b2.title));
-  const ref = ({ title, href, folder }) => ({ title, href, folder });
-  return {
-    version: 1,
-    generatedAt,
-    firstCommit: commits[0]?.date ?? null,
-    lastCommit: commits.at(-1)?.date ?? null,
-    commits: commits.length,
-    languages,
-    days: days.map(({ byLang, ...day }) => {
-      const langs = languages.map(() => 0);
-      for (const [lang, n3] of byLang) {
-        const i2 = finalLangs.indexOf(lang);
-        langs[i2 === -1 ? languages.length - 1 : i2] += n3;
-      }
-      return { ...day, langs };
-    }),
-    churn: tallies.filter((t3) => t3.add + t3.del > 0).sort((a2, b2) => b2.add + b2.del - (a2.add + a2.del)).slice(0, options.churnLimit ?? 12).map((t3) => ({ ...ref(t3), add: t3.add, del: t3.del })),
-    edits: tallies.sort((a2, b2) => b2.count - a2.count || a2.title.localeCompare(b2.title)).map((t3) => ({ ...ref(t3), count: t3.count })),
-    articles
-  };
-}
-function readStats(contentDirectory, published, generatedAt) {
-  const absContent = default2.resolve(contentDirectory);
-  let root3;
-  try {
-    root3 = git(absContent, ["rev-parse", "--show-toplevel"]).trim();
-  } catch {
-    return buildStats([], published, { contentDir: contentDirectory, ignore: [] }, generatedAt);
-  }
-  let submodules = [];
-  try {
-    submodules = git(root3, ["config", "-f", ".gitmodules", "--get-regexp", "path"]).trim().split("\n").map((line) => line.split(" ").slice(1).join(" ").trim()).filter(Boolean);
-  } catch {
-  }
-  const log = git(root3, [
-    "-c",
-    "core.quotePath=false",
-    "log",
-    "--reverse",
-    `--format=${LOG_FORMAT2}`,
-    "--numstat",
-    "--summary",
-    "-M"
-  ]);
-  const contentDir = default2.relative(root3, absContent).split(default2.sep).join("/");
-  return buildStats(
-    parseNumstatLog(log),
-    published,
-    { contentDir, ignore: submodules },
-    generatedAt
-  );
-}
-
-// src/util/changelog-pages.ts
-var CHANGELOG_DIR = "static/changelog";
-var noteHref2 = (slug2) => slug2.replace(/(^|\/)index$/, "$1");
-function toChangelogItems(changelog, published) {
-  const { repoUrl, branch, contentDir } = changelog;
-  const dir = contentDir.replace(/^\.?\/?$/, "");
-  const sourcePath = (rel) => dir ? `${dir}/${rel}` : rel;
-  return changelog.entries.map((entry) => {
-    if (entry.kind === "notice") return { type: "notice", day: entry.date, notices: entry.notices };
-    const files = [];
-    let unlisted = 0;
-    for (const file of entry.files) {
-      const note2 = published.get(file.path);
-      if (!note2 || file.status === "deleted") {
-        unlisted++;
-        continue;
-      }
-      files.push({
-        status: file.status,
-        title: note2.title,
-        href: noteHref2(note2.slug),
-        ...repoUrl && {
-          editUrl: `${repoUrl}/edit/${branch}/${sourcePath(file.path).split("/").map(encodeURIComponent).join("/")}`
-        }
-      });
-    }
-    const named = files.length > 0;
-    return {
-      type: "content",
-      day: entry.date,
-      hash: entry.hash,
-      subject: named ? entry.subject : null,
-      ...repoUrl && named && { commitUrl: `${repoUrl}/commit/${entry.hash}` },
-      files,
-      unlisted,
-      notices: entry.notices
-    };
-  });
-}
-var pageFileName = (n3) => `page-${n3}.json`;
-function paginate(items, pageSize, generatedAt) {
-  const size = Math.max(1, Math.floor(pageSize));
-  const pageCount = Math.max(1, Math.ceil(items.length / size));
-  const pages = Array.from({ length: pageCount }, (_2, i2) => ({
-    page: i2 + 1,
-    pageCount,
-    items: items.slice(i2 * size, (i2 + 1) * size)
-  }));
-  return {
-    index: {
-      version: 1,
-      generatedAt,
-      total: items.length,
-      pageSize: size,
-      pages: pages.map((p2) => pageFileName(p2.page))
-    },
-    pages
-  };
-}
-
-// src/components/styles/changelog.scss
-var changelog_default = '@charset "UTF-8";\n#gsn-app .gsn-note .gs-clog {\n  --clog-fg: var(--gsn-fg);\n  --clog-muted: var(--gsn-muted);\n  --clog-line: var(--gsn-line);\n  --clog-soft: var(--gsn-soft);\n  --clog-bg: var(--gsn-bg);\n  --clog-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  --clog-faint: color-mix(in srgb, var(--clog-muted) 55%, var(--clog-bg));\n  margin-top: 1.6em;\n  font-family: var(--gsn-sans);\n}\n#gsn-app .gsn-note .gs-clog *,\n#gsn-app .gsn-note .gs-clog *::before,\n#gsn-app .gsn-note .gs-clog *::after {\n  box-sizing: border-box;\n}\n#gsn-app .gsn-note .gs-clog p {\n  margin: 0;\n}\n#gsn-app .gsn-note .gs-clog ol,\n#gsn-app .gsn-note .gs-clog ul {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gsn-note .gs-clog li {\n  margin: 0;\n  padding: 0;\n}\n#gsn-app .gsn-note .gs-clog li::marker {\n  content: none;\n}\n#gsn-app .gsn-note .gs-clog a {\n  color: inherit;\n  background: none;\n  text-decoration: none;\n  font-weight: inherit;\n}\n#gsn-app .gsn-note .gs-clog :is(a, button):focus-visible {\n  outline: 1px solid var(--clog-fg);\n  outline-offset: 3px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-status {\n  font: 400 12px var(--clog-mono);\n  letter-spacing: 0.08em;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px 22px;\n  padding-bottom: 14px;\n  border-bottom: 1px solid var(--clog-line);\n  font: 400 10.5px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-count {\n  margin-right: auto;\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-legend {\n  display: inline-flex;\n  align-items: center;\n  gap: 9px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-legend .gs-clog-plate {\n  --plate: 24px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-legend .gs-icon {\n  width: 18px;\n  height: 18px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-timeline {\n  position: relative;\n  padding-top: 6px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-timeline::before {\n  content: "";\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 7px;\n  width: 1px;\n  background: linear-gradient(var(--clog-line) 85%, transparent);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-day {\n  position: relative;\n  padding: 26px 0 4px 30px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date {\n  position: relative;\n  display: flex;\n  align-items: baseline;\n  gap: 12px;\n  margin: 0 0 14px;\n  padding: 0;\n  border: 0;\n  font: 500 11px/1.4 var(--clog-mono);\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date::before {\n  content: "";\n  position: absolute;\n  left: -27px;\n  top: 50%;\n  width: 9px;\n  height: 9px;\n  margin-top: -5px;\n  background: var(--gsn-accent);\n  transform: rotate(45deg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date .gs-clog-weekday {\n  font-weight: 400;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-date::after {\n  content: "";\n  flex: 1;\n  align-self: center;\n  height: 1px;\n  background: var(--clog-line);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry {\n  position: relative;\n  padding: 8px 0 10px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry::before {\n  content: "";\n  position: absolute;\n  left: -26px;\n  top: 15px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  border: 1px solid var(--clog-fg);\n  background: var(--clog-bg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry.gs-clog-content::before {\n  background: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry.gs-clog-notice::before {\n  border: 0;\n  border-radius: 0;\n  width: 10px;\n  height: 1px;\n  top: 25px;\n  left: -22px;\n  background: var(--clog-line);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-subject {\n  display: flex;\n  align-items: baseline;\n  gap: 12px;\n  font: 400 16px/1.45 var(--gsn-sans);\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-hash {\n  flex: none;\n  padding: 1px 6px;\n  border: 1px solid var(--clog-line);\n  border-radius: var(--gsn-radius, 0px);\n  background: none;\n  font: 400 11px/1.5 var(--clog-mono);\n  letter-spacing: 0.04em;\n  color: var(--clog-muted);\n  transition: color 0.2s ease, border-color 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog a.gs-clog-hash:hover {\n  color: var(--clog-fg);\n  border-color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle {\n  flex: 1;\n  display: flex;\n  align-items: baseline;\n  gap: 12px;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-chevron {\n  flex: none;\n  align-self: center;\n  width: 16px;\n  height: 16px;\n  margin-left: auto;\n  fill: none;\n  stroke: var(--clog-muted);\n  stroke-width: 1.3;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  transform: rotate(-90deg);\n  transition: transform 0.25s ease, stroke 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle:hover .gs-clog-chevron,\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle[aria-expanded=true] .gs-clog-chevron {\n  stroke: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-toggle[aria-expanded=true] .gs-clog-chevron {\n  transform: none;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-body {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows 0.25s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-body-inner {\n  min-height: 0;\n  overflow: hidden;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-entry:has(> .gs-clog-subject > .gs-clog-toggle[aria-expanded=true]) > .gs-clog-body {\n  grid-template-rows: 1fr;\n}\n@media (prefers-reduced-motion: reduce) {\n  #gsn-app .gsn-note .gs-clog .gs-clog-chevron,\n  #gsn-app .gsn-note .gs-clog .gs-clog-body {\n    transition: none;\n  }\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files {\n  margin-top: 8px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files li {\n  display: flex;\n  align-items: baseline;\n  gap: 14px;\n  padding: 3px 0;\n  font-size: 15px;\n  line-height: 1.5;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status {\n  flex: none;\n  width: 8.4em;\n  white-space: nowrap;\n  font: 400 10px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status::before {\n  content: "";\n  display: inline-block;\n  width: 5px;\n  height: 5px;\n  margin-right: 7px;\n  border: 1px solid currentColor;\n  vertical-align: 1px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status[data-status=added]::before {\n  background: currentColor;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status[data-status=renamed]::before {\n  transform: rotate(45deg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-name {\n  min-width: 0;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-edit {\n  margin-left: auto;\n  flex: none;\n  font: 400 10px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-faint);\n  opacity: 0;\n  transition: opacity 0.2s ease, color 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-edit::after {\n  content: " \u2197";\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-edit:hover {\n  color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-files li:hover .gs-clog-edit,\n#gsn-app .gsn-note .gs-clog .gs-clog-edit:focus-visible {\n  opacity: 1;\n}\n@media (hover: none) {\n  #gsn-app .gsn-note .gs-clog .gs-clog-edit {\n    opacity: 1;\n  }\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-unlisted {\n  margin-top: 6px;\n  font: 400 11px var(--clog-mono);\n  letter-spacing: 0.06em;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  margin: 10px 0 0;\n  padding: 0;\n  border: 0;\n  border-radius: 0;\n  background: none;\n  color: var(--clog-muted);\n}\n#gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice p {\n  font: italic 400 18px/1.3 var(--gsn-serif);\n  color: inherit;\n  white-space: nowrap;\n}\n#gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice:hover .gs-clog-plate {\n  color: var(--clog-fg);\n  border-color: var(--clog-fg);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-notice + .gs-clog-notice {\n  margin-top: 12px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate {\n  --plate: 34px;\n  position: relative;\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: var(--plate);\n  height: var(--plate);\n  border: 1px solid var(--clog-line);\n  background: var(--clog-bg);\n  color: var(--clog-muted);\n  transition: color 0.3s ease, border-color 0.3s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate::before, #gsn-app .gsn-note .gs-clog .gs-clog-plate::after {\n  content: "";\n  position: absolute;\n  width: 6px;\n  height: 6px;\n  border: 0 solid var(--clog-faint);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate::before {\n  top: -4px;\n  left: -4px;\n  border-top-width: 1px;\n  border-left-width: 1px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-plate::after {\n  right: -4px;\n  bottom: -4px;\n  border-right-width: 1px;\n  border-bottom-width: 1px;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-leader {\n  flex: 1;\n  min-width: 24px;\n  height: 2px;\n  background: radial-gradient(circle, var(--clog-line) 0.75px, transparent 1.1px) 0 50%/6px 2px repeat-x;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-tag {\n  flex: none;\n  font: 400 10px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  color: var(--clog-faint);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-more {\n  display: block;\n  width: calc(100% - 30px);\n  margin: 18px 0 0 30px;\n  padding: 12px 16px;\n  border: 1px dashed var(--clog-line);\n  border-radius: var(--gsn-radius, 0px);\n  background: none;\n  font: 400 11px/1 var(--clog-mono);\n  letter-spacing: 0.14em;\n  text-transform: uppercase;\n  color: var(--clog-muted);\n  cursor: pointer;\n  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-more:hover:not(:disabled) {\n  color: var(--clog-fg);\n  border-style: solid;\n  border-color: var(--clog-fg);\n  background: var(--clog-soft);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-more:disabled {\n  cursor: progress;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon {\n  width: 26px;\n  height: 26px;\n  overflow: hidden;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.1;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon * {\n  vector-effect: non-scaling-stroke;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-node {\n  fill: currentColor;\n  stroke: none;\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-lat,\n#gsn-app .gsn-note .gs-clog .gs-icon-axis,\n#gsn-app .gsn-note .gs-clog .gs-icon-hatch,\n#gsn-app .gsn-note .gs-clog .gs-icon-grip {\n  stroke: var(--clog-faint);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-meridian {\n  transform-box: fill-box;\n  transform-origin: center;\n  animation: gs-meridian 9s linear infinite;\n  animation-delay: calc(var(--gs-phase, 0) * -1.3s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(2) {\n  animation-delay: calc(var(--gs-phase, 0) * -1.3s - 3s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(3) {\n  animation-delay: calc(var(--gs-phase, 0) * -1.3s - 6s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug {\n  --cycle: 7s;\n  --delay: calc(var(--gs-phase, 0) * -1.1s);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug .gs-icon-plug-body {\n  animation: gs-plug-seat var(--cycle) cubic-bezier(0.65, 0, 0.25, 1) infinite var(--delay);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug rect {\n  fill: var(--clog-bg);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug .gs-icon-current {\n  stroke: var(--clog-fg);\n  stroke-width: 1.8;\n  stroke-dasharray: 9 91;\n  opacity: 0;\n  animation: gs-plug-current var(--cycle) linear infinite var(--delay);\n}\n#gsn-app .gsn-note .gs-clog .gs-icon-plug .gs-icon-spark {\n  stroke: var(--clog-fg);\n  opacity: 0;\n  transform-box: view-box;\n  transform-origin: 23px 16px;\n  animation: gs-plug-spark var(--cycle) ease-out infinite var(--delay);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon * {\n  animation: none !important;\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon-meridian:nth-of-type(2) {\n  transform: scaleX(0.5);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon-meridian:nth-of-type(3) {\n  transform: scaleX(0.02);\n}\n#gsn-app .gsn-note .gs-clog .gs-clog-key .gs-icon-plug-body {\n  transform: translateX(3px);\n}\n@media (prefers-reduced-motion: reduce) {\n  #gsn-app .gsn-note .gs-clog .gs-icon * {\n    animation: none !important;\n  }\n  #gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(2) {\n    transform: scaleX(0.5);\n  }\n  #gsn-app .gsn-note .gs-clog .gs-icon-meridian:nth-of-type(3) {\n    transform: scaleX(0.02);\n  }\n  #gsn-app .gsn-note .gs-clog .gs-icon-plug-body {\n    transform: translateX(3px);\n  }\n}\n@media (max-width: 640px) {\n  #gsn-app .gsn-note .gs-clog .gs-clog-leader,\n  #gsn-app .gsn-note .gs-clog .gs-clog-tag,\n  #gsn-app .gsn-note .gs-clog .gs-clog-edit {\n    display: none;\n  }\n  #gsn-app .gsn-note .gs-clog blockquote.gs-clog-notice p {\n    white-space: normal;\n  }\n  #gsn-app .gsn-note .gs-clog .gs-clog-subject {\n    flex-direction: column;\n    gap: 4px;\n  }\n  #gsn-app .gsn-note .gs-clog .gs-clog-files .gs-clog-status {\n    width: 6.4em;\n  }\n}\n\n@keyframes gs-meridian {\n  0% {\n    transform: scaleX(1);\n    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);\n  }\n  50% {\n    transform: scaleX(0.02);\n    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);\n  }\n  100% {\n    transform: scaleX(1);\n  }\n}\n@keyframes gs-plug-seat {\n  0%, 14% {\n    transform: translateX(0);\n  }\n  24% {\n    transform: translateX(3.4px);\n  }\n  28%, 72% {\n    transform: translateX(3px);\n  }\n  86%, 100% {\n    transform: translateX(0);\n  }\n}\n@keyframes gs-plug-spark {\n  0%, 23% {\n    opacity: 0;\n    transform: scale(0.4);\n  }\n  25% {\n    opacity: 1;\n    transform: scale(1);\n  }\n  34%, 100% {\n    opacity: 0;\n    transform: scale(1.5);\n  }\n}\n@keyframes gs-plug-current {\n  0%, 27% {\n    opacity: 0;\n    stroke-dashoffset: 100;\n  }\n  30% {\n    opacity: 1;\n  }\n  48% {\n    stroke-dashoffset: 9;\n  }\n  49% {\n    opacity: 0;\n    stroke-dashoffset: 100;\n  }\n  50% {\n    opacity: 1;\n  }\n  68% {\n    opacity: 1;\n    stroke-dashoffset: 9;\n  }\n  70%, 100% {\n    opacity: 0;\n    stroke-dashoffset: 9;\n  }\n}';
-
-// src/components/styles/changelog-stats.scss
-var changelog_stats_default = '#gsn-app .gs-cstats {\n  --cs-mono: var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  --cs-ease: cubic-bezier(0.32, 0.72, 0, 1);\n  --cs-row: 9px;\n  --cs-l0: var(--gsn-soft);\n  --cs-l1: color-mix(in srgb, var(--gsn-accent) 28%, var(--gsn-soft));\n  --cs-l2: color-mix(in srgb, var(--gsn-accent) 52%, var(--gsn-soft));\n  --cs-l3: color-mix(in srgb, var(--gsn-accent) 76%, var(--gsn-soft));\n  --cs-l4: var(--gsn-accent);\n  --cs-other: var(--gsn-muted);\n  --cs-c1: #2a78d6;\n  --cs-c2: #eb6834;\n  --cs-c3: #1baf7a;\n  --cs-c4: #eda100;\n  --cs-c5: #e87ba4;\n  position: relative;\n  padding-bottom: 20px;\n  font-family: var(--gsn-sans);\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats *,\n#gsn-app .gs-cstats *::before,\n#gsn-app .gs-cstats *::after {\n  box-sizing: border-box;\n}\n#gsn-app .gs-cstats p {\n  margin: 0;\n}\n#gsn-app .gs-cstats > h3 {\n  padding: 14px 20px 6px;\n}\n#gsn-app .gs-cstats a {\n  color: inherit;\n  background: none;\n  text-decoration: none;\n}\n#gsn-app .gs-cstats :is(a, button, [tabindex]):focus-visible {\n  outline: 1px solid var(--gsn-fg);\n  outline-offset: 2px;\n}\n#gsn-app .gs-cstats .gs-cstats-strip {\n  position: relative;\n  border-bottom: 1px solid var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-tabs {\n  position: relative;\n  display: flex;\n  gap: 2px;\n  padding: 0 20px;\n  overflow-x: auto;\n  scrollbar-width: none;\n  scroll-padding: 0 28px;\n}\n#gsn-app .gs-cstats .gs-cstats-tabs::-webkit-scrollbar {\n  display: none;\n}\n#gsn-app .gs-cstats .gs-cstats-tab {\n  flex: none;\n  padding: 12px 8px 10px;\n  border: 0;\n  background: none;\n  font: 400 15px/1 var(--gsn-serif);\n  white-space: nowrap;\n  color: var(--gsn-muted);\n  cursor: pointer;\n  transition: color 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-tab:hover, #gsn-app .gs-cstats .gs-cstats-tab[aria-selected=true] {\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-ink {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  height: 1px;\n  width: 0;\n  background: var(--gsn-accent);\n  transition: transform 0.5s var(--cs-ease), width 0.5s var(--cs-ease);\n}\n#gsn-app .gs-cstats .gs-cstats-arrow {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  z-index: 1;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  padding: 0;\n  border: 0;\n  color: var(--gsn-muted);\n  cursor: pointer;\n  transition: opacity 0.2s ease, color 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-arrow:hover {\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-arrow svg {\n  width: 14px;\n  height: 14px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.3;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n#gsn-app .gs-cstats .gs-cstats-arrow-prev {\n  left: 0;\n  background: linear-gradient(90deg, var(--gsn-bg) 55%, transparent);\n}\n#gsn-app .gs-cstats .gs-cstats-arrow-next {\n  right: 0;\n  background: linear-gradient(270deg, var(--gsn-bg) 55%, transparent);\n}\n#gsn-app .gs-cstats .at-start .gs-cstats-arrow-prev,\n#gsn-app .gs-cstats .at-end .gs-cstats-arrow-next {\n  opacity: 0;\n  pointer-events: none;\n}\n#gsn-app .gs-cstats .gs-cstats-body {\n  padding: 16px 20px 0;\n  animation: gsn-result-in 600ms var(--cs-ease) both;\n}\n#gsn-app .gs-cstats .gs-cstats-body > * + * {\n  margin-top: 14px;\n}\n#gsn-app .gs-cstats .gs-cstats-empty {\n  padding: 4px 20px 0;\n}\n#gsn-app .gs-cstats .gs-cstats-empty,\n#gsn-app .gs-cstats .gs-cstats-caption,\n#gsn-app .gs-cstats .gs-cstats-axis,\n#gsn-app .gs-cstats .gs-cstats-k,\n#gsn-app .gs-cstats .gs-cstats-ramp,\n#gsn-app .gs-cstats .gs-cstats-age-head {\n  font: 400 10px/1.4 var(--cs-mono);\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-dim {\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-reading > .gs-cstats-caption {\n  margin-top: 4px;\n}\n#gsn-app .gs-cstats .gs-cstats-hero {\n  display: flex;\n  align-items: baseline;\n  gap: 8px;\n}\n#gsn-app .gs-cstats .gs-cstats-hero-v {\n  font: 400 40px/1 var(--gsn-serif);\n  color: var(--gsn-fg);\n  font-variant-numeric: lining-nums;\n}\n#gsn-app .gs-cstats .gs-cstats-hero-u {\n  font: 400 16px/1 var(--gsn-serif);\n  font-style: italic;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-ramp {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-ramp > span:first-child {\n  margin-right: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-ramp > span:last-child {\n  margin-left: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-ramp > i {\n  width: 11px;\n  height: 11px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n#gsn-app .gs-cstats .gs-cstats-tip {\n  position: absolute;\n  top: 0;\n  left: 0;\n  z-index: 5;\n  min-width: 120px;\n  max-width: 240px;\n  padding: 8px 10px;\n  border: 1px solid var(--gsn-line);\n  background: var(--gsn-raise);\n  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35);\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 0.12s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-tip.is-on {\n  opacity: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-tip-title {\n  margin-bottom: 4px;\n  font: 400 15px/1.2 var(--gsn-serif);\n  color: var(--gsn-fg);\n  overflow-wrap: anywhere;\n}\n#gsn-app .gs-cstats .gs-cstats-tip-row {\n  display: flex;\n  justify-content: space-between;\n  gap: 14px;\n  font: 400 10px/1.6 var(--cs-mono);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-tip-v {\n  color: var(--gsn-fg);\n  font-variant-numeric: tabular-nums;\n}\n#gsn-app .gs-cstats .gs-cstats-cal {\n  display: grid;\n  grid-template-columns: 30px repeat(7, minmax(0, 1fr));\n  gap: 2px 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-day,\n#gsn-app .gs-cstats .gs-cstats-cal-month {\n  font: 400 9px/1 var(--cs-mono);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-cal-day {\n  grid-row: 1;\n  padding-bottom: 3px;\n  text-align: center;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-month {\n  grid-column: 1;\n  align-self: start;\n  line-height: var(--cs-row);\n  white-space: nowrap;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-cell {\n  height: var(--cs-row);\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-cal-cell:hover {\n  outline: 1px solid var(--gsn-fg);\n  outline-offset: 1px;\n}\n#gsn-app .gs-cstats .gs-cstats-cal-cell.is-future {\n  border: 1px dashed var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-svg {\n  display: block;\n  overflow: visible;\n}\n#gsn-app .gs-cstats .gs-cstats-axis {\n  font-size: 9px;\n  fill: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-grid {\n  stroke: var(--gsn-line);\n  stroke-width: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-zero {\n  stroke: var(--gsn-muted);\n  stroke-width: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-line {\n  fill: none;\n  stroke: var(--gsn-accent-ink, var(--gsn-accent));\n  stroke-width: 2;\n  stroke-linejoin: round;\n  stroke-linecap: round;\n}\n#gsn-app .gs-cstats .gs-cstats-dot {\n  fill: var(--gsn-accent-ink, var(--gsn-accent));\n  stroke: var(--gsn-bg);\n  stroke-width: 2;\n}\n#gsn-app .gs-cstats .gs-cstats-band {\n  stroke: var(--gsn-bg);\n  stroke-width: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-cross,\n#gsn-app .gs-cstats .gs-cstats-focus {\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.12s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-cross {\n  stroke: var(--gsn-muted);\n  stroke-dasharray: 2 3;\n}\n#gsn-app .gs-cstats .gs-cstats-focus {\n  fill: var(--gsn-bg);\n  stroke: var(--gsn-accent-ink, var(--gsn-accent));\n  stroke-width: 2;\n}\n#gsn-app .gs-cstats .is-hover :is(.gs-cstats-cross, .gs-cstats-focus) {\n  opacity: 1;\n}\n#gsn-app .gs-cstats .gs-cstats-hit {\n  fill: transparent;\n  cursor: crosshair;\n  touch-action: pan-y;\n}\n#gsn-app .gs-cstats .gs-cstats-bars {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gs-cstats .gs-cstats-bars > li {\n  margin: 0;\n}\n#gsn-app .gs-cstats .gs-cstats-bars > li + li {\n  margin-top: 6px;\n}\n#gsn-app .gs-cstats .gs-cstats-bar {\n  display: block;\n  padding: 3px 0;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-head {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  font-size: 13px;\n  line-height: 1.4;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-name {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-v {\n  flex: none;\n  font: 400 11px/1.6 var(--cs-mono);\n  color: var(--gsn-muted);\n  font-variant-numeric: tabular-nums;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-track {\n  display: block;\n  height: 6px;\n  margin-top: 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-bar-fill {\n  display: block;\n  height: 100%;\n  border-radius: 0 3px 3px 0;\n  background: var(--cs-l3);\n  transition: background 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-bar:hover .gs-cstats-bar-fill,\n#gsn-app .gs-cstats .gs-cstats-bar:focus-visible .gs-cstats-bar-fill {\n  background: var(--cs-l4);\n}\n#gsn-app .gs-cstats .gs-cstats-tree {\n  position: relative;\n}\n#gsn-app .gs-cstats .gs-cstats-tile {\n  position: absolute;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  overflow: hidden;\n  border: 1px solid var(--gsn-bg);\n  border-radius: var(--gsn-radius, 0px);\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-tile.is-named {\n  padding: 5px 6px;\n}\n#gsn-app .gs-cstats .gs-cstats-tile.is-rest {\n  background: var(--cs-l0);\n  color: var(--gsn-muted);\n}\n#gsn-app .gs-cstats .gs-cstats-tile.is-deep {\n  color: var(--gsn-bg);\n}\n#gsn-app .gs-cstats .gs-cstats-tile:hover {\n  box-shadow: inset 0 0 0 1px var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-tile-name {\n  font-size: 11.5px;\n  line-height: 1.2;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n}\n#gsn-app .gs-cstats .gs-cstats-tile-v {\n  font: 400 10px/1 var(--cs-mono);\n  opacity: 0.8;\n}\n#gsn-app .gs-cstats .gs-cstats-tiles {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  border-top: 1px solid var(--gsn-line);\n  border-left: 1px solid var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-tile-k {\n  display: flex;\n  flex-direction: column;\n  gap: 3px;\n  padding: 9px 10px 8px;\n  border-right: 1px solid var(--gsn-line);\n  border-bottom: 1px solid var(--gsn-line);\n}\n#gsn-app .gs-cstats .gs-cstats-v {\n  font: 400 17px/1.2 var(--gsn-serif);\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-age-group + .gs-cstats-age-group {\n  margin-top: 12px;\n}\n#gsn-app .gs-cstats .gs-cstats-age-head {\n  display: flex;\n  justify-content: space-between;\n  margin-bottom: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-age-cells {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 3px;\n}\n#gsn-app .gs-cstats .gs-cstats-age-cell {\n  width: 11px;\n  height: 11px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-age-cell:hover {\n  outline: 1px solid var(--gsn-fg);\n  outline-offset: 1px;\n}\n#gsn-app .gs-cstats .gs-cstats-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n#gsn-app .gs-cstats .gs-cstats-chip {\n  padding: 5px 8px;\n  border: 1px solid var(--gsn-line);\n  border-radius: var(--gsn-radius, 0px);\n  background: none;\n  font: 400 10px/1 var(--cs-mono);\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--gsn-muted);\n  cursor: pointer;\n  transition: color 0.2s ease, border-color 0.2s ease;\n}\n#gsn-app .gs-cstats .gs-cstats-chip:hover {\n  color: var(--gsn-fg);\n}\n#gsn-app .gs-cstats .gs-cstats-chip[aria-checked=true] {\n  color: var(--gsn-fg);\n  border-color: var(--gsn-accent);\n}\n#gsn-app .gs-cstats .gs-cstats-series > * + * {\n  margin-top: 10px;\n}\n#gsn-app .gs-cstats .gs-cstats-legend {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 4px 14px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gs-cstats .gs-cstats-legend > li {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin: 0;\n  font-size: 12px;\n}\n#gsn-app .gs-cstats .gs-cstats-legend > li > i {\n  flex: none;\n  width: 10px;\n  height: 10px;\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gs-cstats .gs-cstats-legend > li > .gs-cstats-dim {\n  margin-left: auto;\n  font: 400 10px/1 var(--cs-mono);\n  font-variant-numeric: tabular-nums;\n}\n@media (prefers-reduced-motion: reduce) {\n  #gsn-app .gs-cstats .gs-cstats-body {\n    animation: none;\n  }\n  #gsn-app .gs-cstats .gs-cstats-ink {\n    transition: none;\n  }\n}\n\n@media (prefers-color-scheme: dark) {\n  html:not([saved-theme]) #gsn-app .gs-cstats {\n    --cs-c1: #3987e5;\n    --cs-c2: #d95926;\n    --cs-c3: #199e70;\n    --cs-c4: #c98500;\n    --cs-c5: #d55181;\n  }\n}\nhtml[saved-theme=dark] #gsn-app .gs-cstats {\n  --cs-c1: #3987e5;\n  --cs-c2: #d95926;\n  --cs-c3: #199e70;\n  --cs-c4: #c98500;\n  --cs-c5: #d55181;\n}';
-
-// src/components/scripts/changelog.inline.ts
-var changelog_inline_default = 'var L=`<svg class="gs-icon gs-icon-globe" viewBox="0 0 32 32" aria-hidden="true" focusable="false">\n  <path class="gs-icon-axis" d="M16 2.5v2M16 27.5v2"/>\n  <circle class="gs-icon-rim" cx="16" cy="16" r="11"/>\n  <path class="gs-icon-lat" d="M5 16h22M6.47 10.5h19.06M6.47 21.5h19.06"/>\n  <ellipse class="gs-icon-meridian" cx="16" cy="16" rx="11" ry="11"/>\n  <ellipse class="gs-icon-meridian" cx="16" cy="16" rx="11" ry="11"/>\n  <ellipse class="gs-icon-meridian" cx="16" cy="16" rx="11" ry="11"/>\n  <circle class="gs-icon-node" cx="16" cy="5" r="0.9"/>\n  <circle class="gs-icon-node" cx="16" cy="27" r="0.9"/>\n</svg>`,w=`<svg class="gs-icon gs-icon-plug" viewBox="0 0 32 32" aria-hidden="true" focusable="false">\n  <path class="gs-icon-wall-face" d="M25 5v22"/>\n  <path class="gs-icon-hatch" d="M25 10l5-5M25 16l5-5M25 22l5-5M25 28l5-5"/>\n  <g class="gs-icon-plug-body">\n    <path class="gs-icon-cable" d="M-8 27C0 27 1 16 7 16"/>\n    <path class="gs-icon-current" d="M-8 27C0 27 1 16 7 16" pathLength="100"/>\n    <path class="gs-icon-grip" d="M7 14.5h2M7 17.5h2"/>\n    <rect x="9" y="9.5" width="8" height="13" rx="1.6"/>\n    <path class="gs-icon-grip" d="M11.6 12.5v7M14.4 12.5v7"/>\n    <path class="gs-icon-prong" d="M17 13h4.5M17 19h4.5"/>\n  </g>\n  <path class="gs-icon-spark" d="M23 10.2l-.9-2.2M21 11.4l-2-1M23 21.8l-.9 2.2M21 20.6l-2 1"/>\n</svg>`;var C={source:{text:"Website source code updated.",tag:"REV / SRC",icon:L},plugins:{text:"Website plugins updated.",tag:"REV / PLG",icon:w}},U=\'<svg class="gs-clog-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>\',N={added:"Added",modified:"Edited",renamed:"Moved",deleted:"Removed"},t=(e,a,i)=>{let s=document.createElement(e);return a&&(s.className=a),i!==void 0&&(s.textContent=i),s},v=(e,a,i,s=!1)=>{let r=t("a",a,i);return r.href=e,s?(r.target="_blank",r.rel="noopener noreferrer"):r.classList.add("internal"),r},T=(e,a)=>`${e} ${a}${e===1?"":"s"}`,R=e=>{let a=new Date(`${e}T12:00:00`),i=t("h2","gs-clog-date"),s=t("time","",a.toLocaleDateString("en-US",{day:"2-digit",month:"short",year:"numeric"}));return s.dateTime=e,i.append(s,t("span","gs-clog-weekday",a.toLocaleDateString("en-US",{weekday:"long"}))),i};function E(e,a){return e.map(i=>{let{text:s,tag:r,icon:b}=C[i],l=t("blockquote","gs-clog-notice");l.dataset.notice=i,l.style.setProperty("--gs-phase",String(a()));let o=t("span","gs-clog-plate");o.setAttribute("aria-hidden","true"),o.innerHTML=b;let g=t("span","gs-clog-leader"),c=t("span","gs-clog-tag",r);return g.setAttribute("aria-hidden","true"),c.setAttribute("aria-hidden","true"),l.append(o,t("p","",s),g,c),l})}function A(e,a,i){let s=t("li",`gs-clog-entry gs-clog-${e.type}`);if(e.type==="notice")return s.append(...E(e.notices,i)),s;let r=t("p","gs-clog-subject"),b=e.hash.slice(0,7),l=t("span","gs-clog-subject-text",e.subject??"Unlisted files updated.");r.append(e.commitUrl?v(e.commitUrl,"gs-clog-hash",b,!0):t("code","gs-clog-hash",b),l),s.append(r);let o=t("div","gs-clog-body"),g=t("div","gs-clog-body-inner");if(o.append(g),e.files.length){let d=t("ul","gs-clog-files");for(let n of e.files){let m=t("li"),u=t("span","gs-clog-status",N[n.status]??n.status);u.dataset.status=n.status;let h=t("span","gs-clog-name");if(h.append(v(new URL(n.href,a).href,"gs-clog-note",n.title)),m.append(u,h),n.editUrl){let M=v(n.editUrl,"gs-clog-edit","Edit",!0);M.setAttribute("aria-label",`Edit ${n.title} at its source`),m.append(M)}d.append(m)}g.append(d)}if(e.subject&&e.unlisted&&g.append(t("p","gs-clog-unlisted",`+ ${T(e.unlisted,"unlisted file")}`)),g.append(...E(e.notices,i)),!g.childElementCount)return s;let c=t("button","gs-clog-toggle");return c.type="button",c.setAttribute("aria-expanded","false"),o.id=`gs-clog-${e.hash}`,c.setAttribute("aria-controls",o.id),c.insertAdjacentHTML("beforeend",U),l.replaceWith(c),c.prepend(l),o.inert=!0,c.addEventListener("click",()=>{let d=c.getAttribute("aria-expanded")!=="true";c.setAttribute("aria-expanded",String(d)),o.inert=!d}),s.append(o),s}async function I(e){let a=new URL(e.dataset.gsChangelog,window.location.href),i=new URL("../../",a),s=e.querySelector(".gs-clog-status"),r=0,b=()=>r++,l=async f=>{let p=await fetch(f);if(!p.ok)throw new Error(`${p.status} ${f}`);return p.json()},o;try{o=await l(a)}catch{s&&(s.textContent="The changelog couldn\'t be read.");return}if(!e.isConnected)return;let g=t("div","gs-clog-key"),c=(f,p)=>{let y=t("span","gs-clog-legend"),x=t("span","gs-clog-plate");return x.innerHTML=C[f].icon,x.setAttribute("aria-hidden","true"),y.append(x,t("span","",p)),y};g.append(t("span","gs-clog-count",T(o.total,"revision")),c("source","Source"),c("plugins","Plugins"));let d=t("div","gs-clog-timeline"),n=t("button","gs-clog-more");n.type="button",s?.remove(),e.append(g,d);let m="",u=null,h=0,M=async()=>{let f=o.pages[h];if(!f)return;n.disabled=!0,n.textContent="Loading\\u2026";let p;try{p=await l(new URL(f,a))}catch{n.disabled=!1,n.textContent="Couldn\'t load \\u2014 try again";return}if(e.isConnected){h++;for(let y of p.items){if(y.day!==m||!u){m=y.day;let x=t("section","gs-clog-day");u=t("ol","gs-clog-list"),x.append(R(y.day),u),d.append(x)}u.append(A(y,i,b))}h<o.pages.length?(n.disabled=!1,n.textContent=`Earlier changes \\xB7 page ${h+1} of ${o.pages.length}`,e.append(n)):(n.remove(),o.total===0&&d.append(t("p","gs-clog-unlisted","No history yet.")))}};n.addEventListener("click",()=>{M()}),await M()}document.addEventListener("nav",()=>{let e=document.querySelector("[data-gs-changelog]");!e||e.dataset.gsReady||(e.dataset.gsReady="true",I(e))});\n';
-
-// src/components/scripts/changelog-stats.inline.ts
-var changelog_stats_inline_default = 'var Q="http://www.w3.org/2000/svg";var X="gs-cstats-tab",_=["var(--cs-l0)","var(--cs-l1)","var(--cs-l2)","var(--cs-l3)","var(--cs-l4)"],a=(t,s,n)=>{let l=document.createElement(t);return s&&(l.className=s),n!==void 0&&(l.textContent=n),l},E=(t,s={})=>{let n=document.createElementNS(Q,t);for(let[l,r]of Object.entries(s))n.setAttribute(l,String(r));return n},T=new Intl.NumberFormat("en-US"),tt=new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}),F=t=>`${t>0?"+":t<0?"\\u2212":""}${T.format(Math.abs(t))}`,W=(t,s)=>`${T.format(t)} ${s}${t===1?"":"s"}`,D=t=>new Date(`${t}T12:00:00`),et=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`,st=t=>D(t).toLocaleDateString("en-US",{month:"short",day:"2-digit"}),R=t=>D(t).toLocaleDateString("en-US",{month:"short",day:"2-digit",year:"numeric"}),Z=(t,s)=>Math.round((D(s).getTime()-D(t).getTime())/864e5);function nt(t){let s=t/36e5;if(s<48)return{value:String(Math.max(1,Math.round(s))),unit:"hours"};let n=s/24;return n<60?{value:String(Math.round(n)),unit:"days"}:n<730?{value:(n/30.44).toFixed(1).replace(/\\.0$/,""),unit:"months"}:{value:(n/365.25).toFixed(1).replace(/\\.0$/,""),unit:"years"}}var Y=(t,s,n)=>{let l=a("a",n);return l.href=new URL(s,t).href,l};function at(t){let s=a("div","gs-cstats-tip");return s.setAttribute("aria-hidden","true"),{node:s,tip:{show(l,r,e){s.replaceChildren(a("p","gs-cstats-tip-title",r));for(let[b,o]of e){let f=a("p","gs-cstats-tip-row");f.append(a("span","",b),a("span","gs-cstats-tip-v",o)),s.append(f)}s.classList.add("is-on");let d=t.getBoundingClientRect(),i=s.offsetWidth,m=s.offsetHeight,u=Math.min(Math.max(l.x-d.left-i/2,4),d.width-i-4),p=l.y-d.top-m-12;s.style.transform=`translate(${u}px, ${p<0?l.y-d.top+16:p}px)`},hide(){s.classList.remove("is-on")}}}}function K(t,s,n,l){let r=()=>{let e=t.getBoundingClientRect();s.show({x:e.left+e.width/2,y:e.top},n,l)};t.addEventListener("pointerenter",r),t.addEventListener("focus",r),t.addEventListener("pointerleave",s.hide),t.addEventListener("blur",s.hide)}function B(t,s,n){let l=a("div","gs-cstats-reading"),r=a("p","gs-cstats-hero");return r.append(a("span","gs-cstats-hero-v",t),a("span","gs-cstats-hero-u",s)),l.append(r,a("p","gs-cstats-caption",n)),l}function V(t,s){let n=a("div","gs-cstats-ramp");n.setAttribute("aria-hidden","true"),n.append(a("span","",t));for(let l of _.slice(1)){let r=a("i");r.style.background=l,n.append(r)}return n.append(a("span","",s)),n}function j(t,s,n){let l=a("div","gs-cstats-sr"),r=a("table");r.append(a("caption","",t));let e=a("tr");for(let d of s)e.append(a("th","",d));r.append(e);for(let d of n){let i=a("tr");for(let m of d)i.append(a("td","",String(m)));r.append(i)}return l.append(r),l}var H=t=>[a("p","gs-cstats-empty",t)];function rt(t,s,n=3){if(t===s)return[t];let l=(s-t)/n,r=10**Math.floor(Math.log10(l)),e=([1,2,5,10].find(i=>i*r>=l)??10)*r,d=[];for(let i=Math.ceil(t/e)*e;i<=s+e*1e-9;i+=e)d.push(i||0);return d}function P(t,s){let{width:n}=t,l=150,r={top:10,right:8,bottom:20,left:36},e=s.series.map(c=>c.day),d=D(e[0]).getTime(),i=D(e.at(-1)).getTime(),m={w:n-r.left-r.right,h:l-r.top-r.bottom},u=c=>i===d?r.left+m.w/2:r.left+(D(c).getTime()-d)/(i-d)*m.w,p=s.series.map(c=>c.y),b=s.percent?0:Math.min(...p,...s.zero?[0]:[]),o=s.percent?1:Math.max(...p,...s.zero?[0]:[]);b===o&&(b=b===0?0:b*.9,o=o===0?1:o*1.1);let f=rt(b,o);b=Math.min(b,f[0]),o=Math.max(o,f.at(-1));let h=c=>r.top+m.h-(c-b)/(o-b)*m.h,g=E("svg",{class:"gs-cstats-svg",viewBox:`0 0 ${n} ${l}`,width:n,height:l,role:"img","aria-label":s.label});for(let c of f){g.append(E("line",{class:c===0&&s.zero?"gs-cstats-zero":"gs-cstats-grid",x1:r.left,x2:n-r.right,y1:h(c),y2:h(c)}));let v=E("text",{class:"gs-cstats-axis",x:r.left-6,y:h(c)+3,"text-anchor":"end"});v.textContent=s.percent?`${Math.round(c*100)}%`:tt.format(c),g.append(v)}let w=e.length>1?[e[0],e.at(-1)]:[e[0]];w.forEach((c,v)=>{let L=w.length===1?"middle":v===0?"start":"end",M=E("text",{class:"gs-cstats-axis",x:u(c),y:l-4,"text-anchor":L});M.textContent=st(c),g.append(M)});let x=c=>c.map(([v,L],M)=>`${M?"L":"M"}${v},${L}`).join("");if(s.stack){let c=e.map(()=>0);for(let v of s.stack){let L=v.values.map(($,A)=>c[A]+$),M=e.map(($,A)=>[u($),h(L[A])]),z=e.map(($,A)=>[u($),h(c[A])]).reverse(),U=e.length===1?`M${u(e[0])-6},${h(L[0])}H${u(e[0])+6}V${h(c[0])}H${u(e[0])-6}Z`:`${x(M)}L${z.map(([$,A])=>`${$},${A}`).join("L")}Z`;g.append(E("path",{class:"gs-cstats-band",d:U,fill:v.fill})),c=L}}else{let c=s.series.map(v=>[u(v.day),h(v.y)]);if(c.length>1&&g.append(E("path",{class:"gs-cstats-line",d:x(c)})),c.length<=40)for(let[v,L]of c)g.append(E("circle",{class:"gs-cstats-dot",cx:v,cy:L,r:4}))}let k=E("line",{class:"gs-cstats-cross",y1:r.top,y2:r.top+m.h}),I=E("circle",{class:"gs-cstats-focus",r:4}),C=E("rect",{class:"gs-cstats-hit",x:r.left-6,y:0,width:m.w+12,height:l});g.append(k,I,C);let O=c=>{let v=g.getBoundingClientRect(),L=(c.clientX-v.left)/v.width*n,M=0;for(let N=1;N<e.length;N++)Math.abs(u(e[N])-L)<Math.abs(u(e[M])-L)&&(M=N);let z=e[M],U=u(z);k.setAttribute("x1",String(U)),k.setAttribute("x2",String(U)),g.classList.add("is-hover");let $=s.stack?s.stack.map(N=>[N.name,s.format(N.values[M])]):[[s.label,s.format(s.series[M].y)]];$.push(...s.detail?.(M)??[]),s.stack||(I.setAttribute("cx",String(U)),I.setAttribute("cy",String(h(s.series[M].y))));let A=v.width/n,J=s.stack?r.top:h(s.series[M].y);t.tip.show({x:v.left+U*A,y:v.top+J*A},R(z),$)};C.addEventListener("pointermove",O),C.addEventListener("pointerdown",O),C.addEventListener("pointerleave",()=>{g.classList.remove("is-hover"),t.tip.hide()});let y=j(s.label,["Day",...s.stack?s.stack.map(c=>c.name):[s.label]],e.map((c,v)=>[R(c),...s.stack?s.stack.map(L=>s.format(L.values[v])):[s.format(s.series[v].y)]]));return[g,y]}var ot={id:"commits",label:"Commits",draw({stats:t,tip:s}){if(!t.days.length)return H("No commits yet.");let n=new Map(t.days.map(o=>[o.day,o.commits])),l=Math.max(...n.values()),r=D(t.generatedAt.slice(0,10)),e=new Date(r.getTime()-364*864e5);e.setDate(e.getDate()-e.getDay());let d=new Date(r);d.setDate(d.getDate()+(6-d.getDay()));let i=a("div","gs-cstats-cal");["S","M","T","W","T","F","S"].forEach((o,f)=>{let h=a("span","gs-cstats-cal-day",o);h.setAttribute("aria-hidden","true"),h.style.gridColumn=String(f+2),i.append(h)});let m=0,u=-1,p=[];for(let o=new Date(e);o<=d;o.setDate(o.getDate()+1)){o.getDay()===0&&m++,o.getMonth()!==u&&(u=o.getMonth(),p.push({week:m,text:o.toLocaleDateString("en-US",{month:"short"})}));let f=et(o),h=n.get(f)??0,g=a("span","gs-cstats-cal-cell");g.style.gridRow=String(m+1),g.style.gridColumn=String(o.getDay()+2),o>r?g.classList.add("is-future"):(g.style.background=_[h?Math.max(1,Math.ceil(h/l*4)):0],g.tabIndex=-1,K(g,s,R(f),[["Commits",T.format(h)]])),i.append(g)}p.forEach((o,f)=>{if((p[f+1]?.week??1/0)-o.week<2)return;let h=a("span","gs-cstats-cal-month",o.text);h.setAttribute("aria-hidden","true"),h.style.gridRow=String(o.week+1),i.append(h)}),i.style.gridTemplateRows=`auto repeat(${m}, var(--cs-row))`;let b=t.days.filter(o=>o.commits).length;return[B(T.format(t.commits),"commits",`on ${W(b,"active day")}`),i,V("Less","More"),j("Commits per day",["Day","Commits"],t.days.map(o=>[R(o.day),o.commits]))]}},it={id:"net",label:"Net LOC",draw(t){let{stats:s}=t;if(!s.days.length)return H("No commits yet.");let n=0,l=s.days.map(r=>({day:r.day,y:n+=r.add-r.del}));return[B(F(n),"lines","net change, all time"),...P(t,{series:l,label:"Net lines",format:F,zero:!0,detail:r=>{let e=s.days[r];return[["That day",F(e.add-e.del)],["Added",F(e.add)],["Removed",F(-e.del)]]}})]}},ct={id:"churn",label:"Churn",draw({stats:t,root:s,tip:n}){if(!t.churn.length)return H("No published notes have changed yet.");let l=Math.max(...t.churn.map(e=>e.add+e.del)),r=a("ol","gs-cstats-bars");for(let e of t.churn){let d=e.add+e.del,i=a("li"),m=Y(s,e.href,"gs-cstats-bar"),u=a("span","gs-cstats-bar-head"),p=a("span","gs-cstats-bar-name");e.folder&&p.append(a("span","gs-cstats-dim",`${e.folder} / `)),p.append(e.title),u.append(p,a("span","gs-cstats-bar-v",T.format(d)));let b=a("span","gs-cstats-bar-track"),o=a("span","gs-cstats-bar-fill");o.style.width=`${Math.max(1.5,d/l*100)}%`,b.append(o),m.append(u,b),K(m,n,e.title,[...e.folder?[["Folder",e.folder]]:[],["Added",F(e.add)],["Removed",F(-e.del)],["Churn",T.format(d)]]),i.append(m),r.append(i)}return[a("p","gs-cstats-caption","Lines added + removed, per note"),r,j("File churn",["Note","Added","Removed"],t.churn.map(e=>[e.title,e.add,e.del]))]}};function lt(t,s){let n=t.reduce((i,m)=>i+m,0),l=new Array(t.length),r=s.w*s.h,e={...s},d=0;for(;d<t.length;){let i=Math.min(e.w,e.h),m=[],u=1/0,p=d;for(;p<t.length;p++){let h=[...m,t[p]/n*r],g=h.reduce((x,k)=>x+k,0),w=Math.max(...h.map(x=>Math.max(i*i*x/(g*g),g*g/(i*i*x))));if(w>u)break;u=w,m.push(h.at(-1))}let o=m.reduce((h,g)=>h+g,0)/i,f=0;m.forEach((h,g)=>{let w=h/o;l[d+g]=e.w>=e.h?{x:e.x,y:e.y+f,w:o,h:w}:{x:e.x+f,y:e.y,w,h:o},f+=w}),e=e.w>=e.h?{x:e.x+o,y:e.y,w:e.w-o,h:e.h}:{x:e.x,y:e.y+o,w:e.w,h:e.h-o},d=p}return l}var dt={id:"edits",label:"Edits",draw({stats:t,root:s,width:n,tip:l}){if(!t.edits.length)return H("No published notes have changed yet.");let r=300,e=t.edits.slice(0,r),d=t.edits.slice(r),i=d.reduce((f,h)=>f+h.count,0),m=[...e.map(f=>f.count),...i?[i]:[]],u=Math.round(n*.8),p=lt(m,{x:0,y:0,w:n,h:u}),b=Math.max(...e.map(f=>f.count)),o=a("div","gs-cstats-tree");return o.style.height=`${u}px`,p.forEach((f,h)=>{let g=e[h],w=g?Y(s,g.href,"gs-cstats-tile"):a("span","gs-cstats-tile is-rest");Object.assign(w.style,{left:`${f.x}px`,top:`${f.y}px`,width:`${f.w}px`,height:`${f.h}px`,background:g?_[Math.max(1,Math.ceil(g.count/b*4))]:""}),g&&w.classList.toggle("is-deep",g.count/b>.5);let x=g?g.title:`${W(d.length,"other note")}`,k=g?g.count:i;f.w>54&&f.h>30&&(w.classList.add("is-named"),w.append(a("span","gs-cstats-tile-name",x),a("span","gs-cstats-tile-v",T.format(k)))),g||(w.tabIndex=0),K(w,l,x,[["Commits",T.format(k)],...g?.folder?[["Folder",g.folder]]:[]]),o.append(w)}),[a("p","gs-cstats-caption","Commits touching each note"),o,V("Fewer","More"),j("File modification frequency",["Note","Commits"],t.edits.map(f=>[f.title,f.count]))]}},gt={id:"age",label:"Age",draw({stats:t}){if(!t.firstCommit||!t.lastCommit)return H("No commits yet.");let s=new Date(t.firstCommit),n=nt(new Date(t.generatedAt).getTime()-s.getTime()),l=Math.max(1,Z(t.firstCommit.slice(0,10),t.generatedAt.slice(0,10))+1),r=a("div","gs-cstats-tiles"),e=(d,i)=>{let m=a("div","gs-cstats-tile-k");m.append(a("span","gs-cstats-k",d),a("span","gs-cstats-v",i)),r.append(m)};return e("First commit",R(t.firstCommit.slice(0,10))),e("Last commit",R(t.lastCommit.slice(0,10))),e("Commits / day",(t.commits/l).toFixed(1)),e("Active days",`${T.format(t.days.length)} of ${T.format(l)}`),[B(n.value,n.unit,"since the first commit"),r]}},mt={id:"articles",label:"Article age",draw({stats:t,root:s,tip:n}){if(!t.articles.length)return H("No published notes yet.");let l=t.generatedAt.slice(0,10),r=t.articles.map(u=>Z(u.created,l)),e=Math.max(...r,1),d=new Map;t.articles.forEach((u,p)=>{let b=u.folder||"Root";d.set(b,[...d.get(b)??[],p])});let i=a("div","gs-cstats-ages");for(let[u,p]of[...d].sort((b,o)=>o[1].length-b[1].length)){let b=a("div","gs-cstats-age-group"),o=a("p","gs-cstats-age-head");o.append(a("span","",u),a("span","gs-cstats-dim",T.format(p.length)));let f=a("div","gs-cstats-age-cells");for(let h of p){let g=t.articles[h],w=r[h],x=Y(s,g.href,"gs-cstats-age-cell");x.style.background=_[Math.max(1,Math.ceil(w/e*4))],x.setAttribute("aria-label",`${g.title}, ${W(w,"day")} old`),K(x,n,g.title,[["Added",R(g.created)],["Last edit",R(g.modified)],["Age",W(w,"day")]]),f.append(x)}b.append(o,f),i.append(b)}let m=r.reduce((u,p)=>u+p,0)/r.length;return[B(m<10?m.toFixed(1):String(Math.round(m)),"days","mean age of a published note"),i,V("New","Old")]}},q=[{id:"loc",label:"Lines",value:t=>t.loc},{id:"add",label:"Additions",value:t=>t.add},{id:"del",label:"Deletions",value:t=>t.del},{id:"churn",label:"Churn",value:t=>t.add+t.del},{id:"files",label:"Files",value:t=>t.files},{id:"dirs",label:"Directories",value:t=>t.dirs},{id:"langs",label:"Languages"},{id:"avg",label:"Avg file size",value:t=>t.files?t.loc/t.files:0,format:t=>`${t.toFixed(1)} lines`},{id:"commits",label:"Commits",value:(t,s,n)=>n.slice(0,s+1).reduce((l,r)=>l+r.commits,0)}],ut={loc:"Tracked lines of code",add:"Lines added per day",del:"Lines removed per day",churn:"Lines added + removed per day",files:"Tracked files",dirs:"Directories",langs:"Share of lines by language",avg:"Mean lines per file",commits:"Commits, running total"},G="loc",pt={id:"evolution",label:"Evolution",draw(t){let{stats:s}=t;if(!s.days.length)return H("No commits yet.");let n=a("div","gs-cstats-chips");n.setAttribute("role","radiogroup"),n.setAttribute("aria-label","Series");let l=a("div","gs-cstats-series"),r=()=>{let e=q.find(i=>i.id===G)??q[0];for(let i of n.children)i.setAttribute("aria-checked",String(i.dataset.id===e.id));let d=[a("p","gs-cstats-caption",ut[e.id])];if(e.id==="langs"){let i=s.days.map(p=>{let b=p.langs.reduce((o,f)=>o+f,0)||1;return p.langs.map(o=>o/b)}),m=s.languages.map((p,b)=>({name:p,fill:p==="Other"?"var(--cs-other)":`var(--cs-c${b+1})`,values:i.map(o=>o[b])}));d.push(...P(t,{series:s.days.map(p=>({day:p.day,y:0})),label:"Language share",format:p=>`${(p*100).toFixed(1)}%`,stack:m,percent:!0}));let u=a("ul","gs-cstats-legend");m.forEach(p=>{let b=a("li"),o=a("i");o.style.background=p.fill,b.append(o,a("span","",p.name),a("span","gs-cstats-dim",`${(p.values.at(-1)*100).toFixed(1)}%`)),u.append(b)}),d.push(u)}else{let i=e.format??(m=>T.format(Math.round(m)));d.push(...P(t,{series:s.days.map((m,u,p)=>({day:m.day,y:e.value(m,u,p)})),label:e.label,format:i,zero:!0}))}l.replaceChildren(...d)};for(let e of q){let d=a("button","gs-cstats-chip",e.label);d.type="button",d.dataset.id=e.id,d.setAttribute("role","radio"),d.addEventListener("click",()=>{G=e.id,r()}),n.append(d)}return r(),[n,l]}},S=[ot,it,ct,dt,gt,mt,pt],ht=()=>{try{return localStorage.getItem(X)}catch{return null}},ft=t=>{try{localStorage.setItem(X,t)}catch{}};async function bt(t,s){let n=t.querySelector(".gs-cstats-empty"),l;try{let y=await fetch(s);if(!y.ok)throw new Error(String(y.status));l=await y.json()}catch{n&&(n.textContent="The stats couldn\'t be read.");return}if(!t.isConnected)return;n?.remove();let{node:r,tip:e}=at(t),d=a("div","gs-cstats-strip"),i=a("div","gs-cstats-tabs");i.setAttribute("role","tablist"),i.setAttribute("aria-label","Repository stats");let m=a("span","gs-cstats-ink");m.setAttribute("aria-hidden","true");let u=a("div","gs-cstats-body");u.setAttribute("role","tabpanel"),u.id="gs-cstats-body";let p=y=>{let c=a("button",`gs-cstats-arrow gs-cstats-arrow-${y<0?"prev":"next"}`);return c.type="button",c.tabIndex=-1,c.setAttribute("aria-hidden","true"),c.innerHTML=`<svg viewBox="0 0 16 16"><path d="${y<0?"M10 3.5 5.5 8l4.5 4.5":"M6 3.5 10.5 8 6 12.5"}"/></svg>`,c.addEventListener("click",()=>i.scrollBy({left:y*i.clientWidth*.7,behavior:"smooth"})),c},b=p(-1),o=p(1),f=()=>{let y=i.scrollWidth-i.clientWidth;d.classList.toggle("at-start",i.scrollLeft<=1),d.classList.toggle("at-end",i.scrollLeft>=y-1)};i.addEventListener("scroll",f,{passive:!0});let h=S.find(y=>y.id===ht())??S[0],g=0,w=S.map(y=>{let c=a("button","gs-cstats-tab",y.label);return c.type="button",c.id=`gs-cstats-tab-${y.id}`,c.setAttribute("role","tab"),c.setAttribute("aria-controls",u.id),c.addEventListener("click",()=>C(y,!0)),i.append(c),c});i.append(m);let x=()=>{let y=getComputedStyle(u),c=parseFloat(y.paddingLeft)+parseFloat(y.paddingRight);return Math.max(200,Math.floor(u.clientWidth-c))},k=()=>{e.hide(),g=x(),u.replaceChildren(...h.draw({stats:l,root:new URL("../../",s),width:g,tip:e}))},I=y=>{let c=w[S.indexOf(h)];m.style.width=`${c.offsetWidth}px`,m.style.transform=`translateX(${c.offsetLeft}px)`;let v=c.offsetLeft-(i.clientWidth-c.offsetWidth)/2;i.scrollTo({left:v,behavior:y?"smooth":"auto"})};function C(y,c=!1){h=y,ft(y.id),w.forEach((v,L)=>{let M=S[L]===y;v.setAttribute("aria-selected",String(M)),v.tabIndex=M?0:-1}),u.setAttribute("aria-labelledby",`gs-cstats-tab-${y.id}`),c&&w[S.indexOf(y)].focus({preventScroll:!0}),I(c),k()}i.addEventListener("keydown",y=>{let c=S.indexOf(h),v=y.key==="ArrowRight"?(c+1)%S.length:y.key==="ArrowLeft"?(c-1+S.length)%S.length:y.key==="Home"?0:y.key==="End"?S.length-1:-1;v<0||(y.preventDefault(),C(S[v],!0))}),d.append(b,i,o),t.append(d,u,r),C(h),f();let O=new ResizeObserver(()=>{if(!t.isConnected||!t.contains(u))return O.disconnect();f(),I(!1),Math.abs(x()-g)>4&&k()});O.observe(u),document.addEventListener("prenav",()=>O.disconnect(),{once:!0})}document.addEventListener("nav",()=>{let t=document.querySelector("[data-gs-changelog-stats]");if(!t)return;let s=document.querySelector("#gsn-app .gsn-aside");if((s??t.parentElement)?.querySelector(".gs-cstats"))return;let n=a("section","gs-cstats");n.setAttribute("aria-label","Repository stats"),n.append(a("h3","","Repository"),a("p","gs-cstats-empty","Reading the history\\u2026")),s?s.prepend(n):t.before(n),bt(n,new URL(t.dataset.gsChangelogStats,window.location.href))});\n';
-
-// src/changelog.ts
-var defaults2 = { changelogPageSize: 40 };
-var STATS_FILE = "stats.json";
-var pathToRoot2 = (slug2) => {
-  const depth = slug2.split("/").length - 1;
-  return depth ? "../".repeat(depth) : "./";
-};
-var mount = (slug2) => ({
-  type: "element",
-  tagName: "div",
-  properties: {
-    className: ["gs-clog"],
-    dataGsChangelog: `${pathToRoot2(slug2)}${CHANGELOG_DIR}/index.json`,
-    dataGsChangelogStats: `${pathToRoot2(slug2)}${CHANGELOG_DIR}/${STATS_FILE}`,
-    ariaLive: "polite"
-  },
-  children: [
-    {
-      type: "element",
-      tagName: "p",
-      properties: { className: ["gs-clog-status"] },
-      children: [{ type: "text", value: "Reading the history\u2026" }]
-    }
-  ]
-});
-var GitChangelog = () => ({
-  name: "GitChangelog",
-  htmlPlugins: () => [
-    () => (tree, file) => {
-      const frontmatter = file.data.frontmatter;
-      if (frontmatter?.view !== "git") return;
-      tree.children.push(mount(String(file.data.slug ?? "")));
-    }
-  ],
-  externalResources: () => ({
-    css: [
-      { content: changelog_default, inline: true },
-      { content: changelog_stats_default, inline: true }
-    ],
-    js: [
-      { script: changelog_inline_default, loadTime: "afterDOMReady", contentType: "inline" },
-      { script: changelog_stats_inline_default, loadTime: "afterDOMReady", contentType: "inline" }
-    ]
-  })
-});
-var publishedNotes = (content3) => new Map(
-  content3.map(([, file]) => file.data).filter((data2) => data2.relativePath && data2.slug).map((data2) => [
-    String(data2.relativePath),
-    {
-      slug: String(data2.slug),
-      title: String(data2.frontmatter?.title ?? data2.slug)
-    }
-  ])
-);
-var GitChangelogPages = (userOptions) => {
-  const options = { ...defaults2, ...userOptions };
-  const emit = async (ctx, content3) => {
-    const changelog = readChangelog(ctx.argv.directory);
-    if (options.changelogRepoUrl === false) delete changelog.repoUrl;
-    else if (options.changelogRepoUrl)
-      changelog.repoUrl = options.changelogRepoUrl.replace(/\/$/, "");
-    const published = publishedNotes(content3);
-    const generatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    const items = toChangelogItems(changelog, published);
-    const { index: index3, pages } = paginate(items, options.changelogPageSize, generatedAt);
-    const dir = default2.join(ctx.argv.output, CHANGELOG_DIR);
-    await fs.mkdir(dir, { recursive: true });
-    const files = [
-      ["index.json", index3],
-      [STATS_FILE, readStats(ctx.argv.directory, published, generatedAt)],
-      ...pages.map((p2) => [pageFileName(p2.page), p2])
-    ];
-    return Promise.all(
-      files.map(async ([name2, data2]) => {
-        const out = default2.join(dir, name2);
-        await fs.writeFile(out, JSON.stringify(data2));
-        return out;
-      })
-    );
-  };
-  return {
-    name: "GitChangelogPages",
-    emit: (ctx, content3) => emit(ctx, content3),
-    partialEmit: (ctx, content3) => emit(ctx, content3)
-  };
-};
-
-// src/components/styles/skills.scss
-var skills_default = '.gs-skills {\n  --sk-fg: var(--gsn-fg, var(--dark, #161616));\n  --sk-bg: var(--gsn-bg, var(--light, #f3f1ec));\n  --sk-muted: var(--gsn-muted, var(--gray, #5a5853));\n  --sk-line: var(--gsn-line, var(--lightgray, #d0cec9));\n  --sk-raise: var(--gsn-raise, var(--sk-bg));\n  --sk-red: var(--gsn-accent-ink, #ff973f);\n  --sk-serif: var(--gsn-serif, "Cormorant Garamond", Garamond, serif);\n  --sk-sans: var(--gsn-sans, "DM Sans", sans-serif);\n  margin: 1.6em 0 0;\n}\n\n#gsn-app .gsn-scroll:has(.gs-skills) {\n  container: gsn-pane/inline-size;\n}\n\n@container gsn-pane (min-width: 0px) {\n  #gsn-app .gsn-note .gs-skills {\n    --sk-gutter: clamp(12px, 2.5cqi, 32px);\n    margin-inline: calc(50% - 50cqi + var(--sk-gutter));\n  }\n}\n:root[saved-theme=dark] .gs-skills {\n  --sk-red: var(--gsn-accent-ink, #ff973f);\n}\n\n.gs-skills .sk-outline {\n  font-size: 14px;\n}\n\n.gs-skills.is-ready .sk-outline {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n#gsn-app .gsn-note .gs-skills-error,\n.gs-skills-error {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  padding: 12px 14px;\n  border: 1px solid var(--gsn-line, currentColor);\n  color: var(--gsn-muted, inherit);\n}\n\n#gsn-app .gsn-note .gs-skills *,\n#gsn-app .gsn-note .gs-skills *::before,\n#gsn-app .gsn-note .gs-skills *::after,\n.gs-skills *,\n.gs-skills *::before,\n.gs-skills *::after {\n  box-sizing: border-box;\n}\n#gsn-app .gsn-note .gs-skills .sk-plate,\n.gs-skills .sk-plate {\n  position: relative;\n  container-type: inline-size;\n  height: clamp(460px, 78vh, 820px);\n  border: 1px solid var(--sk-line);\n  background: var(--sk-bg);\n  color: var(--sk-fg);\n  font-family: var(--sk-sans);\n  overflow: hidden;\n  outline: none;\n  user-select: none;\n  -webkit-user-select: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-plate.is-full,\n.gs-skills .sk-plate.is-full {\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  height: auto;\n  border: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-canvas,\n.gs-skills .sk-canvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  display: block;\n  touch-action: none;\n  cursor: grab;\n}\n#gsn-app .gsn-note .gs-skills .sk-canvas:active,\n.gs-skills .sk-canvas:active {\n  cursor: grabbing;\n}\n#gsn-app .gsn-note .gs-skills p,\n#gsn-app .gsn-note .gs-skills h3,\n#gsn-app .gsn-note .gs-skills h4,\n.gs-skills p,\n.gs-skills h3,\n.gs-skills h4 {\n  margin: 0;\n}\n#gsn-app .gsn-note .gs-skills ol,\n#gsn-app .gsn-note .gs-skills ul,\n.gs-skills ol,\n.gs-skills ul {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n#gsn-app .gsn-note .gs-skills li,\n.gs-skills li {\n  margin: 0;\n}\n#gsn-app .gsn-note .gs-skills li::marker,\n.gs-skills li::marker {\n  content: none;\n}\n#gsn-app .gsn-note .gs-skills button,\n#gsn-app .gsn-note .gs-skills input,\n#gsn-app .gsn-note .gs-skills select,\n#gsn-app .gsn-note .gs-skills textarea,\n.gs-skills button,\n.gs-skills input,\n.gs-skills select,\n.gs-skills textarea {\n  font: inherit;\n  color: inherit;\n}\n#gsn-app .gsn-note .gs-skills :is(a, button, input, select, textarea, summary):focus-visible,\n.gs-skills :is(a, button, input, select, textarea, summary):focus-visible {\n  outline: 1px solid var(--sk-fg);\n  outline-offset: 2px;\n}\n#gsn-app .gsn-note .gs-skills .sk-k,\n.gs-skills .sk-k {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-bar,\n.gs-skills .sk-bar {\n  position: absolute;\n  inset: 0 0 auto;\n  z-index: 2;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--sk-line);\n  background: color-mix(in srgb, var(--sk-bg) 88%, transparent);\n}\n#gsn-app .gsn-note .gs-skills .sk-ref,\n.gs-skills .sk-ref {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  flex: 0 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-search,\n.gs-skills .sk-search {\n  position: relative;\n  flex: 1 1 180px;\n  min-width: 120px;\n  max-width: 280px;\n  margin-left: auto;\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input,\n.gs-skills .sk-search-input {\n  width: 100%;\n  height: 28px;\n  padding: 0 26px 0 0;\n  border: 0;\n  border-bottom: 1px solid var(--sk-line);\n  border-radius: 0;\n  background: none;\n  font: 400 15px var(--sk-serif);\n  appearance: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input::placeholder,\n.gs-skills .sk-search-input::placeholder {\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input::-webkit-search-cancel-button,\n.gs-skills .sk-search-input::-webkit-search-cancel-button {\n  display: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-search-input:focus,\n.gs-skills .sk-search-input:focus {\n  outline: none;\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-kbd,\n.gs-skills .sk-kbd {\n  position: absolute;\n  right: 0;\n  top: 5px;\n  padding: 1px 5px;\n  border: 1px solid var(--sk-line);\n  font: 400 10px var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  color: var(--sk-muted);\n  pointer-events: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-results,\n.gs-skills .sk-results {\n  position: absolute;\n  top: calc(100% + 6px);\n  left: 0;\n  width: max(100%, 260px);\n  z-index: 5;\n  padding: 4px;\n  border: 1px solid var(--sk-line);\n  background: var(--sk-raise);\n}\n#gsn-app .gsn-note .gs-skills .sk-result,\n.gs-skills .sk-result {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 6px 8px;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-result[aria-selected=true], #gsn-app .gsn-note .gs-skills .sk-result:hover,\n.gs-skills .sk-result[aria-selected=true],\n.gs-skills .sk-result:hover {\n  background: color-mix(in srgb, var(--sk-fg) 7%, transparent);\n}\n#gsn-app .gsn-note .gs-skills .sk-result-name,\n.gs-skills .sk-result-name {\n  font: 400 17px/1.15 var(--sk-serif);\n}\n#gsn-app .gsn-note .gs-skills .sk-result-name u,\n.gs-skills .sk-result-name u {\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n}\n#gsn-app .gsn-note .gs-skills .sk-empty,\n.gs-skills .sk-empty {\n  padding: 6px 8px;\n  font-size: 13px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-tools,\n.gs-skills .sk-tools {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n}\n#gsn-app .gsn-note .gs-skills .sk-seg,\n.gs-skills .sk-seg {\n  display: flex;\n  margin-right: 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn,\n.gs-skills .sk-btn {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  height: 28px;\n  padding: 0 8px;\n  border: 0;\n  background: none;\n  color: var(--sk-muted);\n  cursor: pointer;\n  transition: color 0.2s;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn:hover:not(:disabled), #gsn-app .gsn-note .gs-skills .sk-btn[aria-pressed=true],\n.gs-skills .sk-btn:hover:not(:disabled),\n.gs-skills .sk-btn[aria-pressed=true] {\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-btn[aria-pressed=true],\n.gs-skills .sk-btn[aria-pressed=true] {\n  text-decoration: underline;\n  text-underline-offset: 5px;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn:disabled,\n.gs-skills .sk-btn:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn.is-solid,\n.gs-skills .sk-btn.is-solid {\n  border: 1px solid var(--sk-fg);\n  color: var(--sk-fg);\n  padding: 0 14px;\n}\n#gsn-app .gsn-note .gs-skills .sk-btn.is-draft::after,\n.gs-skills .sk-btn.is-draft::after {\n  content: "";\n  display: inline-block;\n  width: 5px;\n  height: 5px;\n  margin-left: 5px;\n  vertical-align: 1px;\n  border-radius: 50%;\n  background: var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-icon,\n.gs-skills .sk-icon {\n  width: 30px;\n  padding: 0;\n  display: grid;\n  place-items: center;\n}\n#gsn-app .gsn-note .gs-skills .sk-icon svg,\n.gs-skills .sk-icon svg {\n  width: 16px;\n  height: 16px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.3;\n}\n#gsn-app .gsn-note .gs-skills .sk-foot,\n.gs-skills .sk-foot {\n  position: absolute;\n  inset: auto 0 0;\n  margin: 0;\n  z-index: 1;\n  display: flex;\n  align-items: center;\n  gap: 8px 20px;\n  padding: 10px 12px;\n  pointer-events: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-legend,\n.gs-skills .sk-legend {\n  display: flex;\n  flex: none;\n  gap: 14px;\n  white-space: nowrap;\n}\n#gsn-app .gsn-note .gs-skills .sk-legend li,\n.gs-skills .sk-legend li {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend i,\n.gs-skills .sk-legend i {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  border: 1px solid var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-mastered i,\n.gs-skills .sk-legend .is-mastered i {\n  background: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-learning i,\n.gs-skills .sk-legend .is-learning i {\n  background: conic-gradient(var(--sk-fg) 0 40%, transparent 0);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-reach i,\n.gs-skills .sk-legend .is-reach i {\n  border: 1px dashed var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-legend .is-locked i,\n.gs-skills .sk-legend .is-locked i {\n  border-color: var(--sk-muted);\n  opacity: 0.6;\n}\n#gsn-app .gsn-note .gs-skills .sk-motto,\n.gs-skills .sk-motto {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  text-align: center;\n  font: italic 400 14px var(--sk-serif);\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-readout,\n.gs-skills .sk-readout {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  flex: none;\n  margin-left: auto;\n  white-space: nowrap;\n  color: var(--sk-muted);\n  font-variant-numeric: tabular-nums;\n}\n#gsn-app .gsn-note .gs-skills .sk-hint,\n#gsn-app .gsn-note .gs-skills .sk-pan-hint,\n.gs-skills .sk-hint,\n.gs-skills .sk-pan-hint {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  position: absolute;\n  left: 12px;\n  top: 58px;\n  color: var(--sk-muted);\n  pointer-events: none;\n  transition: opacity 0.6s;\n}\n#gsn-app .gsn-note .gs-skills .sk-hint.is-gone,\n#gsn-app .gsn-note .gs-skills .sk-pan-hint.is-gone,\n.gs-skills .sk-hint.is-gone,\n.gs-skills .sk-pan-hint.is-gone {\n  opacity: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-plate:not(.is-2d) .sk-hint,\n#gsn-app .gsn-note .gs-skills .sk-plate.is-2d .sk-pan-hint,\n.gs-skills .sk-plate:not(.is-2d) .sk-hint,\n.gs-skills .sk-plate.is-2d .sk-pan-hint {\n  display: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-pan-hint,\n.gs-skills .sk-pan-hint {\n  font: 400 11px/1.4 var(--sk-sans);\n  letter-spacing: normal;\n  text-transform: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-pan-hint kbd,\n.gs-skills .sk-pan-hint kbd {\n  padding: 1px 3px;\n  font: 500 8.5px/1 var(--sk-sans);\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n  color: var(--sk-muted);\n  background: var(--sk-bg);\n  border: 1px solid var(--sk-line);\n  border-radius: var(--gsn-radius, 0px);\n}\n#gsn-app .gsn-note .gs-skills .sk-live,\n.gs-skills .sk-live {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n#gsn-app .gsn-note .gs-skills .sk-panel,\n.gs-skills .sk-panel {\n  position: absolute;\n  top: 60px;\n  right: 12px;\n  bottom: 48px;\n  z-index: 3;\n  width: 340px;\n  display: flex;\n  flex-direction: column;\n  border: 1px solid var(--sk-fg);\n  background: var(--sk-bg);\n  user-select: text;\n  -webkit-user-select: text;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel[hidden],\n.gs-skills .sk-panel[hidden] {\n  display: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-head,\n.gs-skills .sk-panel-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 12px 14px;\n  border-bottom: 1px solid var(--sk-line);\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-head .sk-k,\n.gs-skills .sk-panel-head .sk-k {\n  flex: 1;\n  min-width: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-x,\n#gsn-app .gsn-note .gs-skills .sk-link,\n.gs-skills .sk-x,\n.gs-skills .sk-link {\n  border: 0;\n  background: none;\n  padding: 0 2px;\n  color: var(--sk-muted);\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-x:hover,\n#gsn-app .gsn-note .gs-skills .sk-link:hover,\n.gs-skills .sk-x:hover,\n.gs-skills .sk-link:hover {\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-x,\n.gs-skills .sk-x {\n  font-size: 18px;\n  line-height: 1;\n}\n#gsn-app .gsn-note .gs-skills .sk-link,\n.gs-skills .sk-link {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-body,\n.gs-skills .sk-panel-body {\n  flex: 1;\n  overflow: auto;\n  padding: 18px 18px 20px;\n  scrollbar-width: thin;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal,\n.gs-skills .sk-medal {\n  display: block;\n  margin: 0 0 12px -4px;\n  overflow: visible;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal circle,\n.gs-skills .sk-medal circle {\n  fill: var(--sk-bg);\n  stroke: var(--sk-fg);\n  stroke-width: 1;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .seal,\n.gs-skills .sk-medal .seal {\n  fill: none;\n  stroke-dasharray: 1 3;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .progress,\n.gs-skills .sk-medal .progress {\n  fill: none;\n  stroke-width: 3;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .reach,\n.gs-skills .sk-medal .reach {\n  fill: none;\n  stroke: var(--sk-red);\n  stroke-dasharray: 4 3;\n  animation: sk-turn 24s linear infinite;\n  transform-origin: center;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal .glyph,\n.gs-skills .sk-medal .glyph {\n  font: italic 400 36px var(--sk-serif);\n  fill: var(--sk-fg);\n  text-anchor: middle;\n  dominant-baseline: central;\n}\n#gsn-app .gsn-note .gs-skills .sk-medal.is-mastered .disc,\n.gs-skills .sk-medal.is-mastered .disc {\n  fill: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-medal.is-mastered .glyph,\n.gs-skills .sk-medal.is-mastered .glyph {\n  fill: var(--sk-bg);\n}\n#gsn-app .gsn-note .gs-skills .sk-medal.is-locked,\n.gs-skills .sk-medal.is-locked {\n  opacity: 0.55;\n}\n#gsn-app .gsn-note .gs-skills .sk-name,\n.gs-skills .sk-name {\n  font: 300 34px/1.05 var(--sk-serif);\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-stats,\n.gs-skills .sk-stats {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 6px;\n  margin-top: 10px;\n}\n#gsn-app .gsn-note .gs-skills .sk-stats span,\n.gs-skills .sk-stats span {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-stats b,\n.gs-skills .sk-stats b {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  font-weight: 500;\n  color: var(--sk-fg);\n  margin-right: 8px;\n}\n#gsn-app .gsn-note .gs-skills .sk-progress-row,\n.gs-skills .sk-progress-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-top: 14px;\n}\n#gsn-app .gsn-note .gs-skills .sk-progress,\n.gs-skills .sk-progress {\n  flex: 1;\n  height: 6px;\n  border: 1px solid var(--sk-fg);\n  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--sk-line) 0 10%), linear-gradient(90deg, var(--sk-fg) calc(var(--p) * 100%), transparent 0);\n}\n#gsn-app .gsn-note .gs-skills .sk-summary,\n.gs-skills .sk-summary {\n  margin-top: 14px;\n  font-size: 15px;\n  line-height: 1.55;\n}\n#gsn-app .gsn-note .gs-skills .sk-path,\n.gs-skills .sk-path {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 4px 6px;\n  margin-top: 16px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-step,\n.gs-skills .sk-step {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--sk-muted);\n  text-decoration: underline;\n  text-decoration-color: var(--sk-line);\n  text-underline-offset: 3px;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-step:hover, #gsn-app .gsn-note .gs-skills .sk-step[aria-current=true],\n.gs-skills .sk-step:hover,\n.gs-skills .sk-step[aria-current=true] {\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-step[aria-current=true],\n.gs-skills .sk-step[aria-current=true] {\n  text-decoration: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-links,\n.gs-skills .sk-links {\n  margin-top: 16px;\n  padding-top: 14px;\n  border-top: 1px solid var(--sk-line);\n}\n#gsn-app .gsn-note .gs-skills .sk-links h4,\n.gs-skills .sk-links h4 {\n  margin: 10px 0 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-links h4:first-child,\n.gs-skills .sk-links h4:first-child {\n  margin-top: 0;\n}\n#gsn-app .gsn-note .gs-skills .sk-chips,\n.gs-skills .sk-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-chip,\n.gs-skills .sk-chip {\n  padding: 3px 9px;\n  border: 1px solid var(--sk-line);\n  background: none;\n  font-size: 13px;\n  cursor: pointer;\n}\n#gsn-app .gsn-note .gs-skills .sk-chip:hover,\n.gs-skills .sk-chip:hover {\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-chip[data-status=mastered],\n.gs-skills .sk-chip[data-status=mastered] {\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-chip[data-status=reach],\n.gs-skills .sk-chip[data-status=reach] {\n  border-style: dashed;\n  border-color: var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-chip[data-status=locked],\n.gs-skills .sk-chip[data-status=locked] {\n  color: var(--sk-muted);\n  border-style: dotted;\n}\n#gsn-app .gsn-note .gs-skills a.sk-note,\n.gs-skills a.sk-note {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: inline-block;\n  margin-top: 16px;\n  padding: 0 0 2px;\n  background: none;\n  color: var(--sk-fg);\n  border-bottom: 1px solid var(--sk-fg);\n  text-decoration: none;\n}\n#gsn-app .gsn-note .gs-skills .sk-accession,\n.gs-skills .sk-accession {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  justify-content: space-between;\n  width: 100%;\n  margin-top: 18px;\n  padding: 14px 16px;\n  border: 1px solid var(--sk-fg);\n  background: none;\n  color: var(--sk-fg);\n  text-align: left;\n  cursor: pointer;\n  transition: background 0.2s, color 0.2s;\n}\n#gsn-app .gsn-note .gs-skills .sk-accession:hover:not(:disabled),\n.gs-skills .sk-accession:hover:not(:disabled) {\n  background: var(--sk-fg);\n  color: var(--sk-bg);\n}\n#gsn-app .gsn-note .gs-skills .sk-accession:disabled,\n.gs-skills .sk-accession:disabled {\n  border-color: var(--sk-line);\n  color: var(--sk-muted);\n  cursor: default;\n}\n#gsn-app .gsn-note .gs-skills .sk-panel-foot,\n.gs-skills .sk-panel-foot {\n  font: 400 10px/1.3 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  letter-spacing: 0.1em;\n  text-transform: uppercase;\n  display: flex;\n  justify-content: space-between;\n  padding: 10px 14px;\n  border-top: 1px solid var(--sk-line);\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-form,\n.gs-skills .sk-form {\n  display: grid;\n  gap: 12px;\n}\n#gsn-app .gsn-note .gs-skills .sk-field,\n.gs-skills .sk-field {\n  display: grid;\n  gap: 4px;\n}\n#gsn-app .gsn-note .gs-skills .sk-field small,\n.gs-skills .sk-field small {\n  font-size: 11.5px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-field :is(input, select, textarea),\n#gsn-app .gsn-note .gs-skills .sk-json-text,\n.gs-skills .sk-field :is(input, select, textarea),\n.gs-skills .sk-json-text {\n  width: 100%;\n  padding: 6px 8px;\n  border: 1px solid var(--sk-line);\n  border-radius: 0;\n  background: var(--sk-raise);\n  font-size: 14px;\n}\n#gsn-app .gsn-note .gs-skills .sk-field :is(input, select, textarea):focus,\n#gsn-app .gsn-note .gs-skills .sk-json-text:focus,\n.gs-skills .sk-field :is(input, select, textarea):focus,\n.gs-skills .sk-json-text:focus {\n  outline: none;\n  border-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-field textarea,\n.gs-skills .sk-field textarea {\n  resize: vertical;\n}\n#gsn-app .gsn-note .gs-skills .sk-checks,\n.gs-skills .sk-checks {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n}\n#gsn-app .gsn-note .gs-skills .sk-check,\n.gs-skills .sk-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13px;\n}\n#gsn-app .gsn-note .gs-skills .sk-check input,\n.gs-skills .sk-check input {\n  accent-color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-form-actions,\n#gsn-app .gsn-note .gs-skills .sk-json-actions,\n.gs-skills .sk-form-actions,\n.gs-skills .sk-json-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n#gsn-app .gsn-note .gs-skills .sk-json-error,\n.gs-skills .sk-json-error {\n  min-height: 1em;\n  font-size: 12.5px;\n  color: var(--sk-red);\n}\n#gsn-app .gsn-note .gs-skills .sk-json,\n.gs-skills .sk-json {\n  width: min(760px, 100vw - 32px);\n  max-height: calc(100vh - 48px);\n  padding: 0;\n  border: 1px solid var(--sk-fg);\n  background: var(--sk-bg);\n  color: var(--sk-fg);\n}\n#gsn-app .gsn-note .gs-skills .sk-json::backdrop,\n.gs-skills .sk-json::backdrop {\n  background: color-mix(in srgb, var(--sk-bg) 70%, transparent);\n}\n#gsn-app .gsn-note .gs-skills .sk-json-form,\n.gs-skills .sk-json-form {\n  display: grid;\n  gap: 12px;\n  padding: 0 16px 16px;\n}\n#gsn-app .gsn-note .gs-skills .sk-json-head,\n.gs-skills .sk-json-head {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin: 0 -16px;\n  padding: 12px 16px;\n  border-bottom: 1px solid var(--sk-line);\n}\n#gsn-app .gsn-note .gs-skills .sk-json-note,\n.gs-skills .sk-json-note {\n  font-size: 13.5px;\n  color: var(--sk-muted);\n}\n#gsn-app .gsn-note .gs-skills .sk-json-text,\n.gs-skills .sk-json-text {\n  height: min(56vh, 520px);\n  font: 400 12px/1.5 var(--codeFont, "IBM Plex Mono"), ui-monospace, "SFMono-Regular", monospace;\n  white-space: pre;\n  resize: vertical;\n  user-select: text;\n  -webkit-user-select: text;\n}\n@media (max-width: 760px) {\n  #gsn-app .gsn-note .gs-skills .sk-bar > :is(.sk-ref, .sk-search),\n  .gs-skills .sk-bar > :is(.sk-ref, .sk-search) {\n    margin-right: 42px;\n  }\n}\n@container (max-width: 960px) {\n  #gsn-app .gsn-note .gs-skills .sk-motto,\n  .gs-skills .sk-motto {\n    display: none;\n  }\n}\n@container (max-width: 640px) {\n  #gsn-app .gsn-note .gs-skills .sk-bar,\n  .gs-skills .sk-bar {\n    flex-wrap: wrap;\n    row-gap: 6px;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-ref,\n  .gs-skills .sk-ref {\n    flex-basis: 100%;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-search,\n  .gs-skills .sk-search {\n    margin-left: 0;\n    max-width: none;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-hint,\n  #gsn-app .gsn-note .gs-skills .sk-pan-hint,\n  .gs-skills .sk-hint,\n  .gs-skills .sk-pan-hint {\n    top: 106px;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-panel,\n  .gs-skills .sk-panel {\n    top: auto;\n    left: 0;\n    right: 0;\n    bottom: 0;\n    width: auto;\n    max-height: 58%;\n    border-width: 1px 0 0;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-motto,\n  #gsn-app .gsn-note .gs-skills .sk-legend li:nth-child(2),\n  .gs-skills .sk-motto,\n  .gs-skills .sk-legend li:nth-child(2) {\n    display: none;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-foot,\n  .gs-skills .sk-foot {\n    flex-wrap: wrap;\n    justify-content: space-between;\n  }\n}\n@container (max-width: 420px) {\n  #gsn-app .gsn-note .gs-skills .sk-btn[aria-label^=Clear],\n  .gs-skills .sk-btn[aria-label^=Clear] {\n    display: none;\n  }\n  #gsn-app .gsn-note .gs-skills .sk-legend,\n  .gs-skills .sk-legend {\n    display: none;\n  }\n}\n\nhtml.sk-locked,\nhtml.sk-locked body {\n  overflow: hidden;\n}\n\n@keyframes sk-turn {\n  to {\n    transform: rotate(360deg);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .gs-skills .sk-medal .reach {\n    animation: none;\n  }\n}\n#gsn-app .gsn-scroll:has(.gs-skills-fullscreen) {\n  height: 100%;\n}\n\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) {\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  max-width: none;\n  padding: 0;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > .page-header,\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > .page-footer,\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > footer {\n  display: none;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > article {\n  flex: 1;\n  min-height: 0;\n  margin: 0;\n  display: flex;\n  flex-direction: column;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > article > .markdown-preview-view {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) > article > .markdown-preview-view > .el-div:has(> .gs-skills-fullscreen) {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) .gs-skills-fullscreen {\n  flex: 1;\n  min-height: 0;\n  margin: 0;\n}\n#gsn-app .gsn-note:has(.gs-skills-fullscreen) .gs-skills-fullscreen .sk-plate:not(.is-full) {\n  height: 100%;\n  border: 0;\n}';
-
-// src/components/scripts/skills.inline.ts
-var skills_inline_default = 'var fe=[0,360,0],ks=1700,ht=Math.PI*(3-Math.sqrt(5)),An=1.62,Y=18,Le=[0,1,0],jt=[0,-1,0],pt=[0,0,0],$n=i=>210*Math.pow(.8,i-1),Dn=i=>{let h=0;for(let y=1;y<=i;y++)h+=$n(y);return h},Ln=i=>i===1?86:62,ws=i=>86+(i-1)*62,$t=i=>3.4*Math.sqrt(i)+1,xe=(i,h)=>[i[0]+h[0],i[1]+h[1],i[2]+h[2]],Tn=(i,h)=>[i[0]-h[0],i[1]-h[1],i[2]-h[2]],Z=(i,h)=>[i[0]*h,i[1]*h,i[2]*h],we=(i,h,y)=>[i[0]+(h[0]-i[0])*y,i[1]+(h[1]-i[1])*y,i[2]+(h[2]-i[2])*y],Vn=i=>Math.hypot(i[0],i[1],i[2]),Ae=i=>{let h=Vn(i)||1;return[i[0]/h,i[1]/h,i[2]/h]},zn=(i,h)=>[i[1]*h[2]-i[2]*h[1],i[2]*h[0]-i[0]*h[2],i[0]*h[1]-i[1]*h[0]],Pn=(i,h)=>{let y=Ae(zn(i,Math.abs(i[1])<.9?Le:[1,0,0])),v=zn(i,y);return xe(Z(y,Math.cos(h)),Z(v,Math.sin(h)))},xs=(i,h,y,v,f)=>{let x=1-f,k=x*x*x,$=3*x*x*f,L=3*x*f*f,T=f*f*f;return[k*i[0]+$*h[0]+L*y[0]+T*v[0],k*i[1]+$*h[1]+L*y[1]+T*v[1],k*i[2]+$*h[2]+L*y[2]+T*v[2]]},K=(i,h=0,y=1)=>Math.min(y,Math.max(h,i)),Cn=i=>i*i*(3-2*i),$e=i=>i<.5?4*i*i*i:1-Math.pow(-2*i+2,3)/2,Ms=i=>1+2.2*Math.pow(i-1,3)+1.2*Math.pow(i-1,2),Ge=i=>!!i&&typeof i=="object"&&typeof i.id=="string"&&typeof i.name=="string";function Dt(i){let h=i;if(!h||typeof h!="object"||!Ge(h.trunk))return"Expected an object with a `trunk` node; every node needs an `id` and a `name`.";let y=new Set,v=new Set,f=x=>{y.has(x.id)&&v.add(x.id),y.add(x.id),(x.children??[]).forEach(k=>Ge(k)&&f(k))};return f(h.trunk),(h.roots??[]).forEach(x=>Ge(x)&&f(x)),v.size?`Duplicate ids: ${[...v].join(", ")}.`:h}var Ss=i=>i.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase()||"XX";function Vt(i){let h=[],y=new Map,v=(b,g,D,V,s)=>{let ge={raw:b,id:b.id,parent:g,children:[],depth:D,below:V,domain:null,code:s,stem:!1,leaves:0,height:0,subtree:[],requires:[],dependents:[],a2:0,az:0,p2:[0,0,0],p3:[0,0,0],dir3:Le,p:[0,0,0],tan:Le,sx:0,sy:0,sz:0,ss:1,r:0,pop:1,order:[],wEnd:0,edge:null,status:"locked"};return h.push(ge),y.set(b.id,ge),(b.children??[]).filter(Ge).forEach((Te,Xe)=>{let B=D===0&&!V,ft=v(Te,ge,D+1,V,B?Te.code??Ss(Te.name):`${s}.${Xe+1}`);ge.children.push(ft)}),ge},f=v(i.trunk,null,0,!1,"T"),x=(i.roots??[]).filter(Ge).map((b,g)=>v(b,null,1,!0,`R.${g+1}`));for(let b of h)b.domain=b.below?null:b.depth===1?b:b.parent?.domain??null;for(let b of h)b.requires=(b.raw.requires??[]).map(g=>y.get(g)).filter(g=>!!g&&g!==b),b.requires.forEach(g=>g.dependents.push(b));let k=b=>{b.subtree=[b],b.leaves=b.children.length?0:1,b.height=0;for(let g of b.children)k(g),b.subtree.push(...g.subtree),b.leaves+=g.leaves,b.height=Math.max(b.height,g.height+1)};k(f),x.forEach(k);let $=f.children.find(b=>b.raw.leader);for(;$;){$.stem=!0;let b=$.children;$=b.find(g=>g.raw.leader)??b.find(g=>g.subtree.some(D=>D.raw.capstone))??[...b].sort((g,D)=>D.height-g.height)[0]}vs(f,x),Ns(f,x);let L=h.filter(b=>!b.below),T=Math.max(...L.map(b=>Math.max(b.p2[1],b.p3[1])));return{tree:i,nodes:h,above:L,byId:y,trunk:f,roots:x,top:T}}function Ot(i,h,y){let v=i.reduce((x,k)=>x+k.leaves,0)||1,f=h;for(let x of i){let k=(y-h)*x.leaves/v;x.a2=f+k/2,Ht(x,f,f+k),f+=k}}function Ht(i,h,y){let v=i.children;if(!v.length)return;let f=v.find(g=>g.stem);if(!f)return Ot(v,h,y);let x=i.depth===0?0:i.a2,k=(y-h)/2*Math.max(.12,f.leaves/i.leaves);f.a2=x,Ht(f,x-k,x+k);let $=[],L=[],T=0,b=0;for(let g of v.filter(D=>D!==f).sort((D,V)=>V.leaves-D.leaves))T<=b?($.push(g),T+=g.leaves):(L.push(g),b+=g.leaves);Ot($,h,x-k),Ot(L.reverse(),x+k,y)}function vs(i,h){i.p2=[0,150,0],Ht(i,-An,An);for(let v of i.subtree){if(v===i)continue;let f=v.a2*(1-.06*(v.depth-1)),x=Dn(v.depth);v.p2=[x*Math.sin(f),150+x*Math.cos(f),0]}let y=(v,f,x)=>{let k=v.reduce((L,T)=>L+T.leaves,0)||1,$=f;for(let L of v){let T=(x-f)*L.leaves/k;L.a2=$+T/2;let b=ws(L.depth);L.p2=[b*Math.sin(L.a2),b*Math.cos(L.a2),0],y(L.children,$,$+T),$+=T}};y(h,Math.PI-1.15,Math.PI+1.15)}function Ns(i,h){i.p3=[0,150,0],i.dir3=Le;let y=f=>{let x=0;f.children.forEach((k,$)=>{if(k.stem)k.dir3=f.dir3,k.az=f.az;else if(f.depth===0){let L=x++*ht,T=K(Math.abs(k.a2),.55,1.2);k.dir3=[Math.sin(T)*Math.cos(L),Math.cos(T),Math.sin(T)*Math.sin(L)],k.az=L}else{let L=f.az+($+1)*ht,T=f.stem?.9:.6,b=Ae(xe(Z(f.dir3,Math.cos(T)),Z(Pn(f.dir3,L),Math.sin(T))));k.dir3=Ae(we(b,Le,.2)),k.az=L}k.p3=xe(f.p3,Z(k.dir3,$n(k.depth)*1.3)),y(k)})};y(i);let v=f=>f.children.forEach((x,k)=>{let $=f.az+(k+1)*ht,L=Ae(xe(Z(f.dir3,Math.cos(.55)),Z(Pn(f.dir3,$),Math.sin(.55))));x.dir3=Ae(we(L,jt,.1)),x.az=$,x.p3=xe(f.p3,Z(x.dir3,Ln(x.depth))),v(x)});h.forEach((f,x)=>{let k=x*ht+.5;f.dir3=[Math.sin(.95)*Math.cos(k),-Math.cos(.95),Math.sin(.95)*Math.sin(k)],f.az=k,f.p3=Z(f.dir3,Ln(1)),v(f)})}var qt="http://www.w3.org/2000/svg",In=\'"Cormorant Garamond", "Cormorant", Garamond, serif\',Es=\'"DM Sans", "Helvetica Neue", Arial, sans-serif\',mt=\'"IBM Plex Mono", ui-monospace, monospace\',Rn={mastered:"Accessioned",learning:"Learning",reach:"Within reach",locked:"Not yet"},p=(i,h,y)=>{let v=document.createElement(i);return h&&(v.className=h),y!==void 0&&(v.textContent=y),v},F=(i,h,y)=>{let v=p("button",i,h);return v.type="button",y&&v.setAttribute("aria-label",y),v},ke={get(i){try{let h=localStorage.getItem(i);return h?JSON.parse(h):null}catch{return null}},set(i,h){try{h===null?localStorage.removeItem(i):localStorage.setItem(i,JSON.stringify(h))}catch{}}},As=i=>{let h=2166136261;for(let y=0;y<i.length;y++)h=Math.imul(h^i.charCodeAt(y),16777619);return(h>>>0).toString(36)},Ls=i=>i.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"skill";function Ts(i){let h=i.querySelector("script#tree-data, script[type=\'application/json\']");if(!h)return()=>{};let y=h.textContent??"",v;try{let e=Dt(JSON.parse(y));if(typeof e=="string")throw new Error(e);v=e}catch(e){return i.append(p("p","gs-skills-error",`skill-tree: ${e.message}`)),()=>{}}let f=window.matchMedia("(prefers-reduced-motion: reduce)").matches,x=i.dataset.root??"/",k=`gs-skills:${v.meta?.ref??location.pathname}`,$=As(y),L=ke.get(`${k}:draft`),T=L&&L.source===$&&typeof Dt(L.tree)!="string"?L.tree:JSON.parse(y),b=new Set(ke.get(`${k}:accessioned`)??[]),g=Vt(T),D=p("div","sk-plate");D.tabIndex=-1;let V=p("canvas","sk-canvas");V.setAttribute("role","img");let s=V.getContext("2d"),ge=p("header","sk-bar"),Te=p("span","sk-ref"),Xe=p("div","sk-search"),B=p("input","sk-search-input");B.type="search",B.placeholder="Search skills",B.setAttribute("aria-label","Search skills"),B.setAttribute("autocomplete","off"),B.setAttribute("spellcheck","false");let ft=p("kbd","sk-kbd","/"),de=p("ol","sk-results");de.setAttribute("role","listbox"),de.hidden=!0,Xe.append(B,ft,de);let _e=p("div","sk-tools"),Ye=p("div","sk-seg");Ye.setAttribute("role","group"),Ye.setAttribute("aria-label","Projection");let Ze=F("sk-btn","2D","Elevation (2)"),Qe=F("sk-btn","3D","In the round (3)");Ye.append(Ze,Qe);let Kt=F("sk-btn","Fit","Fit the tree (F)"),ze=F("sk-btn","JSON","Edit the tree as JSON"),Ft=F("sk-btn","Reset","Clear progress saved in this browser"),gt=F("sk-btn sk-icon","","Switch light and dark");gt.innerHTML=\'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>\';let De=F("sk-btn sk-icon","","Full screen");De.innerHTML=\'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>\',_e.append(Ye,Kt,ze,Ft),i.classList.contains("gs-skills-fullscreen")||_e.append(gt),_e.append(De),ge.append(Te,Xe,_e);let oe=p("aside","sk-panel");oe.hidden=!0,oe.setAttribute("aria-live","polite");let Bt=p("footer","sk-foot"),Wt=p("ul","sk-legend");for(let[e,t]of[["is-mastered","Accessioned"],["is-learning","Learning"],["is-reach","Within reach"],["is-locked","Not yet"]]){let n=p("li",e);n.append(p("i"),document.createTextNode(t)),Wt.append(n)}let Jt=p("p","sk-motto"),bt=p("p","sk-readout");Bt.append(Wt,Jt,bt);let et=p("p","sk-hint","Drag to orbit \\xB7 shift-drag to pan \\xB7 scroll to zoom"),Ut=p("p","sk-pan-hint");Ut.append(p("kbd","","Shift+click"),document.createTextNode(" to pan"));let Ve=p("p","sk-live");Ve.setAttribute("aria-live","polite");let le=p("dialog","sk-json"),yt=p("form","sk-json-form");yt.method="dialog";let kt=p("header","sk-json-head");kt.append(p("span","sk-k","skill-tree.json"));let Gt=F("sk-x","\\xD7","Close");kt.append(Gt);let On=p("p","sk-json-note","Paste a tree and Apply it, or Download this one \\u2014 progress included \\u2014 and paste it into the ```json skill-tree fence in content/skill-tree.md."),be=p("textarea","sk-json-text");be.spellcheck=!1,be.setAttribute("aria-label","Tree JSON");let tt=p("p","sk-json-error"),Xt=p("div","sk-json-actions"),_t=F("sk-btn is-solid","Apply"),Yt=F("sk-btn","Download"),Oe=F("sk-btn","Copy"),Zt=F("sk-btn","Revert to page");Xt.append(_t,Yt,Oe,Zt),yt.append(kt,On,be,tt,Xt),le.append(yt),D.append(V,ge,oe,Bt,et,Ut,Ve,le),i.append(D),i.classList.add("is-ready");let d={t:1,target:1,yaw:.62,pitch:.33,zoom:1,ox:0,oy:0},_=0,ue=0,qe=1,N={fg:"#1b1b1a",bg:"#f3f1ec",muted:"#6e6c67",line:"#d3cfc6",red:"#b0412e"},he=null,G=null,pe=!1,Qt=-1/0,je=f?-1/0:NaN,W=null,Me=null,He=[],Q=null,Ke=[],nt=!0,st=0,Pe=!0,J=performance.now()/1e3,ce=null,ot=[],en=()=>{let e=getComputedStyle(D),t=(n,r)=>e.getPropertyValue(n).trim()||r;N={fg:t("--sk-fg",N.fg),bg:t("--sk-bg",N.bg),muted:t("--sk-muted",N.muted),line:t("--sk-line",N.line),red:t("--sk-red",N.red)},Pe=!0},rt=e=>e.raw.status==="mastered"||e.raw.status==="learning"||b.has(e.id),Fe=()=>{for(let e of g.nodes)b.has(e.id)||e.raw.status==="mastered"?e.status="mastered":e.raw.status==="learning"?e.status="learning":(!e.parent||rt(e.parent))&&e.requires.every(rt)?e.status="reach":e.status="locked";Pe=!0},qn=()=>[...b].reduce((e,t)=>{let n=g.byId.get(t);return e+(n&&n.raw.status!=="mastered"&&n.raw.status!=="learning"?n.raw.cost??1:0)},0),wt=()=>(T.meta?.points??0)-qn(),Be=e=>{let t=[];for(let n=e;n;n=n.parent)t.unshift(n);return t},xt=e=>[...new Set([...e.children,...e.dependents])],ae=(e,t)=>{let n=$e(d.t),r=d.yaw*n,o=d.pitch*n,a=e[0]-fe[0],c=e[1]-fe[1],l=e[2]-fe[2],m=a*Math.cos(r)+l*Math.sin(r),u=-a*Math.sin(r)+l*Math.cos(r),z=c*Math.cos(o)-u*Math.sin(o),w=c*Math.sin(o)+u*Math.cos(o),q=1/Math.max(.3,1-w*n/ks),R=t??{x:0,y:0,z:0,s:1};return R.x=d.ox+d.zoom*m*q,R.y=d.oy-d.zoom*z*q,R.z=w,R.s=q,R},tn=e=>{let t=ae(e);return[(t.x-d.ox)/d.zoom,(t.y-d.oy)/d.zoom]},nn=()=>{let e=oe.hidden?null:oe.getBoundingClientRect(),t=D.getBoundingClientRect(),n=0,r=_,o=56,a=ue-44;return e&&(e.width<_*.7?r=e.left-t.left-8:a=e.top-t.top-8),{x0:n,x1:r,y0:o,y1:a}},Mt=e=>{let t=d.t;d.t=e;let n=1/0,r=-1/0,o=1/0,a=-1/0,c=u=>we(u.p2,u.p3,$e(e));for(let u of g.nodes){let[z,w]=tn(c(u));n=Math.min(n,z-40),r=Math.max(r,z+40),o=Math.min(o,w-30),a=Math.max(a,w+30)}d.t=t;let l=nn(),m=K(Math.min((l.x1-l.x0)/(r-n),(l.y1-l.y0)/(a-o))*.94,.15,8);return[m,(l.x0+l.x1)/2-m*((n+r)/2),(l.y0+l.y1)/2-m*((o+a)/2)]},at=(e,t=.7)=>{f?([d.zoom,d.ox,d.oy]=e,W=null):W={from:[d.zoom,d.ox,d.oy],to:e,start:J,dur:t},Pe=!0},St=(e=.7)=>at(Mt(d.target),e),vt=(e,t=d.zoom)=>{let n=d.t;d.t=d.target;let[r,o]=tn(we(e.p2,e.p3,$e(d.target)));d.t=n;let a=nn();at([t,(a.x0+a.x1)/2-t*r,(a.y0+a.y1)/2-t*o])},it=e=>{if(d.target===e)return;d.target=e,Ze.setAttribute("aria-pressed",String(e===0)),Qe.setAttribute("aria-pressed",String(e===1)),et.textContent=e===1?"Drag to orbit \\xB7 shift-drag to pan \\xB7 scroll to zoom":"Drag to pan \\xB7 scroll to zoom \\xB7 double-click a skill to zoom to it";let t=Mt(e);f?(d.t=e,at(t)):(Me={from:d.t,start:J,dur:1.15},at(t,1.15)),D.classList.toggle("is-2d",e===0)},Nt=(e,t)=>{if(!isFinite(t))return 1;let n=e.below?.3+e.depth*.32:e.depth===0?0:.55+(e.depth-1)*.34;return K((t-n)/(e.depth===0?.6:.5))},jn=(e,t)=>{if(!isFinite(t))return 1;let n=e.below?.3+e.depth*.32:e.depth===0?0:.55+(e.depth-1)*.34,r=K((t-n-(e.depth===0?.45:.35))/.35);return r<=0?0:Ms(r)},Hn=(e,t,n,r)=>{let o=Tn(e.p,t),a=Vn(o)||1,c=Z(o,1/a);if(r==="trunk"||e.stem)return e.tan=c,[t,xe(t,Z(o,1/3)),xe(t,Z(o,2/3)),e.p];let l=r==="root"?jt:Le,m=Ae(we(n,c,.4)),u=Ae(we(c,l,r==="root"?.3:.55));return e.tan=u,[t,xe(t,Z(m,a*.4)),Tn(e.p,Z(u,a*.38)),e.p]},sn={x:0,y:0,z:0,s:1},Et=(e,t,n,r,o)=>{let[a,c,l,m]=Hn(e,t,n,r),u=[],z=0;for(let R=0;R<Y;R++){let j=ae(xs(a,c,l,m,R/(Y-1)),sn);u.push(j.x,j.y),z+=j.z}let w=[];for(let R=0;R<Y;R++){let j=Math.max(0,R-1),S=Math.min(Y-1,R+1),M=u[2*S]-u[2*j],I=u[2*S+1]-u[2*j+1],ie=Math.hypot(M,I)||1;w.push(-I/ie,M/ie)}let q={node:e,kind:r,pts:u,nrm:w,z:z/Y,c0:0,w0:0,w1:0,grow:o};return e.edge=q,q},Se=(e,t,n)=>{let r=K(t)*(Y-1),o=Math.min(Y-2,Math.floor(r)),a=r-o,c=e.pts[2*o]+(e.pts[2*o+2]-e.pts[2*o])*a,l=e.pts[2*o+1]+(e.pts[2*o+3]-e.pts[2*o+1])*a,m=e.nrm[2*o]+(e.nrm[2*o+2]-e.nrm[2*o])*a,u=e.nrm[2*o+1]+(e.nrm[2*o+3]-e.nrm[2*o+1])*a;return[c+m*n,l+u*n]},on=(e,t)=>e.kind==="trunk"?e.w0*(1+1.7*Math.pow(1-t,4)):e.w0+(e.w1-e.w0)*Cn(t),lt=(e,t)=>e.kind==="trunk"?0:e.c0*(1-Cn(t)),rn=(e,t,n)=>lt(e,n)+((t+.5)/e.node.order.length-.5)*on(e,n),At=e=>{if(!e.children.length||!e.edge)return e.order=[e];let t=Y-1,n=e.edge.nrm[2*t],r=e.edge.nrm[2*t+1],o=e.children.map(l=>({c:l,s:(l.sx-e.sx)*n+(l.sy-e.sy)*r})).sort((l,m)=>l.s-m.s),a=o.filter(l=>l.s<0).flatMap(l=>At(l.c)),c=o.filter(l=>l.s>=0).flatMap(l=>At(l.c));return e.order=[...a,e,...c]},Kn=()=>{let e=$e(d.t),t=isNaN(je)?0:J-je;for(let o of g.nodes){o.p=we(o.p2,o.p3,e);let a=ae(o.p,sn);o.sx=a.x,o.sy=a.y,o.sz=a.z,o.ss=a.s;let c=o.depth===0?15:o.raw.capstone?12:o.depth===1&&!o.below?11:7.5;o.r=K(c*Math.sqrt(d.zoom*a.s),c*.55,c*2),o.pop=jn(o,t)}let n=g.trunk;ce=Et(n,pt,Le,"trunk",Nt(n,t)),ot=[];for(let o of g.above)o!==n&&ot.push(Et(o,o.parent.p,o.parent.tan,"limb",Nt(o,t)));let r=[];for(let o of g.nodes)o.below&&r.push(Et(o,o.parent?o.parent.p:pt,o.parent?o.parent.tan:jt,"root",Nt(o,t)));At(n),ce.w0=ce.w1=$t(n.order.length)*d.zoom*n.ss,n.wEnd=ce.w0;for(let o of g.above){if(o===n||!o.edge)continue;let a=o.parent,c=a.order.length,l=a.wEnd/c,m=a.order.indexOf(o.order[0]),u=o.order.length;o.edge.c0=(m+u/2-c/2)*l,o.edge.w0=Math.min(a.wEnd,$t(u)*d.zoom*a.ss)*.9,o.edge.w1=$t(u)*d.zoom*o.ss*.82,o.wEnd=o.edge.w1}return r},Ce=(e,t="0px")=>{s.font=e,s.letterSpacing=t},Ie=e=>{s.beginPath(),e.forEach(([t,n],r)=>r?s.lineTo(t,n):s.moveTo(t,n)),s.stroke()},ct=(e,t)=>{let n=ae(e),r=ae(t);s.moveTo(n.x,n.y),s.lineTo(r.x,r.y)},Fn=e=>{if(e<=.01)return;let t=d.zoom,n=(0-d.ox)/t+fe[0],r=(_-d.ox)/t+fe[0],o=(d.oy-0)/t+fe[1],a=(d.oy-ue)/t+fe[1],c=u=>d.ox+(u-fe[0])*t,l=u=>d.oy-(u-fe[1])*t;for(let[u,z]of[[25,.05],[125,.1]])if(!(u*t<7)){s.beginPath();for(let w=Math.ceil(n/u)*u;w<=r;w+=u)s.moveTo(Math.round(c(w))+.5,0),s.lineTo(Math.round(c(w))+.5,ue);for(let w=Math.ceil(a/u)*u;w<=o;w+=u)s.moveTo(0,Math.round(l(w))+.5),s.lineTo(_,Math.round(l(w))+.5);s.globalAlpha=z*e,s.strokeStyle=N.fg,s.lineWidth=1,s.stroke()}let m=ae(pt).y;s.globalAlpha=.7*e,s.beginPath(),s.moveTo(0,m),s.lineTo(_,m),s.stroke(),s.globalAlpha=.4*e,s.beginPath();for(let u=(d.ox%8+8)%8;u<_;u+=8)s.moveTo(u,m),s.lineTo(u-6,m+6);s.stroke(),s.globalAlpha=.75*e,s.fillStyle=N.muted,Ce(`400 9px ${mt}`,"0.08em"),s.textAlign="left",s.textBaseline="bottom",s.fillText("\\xB10.00 \\xB7 GROUND",12,m-4)},dt=(e,t=0,n=72)=>{let r=[];for(let o=0;o<=n;o++){let a=o/n*Math.PI*2,c=ae([Math.cos(a)*e,t,Math.sin(a)*e]);r.push([c.x,c.y])}return r},Bn=e=>{if(e<=.01)return;s.strokeStyle=N.fg,s.lineWidth=1,s.globalAlpha=.09*e,s.beginPath();let t=1e3;for(let r=-t;r<=t;r+=100)ct([r,0,-t],[r,0,t]),ct([-t,0,r],[t,0,r]);s.stroke(),s.strokeStyle=N.red,s.globalAlpha=.65*e,s.lineWidth=1,Ie(dt(150)),s.setLineDash([5,4]),s.globalAlpha=.5*e,Ie(dt(270)),s.globalAlpha=.3*e,Ie(dt(390)),s.setLineDash([]),s.globalAlpha=.55*e;let n=470;Ie(dt(n,0,120)),s.beginPath();for(let r=0;r<360;r+=10){let o=r*Math.PI/180,a=r%90===0?30:r%30===0?18:9;ct([Math.cos(o)*n,0,Math.sin(o)*n],[Math.cos(o)*(n+a),0,Math.sin(o)*(n+a)])}s.stroke(),s.fillStyle=N.red,Ce(`400 10px ${mt}`,"0.1em"),s.textAlign="center",s.textBaseline="middle",[["E",0],["S",90],["W",180],["N",270]].forEach(([r,o])=>{let a=o*Math.PI/180,c=ae([Math.cos(a)*(n+52),0,Math.sin(a)*(n+52)]);s.fillText(r,c.x,c.y)})},Wn=e=>{s.strokeStyle=N.red,s.fillStyle=N.red,s.lineWidth=.8,s.globalAlpha=.7,s.setLineDash([7,4,1,4]);let t=g.top+110;s.beginPath(),ct([0,-260,0],[0,t,0]),s.stroke(),s.setLineDash([]);let n=ae([0,t,0]);Ce(`400 9px ${mt}`,"0.12em"),s.textAlign="center",s.textBaseline="bottom",s.fillText("AXIS",n.x,n.y-4);let r=1-e;r>.01&&(s.setLineDash([2,4]),s.textAlign="left",s.textBaseline="middle",[1,2,3].forEach(o=>{let a=Dn(o),c=[];for(let m=0;m<=60;m++){let u=-1.75+3.5*m/60,z=ae(we([a*Math.sin(u),150+a*Math.cos(u),0],[a*Math.sin(u),150,a*Math.cos(u)],e));c.push([z.x,z.y])}s.globalAlpha=.5*r,Ie(c);let l=c[c.length-1];s.globalAlpha=.85*r,s.fillText(`R ${Math.round(a)}`,l[0]+6,l[1]+2)}),s.setLineDash([]))},an=(e,t=1)=>{let n=[],r=Math.max(2,Math.ceil(t*(Y-1))+1);for(let o=0;o<r;o++){let a=Math.min(t,o/(Y-1));n.push(Se(e,a,lt(e,a)))}return n},Jn=e=>Be(e).map(t=>t===g.trunk?ce:t.edge).filter(t=>!!t),ln=e=>(e.below?[]:[ce]).concat(Jn(e).filter(t=>t!==ce)),cn=(e,t=1/0)=>{let n=ln(e);s.strokeStyle=N.red,s.lineWidth=1.3,s.globalAlpha=.9,s.beginPath(),n.forEach((o,a)=>{let c=K(t-a);c<=0||an(o,Math.min(c,o.grow)).forEach(([l,m],u)=>u===0&&a===0?s.moveTo(l,m):s.lineTo(l,m))}),s.stroke();let r=ae(pt);s.beginPath(),s.moveTo(r.x-7,r.y),s.lineTo(r.x+7,r.y),s.moveTo(r.x,r.y-4),s.lineTo(r.x,r.y+4),s.stroke()},Un=e=>e.status==="mastered"?"m":e.status==="learning"?"l":"x",Gn=(e,t)=>{let n=K(.7*Math.sqrt(d.zoom),.6,1.3),r=new Map,o=new Path2D,a=.7071,c=.7071;for(let l of e){if(l.grow<=0)continue;let m=l.node.order,u=m.length,z=Math.min(l.w0,l.w1),w=Math.max(1,Math.ceil(.7*u/Math.max(z,.5))),q=l.grow*(Y-1),R=Math.ceil(q);for(let M=0;M<u;M++){let I=m[M],ie=t?.has(I)??!1;if(M%w!==Math.floor(w/2)%w&&!ie&&u>1)continue;let te=Un(I)+(t?ie?"+":"-":""),ne=r.get(te);ne||r.set(te,ne=new Path2D);for(let re=0;re<=R;re++){let H=Math.min(re,q)/(Y-1),[O,U]=Se(l,H,rn(l,M,H));re===0?ne.moveTo(O,U):ne.lineTo(O,U)}}if(d.zoom<.5||u<2)continue;let j=0,S=d.zoom>1.6?3.5:5.5;for(let M=1;M<=R;M++){let I=Math.min(M,q)/(Y-1),[ie,te]=Se(l,(M-1)/(Y-1),0),[ne,re]=Se(l,I,0);if(j+=Math.hypot(ne-ie,re-te),j<S)continue;j=0;let H=l.nrm[2*M],O=l.nrm[2*M+1],U=H*a+O*c>=0?1:-1,P=on(l,I),[E,A]=Se(l,I,lt(l,I)+U*P/2),C=2+Math.min(7,P*.3),se=O*-1,ys=H;o.moveTo(E-U*H*C*.9,A-U*O*C*.9),o.lineTo(E+U*H*C*.4+se*C*.5,A+U*O*C*.4+ys*C*.5)}}s.lineCap="round",s.lineJoin="round";for(let[l,m]of r){let u=l[0],z=l[1];s.setLineDash(u==="x"?[.5,2.6*Math.max(1,n)]:[]),s.strokeStyle=u==="x"?N.muted:N.fg;let w=u==="m"?.88:u==="l"?.42:.75;s.globalAlpha=z==="-"?w*.18:w,s.lineWidth=z==="+"?n*1.5:n,s.stroke(m)}s.setLineDash([]),s.strokeStyle=N.fg,s.lineWidth=.6,s.globalAlpha=(t?.12:.32)*K((d.zoom-.5)*3),s.stroke(o)},Xn=(e,t)=>{s.strokeStyle=N.fg,s.lineCap="round";for(let n of e){if(n.grow<=0)continue;let r=an(n,n.grow),o=t&&!t.has(n.node);s.globalAlpha=(n.node.status==="mastered"?.75:.4)*(o?.25:1),s.lineWidth=K(1.4-n.node.depth*.25,.6,1.2)*K(Math.sqrt(d.zoom),.7,1.4),s.setLineDash([3.5,3]),Ie(r)}s.setLineDash([])},_n=e=>{if(!(d.zoom<.95&&!e.size)){s.lineWidth=.8;for(let t of g.nodes)for(let n of t.requires){if(t.pop<=0||n.pop<=0)continue;let r=e.has(t)||e.has(n);if(!r&&d.zoom<.95)continue;let o=t.sx-n.sx,a=t.sy-n.sy,c=Math.hypot(o,a);if(c<1)continue;let l=(n.sx+t.sx)/2-a*.18,m=(n.sy+t.sy)/2+o*.18,u=1-(t.r+4)/c,z=(1-u)**2*n.sx+2*(1-u)*u*l+u**2*t.sx,w=(1-u)**2*n.sy+2*(1-u)*u*m+u**2*t.sy;s.strokeStyle=r?N.fg:N.muted,s.fillStyle=s.strokeStyle,s.globalAlpha=r?.85:.22,s.setLineDash([2.5,3]),s.beginPath(),s.moveTo(n.sx,n.sy),s.quadraticCurveTo(l+(z-t.sx)*.5,m+(w-t.sy)*.5,z,w),s.stroke(),s.setLineDash([]);let q=z-(l+(z-t.sx)*.5),R=w-(m+(w-t.sy)*.5),j=Math.hypot(q,R)||1,S=q/j,M=R/j;s.beginPath(),s.moveTo(z,w),s.lineTo(z-S*5-M*2.4,w-M*5+S*2.4),s.lineTo(z-S*5+M*2.4,w-M*5-S*2.4),s.closePath(),s.fill()}}},Yn=(e,t)=>{let n=e.raw.glyph??"\\xB7";return`italic 400 ${(t*(n.length>1?.95:1.25)).toFixed(1)}px ${In}`},dn=(e,t)=>{let n=e.r*e.pop;if(n<=.3)return;let{sx:r,sy:o}=e,a=e.raw.glyph??"\\xB7";if(s.globalAlpha=t,s.lineWidth=1,e.raw.capstone){s.strokeStyle=e.status==="locked"?N.muted:N.fg,s.beginPath(),s.arc(r,o,n+4,0,Math.PI*2),s.stroke(),s.beginPath();for(let l=0;l<24;l++){let m=l/24*Math.PI*2;s.moveTo(r+Math.cos(m)*(n+4),o+Math.sin(m)*(n+4)),s.lineTo(r+Math.cos(m)*(n+7),o+Math.sin(m)*(n+7))}s.globalAlpha=t*.6,s.stroke(),s.globalAlpha=t}s.beginPath(),s.arc(r,o,n,0,Math.PI*2);let c=e.status==="mastered";if(s.fillStyle=c?N.fg:N.bg,s.fill(),c||(s.strokeStyle=e.status==="locked"?N.muted:N.fg,s.globalAlpha=t*(e.status==="locked"?.5:1),s.stroke(),s.globalAlpha=t),e.status==="learning"&&n>3){let l=K(e.raw.progress??0);s.lineWidth=2,s.strokeStyle=N.fg,s.beginPath(),s.arc(r,o,n-1.5,-Math.PI/2,-Math.PI/2+l*Math.PI*2),s.stroke(),s.lineWidth=1}if(e.status==="reach"&&(s.strokeStyle=N.red,s.setLineDash([2.5,2.5]),s.lineDashOffset=f?0:-J*6,s.beginPath(),s.arc(r,o,n+3.5,0,Math.PI*2),s.stroke(),s.setLineDash([]),s.lineDashOffset=0),e===G){s.strokeStyle=N.fg,s.lineWidth=.8,s.beginPath(),s.arc(r,o,n+8,0,Math.PI*2);for(let[l,m]of[[1,0],[-1,0],[0,1],[0,-1]])s.moveTo(r+l*(n+5),o+m*(n+5)),s.lineTo(r+l*(n+12),o+m*(n+12));s.stroke()}n>4&&(s.fillStyle=c?N.bg:e.status==="locked"?N.muted:N.fg,s.globalAlpha=t*(e.status==="locked"?.6:1),Ce(Yn(e,n)),s.textAlign="center",s.textBaseline="middle",s.fillText(a,r,o+n*.04))},Zn=(e,t)=>t.some(n=>e[0]<n[2]&&e[2]>n[0]&&e[1]<n[3]&&e[3]>n[1]),Qn=e=>{let t=d.zoom,n=g.trunk.sx,r=[],o=[...g.nodes].filter(a=>a.pop>.9).sort((a,c)=>un(a)-un(c));s.lineJoin="round";for(let a of o){let c=t*a.ss,l=a===he||a===G,m=a.depth===1&&!a.below,u=a.depth===0||m||!!a.raw.capstone,z=!a.children.length;if(!(l||u||(a.below?c>.8:z?c>.75:c>1.05)))continue;let q=l||c>1.5,R=e&&!e.has(a)&&!l?.3:1,j=u||a.below,S=a.depth===0||m?16:a.raw.capstone?15:a.below?13:11,M=j?`italic 400 ${S}px ${In}`:`400 ${S}px ${Es}`;Ce(M);let I=a.raw.name,ie=s.measureText(I).width,te=a.depth===0||a.raw.capstone,ne=te?!1:a.sx>=n-2,re=a.r+6,H=te?a.sx:ne?a.sx+re:a.sx-re,O=te?a.sy+a.r+8+S*.6:a.sy,U=q?es(a):"",P=q?11:0,E=Math.max(ie,U.length*5.6),A=te?[H-E/2,O-S*.6,H+E/2,O+S*.6+P]:ne?[H,O-S*.6,H+E,O+S*.6+P]:[H-E,O-S*.6,H,O+S*.6+P];!l&&Zn(A,r)||(r.push(A),s.textAlign=te?"center":ne?"left":"right",s.textBaseline="middle",s.globalAlpha=R,s.strokeStyle=N.bg,s.lineWidth=3.5,s.strokeText(I,H,O),s.fillStyle=a.status==="locked"?N.muted:N.fg,s.fillText(I,H,O),U&&(Ce(`400 8px ${mt}`,"0.08em"),O+=S*.5+6,s.strokeText(U,H,O),s.fillStyle=N.muted,s.fillText(U,H,O)))}},un=e=>e===G||e===he?-1:e.depth===0||e.raw.capstone?0:e.depth===1&&!e.below?1:e.below?2:e.children.length?4:3,es=e=>{let t=e.status==="learning"?`${Math.round(K(e.raw.progress??0)*100)}%`:e.status==="mastered"?"MASTERED":e.status==="reach"?"IN REACH":"LOCKED",n=e.children.length?`${e.subtree.filter(r=>r.status==="mastered").length}/${e.subtree.length}`:"";return[e.code,n,t].filter(Boolean).join("  ")},ts=e=>{if(f)return;let t=Math.min(18,Math.round(g.above.length/5));if(He.length<t&&Math.random()<e*3){let n=g.above[Math.floor(Math.random()*g.above.length)],r=Be(n),o=r.findIndex(c=>c.status==="locked"||c.status==="reach"),a=o<0?r:r.slice(0,o+1);He.push({skill:n,path:a,u:0,speed:.55+Math.random()*.35,fade:1})}s.fillStyle=N.fg,He=He.filter(n=>{if(n.u>=n.path.length?n.fade-=e*2:n.u=Math.min(n.path.length,n.u+e*n.speed),n.fade<=0)return!1;let r=Math.min(n.path.length-1,Math.floor(n.u)),o=n.path[r],a=o===g.trunk?ce:o.edge;if(!a)return!1;let c=n.u>=n.path.length?1:n.u-r;if(c>a.grow)return!0;let l=a.node.order.indexOf(n.skill);if(l<0)return!1;let[m,u]=Se(a,c,rn(a,l,c));return s.globalAlpha=.85*n.fade,s.beginPath(),s.arc(m,u,1.5,0,Math.PI*2),s.fill(),!0})},ns=()=>{if(Q){let e=(J-Q.start)/1.1;if(cn(Q.node,e*Q.path.length),e>=1)mn(Q.node),Ke.push({node:Q.node,start:J}),Q=null;else{let t=ln(Q.node),n=e*t.length,r=Math.min(t.length-1,Math.floor(n)),o=t[r];if(o){let a=n-r,[c,l]=Se(o,a,lt(o,a));s.fillStyle=N.red,s.globalAlpha=1,s.beginPath(),s.arc(c,l,3,0,Math.PI*2),s.fill()}}}for(let e=Ke.length-1;e>=0;e--){let t=Ke[e],n=(J-t.start)/.8;if(n>=1){Ke.splice(e,1);continue}let r=t.node.r+4+30*Math.sqrt(n);s.strokeStyle=N.red,s.lineWidth=1.5*(1-n)+.3,s.globalAlpha=1-n,s.beginPath(),s.arc(t.node.sx,t.node.sy,r,0,Math.PI*2),s.stroke(),s.strokeStyle=N.fg,s.globalAlpha=(1-n)*.5,s.beginPath(),s.arc(t.node.sx,t.node.sy,r*.7,0,Math.PI*2),s.stroke()}},Lt=performance.now()/1e3,ss=()=>{st=0,J=performance.now()/1e3;let e=Math.min(.05,J-Lt);if(Lt=J,!nt||!_)return;isNaN(je)&&(je=J);let t=!1;if(Me){let o=K((J-Me.start)/Me.dur);d.t=Me.from+(d.target-Me.from)*o,o>=1&&(Me=null),t=!0}if(W){let o=$e(K((J-W.start)/W.dur));d.zoom=W.from[0]+(W.to[0]-W.from[0])*o,d.ox=W.from[1]+(W.to[1]-W.from[1])*o,d.oy=W.from[2]+(W.to[2]-W.from[2])*o,o>=1&&(W=null),t=!0}let n=J-Qt>3&&!G&&!he&&!ee;!f&&d.target===1&&d.t>.99&&n&&(d.yaw+=e*.07,t=!0);let r=J-je;isFinite(r)&&r<4.2&&(t=!0),!f&&(He.length||g.above.some(o=>o.status==="reach"))&&(t=!0),(Q||Ke.length)&&(t=!0),t&&hn(),(Pe||t)&&(Pe=!1,os(e),rs())},hn=()=>{st||(st=requestAnimationFrame(ss))},X=()=>{Pe=!0,hn()},os=e=>{let t=$e(d.t);s.setTransform(qe,0,0,qe,0,0),s.globalAlpha=1,s.fillStyle=N.bg,s.fillRect(0,0,_,ue);let n=Kn(),r=he??G,o=r?new Set([...r.subtree,...Be(r)]):null;Fn(1-t),Xn(n,o);for(let m of g.nodes)m.below&&dn(m,o&&!o.has(m)?.3:1);Bn(t),Wn(t);let a=[ce,...ot].sort((m,u)=>m.z-u.z);Gn(t>.05?a:[ce,...ot],o);let c=new Set;r&&[r,...r.requires,...r.dependents].forEach(m=>c.add(m)),_n(c),r&&!Q&&cn(r),ts(e);let l=g.above.slice().sort((m,u)=>m.sz-u.sz);for(let m of l)dn(m,o&&!o.has(m)?.3:1);ns(),Qn(o),s.globalAlpha=1},rs=()=>{let e=g.nodes.length,t=g.nodes.filter(a=>a.status==="mastered"||a.status==="learning").length,n=(d.yaw*180/Math.PI%360+360)%360,r=[`${t} / ${e} accessioned`,`${wt()} pt`,`scale 1 : ${(1/d.zoom).toFixed(2)}`];d.target===1&&r.push(`\\u03B8 ${Math.round(n)}\\xB0 \\u03C6 ${Math.round(d.pitch*180/Math.PI)}\\xB0`);let o=r.join(" \\xB7 ");bt.textContent!==o&&(bt.textContent=o)},as=(e,t=92)=>{let n=document.createElementNS(qt,"svg");n.setAttribute("viewBox","-50 -50 100 100"),n.setAttribute("width",String(t)),n.setAttribute("height",String(t)),n.setAttribute("aria-hidden","true"),n.classList.add("sk-medal",`is-${e.status}`);let r=(a,c)=>{let l=document.createElementNS(qt,"circle");return l.setAttribute("r",String(a)),l.setAttribute("class",c),n.append(l),l};if(e.raw.capstone&&r(40,"seal"),r(33,"disc"),e.status==="learning"){let a=r(30,"progress"),c=2*Math.PI*30;a.setAttribute("stroke-dasharray",`${c*K(e.raw.progress??0)} ${c}`),a.setAttribute("transform","rotate(-90)")}e.status==="reach"&&r(40,"reach");let o=document.createElementNS(qt,"text");return o.setAttribute("class","glyph"),o.setAttribute("y","1"),o.textContent=e.raw.glyph??"\\xB7",n.append(o),n},pn=e=>{let t=F("sk-chip",e.raw.name);return t.dataset.status=e.status,t.addEventListener("click",()=>Re(e,!0)),t},ye=()=>{oe.replaceChildren();let e=G;if(!e){oe.hidden=!0;return}oe.hidden=!1;let t=p("header","sk-panel-head"),n=e.below?"Foundations":e.domain?.raw.name??"Trunk";t.append(p("span","sk-k",`${T.meta?.ref??"GS-T"} \\xB7 Depth ${e.depth} \\xB7 ${n}`));let r=F("sk-link",pe?"View":"Edit",pe?"Back to the skill":"Edit this skill");r.addEventListener("click",()=>{pe=!pe,ye()});let o=F("sk-x","\\xD7","Close");o.addEventListener("click",()=>Re(null)),t.append(r,o),oe.append(t);let a=p("div","sk-panel-body");if(oe.append(a),pe){a.append(cs(e));return}a.append(as(e)),a.append(p("h3","sk-name",e.raw.name));let c=p("p","sk-stats"),l=(S,M)=>{c.append(p("span","",S),p("b","",M))};if(l("Status",Rn[e.status]),l("Cost",String(e.raw.cost??1)),l("Opens",String(xt(e).length)),a.append(c),e.status==="learning"){let S=K(e.raw.progress??0),M=p("div","sk-progress");M.style.setProperty("--p",String(S)),M.setAttribute("role","progressbar"),M.setAttribute("aria-valuenow",String(Math.round(S*100))),M.setAttribute("aria-valuemin","0"),M.setAttribute("aria-valuemax","100");let I=p("div","sk-progress-row");I.append(M,p("span","sk-k",`${Math.round(S*100)}%`)),a.append(I)}e.raw.summary&&a.append(p("p","sk-summary",e.raw.summary));let m=p("nav","sk-path");m.setAttribute("aria-label","Path from the ground"),m.append(p("span","","Ground")),Be(e).forEach((S,M)=>{m.append(p("span","sk-sep",M===0?"\\xB7":"\\u203A"));let I=F("sk-step",S.raw.name);S===e&&I.setAttribute("aria-current","true"),I.addEventListener("click",()=>Re(S,!0)),m.append(I)}),a.append(m);let u=[...e.parent?[e.parent]:[],...e.requires],z=xt(e);if(u.length||z.length){let S=p("div","sk-links");if(u.length){S.append(p("h4","sk-k","Requires"));let M=p("div","sk-chips");u.forEach(I=>M.append(pn(I))),S.append(M)}if(z.length){S.append(p("h4","sk-k","Unlocks"));let M=p("div","sk-chips");z.forEach(I=>M.append(pn(I))),S.append(M)}a.append(S)}if(e.raw.note){let S=p("a","sk-note internal","Open note \\u2197");S.href=`${x}${e.raw.note.replace(/^\\/+/,"")}`,a.append(S)}let w=F("sk-accession",""),q=e.raw.cost??1,R=wt();if(e.status==="mastered"||e.status==="learning")w.textContent=e.status==="learning"?"In progress":"Accessioned",w.disabled=!0;else if(e.status==="locked"){let S=[...e.parent&&!rt(e.parent)?[e.parent]:[],...e.requires.filter(M=>!rt(M))];w.textContent=`Locked \\xB7 needs ${S.map(M=>M.raw.name).join(", ")}`,w.disabled=!0}else R<q?(w.textContent=`Needs ${q} pt \\xB7 ${R} left`,w.disabled=!0):(w.append(p("span","",`Accession \\xB7 ${q} pt`),p("span","","\\u2192")),w.addEventListener("click",()=>is(e)));Q&&(w.disabled=!0),a.append(w);let j=p("footer","sk-panel-foot");j.append(p("span","",`Fig ${e.code}`),p("span","",`${e.subtree.length} strand${e.subtree.length===1?"":"s"}`)),oe.append(j)},Re=(e,t=!1)=>{e!==G&&(pe=!1),G=e,ye(),e&&(Ve.textContent=`${e.raw.name}, ${Rn[e.status]}.`,t?vt(e,Math.max(d.zoom,1.1)):vt(e)),X()},is=e=>{if(!(Q||e.status!=="reach"||wt()<(e.raw.cost??1))){if(f){mn(e);return}Q={node:e,path:Be(e),start:J},ye(),X()}},mn=e=>{b.add(e.id),ke.set(`${k}:accessioned`,[...b]),Fe(),Ve.textContent=`${e.raw.name} accessioned. ${xt(e).filter(t=>t.status==="reach").length} now within reach.`,ye(),X()},fn=()=>g.nodes.map(e=>e.raw),ls=e=>{let t=e;for(let n=2;g.byId.has(t);n++)t=`${e}-${n}`;return t},Tt=e=>{ke.set(`${k}:draft`,{source:$,tree:T}),ze.classList.add("is-draft"),ze.title="The tree has unsaved edits: download it from here",g=Vt(T),Fe(),G=e?g.byId.get(e)??null:null,ye(),X()},cs=e=>{let t=p("form","sk-form"),n=(P,E,A)=>{let C=p("label","sk-field");return C.append(p("span","sk-k",P),E),A&&C.append(p("small","",A)),t.append(C),E},r=(P,E={})=>{let A=p("input");A.value=P??"";for(let[C,se]of Object.entries(E))A.setAttribute(C,se);return A},o=n("Name",r(e.raw.name,{required:""})),a=n("Id",r(e.raw.id,{required:"",pattern:"[a-z0-9][a-z0-9-]*"})),c=n("Glyph",r(e.raw.glyph,{maxlength:"3"})),l=e.depth===1&&!e.below?n("Code",r(e.raw.code??e.code,{maxlength:"4"})):null,m=n("Cost",r(String(e.raw.cost??1),{type:"number",min:"0",step:"1"})),u=p("select");for(let[P,E]of[["","Not yet (computed)"],["mastered","Mastered"],["learning","Learning"],["locked","Locked"]]){let A=p("option","",E);A.value=P,u.append(A)}u.value=e.raw.status??"",n("Status",u);let z=n("Progress %",r(e.raw.progress!==void 0?String(Math.round(e.raw.progress*100)):"",{type:"number",min:"0",max:"100"}),"Shown while learning."),w=p("textarea");w.rows=3,w.value=e.raw.summary??"",n("Summary",w);let q=n("Note",r(e.raw.note,{placeholder:"backlog/some-note"}),"A page slug on this site."),R=n("Requires",r((e.raw.requires??[]).join(", "),{list:"sk-ids"}),"Skill ids, comma separated."),j=p("datalist");j.id="sk-ids",g.nodes.forEach(P=>{let E=p("option");E.value=P.id,E.label=P.raw.name,j.append(E)}),t.append(j);let S=p("div","sk-checks"),M=(P,E)=>{let A=p("label","sk-check"),C=p("input");return C.type="checkbox",C.checked=!!E,A.append(C,document.createTextNode(P)),S.append(A),C},I=e.depth===1&&!e.below?M("Leader (central stem)",e.raw.leader):null,ie=M("Capstone",e.raw.capstone);t.append(S);let te=p("p","sk-json-error");t.append(te);let ne=p("div","sk-form-actions"),re=F("sk-btn is-solid","Save");re.type="submit";let H=F("sk-btn","+ Child"),O=F("sk-btn","Delete");e===g.trunk&&(O.disabled=!0),ne.append(re,H,O),t.append(ne);let U=()=>{let P=Ls(a.value.trim()||o.value);if(P!==e.id&&g.byId.has(P))return te.textContent=`Another skill already has the id \\u201C${P}\\u201D.`,!1;let E=e.raw;if(P!==E.id){for(let C of fn())C.requires&&(C.requires=C.requires.map(se=>se===E.id?P:se));b.delete(E.id)&&b.add(P),ke.set(`${k}:accessioned`,[...b]),E.id=P}E.name=o.value.trim()||E.name;let A=(C,se)=>{se===void 0||se===""||Array.isArray(se)&&!se.length||se===!1?delete E[C]:E[C]=se};return A("glyph",c.value.trim()),l&&A("code",l.value.trim().toUpperCase()),A("cost",Math.max(0,Math.round(Number(m.value)||0))),A("status",u.value||void 0),A("progress",z.value===""?void 0:K(Number(z.value)/100)),A("summary",w.value.trim()),A("note",q.value.trim()),A("requires",R.value.split(/[\\s,]+/).filter(C=>C&&C!==P&&g.byId.has(C))),I&&(I.checked&&g.trunk.raw.children?.forEach(C=>delete C.leader),A("leader",I.checked)),A("capstone",ie.checked),P};return t.addEventListener("submit",P=>{P.preventDefault();let E=U();E!==!1&&(pe=!1,Tt(E))}),H.addEventListener("click",()=>{var A;if(U()===!1)return;let E={id:ls("new-skill"),name:"New skill",glyph:"\\xB7",cost:1,summary:""};((A=e.raw).children??(A.children=[])).push(E),pe=!0,Tt(E.id),oe.querySelector(".sk-form input")?.select()}),O.addEventListener("click",()=>{if(!window.confirm(`Delete \\u201C${e.raw.name}\\u201D and the ${e.subtree.length-1} skills above it?`))return;let P=new Set(e.subtree.map(A=>A.id)),E=e.parent?e.parent.raw.children:T.roots??[];E.splice(E.indexOf(e.raw),1);for(let A of fn())A.requires&&(A.requires=A.requires.filter(C=>!P.has(C)));pe=!1,Tt(e.parent?.id??null)}),t},zt=()=>{let e=JSON.parse(JSON.stringify(T)),t=n=>{b.has(n.id)&&n.status!=="mastered"&&(n.status="mastered",delete n.progress),n.children?.forEach(t)};return t(e.trunk),e.roots?.forEach(t),e},ds=()=>{be.value=JSON.stringify(zt(),null,2),tt.textContent="",typeof le.showModal=="function"?le.showModal():le.setAttribute("open","")},Pt=()=>typeof le.close=="function"?le.close():le.removeAttribute("open"),gn=(e,t)=>{T=e,g=Vt(T),Fe(),ke.set(`${k}:draft`,t?{source:$,tree:T}:null),ze.classList.toggle("is-draft",t),G=G?g.byId.get(G.id)??null:null,ye(),St(),X()};_t.addEventListener("click",()=>{let e;try{e=JSON.parse(be.value)}catch(n){tt.textContent=`Not valid JSON: ${n.message}`;return}let t=Dt(e);if(typeof t=="string"){tt.textContent=t;return}gn(t,!0),Pt()}),Yt.addEventListener("click",()=>{let e=new Blob([JSON.stringify(zt(),null,2)+`\n`],{type:"application/json"}),t=p("a");t.href=URL.createObjectURL(e),t.download="skill-tree.json",t.click(),setTimeout(()=>URL.revokeObjectURL(t.href),1e3)}),Oe.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(be.value),Oe.textContent="Copied"}catch{be.select(),Oe.textContent="Select all \\u2318C"}setTimeout(()=>Oe.textContent="Copy",1600)}),Zt.addEventListener("click",()=>{window.confirm("Discard your edits and go back to the tree on this page?")&&(gn(JSON.parse(y),!1),be.value=JSON.stringify(zt(),null,2))}),Gt.addEventListener("click",e=>{e.preventDefault(),Pt()});let ve=[],Ne=0,us=(e,t)=>{let n=e.raw.name.toLowerCase();if(e.code.toLowerCase().startsWith(t)||e.id.startsWith(t))return[3,[]];let r=n.indexOf(t);if(r===0)return[0,[...t].map((c,l)=>l)];if(r>0)return[n[r-1]===" "?1:2,[...t].map((c,l)=>r+l)];let o=[],a=0;for(let c=0;c<n.length&&a<t.length;c++)n[c]===t[a]&&(o.push(c),a++);return a===t.length?[4,o]:null},We=()=>{let e=B.value.trim().toLowerCase();if(de.replaceChildren(),!e){de.hidden=!0,ve=[];return}let t=g.nodes.map(n=>({n,s:us(n,e)})).filter(n=>!!n.s).sort((n,r)=>n.s[0]-r.s[0]||n.n.raw.name.localeCompare(r.n.raw.name)).slice(0,8);ve=t.map(n=>n.n),Ne=Math.min(Ne,Math.max(0,ve.length-1)),t.length||de.append(p("li","sk-empty","No skill by that name.")),t.forEach(({n,s:r},o)=>{let a=p("li","sk-result");a.setAttribute("role","option"),a.setAttribute("aria-selected",String(o===Ne));let c=p("span","sk-result-name");[...n.raw.name].forEach((l,m)=>c.append(r[1].includes(m)?p("u","",l):document.createTextNode(l))),a.append(c,p("span","sk-k",n.code)),a.addEventListener("pointerdown",l=>{l.preventDefault(),bn(n)}),de.append(a)}),de.hidden=!1},bn=e=>{B.value="",We(),B.blur(),Re(e,!0)};B.addEventListener("input",()=>{Ne=0,We()}),B.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(e.preventDefault(),!ve.length)return;Ne=(Ne+(e.key==="ArrowDown"?1:-1)+ve.length)%ve.length,We()}else if(e.key==="Enter"){e.preventDefault();let t=ve[Ne];t&&bn(t)}else e.key==="Escape"&&(B.value="",We(),B.blur())}),B.addEventListener("blur",()=>setTimeout(()=>de.hidden=!0,120)),B.addEventListener("focus",We);let me=new Map,ee=null,Ee=null,Je=e=>{let t=V.getBoundingClientRect();return{x:e.clientX-t.left,y:e.clientY-t.top}},Ct=(e,t)=>{let n=null,r=1/0;for(let o of g.nodes){if(o.pop<=0)continue;let a=Math.hypot(o.sx-e,o.sy-t);a<o.r+6&&a-o.sz*.001<r&&(n=o,r=a)}return n},Ue=(e,t,n)=>{let r=K(d.zoom*n,.15,8),o=r/d.zoom;d.ox=e-(e-d.ox)*o,d.oy=t-(t-d.oy)*o,d.zoom=r,W=null,X()},ut=()=>{Qt=J=performance.now()/1e3},hs=e=>{ut(),V.setPointerCapture(e.pointerId);let t=Je(e);if(me.set(e.pointerId,t),me.size===2){let[n,r]=[...me.values()];Ee={d:Math.hypot(n.x-r.x,n.y-r.y),x:(n.x+r.x)/2,y:(n.y+r.y)/2},ee=null}else ee={x:t.x,y:t.y,moved:0,shift:e.shiftKey};W=null,et.classList.add("is-gone")},ps=e=>{let t=Je(e);if(me.has(e.pointerId)&&me.set(e.pointerId,t),Ee&&me.size===2){ut();let[r,o]=[...me.values()],a=Math.hypot(r.x-o.x,r.y-o.y),c=(r.x+o.x)/2,l=(r.y+o.y)/2;d.ox+=c-Ee.x,d.oy+=l-Ee.y,Ue(c,l,a/(Ee.d||a)),Ee={d:a,x:c,y:l};return}if(ee){ut();let r=t.x-ee.x,o=t.y-ee.y;ee.moved+=Math.abs(r)+Math.abs(o),ee.x=t.x,ee.y=t.y,d.target===1&&!ee.shift&&!e.shiftKey?(d.yaw+=r*.006,d.pitch=K(d.pitch+o*.004,.02,1.25)):(d.ox+=r,d.oy+=o),X();return}let n=Ct(t.x,t.y);n!==he&&(he=n,V.style.cursor=n?"pointer":"",X())},yn=e=>{if(me.delete(e.pointerId),me.size<2&&(Ee=null),ee&&ee.moved<5){let t=Je(e),n=Ct(t.x,t.y);(n||G)&&Re(n)}ee=null,e.pointerType!=="mouse"&&(he=null),X()},ms=()=>{he&&(he=null,V.style.cursor="",X())},fs=e=>{e.preventDefault(),ut();let t=Je(e),n=e.deltaMode===1?e.deltaY*16:e.deltaY;Ue(t.x,t.y,Math.exp(-n*(e.ctrlKey?.01:.0015))),et.classList.add("is-gone")},gs=e=>{let t=Je(e),n=Ct(t.x,t.y);n?(G=n,ye(),vt(n,K(Math.max(d.zoom*1.8,2.2),.15,6))):Ue(t.x,t.y,1.6)};V.addEventListener("pointerdown",hs),V.addEventListener("pointermove",ps),V.addEventListener("pointerup",yn),V.addEventListener("pointercancel",yn),V.addEventListener("pointerleave",ms),V.addEventListener("wheel",fs,{passive:!1}),V.addEventListener("dblclick",gs),Ze.addEventListener("click",()=>it(0)),Qe.addEventListener("click",()=>it(1)),Kt.addEventListener("click",()=>St()),ze.addEventListener("click",ds),Ft.addEventListener("click",()=>{if(!b.size){Ve.textContent="Nothing to reset: no skills accessioned in this browser.";return}window.confirm("Clear the skills you accessioned in this browser?")&&(b=new Set,ke.set(`${k}:accessioned`,null),Fe(),ye(),X())}),gt.addEventListener("click",()=>{let e=document.querySelector("[data-gsn-action=\'theme\'], [data-gs-theme-toggle]");if(e)return e.click();let t=document.documentElement,n=t.getAttribute("saved-theme")==="dark"?"light":"dark";t.setAttribute("saved-theme",n),ke.set("theme",null);try{localStorage.setItem("theme",n)}catch{}document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:n}}))});let kn=e=>{D.classList.toggle("is-full",e),document.documentElement.classList.toggle("sk-locked",e),De.setAttribute("aria-pressed",String(e)),De.setAttribute("aria-label",e?"Leave full screen":"Full screen"),e&&D.focus({preventScroll:!0})};De.addEventListener("click",()=>kn(!D.classList.contains("is-full")));let bs=e=>e instanceof HTMLElement&&(e.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)),wn=e=>{if(!le.open){if((e.key==="k"||e.key==="K")&&(e.metaKey||e.ctrlKey)){e.preventDefault(),e.stopImmediatePropagation(),B.focus();return}if(!(bs(e.target)||e.metaKey||e.ctrlKey||e.altKey))switch(e.key){case"/":e.preventDefault(),e.stopImmediatePropagation(),B.focus();break;case"2":it(0);break;case"3":it(1);break;case"f":case"F":St();break;case"+":case"=":Ue(_/2,ue/2,1.25);break;case"-":Ue(_/2,ue/2,.8);break;case"Escape":G?Re(null):D.classList.contains("is-full")&&kn(!1);break}}};window.addEventListener("keydown",wn,!0);let It=!0,xn=()=>{let e=D.getBoundingClientRect(),t=Math.round(e.width),n=Math.round(e.height);!t||!n||(_&&!It&&(d.ox+=(t-_)/2,d.oy+=(n-ue)/2),_=t,ue=n,qe=Math.min(2,window.devicePixelRatio||1),V.width=Math.round(_*qe),V.height=Math.round(ue*qe),It&&(It=!1,[d.zoom,d.ox,d.oy]=Mt(d.target)),X())},Mn=new ResizeObserver(xn);Mn.observe(D);let Sn=new IntersectionObserver(([e])=>{nt=!!e?.isIntersecting,nt&&X()});Sn.observe(D);let Rt=()=>requestAnimationFrame(en);document.addEventListener("themechange",Rt);let vn=new MutationObserver(Rt);vn.observe(document.documentElement,{attributes:!0,attributeFilter:["saved-theme","class"]});let Nn=()=>{nt=!document.hidden,Lt=performance.now()/1e3,X()};document.addEventListener("visibilitychange",Nn),document.fonts?.ready.then(X).catch(()=>{});let En=T.meta?.title??"Accession of Skills";return Te.textContent=`${T.meta?.ref??"GS-S"} \\xB7 ${En}`,Jt.textContent=T.meta?.motto??"",V.setAttribute("aria-label",`${En}: ${g.nodes.length} skills drawn as a tree. Search to open any skill.`),Ze.setAttribute("aria-pressed","false"),Qe.setAttribute("aria-pressed","true"),L&&L.source===$&&ze.classList.add("is-draft"),en(),Fe(),xn(),()=>{cancelAnimationFrame(st),Mn.disconnect(),Sn.disconnect(),vn.disconnect(),window.removeEventListener("keydown",wn,!0),document.removeEventListener("themechange",Rt),document.removeEventListener("visibilitychange",Nn),document.documentElement.classList.remove("sk-locked"),le.open&&Pt(),D.remove(),i.classList.remove("is-ready")}}document.addEventListener("nav",()=>{document.querySelectorAll("[data-gs-skills]").forEach(i=>{let h=Ts(i);window.addCleanup?.(h)})});\n';
-
-// src/skills.ts
-var SKILL_TREE_TAG = "skill-tree";
-var isSkillTreeFence = (node2) => node2.lang === SKILL_TREE_TAG || node2.lang === "json" && (node2.meta ?? "").split(/\s+/).includes(SKILL_TREE_TAG);
-var isNode = (value) => !!value && typeof value === "object" && typeof value.id === "string" && typeof value.name === "string";
-function parseSkillTree(source) {
-  let value;
-  try {
-    value = JSON.parse(source);
-  } catch (error) {
-    return new Error(`not valid JSON (${error.message})`);
-  }
-  const tree = value;
-  if (!tree || typeof tree !== "object" || !isNode(tree.trunk))
-    return new Error("expected an object with a `trunk` node (each node needs `id` and `name`)");
-  const seen = /* @__PURE__ */ new Set();
-  const dupes = /* @__PURE__ */ new Set();
-  const walk2 = (node2) => {
-    if (seen.has(node2.id)) dupes.add(node2.id);
-    seen.add(node2.id);
-    (node2.children ?? []).forEach((child) => isNode(child) && walk2(child));
-  };
-  walk2(tree.trunk);
-  (tree.roots ?? []).forEach((root3) => isNode(root3) && walk2(root3));
-  if (dupes.size) return new Error(`duplicate ids: ${[...dupes].join(", ")}`);
-  return tree;
-}
-var h2 = (tagName, properties, children = []) => ({ type: "element", tagName, properties, children });
-var text2 = (value) => ({ type: "text", value });
-var outline = (nodes2) => h2(
-  "ul",
-  {},
-  nodes2.map(
-    (node2) => h2("li", {}, [
-      h2("strong", {}, [text2(node2.name)]),
-      ...node2.summary ? [text2(` \u2014 ${node2.summary}`)] : [],
-      ...node2.children?.length ? [outline(node2.children)] : []
-    ])
-  )
-);
-var pathToRoot3 = (slug2) => {
-  const depth = slug2.split("/").length - 1;
-  return depth ? "../".repeat(depth) : "./";
-};
-function skillTreeMount(tree, slug2 = "", fullscreen = false) {
-  const json = JSON.stringify(tree).replace(/</g, "\\u003c");
-  return h2(
-    "div",
-    {
-      className: fullscreen ? ["gs-skills", "gs-skills-fullscreen"] : ["gs-skills"],
-      dataGsSkills: "",
-      dataRoot: pathToRoot3(slug2)
-    },
-    [
-      h2("script", { type: "application/json", id: "tree-data" }, [text2(json)]),
-      h2("div", { className: ["sk-outline"] }, [
-        h2("p", {}, [text2(tree.meta?.title ?? "Skill tree")]),
-        h2("p", {}, [text2("Foundations")]),
-        outline(tree.roots ?? []),
-        h2("p", {}, [text2("Tree")]),
-        outline([tree.trunk])
-      ])
-    ]
-  );
-}
-var errorMount = (message) => h2("p", { className: ["gs-skills-error"] }, [text2(`skill-tree: ${message}`)]);
-var asMdast = (element3) => ({
-  type: "paragraph",
-  children: [],
-  data: {
-    hName: element3.tagName,
-    hProperties: element3.properties,
-    hChildren: element3.children
-  }
-});
-var remarkSkillTree = () => (tree, file) => {
-  const frontmatter = file.data.frontmatter;
-  const fullscreen = frontmatter?.view === "skills-fullscreen";
-  if (frontmatter?.view !== "skills" && !fullscreen) return;
-  const where = String(file.data.relativePath ?? file.data.slug ?? "");
-  let found = false;
-  tree.children = tree.children.map((node2) => {
-    if (node2.type !== "code" || !isSkillTreeFence(node2)) return node2;
-    found = true;
-    const parsed = parseSkillTree(node2.value);
-    if (parsed instanceof Error) {
-      console.warn(`[graphcraft] ${where}: skill-tree ${parsed.message}`);
-      return asMdast(errorMount(parsed.message));
-    }
-    return asMdast(skillTreeMount(parsed, String(file.data.slug ?? ""), fullscreen));
-  });
-  if (!found) tree.children.push(asMdast(errorMount("add the tree in a ```json skill-tree fence")));
-};
-var SkillTree = () => ({
-  name: "SkillTree",
-  markdownPlugins: () => [remarkSkillTree],
-  externalResources: () => ({
-    css: [{ content: skills_default, inline: true }],
-    js: [{ script: skills_inline_default, loadTime: "afterDOMReady", contentType: "inline" }]
-  })
-});
 
 // node_modules/hast-util-parse-selector/lib/index.js
 var search = /[#.]/g;
 function parseSelector(selector, defaultTagName) {
   const value = selector || "";
   const props = {};
-  let start2 = 0;
+  let start = 0;
   let previous3;
   let tagName;
-  while (start2 < value.length) {
-    search.lastIndex = start2;
+  while (start < value.length) {
+    search.lastIndex = start;
     const match = search.exec(value);
-    const subvalue = value.slice(start2, match ? match.index : value.length);
+    const subvalue = value.slice(start, match ? match.index : value.length);
     if (subvalue) {
       if (!previous3) {
         tagName = subvalue;
@@ -5291,11 +4446,11 @@ function parseSelector(selector, defaultTagName) {
       } else {
         props.className = [subvalue];
       }
-      start2 += subvalue.length;
+      start += subvalue.length;
     }
     if (match) {
       previous3 = match[0];
-      start2++;
+      start++;
     }
   }
   return {
@@ -5305,6 +4460,12 @@ function parseSelector(selector, defaultTagName) {
     properties: props,
     children: []
   };
+}
+
+// node_modules/space-separated-tokens/index.js
+function parse2(value) {
+  const input = String(value || "").trim();
+  return input ? input.split(/[ \t\n\r\f]+/g) : [];
 }
 
 // node_modules/hastscript/lib/create-h.js
@@ -5432,12 +4593,12 @@ function addChild(nodes2, value) {
     throw new Error("Expected node, nodes, or string, got `" + value + "`");
   }
 }
-function parsePrimitive(info, name2, value) {
+function parsePrimitive(info, name, value) {
   if (typeof value === "string") {
     if (info.number && value && !Number.isNaN(Number(value))) {
       return Number(value);
     }
-    if ((info.boolean || info.overloadedBoolean) && (value === "" || normalize(value) === normalize(name2))) {
+    if ((info.boolean || info.overloadedBoolean) && (value === "" || normalize(value) === normalize(name))) {
       return true;
     }
   }
@@ -5531,17 +4692,17 @@ function location(file) {
       }
     }
   }
-  function toOffset(point5) {
-    if (point5 && typeof point5.line === "number" && typeof point5.column === "number" && !Number.isNaN(point5.line) && !Number.isNaN(point5.column)) {
-      while (indices.length < point5.line) {
+  function toOffset(point4) {
+    if (point4 && typeof point4.line === "number" && typeof point4.column === "number" && !Number.isNaN(point4.line) && !Number.isNaN(point4.column)) {
+      while (indices.length < point4.line) {
         const from = indices[indices.length - 1];
         const eol = next(value, from);
         const end = eol === -1 ? value.length + 1 : eol + 1;
         if (from === end) break;
         indices.push(end);
       }
-      const offset = (point5.line > 1 ? indices[point5.line - 2] : 0) + point5.column - 1;
-      if (offset < indices[point5.line - 1]) return offset;
+      const offset = (point4.line > 1 ? indices[point4.line - 2] : 0) + point4.column - 1;
+      if (offset < indices[point4.line - 1]) return offset;
     }
   }
 }
@@ -5558,11 +4719,11 @@ var webNamespaces = {
   svg: "http://www.w3.org/2000/svg"};
 
 // node_modules/hast-util-from-parse5/lib/index.js
-var own2 = {}.hasOwnProperty;
+var own = {}.hasOwnProperty;
 var proto = Object.prototype;
 function fromParse5(tree, options) {
   const settings = options || {};
-  return one2(
+  return one(
     {
       file: settings.file || void 0,
       location: false,
@@ -5572,7 +4733,7 @@ function fromParse5(tree, options) {
     tree
   );
 }
-function one2(state, node2) {
+function one(state, node2) {
   let result;
   switch (node2.nodeName) {
     case "#comment": {
@@ -5599,9 +4760,9 @@ function one2(state, node2) {
       if (state.file && state.location) {
         const document4 = String(state.file);
         const loc = location(document4);
-        const start2 = loc.toPoint(0);
+        const start = loc.toPoint(0);
         const end = loc.toPoint(document4.length);
-        result.position = { start: start2, end };
+        result.position = { start, end };
       }
       return result;
     }
@@ -5629,7 +4790,7 @@ function one2(state, node2) {
         /** @type {DefaultTreeAdapterMap['element']} */
         node2
       );
-      result = element2(state, reference);
+      result = element(state, reference);
       return result;
     }
   }
@@ -5640,22 +4801,22 @@ function all(state, nodes2) {
   while (++index3 < nodes2.length) {
     const result = (
       /** @type {RootContent} */
-      one2(state, nodes2[index3])
+      one(state, nodes2[index3])
     );
     results.push(result);
   }
   return results;
 }
-function element2(state, node2) {
+function element(state, node2) {
   const schema = state.schema;
   state.schema = node2.namespaceURI === webNamespaces.svg ? svg2 : html2;
   let index3 = -1;
   const properties = {};
   while (++index3 < node2.attrs.length) {
     const attribute = node2.attrs[index3];
-    const name2 = (attribute.prefix ? attribute.prefix + ":" : "") + attribute.name;
-    if (!own2.call(proto, name2)) {
-      properties[name2] = attribute.value;
+    const name = (attribute.prefix ? attribute.prefix + ":" : "") + attribute.name;
+    if (!own.call(proto, name)) {
+      properties[name] = attribute.value;
     }
   }
   const x2 = state.schema.space === "svg" ? s2 : h3;
@@ -5667,11 +4828,11 @@ function element2(state, node2) {
       node2
     );
     const pos = reference.sourceCodeLocation;
-    const startTag = pos && pos.startTag && position3(pos.startTag);
-    const endTag = pos && pos.endTag && position3(pos.endTag);
+    const startTag = pos && pos.startTag && position(pos.startTag);
+    const endTag = pos && pos.endTag && position(pos.endTag);
     const content3 = (
       /** @type {Root} */
-      one2(state, reference.content)
+      one(state, reference.content)
     );
     if (startTag && endTag && state.file) {
       content3.position = { start: startTag.end, end: endTag.start };
@@ -5683,15 +4844,15 @@ function element2(state, node2) {
 }
 function patch(state, from, to) {
   if ("sourceCodeLocation" in from && from.sourceCodeLocation && state.file) {
-    const position4 = createLocation(state, to, from.sourceCodeLocation);
-    if (position4) {
+    const position3 = createLocation(state, to, from.sourceCodeLocation);
+    if (position3) {
       state.location = true;
-      to.position = position4;
+      to.position = position3;
     }
   }
 }
 function createLocation(state, node2, location2) {
-  const result = position3(location2);
+  const result = position(location2);
   if (node2.type === "element") {
     const tail = node2.children[node2.children.length - 1];
     if (result && !location2.endTag && tail && tail.position && tail.position.end) {
@@ -5702,16 +4863,16 @@ function createLocation(state, node2, location2) {
       let key;
       if (location2.attrs) {
         for (key in location2.attrs) {
-          if (own2.call(location2.attrs, key)) {
-            properties[find(state.schema, key).property] = position3(
+          if (own.call(location2.attrs, key)) {
+            properties[find(state.schema, key).property] = position(
               location2.attrs[key]
             );
           }
         }
       }
       ok(location2.startTag);
-      const opening = position3(location2.startTag);
-      const closing2 = location2.endTag ? position3(location2.endTag) : void 0;
+      const opening = position(location2.startTag);
+      const closing2 = location2.endTag ? position(location2.endTag) : void 0;
       const data2 = { opening };
       if (closing2) data2.closing = closing2;
       data2.properties = properties;
@@ -5720,21 +4881,21 @@ function createLocation(state, node2, location2) {
   }
   return result;
 }
-function position3(loc) {
-  const start2 = point3({
+function position(loc) {
+  const start = point({
     line: loc.startLine,
     column: loc.startCol,
     offset: loc.startOffset
   });
-  const end = point3({
+  const end = point({
     line: loc.endLine,
     column: loc.endCol,
     offset: loc.endOffset
   });
-  return start2 || end ? { start: start2, end } : void 0;
+  return start || end ? { start, end } : void 0;
 }
-function point3(point5) {
-  return point5.line && point5.column ? point5 : void 0;
+function point(point4) {
+  return point4.line && point4.column ? point4 : void 0;
 }
 
 // node_modules/parse5/dist/common/unicode.js
@@ -6255,10 +5416,10 @@ var EntityDecoder = class {
     this.state = EntityDecoderState.NumericDecimal;
     return this.stateNumericDecimal(input, offset);
   }
-  addToNumericResult(input, start2, end, base2) {
-    if (start2 !== end) {
-      const digitCount = end - start2;
-      this.result = this.result * Math.pow(base2, digitCount) + Number.parseInt(input.substr(start2, digitCount), base2);
+  addToNumericResult(input, start, end, base2) {
+    if (start !== end) {
+      const digitCount = end - start;
+      this.result = this.result * Math.pow(base2, digitCount) + Number.parseInt(input.substr(start, digitCount), base2);
       this.consumed += digitCount;
     }
   }
@@ -9637,8 +8798,8 @@ var OpenElementStack = class {
     this.current = document4;
   }
   //Index of element
-  _indexOf(element3) {
-    return this.items.lastIndexOf(element3, this.stackTop);
+  _indexOf(element2) {
+    return this.items.lastIndexOf(element2, this.stackTop);
   }
   //Update current element
   _isInTemplate() {
@@ -9649,16 +8810,16 @@ var OpenElementStack = class {
     this.currentTagId = this.tagIDs[this.stackTop];
   }
   //Mutations
-  push(element3, tagID) {
+  push(element2, tagID) {
     this.stackTop++;
-    this.items[this.stackTop] = element3;
-    this.current = element3;
+    this.items[this.stackTop] = element2;
+    this.current = element2;
     this.tagIDs[this.stackTop] = tagID;
     this.currentTagId = tagID;
     if (this._isInTemplate()) {
       this.tmplCount++;
     }
-    this.handler.onItemPush(element3, tagID, true);
+    this.handler.onItemPush(element2, tagID, true);
   }
   pop() {
     const popped = this.current;
@@ -9706,8 +8867,8 @@ var OpenElementStack = class {
       this.handler.onItemPop(popped, this.stackTop < idx);
     }
   }
-  popUntilElementPopped(element3) {
-    const idx = this._indexOf(element3);
+  popUntilElementPopped(element2) {
+    const idx = this._indexOf(element2);
     this.shortenToLength(Math.max(idx, 0));
   }
   popUntilPopped(tagNames, targetNS) {
@@ -9745,8 +8906,8 @@ var OpenElementStack = class {
   clearBackToTableRowContext() {
     this.clearBackTo(TABLE_ROW_CONTEXT, NS.HTML);
   }
-  remove(element3) {
-    const idx = this._indexOf(element3);
+  remove(element2) {
+    const idx = this._indexOf(element2);
     if (idx >= 0) {
       if (idx === this.stackTop) {
         this.pop();
@@ -9755,7 +8916,7 @@ var OpenElementStack = class {
         this.tagIDs.splice(idx, 1);
         this.stackTop--;
         this._updateCurrentElement();
-        this.handler.onItemPop(element3, false);
+        this.handler.onItemPop(element2, false);
       }
     }
   }
@@ -9763,11 +8924,11 @@ var OpenElementStack = class {
   tryPeekProperlyNestedBodyElement() {
     return this.stackTop >= 1 && this.tagIDs[1] === TAG_ID.BODY ? this.items[1] : null;
   }
-  contains(element3) {
-    return this._indexOf(element3) > -1;
+  contains(element2) {
+    return this._indexOf(element2) > -1;
   }
-  getCommonAncestor(element3) {
-    const elementIdx = this._indexOf(element3) - 1;
+  getCommonAncestor(element2) {
+    const elementIdx = this._indexOf(element2) - 1;
     return elementIdx >= 0 ? this.items[elementIdx] : null;
   }
   isRootHtmlElementCurrent() {
@@ -9934,9 +9095,9 @@ var FormattingElementList = class {
       if (entry.type === EntryType.Marker) {
         break;
       }
-      const { element: element3 } = entry;
-      if (this.treeAdapter.getTagName(element3) === neTagName && this.treeAdapter.getNamespaceURI(element3) === neNamespaceURI) {
-        const elementAttrs = this.treeAdapter.getAttrList(element3);
+      const { element: element2 } = entry;
+      if (this.treeAdapter.getTagName(element2) === neTagName && this.treeAdapter.getNamespaceURI(element2) === neNamespaceURI) {
+        const elementAttrs = this.treeAdapter.getAttrList(element2);
         if (elementAttrs.length === neAttrsLength) {
           candidates.push({ idx: i2, attrs: elementAttrs });
         }
@@ -9967,19 +9128,19 @@ var FormattingElementList = class {
   insertMarker() {
     this.entries.unshift(MARKER);
   }
-  pushElement(element3, token) {
-    this._ensureNoahArkCondition(element3);
+  pushElement(element2, token) {
+    this._ensureNoahArkCondition(element2);
     this.entries.unshift({
       type: EntryType.Element,
-      element: element3,
+      element: element2,
       token
     });
   }
-  insertElementAfterBookmark(element3, token) {
+  insertElementAfterBookmark(element2, token) {
     const bookmarkIdx = this.entries.indexOf(this.bookmark);
     this.entries.splice(bookmarkIdx, 0, {
       type: EntryType.Element,
-      element: element3,
+      element: element2,
       token
     });
   }
@@ -10007,8 +9168,8 @@ var FormattingElementList = class {
     const entry = this.entries.find((entry2) => entry2.type === EntryType.Marker || this.treeAdapter.getTagName(entry2.element) === tagName);
     return entry && entry.type === EntryType.Element ? entry : null;
   }
-  getElementEntry(element3) {
-    return this.entries.find((entry) => entry.type === EntryType.Element && entry.element === element3);
+  getElementEntry(element2) {
+    return this.entries.find((entry) => entry.type === EntryType.Element && entry.element === element2);
   }
 };
 
@@ -10068,16 +9229,16 @@ var defaultTreeAdapter = {
   getTemplateContent(templateElement) {
     return templateElement.content;
   },
-  setDocumentType(document4, name2, publicId, systemId) {
+  setDocumentType(document4, name, publicId, systemId) {
     const doctypeNode = document4.childNodes.find((node2) => node2.nodeName === "#documentType");
     if (doctypeNode) {
-      doctypeNode.name = name2;
+      doctypeNode.name = name;
       doctypeNode.publicId = publicId;
       doctypeNode.systemId = systemId;
     } else {
       const node2 = {
         nodeName: "#documentType",
-        name: name2,
+        name,
         publicId,
         systemId,
         parentNode: null
@@ -10098,22 +9259,22 @@ var defaultTreeAdapter = {
       node2.parentNode = null;
     }
   },
-  insertText(parentNode, text8) {
+  insertText(parentNode, text7) {
     if (parentNode.childNodes.length > 0) {
       const prevNode = parentNode.childNodes[parentNode.childNodes.length - 1];
       if (defaultTreeAdapter.isTextNode(prevNode)) {
-        prevNode.value += text8;
+        prevNode.value += text7;
         return;
       }
     }
-    defaultTreeAdapter.appendChild(parentNode, defaultTreeAdapter.createTextNode(text8));
+    defaultTreeAdapter.appendChild(parentNode, defaultTreeAdapter.createTextNode(text7));
   },
-  insertTextBefore(parentNode, text8, referenceNode) {
+  insertTextBefore(parentNode, text7, referenceNode) {
     const prevNode = parentNode.childNodes[parentNode.childNodes.indexOf(referenceNode) - 1];
     if (prevNode && defaultTreeAdapter.isTextNode(prevNode)) {
-      prevNode.value += text8;
+      prevNode.value += text7;
     } else {
-      defaultTreeAdapter.insertBefore(parentNode, defaultTreeAdapter.createTextNode(text8), referenceNode);
+      defaultTreeAdapter.insertBefore(parentNode, defaultTreeAdapter.createTextNode(text7), referenceNode);
     }
   },
   adoptAttributes(recipient, attrs) {
@@ -10134,15 +9295,15 @@ var defaultTreeAdapter = {
   getParentNode(node2) {
     return node2.parentNode;
   },
-  getAttrList(element3) {
-    return element3.attrs;
+  getAttrList(element2) {
+    return element2.attrs;
   },
   //Node data
-  getTagName(element3) {
-    return element3.tagName;
+  getTagName(element2) {
+    return element2.tagName;
   },
-  getNamespaceURI(element3) {
-    return element3.namespaceURI;
+  getNamespaceURI(element2) {
+    return element2.namespaceURI;
   },
   getTextNodeContent(textNode) {
     return textNode.value;
@@ -10459,7 +9620,7 @@ var EXITS_FOREIGN_CONTENT = /* @__PURE__ */ new Set([
 ]);
 function causesExit(startTagToken) {
   const tn = startTagToken.tagID;
-  const isFontWithAttrs = tn === TAG_ID.FONT && startTagToken.attrs.some(({ name: name2 }) => name2 === ATTRS.COLOR || name2 === ATTRS.SIZE || name2 === ATTRS.FACE);
+  const isFontWithAttrs = tn === TAG_ID.FONT && startTagToken.attrs.some(({ name }) => name === ATTRS.COLOR || name === ATTRS.SIZE || name === ATTRS.FACE);
   return isFontWithAttrs || EXITS_FOREIGN_CONTENT.has(tn);
 }
 function adjustTokenMathMLAttrs(token) {
@@ -10730,10 +9891,10 @@ var Parser = class {
   //Tree mutation
   /** @protected */
   _setDocumentType(token) {
-    const name2 = token.name || "";
+    const name = token.name || "";
     const publicId = token.publicId || "";
     const systemId = token.systemId || "";
-    this.treeAdapter.setDocumentType(this.document, name2, publicId, systemId);
+    this.treeAdapter.setDocumentType(this.document, name, publicId, systemId);
     if (token.location) {
       const documentChildren = this.treeAdapter.getChildNodes(this.document);
       const docTypeNode = documentChildren.find((node2) => this.treeAdapter.isDocumentTypeNode(node2));
@@ -10743,19 +9904,19 @@ var Parser = class {
     }
   }
   /** @protected */
-  _attachElementToTree(element3, location2) {
+  _attachElementToTree(element2, location2) {
     if (this.options.sourceCodeLocationInfo) {
       const loc = location2 && {
         ...location2,
         startTag: location2
       };
-      this.treeAdapter.setNodeSourceCodeLocation(element3, loc);
+      this.treeAdapter.setNodeSourceCodeLocation(element2, loc);
     }
     if (this._shouldFosterParentOnInsertion()) {
-      this._fosterParentElement(element3);
+      this._fosterParentElement(element2);
     } else {
       const parent = this.openElements.currentTmplContentOrNode;
-      this.treeAdapter.appendChild(parent !== null && parent !== void 0 ? parent : this.document, element3);
+      this.treeAdapter.appendChild(parent !== null && parent !== void 0 ? parent : this.document, element2);
     }
   }
   /**
@@ -10764,20 +9925,20 @@ var Parser = class {
    */
   /** @protected */
   _appendElement(token, namespaceURI) {
-    const element3 = this.treeAdapter.createElement(token.tagName, namespaceURI, token.attrs);
-    this._attachElementToTree(element3, token.location);
+    const element2 = this.treeAdapter.createElement(token.tagName, namespaceURI, token.attrs);
+    this._attachElementToTree(element2, token.location);
   }
   /** @protected */
   _insertElement(token, namespaceURI) {
-    const element3 = this.treeAdapter.createElement(token.tagName, namespaceURI, token.attrs);
-    this._attachElementToTree(element3, token.location);
-    this.openElements.push(element3, token.tagID);
+    const element2 = this.treeAdapter.createElement(token.tagName, namespaceURI, token.attrs);
+    this._attachElementToTree(element2, token.location);
+    this.openElements.push(element2, token.tagID);
   }
   /** @protected */
   _insertFakeElement(tagName, tagID) {
-    const element3 = this.treeAdapter.createElement(tagName, NS.HTML, []);
-    this._attachElementToTree(element3, null);
-    this.openElements.push(element3, tagID);
+    const element2 = this.treeAdapter.createElement(tagName, NS.HTML, []);
+    this._attachElementToTree(element2, null);
+    this.openElements.push(element2, tagID);
   }
   /** @protected */
   _insertTemplate(token) {
@@ -10791,11 +9952,11 @@ var Parser = class {
   }
   /** @protected */
   _insertFakeRootElement() {
-    const element3 = this.treeAdapter.createElement(TAG_NAMES.HTML, NS.HTML, []);
+    const element2 = this.treeAdapter.createElement(TAG_NAMES.HTML, NS.HTML, []);
     if (this.options.sourceCodeLocationInfo)
-      this.treeAdapter.setNodeSourceCodeLocation(element3, null);
-    this.treeAdapter.appendChild(this.openElements.current, element3);
-    this.openElements.push(element3, TAG_ID.HTML);
+      this.treeAdapter.setNodeSourceCodeLocation(element2, null);
+    this.treeAdapter.appendChild(this.openElements.current, element2);
+    this.openElements.push(element2, TAG_ID.HTML);
   }
   /** @protected */
   _appendCommentNode(token, parent) {
@@ -10841,10 +10002,10 @@ var Parser = class {
     }
   }
   /** @protected */
-  _setEndLocation(element3, closingToken) {
-    if (this.treeAdapter.getNodeSourceCodeLocation(element3) && closingToken.location) {
+  _setEndLocation(element2, closingToken) {
+    if (this.treeAdapter.getNodeSourceCodeLocation(element2) && closingToken.location) {
       const ctLoc = closingToken.location;
-      const tn = this.treeAdapter.getTagName(element3);
+      const tn = this.treeAdapter.getTagName(element2);
       const endLoc = (
         // NOTE: For cases like <p> <p> </p> - First 'p' closes without a closing
         // tag and for cases like <td> <p> </td> - 'p' closes without a closing tag.
@@ -10859,7 +10020,7 @@ var Parser = class {
           endOffset: ctLoc.startOffset
         }
       );
-      this.treeAdapter.updateNodeSourceCodeLocation(element3, endLoc);
+      this.treeAdapter.updateNodeSourceCodeLocation(element2, endLoc);
     }
   }
   //Token processing
@@ -10923,9 +10084,9 @@ var Parser = class {
   }
   //Integration points
   /** @protected */
-  _isIntegrationPoint(tid, element3, foreignNS) {
-    const ns = this.treeAdapter.getNamespaceURI(element3);
-    const attrs = this.treeAdapter.getAttrList(element3);
+  _isIntegrationPoint(tid, element2, foreignNS) {
+    const ns = this.treeAdapter.getNamespaceURI(element2);
+    const attrs = this.treeAdapter.getAttrList(element2);
     return isIntegrationPoint(tid, ns, attrs, foreignNS);
   }
   //Active formatting elements reconstruction
@@ -11068,18 +10229,18 @@ var Parser = class {
     return { parent: this.openElements.items[0], beforeElement: null };
   }
   /** @protected */
-  _fosterParentElement(element3) {
+  _fosterParentElement(element2) {
     const location2 = this._findFosterParentingLocation();
     if (location2.beforeElement) {
-      this.treeAdapter.insertBefore(location2.parent, element3, location2.beforeElement);
+      this.treeAdapter.insertBefore(location2.parent, element2, location2.beforeElement);
     } else {
-      this.treeAdapter.appendChild(location2.parent, element3);
+      this.treeAdapter.appendChild(location2.parent, element2);
     }
   }
   //Special elements
   /** @protected */
-  _isSpecialElement(element3, id) {
-    const ns = this.treeAdapter.getNamespaceURI(element3);
+  _isSpecialElement(element2, id) {
+    const ns = this.treeAdapter.getNamespaceURI(element2);
     return SPECIAL_ELEMENTS[ns].has(id);
   }
   /** @internal */
@@ -11625,12 +10786,12 @@ function aaObtainFurthestBlock(p2, formattingElementEntry) {
   let furthestBlock = null;
   let idx = p2.openElements.stackTop;
   for (; idx >= 0; idx--) {
-    const element3 = p2.openElements.items[idx];
-    if (element3 === formattingElementEntry.element) {
+    const element2 = p2.openElements.items[idx];
+    if (element2 === formattingElementEntry.element) {
       break;
     }
-    if (p2._isSpecialElement(element3, p2.openElements.tagIDs[idx])) {
-      furthestBlock = element3;
+    if (p2._isSpecialElement(element2, p2.openElements.tagIDs[idx])) {
+      furthestBlock = element2;
     }
   }
   if (!furthestBlock) {
@@ -11642,24 +10803,24 @@ function aaObtainFurthestBlock(p2, formattingElementEntry) {
 function aaInnerLoop(p2, furthestBlock, formattingElement) {
   let lastElement = furthestBlock;
   let nextElement = p2.openElements.getCommonAncestor(furthestBlock);
-  for (let i2 = 0, element3 = nextElement; element3 !== formattingElement; i2++, element3 = nextElement) {
-    nextElement = p2.openElements.getCommonAncestor(element3);
-    const elementEntry = p2.activeFormattingElements.getElementEntry(element3);
+  for (let i2 = 0, element2 = nextElement; element2 !== formattingElement; i2++, element2 = nextElement) {
+    nextElement = p2.openElements.getCommonAncestor(element2);
+    const elementEntry = p2.activeFormattingElements.getElementEntry(element2);
     const counterOverflow = elementEntry && i2 >= AA_INNER_LOOP_ITER;
     const shouldRemoveFromOpenElements = !elementEntry || counterOverflow;
     if (shouldRemoveFromOpenElements) {
       if (counterOverflow) {
         p2.activeFormattingElements.removeEntry(elementEntry);
       }
-      p2.openElements.remove(element3);
+      p2.openElements.remove(element2);
     } else {
-      element3 = aaRecreateElementFromEntry(p2, elementEntry);
+      element2 = aaRecreateElementFromEntry(p2, elementEntry);
       if (lastElement === furthestBlock) {
         p2.activeFormattingElements.bookmark = elementEntry;
       }
       p2.treeAdapter.detachNode(lastElement);
-      p2.treeAdapter.appendChild(element3, lastElement);
-      lastElement = element3;
+      p2.treeAdapter.appendChild(element2, lastElement);
+      lastElement = element2;
     }
   }
   return lastElement;
@@ -12592,15 +11753,15 @@ function genericEndTagInBody(p2, token) {
   const tn = token.tagName;
   const tid = token.tagID;
   for (let i2 = p2.openElements.stackTop; i2 > 0; i2--) {
-    const element3 = p2.openElements.items[i2];
+    const element2 = p2.openElements.items[i2];
     const elementId = p2.openElements.tagIDs[i2];
-    if (tid === elementId && (tid !== TAG_ID.UNKNOWN || p2.treeAdapter.getTagName(element3) === tn)) {
+    if (tid === elementId && (tid !== TAG_ID.UNKNOWN || p2.treeAdapter.getTagName(element2) === tn)) {
       p2.openElements.generateImpliedEndTagsWithExclusion(tid);
       if (p2.openElements.stackTop >= i2)
         p2.openElements.shortenToLength(i2);
       break;
     }
-    if (p2._isSpecialElement(element3, elementId)) {
+    if (p2._isSpecialElement(element2, elementId)) {
       break;
     }
   }
@@ -13508,12 +12669,12 @@ function endTagInForeignContent(p2, token) {
     return;
   }
   for (let i2 = p2.openElements.stackTop; i2 > 0; i2--) {
-    const element3 = p2.openElements.items[i2];
-    if (p2.treeAdapter.getNamespaceURI(element3) === NS.HTML) {
+    const element2 = p2.openElements.items[i2];
+    if (p2.treeAdapter.getNamespaceURI(element2) === NS.HTML) {
       p2._endTagOutsideForeignContent(token);
       break;
     }
-    const tagName = p2.treeAdapter.getTagName(element3);
+    const tagName = p2.treeAdapter.getTagName(element2);
     if (tagName.toLowerCase() === token.tagName) {
       token.tagName = tagName;
       p2.openElements.shortenToLength(i2);
@@ -13558,6 +12719,168 @@ function parseFragment(fragmentContext, html4, options) {
   parser.tokenizer.write(html4, true);
   return parser.getFragment();
 }
+
+// node_modules/unist-util-stringify-position/lib/index.js
+function stringifyPosition(value) {
+  if (!value || typeof value !== "object") {
+    return "";
+  }
+  if ("position" in value || "type" in value) {
+    return position2(value.position);
+  }
+  if ("start" in value || "end" in value) {
+    return position2(value);
+  }
+  if ("line" in value || "column" in value) {
+    return point2(value);
+  }
+  return "";
+}
+function point2(point4) {
+  return index(point4 && point4.line) + ":" + index(point4 && point4.column);
+}
+function position2(pos) {
+  return point2(pos && pos.start) + "-" + point2(pos && pos.end);
+}
+function index(value) {
+  return value && typeof value === "number" ? value : 1;
+}
+
+// node_modules/vfile-message/lib/index.js
+var VFileMessage = class extends Error {
+  /**
+   * Create a message for `reason`.
+   *
+   * > 🪦 **Note**: also has obsolete signatures.
+   *
+   * @overload
+   * @param {string} reason
+   * @param {Options | null | undefined} [options]
+   * @returns
+   *
+   * @overload
+   * @param {string} reason
+   * @param {Node | NodeLike | null | undefined} parent
+   * @param {string | null | undefined} [origin]
+   * @returns
+   *
+   * @overload
+   * @param {string} reason
+   * @param {Point | Position | null | undefined} place
+   * @param {string | null | undefined} [origin]
+   * @returns
+   *
+   * @overload
+   * @param {string} reason
+   * @param {string | null | undefined} [origin]
+   * @returns
+   *
+   * @overload
+   * @param {Error | VFileMessage} cause
+   * @param {Node | NodeLike | null | undefined} parent
+   * @param {string | null | undefined} [origin]
+   * @returns
+   *
+   * @overload
+   * @param {Error | VFileMessage} cause
+   * @param {Point | Position | null | undefined} place
+   * @param {string | null | undefined} [origin]
+   * @returns
+   *
+   * @overload
+   * @param {Error | VFileMessage} cause
+   * @param {string | null | undefined} [origin]
+   * @returns
+   *
+   * @param {Error | VFileMessage | string} causeOrReason
+   *   Reason for message, should use markdown.
+   * @param {Node | NodeLike | Options | Point | Position | string | null | undefined} [optionsOrParentOrPlace]
+   *   Configuration (optional).
+   * @param {string | null | undefined} [origin]
+   *   Place in code where the message originates (example:
+   *   `'my-package:my-rule'` or `'my-rule'`).
+   * @returns
+   *   Instance of `VFileMessage`.
+   */
+  // eslint-disable-next-line complexity
+  constructor(causeOrReason, optionsOrParentOrPlace, origin) {
+    super();
+    if (typeof optionsOrParentOrPlace === "string") {
+      origin = optionsOrParentOrPlace;
+      optionsOrParentOrPlace = void 0;
+    }
+    let reason = "";
+    let options = {};
+    let legacyCause = false;
+    if (optionsOrParentOrPlace) {
+      if ("line" in optionsOrParentOrPlace && "column" in optionsOrParentOrPlace) {
+        options = { place: optionsOrParentOrPlace };
+      } else if ("start" in optionsOrParentOrPlace && "end" in optionsOrParentOrPlace) {
+        options = { place: optionsOrParentOrPlace };
+      } else if ("type" in optionsOrParentOrPlace) {
+        options = {
+          ancestors: [optionsOrParentOrPlace],
+          place: optionsOrParentOrPlace.position
+        };
+      } else {
+        options = { ...optionsOrParentOrPlace };
+      }
+    }
+    if (typeof causeOrReason === "string") {
+      reason = causeOrReason;
+    } else if (!options.cause && causeOrReason) {
+      legacyCause = true;
+      reason = causeOrReason.message;
+      options.cause = causeOrReason;
+    }
+    if (!options.ruleId && !options.source && typeof origin === "string") {
+      const index3 = origin.indexOf(":");
+      if (index3 === -1) {
+        options.ruleId = origin;
+      } else {
+        options.source = origin.slice(0, index3);
+        options.ruleId = origin.slice(index3 + 1);
+      }
+    }
+    if (!options.place && options.ancestors && options.ancestors) {
+      const parent = options.ancestors[options.ancestors.length - 1];
+      if (parent) {
+        options.place = parent.position;
+      }
+    }
+    const start = options.place && "start" in options.place ? options.place.start : options.place;
+    this.ancestors = options.ancestors || void 0;
+    this.cause = options.cause || void 0;
+    this.column = start ? start.column : void 0;
+    this.fatal = void 0;
+    this.file = "";
+    this.message = reason;
+    this.line = start ? start.line : void 0;
+    this.name = stringifyPosition(options.place) || "1:1";
+    this.place = options.place || void 0;
+    this.reason = this.message;
+    this.ruleId = options.ruleId || void 0;
+    this.source = options.source || void 0;
+    this.stack = legacyCause && options.cause && typeof options.cause.stack === "string" ? options.cause.stack : "";
+    this.actual = void 0;
+    this.expected = void 0;
+    this.note = void 0;
+    this.url = void 0;
+  }
+};
+VFileMessage.prototype.file = "";
+VFileMessage.prototype.name = "";
+VFileMessage.prototype.reason = "";
+VFileMessage.prototype.message = "";
+VFileMessage.prototype.stack = "";
+VFileMessage.prototype.column = void 0;
+VFileMessage.prototype.line = void 0;
+VFileMessage.prototype.ancestors = void 0;
+VFileMessage.prototype.cause = void 0;
+VFileMessage.prototype.fatal = void 0;
+VFileMessage.prototype.place = void 0;
+VFileMessage.prototype.ruleId = void 0;
+VFileMessage.prototype.source = void 0;
 
 // node_modules/vfile/lib/minurl.shared.js
 function isUrl(fileUrlOrPath) {
@@ -14000,21 +13323,21 @@ var VFile = class {
     return decoder.decode(this.value);
   }
 };
-function assertPart(part, name2) {
+function assertPart(part, name) {
   if (part && part.includes(default2.sep)) {
     throw new Error(
-      "`" + name2 + "` cannot be a path: did not expect `" + default2.sep + "`"
+      "`" + name + "` cannot be a path: did not expect `" + default2.sep + "`"
     );
   }
 }
-function assertNonEmpty(part, name2) {
+function assertNonEmpty(part, name) {
   if (!part) {
-    throw new Error("`" + name2 + "` cannot be empty");
+    throw new Error("`" + name + "` cannot be empty");
   }
 }
-function assertPath(path8, name2) {
+function assertPath(path8, name) {
   if (!path8) {
-    throw new Error("Setting `" + name2 + "` requires `path` to be set too");
+    throw new Error("Setting `" + name + "` requires `path` to be set too");
   }
 }
 function isUint8Array(value) {
@@ -14344,9 +13667,9 @@ var dashToCamelRe = /-[a-z]/g;
 var formatCRe = /%c(?:([-+])(\d+))?/g;
 var formatXRe = /%x/g;
 var fatalities = { 2: true, 1: false, 0: null };
-var emptyOptions2 = {};
+var emptyOptions = {};
 function fromHtml(value, options) {
-  const settings = options || emptyOptions2;
+  const settings = options || emptyOptions;
   const onerror = settings.onerror;
   const file = value instanceof VFile ? value : new VFile(value);
   const parseFunction = settings.fragment ? parseFragment : parse3;
@@ -14367,12 +13690,12 @@ function fromHtml(value, options) {
   );
   function internalOnerror(error) {
     const code3 = error.code;
-    const name2 = camelcase2(code3);
-    const setting = settings[name2];
+    const name = camelcase2(code3);
+    const setting = settings[name];
     const config = setting === null || setting === void 0 ? true : setting;
     const level = typeof config === "number" ? config : config ? 1 : 0;
     if (level) {
-      const info = errors[name2];
+      const info = errors[name];
       const message = new VFileMessage(format(info.reason), {
         place: {
           start: {
@@ -14431,7 +13754,7 @@ function visualizeCharacterCode(charCode) {
 var regex = /[\0-\x1F!-,\.\/:-@\[-\^`\{-\xA9\xAB-\xB4\xB6-\xB9\xBB-\xBF\xD7\xF7\u02C2-\u02C5\u02D2-\u02DF\u02E5-\u02EB\u02ED\u02EF-\u02FF\u0375\u0378\u0379\u037E\u0380-\u0385\u0387\u038B\u038D\u03A2\u03F6\u0482\u0530\u0557\u0558\u055A-\u055F\u0589-\u0590\u05BE\u05C0\u05C3\u05C6\u05C8-\u05CF\u05EB-\u05EE\u05F3-\u060F\u061B-\u061F\u066A-\u066D\u06D4\u06DD\u06DE\u06E9\u06FD\u06FE\u0700-\u070F\u074B\u074C\u07B2-\u07BF\u07F6-\u07F9\u07FB\u07FC\u07FE\u07FF\u082E-\u083F\u085C-\u085F\u086B-\u089F\u08B5\u08C8-\u08D2\u08E2\u0964\u0965\u0970\u0984\u098D\u098E\u0991\u0992\u09A9\u09B1\u09B3-\u09B5\u09BA\u09BB\u09C5\u09C6\u09C9\u09CA\u09CF-\u09D6\u09D8-\u09DB\u09DE\u09E4\u09E5\u09F2-\u09FB\u09FD\u09FF\u0A00\u0A04\u0A0B-\u0A0E\u0A11\u0A12\u0A29\u0A31\u0A34\u0A37\u0A3A\u0A3B\u0A3D\u0A43-\u0A46\u0A49\u0A4A\u0A4E-\u0A50\u0A52-\u0A58\u0A5D\u0A5F-\u0A65\u0A76-\u0A80\u0A84\u0A8E\u0A92\u0AA9\u0AB1\u0AB4\u0ABA\u0ABB\u0AC6\u0ACA\u0ACE\u0ACF\u0AD1-\u0ADF\u0AE4\u0AE5\u0AF0-\u0AF8\u0B00\u0B04\u0B0D\u0B0E\u0B11\u0B12\u0B29\u0B31\u0B34\u0B3A\u0B3B\u0B45\u0B46\u0B49\u0B4A\u0B4E-\u0B54\u0B58-\u0B5B\u0B5E\u0B64\u0B65\u0B70\u0B72-\u0B81\u0B84\u0B8B-\u0B8D\u0B91\u0B96-\u0B98\u0B9B\u0B9D\u0BA0-\u0BA2\u0BA5-\u0BA7\u0BAB-\u0BAD\u0BBA-\u0BBD\u0BC3-\u0BC5\u0BC9\u0BCE\u0BCF\u0BD1-\u0BD6\u0BD8-\u0BE5\u0BF0-\u0BFF\u0C0D\u0C11\u0C29\u0C3A-\u0C3C\u0C45\u0C49\u0C4E-\u0C54\u0C57\u0C5B-\u0C5F\u0C64\u0C65\u0C70-\u0C7F\u0C84\u0C8D\u0C91\u0CA9\u0CB4\u0CBA\u0CBB\u0CC5\u0CC9\u0CCE-\u0CD4\u0CD7-\u0CDD\u0CDF\u0CE4\u0CE5\u0CF0\u0CF3-\u0CFF\u0D0D\u0D11\u0D45\u0D49\u0D4F-\u0D53\u0D58-\u0D5E\u0D64\u0D65\u0D70-\u0D79\u0D80\u0D84\u0D97-\u0D99\u0DB2\u0DBC\u0DBE\u0DBF\u0DC7-\u0DC9\u0DCB-\u0DCE\u0DD5\u0DD7\u0DE0-\u0DE5\u0DF0\u0DF1\u0DF4-\u0E00\u0E3B-\u0E3F\u0E4F\u0E5A-\u0E80\u0E83\u0E85\u0E8B\u0EA4\u0EA6\u0EBE\u0EBF\u0EC5\u0EC7\u0ECE\u0ECF\u0EDA\u0EDB\u0EE0-\u0EFF\u0F01-\u0F17\u0F1A-\u0F1F\u0F2A-\u0F34\u0F36\u0F38\u0F3A-\u0F3D\u0F48\u0F6D-\u0F70\u0F85\u0F98\u0FBD-\u0FC5\u0FC7-\u0FFF\u104A-\u104F\u109E\u109F\u10C6\u10C8-\u10CC\u10CE\u10CF\u10FB\u1249\u124E\u124F\u1257\u1259\u125E\u125F\u1289\u128E\u128F\u12B1\u12B6\u12B7\u12BF\u12C1\u12C6\u12C7\u12D7\u1311\u1316\u1317\u135B\u135C\u1360-\u137F\u1390-\u139F\u13F6\u13F7\u13FE-\u1400\u166D\u166E\u1680\u169B-\u169F\u16EB-\u16ED\u16F9-\u16FF\u170D\u1715-\u171F\u1735-\u173F\u1754-\u175F\u176D\u1771\u1774-\u177F\u17D4-\u17D6\u17D8-\u17DB\u17DE\u17DF\u17EA-\u180A\u180E\u180F\u181A-\u181F\u1879-\u187F\u18AB-\u18AF\u18F6-\u18FF\u191F\u192C-\u192F\u193C-\u1945\u196E\u196F\u1975-\u197F\u19AC-\u19AF\u19CA-\u19CF\u19DA-\u19FF\u1A1C-\u1A1F\u1A5F\u1A7D\u1A7E\u1A8A-\u1A8F\u1A9A-\u1AA6\u1AA8-\u1AAF\u1AC1-\u1AFF\u1B4C-\u1B4F\u1B5A-\u1B6A\u1B74-\u1B7F\u1BF4-\u1BFF\u1C38-\u1C3F\u1C4A-\u1C4C\u1C7E\u1C7F\u1C89-\u1C8F\u1CBB\u1CBC\u1CC0-\u1CCF\u1CD3\u1CFB-\u1CFF\u1DFA\u1F16\u1F17\u1F1E\u1F1F\u1F46\u1F47\u1F4E\u1F4F\u1F58\u1F5A\u1F5C\u1F5E\u1F7E\u1F7F\u1FB5\u1FBD\u1FBF-\u1FC1\u1FC5\u1FCD-\u1FCF\u1FD4\u1FD5\u1FDC-\u1FDF\u1FED-\u1FF1\u1FF5\u1FFD-\u203E\u2041-\u2053\u2055-\u2070\u2072-\u207E\u2080-\u208F\u209D-\u20CF\u20F1-\u2101\u2103-\u2106\u2108\u2109\u2114\u2116-\u2118\u211E-\u2123\u2125\u2127\u2129\u212E\u213A\u213B\u2140-\u2144\u214A-\u214D\u214F-\u215F\u2189-\u24B5\u24EA-\u2BFF\u2C2F\u2C5F\u2CE5-\u2CEA\u2CF4-\u2CFF\u2D26\u2D28-\u2D2C\u2D2E\u2D2F\u2D68-\u2D6E\u2D70-\u2D7E\u2D97-\u2D9F\u2DA7\u2DAF\u2DB7\u2DBF\u2DC7\u2DCF\u2DD7\u2DDF\u2E00-\u2E2E\u2E30-\u3004\u3008-\u3020\u3030\u3036\u3037\u303D-\u3040\u3097\u3098\u309B\u309C\u30A0\u30FB\u3100-\u3104\u3130\u318F-\u319F\u31C0-\u31EF\u3200-\u33FF\u4DC0-\u4DFF\u9FFD-\u9FFF\uA48D-\uA4CF\uA4FE\uA4FF\uA60D-\uA60F\uA62C-\uA63F\uA673\uA67E\uA6F2-\uA716\uA720\uA721\uA789\uA78A\uA7C0\uA7C1\uA7CB-\uA7F4\uA828-\uA82B\uA82D-\uA83F\uA874-\uA87F\uA8C6-\uA8CF\uA8DA-\uA8DF\uA8F8-\uA8FA\uA8FC\uA92E\uA92F\uA954-\uA95F\uA97D-\uA97F\uA9C1-\uA9CE\uA9DA-\uA9DF\uA9FF\uAA37-\uAA3F\uAA4E\uAA4F\uAA5A-\uAA5F\uAA77-\uAA79\uAAC3-\uAADA\uAADE\uAADF\uAAF0\uAAF1\uAAF7-\uAB00\uAB07\uAB08\uAB0F\uAB10\uAB17-\uAB1F\uAB27\uAB2F\uAB5B\uAB6A-\uAB6F\uABEB\uABEE\uABEF\uABFA-\uABFF\uD7A4-\uD7AF\uD7C7-\uD7CA\uD7FC-\uD7FF\uE000-\uF8FF\uFA6E\uFA6F\uFADA-\uFAFF\uFB07-\uFB12\uFB18-\uFB1C\uFB29\uFB37\uFB3D\uFB3F\uFB42\uFB45\uFBB2-\uFBD2\uFD3E-\uFD4F\uFD90\uFD91\uFDC8-\uFDEF\uFDFC-\uFDFF\uFE10-\uFE1F\uFE30-\uFE32\uFE35-\uFE4C\uFE50-\uFE6F\uFE75\uFEFD-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF3E\uFF40\uFF5B-\uFF65\uFFBF-\uFFC1\uFFC8\uFFC9\uFFD0\uFFD1\uFFD8\uFFD9\uFFDD-\uFFFF]|\uD800[\uDC0C\uDC27\uDC3B\uDC3E\uDC4E\uDC4F\uDC5E-\uDC7F\uDCFB-\uDD3F\uDD75-\uDDFC\uDDFE-\uDE7F\uDE9D-\uDE9F\uDED1-\uDEDF\uDEE1-\uDEFF\uDF20-\uDF2C\uDF4B-\uDF4F\uDF7B-\uDF7F\uDF9E\uDF9F\uDFC4-\uDFC7\uDFD0\uDFD6-\uDFFF]|\uD801[\uDC9E\uDC9F\uDCAA-\uDCAF\uDCD4-\uDCD7\uDCFC-\uDCFF\uDD28-\uDD2F\uDD64-\uDDFF\uDF37-\uDF3F\uDF56-\uDF5F\uDF68-\uDFFF]|\uD802[\uDC06\uDC07\uDC09\uDC36\uDC39-\uDC3B\uDC3D\uDC3E\uDC56-\uDC5F\uDC77-\uDC7F\uDC9F-\uDCDF\uDCF3\uDCF6-\uDCFF\uDD16-\uDD1F\uDD3A-\uDD7F\uDDB8-\uDDBD\uDDC0-\uDDFF\uDE04\uDE07-\uDE0B\uDE14\uDE18\uDE36\uDE37\uDE3B-\uDE3E\uDE40-\uDE5F\uDE7D-\uDE7F\uDE9D-\uDEBF\uDEC8\uDEE7-\uDEFF\uDF36-\uDF3F\uDF56-\uDF5F\uDF73-\uDF7F\uDF92-\uDFFF]|\uD803[\uDC49-\uDC7F\uDCB3-\uDCBF\uDCF3-\uDCFF\uDD28-\uDD2F\uDD3A-\uDE7F\uDEAA\uDEAD-\uDEAF\uDEB2-\uDEFF\uDF1D-\uDF26\uDF28-\uDF2F\uDF51-\uDFAF\uDFC5-\uDFDF\uDFF7-\uDFFF]|\uD804[\uDC47-\uDC65\uDC70-\uDC7E\uDCBB-\uDCCF\uDCE9-\uDCEF\uDCFA-\uDCFF\uDD35\uDD40-\uDD43\uDD48-\uDD4F\uDD74\uDD75\uDD77-\uDD7F\uDDC5-\uDDC8\uDDCD\uDDDB\uDDDD-\uDDFF\uDE12\uDE38-\uDE3D\uDE3F-\uDE7F\uDE87\uDE89\uDE8E\uDE9E\uDEA9-\uDEAF\uDEEB-\uDEEF\uDEFA-\uDEFF\uDF04\uDF0D\uDF0E\uDF11\uDF12\uDF29\uDF31\uDF34\uDF3A\uDF45\uDF46\uDF49\uDF4A\uDF4E\uDF4F\uDF51-\uDF56\uDF58-\uDF5C\uDF64\uDF65\uDF6D-\uDF6F\uDF75-\uDFFF]|\uD805[\uDC4B-\uDC4F\uDC5A-\uDC5D\uDC62-\uDC7F\uDCC6\uDCC8-\uDCCF\uDCDA-\uDD7F\uDDB6\uDDB7\uDDC1-\uDDD7\uDDDE-\uDDFF\uDE41-\uDE43\uDE45-\uDE4F\uDE5A-\uDE7F\uDEB9-\uDEBF\uDECA-\uDEFF\uDF1B\uDF1C\uDF2C-\uDF2F\uDF3A-\uDFFF]|\uD806[\uDC3B-\uDC9F\uDCEA-\uDCFE\uDD07\uDD08\uDD0A\uDD0B\uDD14\uDD17\uDD36\uDD39\uDD3A\uDD44-\uDD4F\uDD5A-\uDD9F\uDDA8\uDDA9\uDDD8\uDDD9\uDDE2\uDDE5-\uDDFF\uDE3F-\uDE46\uDE48-\uDE4F\uDE9A-\uDE9C\uDE9E-\uDEBF\uDEF9-\uDFFF]|\uD807[\uDC09\uDC37\uDC41-\uDC4F\uDC5A-\uDC71\uDC90\uDC91\uDCA8\uDCB7-\uDCFF\uDD07\uDD0A\uDD37-\uDD39\uDD3B\uDD3E\uDD48-\uDD4F\uDD5A-\uDD5F\uDD66\uDD69\uDD8F\uDD92\uDD99-\uDD9F\uDDAA-\uDEDF\uDEF7-\uDFAF\uDFB1-\uDFFF]|\uD808[\uDF9A-\uDFFF]|\uD809[\uDC6F-\uDC7F\uDD44-\uDFFF]|[\uD80A\uD80B\uD80E-\uD810\uD812-\uD819\uD824-\uD82B\uD82D\uD82E\uD830-\uD833\uD837\uD839\uD83D\uD83F\uD87B-\uD87D\uD87F\uD885-\uDB3F\uDB41-\uDBFF][\uDC00-\uDFFF]|\uD80D[\uDC2F-\uDFFF]|\uD811[\uDE47-\uDFFF]|\uD81A[\uDE39-\uDE3F\uDE5F\uDE6A-\uDECF\uDEEE\uDEEF\uDEF5-\uDEFF\uDF37-\uDF3F\uDF44-\uDF4F\uDF5A-\uDF62\uDF78-\uDF7C\uDF90-\uDFFF]|\uD81B[\uDC00-\uDE3F\uDE80-\uDEFF\uDF4B-\uDF4E\uDF88-\uDF8E\uDFA0-\uDFDF\uDFE2\uDFE5-\uDFEF\uDFF2-\uDFFF]|\uD821[\uDFF8-\uDFFF]|\uD823[\uDCD6-\uDCFF\uDD09-\uDFFF]|\uD82C[\uDD1F-\uDD4F\uDD53-\uDD63\uDD68-\uDD6F\uDEFC-\uDFFF]|\uD82F[\uDC6B-\uDC6F\uDC7D-\uDC7F\uDC89-\uDC8F\uDC9A-\uDC9C\uDC9F-\uDFFF]|\uD834[\uDC00-\uDD64\uDD6A-\uDD6C\uDD73-\uDD7A\uDD83\uDD84\uDD8C-\uDDA9\uDDAE-\uDE41\uDE45-\uDFFF]|\uD835[\uDC55\uDC9D\uDCA0\uDCA1\uDCA3\uDCA4\uDCA7\uDCA8\uDCAD\uDCBA\uDCBC\uDCC4\uDD06\uDD0B\uDD0C\uDD15\uDD1D\uDD3A\uDD3F\uDD45\uDD47-\uDD49\uDD51\uDEA6\uDEA7\uDEC1\uDEDB\uDEFB\uDF15\uDF35\uDF4F\uDF6F\uDF89\uDFA9\uDFC3\uDFCC\uDFCD]|\uD836[\uDC00-\uDDFF\uDE37-\uDE3A\uDE6D-\uDE74\uDE76-\uDE83\uDE85-\uDE9A\uDEA0\uDEB0-\uDFFF]|\uD838[\uDC07\uDC19\uDC1A\uDC22\uDC25\uDC2B-\uDCFF\uDD2D-\uDD2F\uDD3E\uDD3F\uDD4A-\uDD4D\uDD4F-\uDEBF\uDEFA-\uDFFF]|\uD83A[\uDCC5-\uDCCF\uDCD7-\uDCFF\uDD4C-\uDD4F\uDD5A-\uDFFF]|\uD83B[\uDC00-\uDDFF\uDE04\uDE20\uDE23\uDE25\uDE26\uDE28\uDE33\uDE38\uDE3A\uDE3C-\uDE41\uDE43-\uDE46\uDE48\uDE4A\uDE4C\uDE50\uDE53\uDE55\uDE56\uDE58\uDE5A\uDE5C\uDE5E\uDE60\uDE63\uDE65\uDE66\uDE6B\uDE73\uDE78\uDE7D\uDE7F\uDE8A\uDE9C-\uDEA0\uDEA4\uDEAA\uDEBC-\uDFFF]|\uD83C[\uDC00-\uDD2F\uDD4A-\uDD4F\uDD6A-\uDD6F\uDD8A-\uDFFF]|\uD83E[\uDC00-\uDFEF\uDFFA-\uDFFF]|\uD869[\uDEDE-\uDEFF]|\uD86D[\uDF35-\uDF3F]|\uD86E[\uDC1E\uDC1F]|\uD873[\uDEA2-\uDEAF]|\uD87A[\uDFE1-\uDFFF]|\uD87E[\uDE1E-\uDFFF]|\uD884[\uDF4B-\uDFFF]|\uDB40[\uDC00-\uDCFF\uDDF0-\uDFFF]/g;
 
 // node_modules/github-slugger/index.js
-var own3 = Object.hasOwnProperty;
+var own2 = Object.hasOwnProperty;
 var BananaSlug = class {
   /**
    * Create a new slug class.
@@ -14458,7 +13781,7 @@ var BananaSlug = class {
     const self = this;
     let result = slug(value, maintainCase === true);
     const originalSlug = result;
-    while (own3.call(self.occurrences, result)) {
+    while (own2.call(self.occurrences, result)) {
       self.occurrences[originalSlug]++;
       result = originalSlug + "-" + self.occurrences[originalSlug];
     }
@@ -14613,7 +13936,7 @@ var CallableInstance = (
 );
 
 // node_modules/unified/lib/index.js
-var own4 = {}.hasOwnProperty;
+var own3 = {}.hasOwnProperty;
 var Processor = class _Processor extends CallableInstance {
   /**
    * Create a processor.
@@ -14720,7 +14043,7 @@ var Processor = class _Processor extends CallableInstance {
         this.namespace[key] = value;
         return this;
       }
-      return own4.call(this.namespace, key) && this.namespace[key] || void 0;
+      return own3.call(this.namespace, key) && this.namespace[key] || void 0;
     }
     if (key) {
       assertUnfrozen("data", this.frozen);
@@ -15192,20 +14515,20 @@ var Processor = class _Processor extends CallableInstance {
   }
 };
 var unified = new Processor().freeze();
-function assertParser(name2, value) {
+function assertParser(name, value) {
   if (typeof value !== "function") {
-    throw new TypeError("Cannot `" + name2 + "` without `parser`");
+    throw new TypeError("Cannot `" + name + "` without `parser`");
   }
 }
-function assertCompiler(name2, value) {
+function assertCompiler(name, value) {
   if (typeof value !== "function") {
-    throw new TypeError("Cannot `" + name2 + "` without `compiler`");
+    throw new TypeError("Cannot `" + name + "` without `compiler`");
   }
 }
-function assertUnfrozen(name2, frozen) {
+function assertUnfrozen(name, frozen) {
   if (frozen) {
     throw new Error(
-      "Cannot call `" + name2 + "` on a frozen processor.\nCreate a new processor first, by calling it: use `processor()` instead of `processor`."
+      "Cannot call `" + name + "` on a frozen processor.\nCreate a new processor first, by calling it: use `processor()` instead of `processor`."
     );
   }
 }
@@ -15214,10 +14537,10 @@ function assertNode(node2) {
     throw new TypeError("Expected node, got `" + node2 + "`");
   }
 }
-function assertDone(name2, asyncName, complete) {
+function assertDone(name, asyncName, complete) {
   if (!complete) {
     throw new Error(
-      "`" + name2 + "` finished async. Use `" + asyncName + "` instead"
+      "`" + name + "` finished async. Use `" + asyncName + "` instead"
     );
   }
 }
@@ -15239,14 +14562,14 @@ function isUint8Array2(value) {
 }
 
 // node_modules/mdast-util-to-string/lib/index.js
-var emptyOptions3 = {};
+var emptyOptions2 = {};
 function toString(value, options) {
-  const settings = emptyOptions3;
+  const settings = emptyOptions2;
   const includeImageAlt = typeof settings.includeImageAlt === "boolean" ? settings.includeImageAlt : true;
   const includeHtml = typeof settings.includeHtml === "boolean" ? settings.includeHtml : true;
-  return one3(value, includeImageAlt, includeHtml);
+  return one2(value, includeImageAlt, includeHtml);
 }
-function one3(value, includeImageAlt, includeHtml) {
+function one2(value, includeImageAlt, includeHtml) {
   if (node(value)) {
     if ("value" in value) {
       return value.type === "html" && !includeHtml ? "" : value.value;
@@ -15267,7 +14590,7 @@ function all2(values, includeImageAlt, includeHtml) {
   const result = [];
   let index3 = -1;
   while (++index3 < values.length) {
-    result[index3] = one3(values[index3], includeImageAlt, includeHtml);
+    result[index3] = one2(values[index3], includeImageAlt, includeHtml);
   }
   return result.join("");
 }
@@ -17405,34 +16728,34 @@ var characterEntities = {
 };
 
 // node_modules/decode-named-character-reference/index.js
-var own5 = {}.hasOwnProperty;
+var own4 = {}.hasOwnProperty;
 function decodeNamedCharacterReference(value) {
-  return own5.call(characterEntities, value) ? characterEntities[value] : false;
+  return own4.call(characterEntities, value) ? characterEntities[value] : false;
 }
 
 // node_modules/micromark-util-chunked/index.js
-function splice(list3, start2, remove, items) {
+function splice(list3, start, remove, items) {
   const end = list3.length;
   let chunkStart = 0;
   let parameters;
-  if (start2 < 0) {
-    start2 = -start2 > end ? 0 : end + start2;
+  if (start < 0) {
+    start = -start > end ? 0 : end + start;
   } else {
-    start2 = start2 > end ? end : start2;
+    start = start > end ? end : start;
   }
   remove = remove > 0 ? remove : 0;
   if (items.length < 1e4) {
     parameters = Array.from(items);
-    parameters.unshift(start2, remove);
+    parameters.unshift(start, remove);
     list3.splice(...parameters);
   } else {
-    if (remove) list3.splice(start2, remove);
+    if (remove) list3.splice(start, remove);
     while (chunkStart < items.length) {
       parameters = items.slice(chunkStart, chunkStart + 1e4);
-      parameters.unshift(start2, 0);
+      parameters.unshift(start, 0);
       list3.splice(...parameters);
       chunkStart += 1e4;
-      start2 += 1e4;
+      start += 1e4;
     }
   }
 }
@@ -17542,8 +16865,8 @@ function regexCheck(regex2) {
 function factorySpace(effects, ok3, type, max) {
   const limit = max ? max - 1 : Number.POSITIVE_INFINITY;
   let size = 0;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (markdownSpace(code3)) {
       effects.enter(type);
       return prefix(code3);
@@ -17624,8 +16947,8 @@ function initializeDocument(effects) {
   let childFlow;
   let childToken;
   let lineStartOffset;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (continued < stack.length) {
       const item = stack[continued];
       self.containerState = item[1];
@@ -17642,10 +16965,10 @@ function initializeDocument(effects) {
       }
       const indexBeforeExits = self.events.length;
       let indexBeforeFlow = indexBeforeExits;
-      let point5;
+      let point4;
       while (indexBeforeFlow--) {
         if (self.events[indexBeforeFlow][0] === "exit" && self.events[indexBeforeFlow][1].type === "chunkFlow") {
-          point5 = self.events[indexBeforeFlow][1].end;
+          point4 = self.events[indexBeforeFlow][1].end;
           break;
         }
       }
@@ -17653,7 +16976,7 @@ function initializeDocument(effects) {
       let index3 = indexBeforeExits;
       while (index3 < self.events.length) {
         self.events[index3][1].end = {
-          ...point5
+          ...point4
         };
         index3++;
       }
@@ -17661,7 +16984,7 @@ function initializeDocument(effects) {
       self.events.length = index3;
       return checkNewContainers(code3);
     }
-    return start2(code3);
+    return start(code3);
   }
   function checkNewContainers(code3) {
     if (continued === stack.length) {
@@ -17722,7 +17045,7 @@ function initializeDocument(effects) {
       writeToChild(effects.exit("chunkFlow"));
       continued = 0;
       self.interrupt = void 0;
-      return start2;
+      return start;
     }
     effects.consume(code3);
     return flowContinue;
@@ -17750,11 +17073,11 @@ function initializeDocument(effects) {
       const indexBeforeExits = self.events.length;
       let indexBeforeFlow = indexBeforeExits;
       let seen;
-      let point5;
+      let point4;
       while (indexBeforeFlow--) {
         if (self.events[indexBeforeFlow][0] === "exit" && self.events[indexBeforeFlow][1].type === "chunkFlow") {
           if (seen) {
-            point5 = self.events[indexBeforeFlow][1].end;
+            point4 = self.events[indexBeforeFlow][1].end;
             break;
           }
           seen = true;
@@ -17764,7 +17087,7 @@ function initializeDocument(effects) {
       index3 = indexBeforeExits;
       while (index3 < self.events.length) {
         self.events[index3][1].end = {
-          ...point5
+          ...point4
         };
         index3++;
       }
@@ -17826,7 +17149,7 @@ function resolveAllAttention(events, context) {
   let index3 = -1;
   let open;
   let group2;
-  let text8;
+  let text7;
   let openingSequence;
   let closingSequence;
   let use;
@@ -17842,17 +17165,17 @@ function resolveAllAttention(events, context) {
             continue;
           }
           use = events[open][1].end.offset - events[open][1].start.offset > 1 && events[index3][1].end.offset - events[index3][1].start.offset > 1 ? 2 : 1;
-          const start2 = {
+          const start = {
             ...events[open][1].end
           };
           const end = {
             ...events[index3][1].start
           };
-          movePoint(start2, -use);
+          movePoint(start, -use);
           movePoint(end, use);
           openingSequence = {
             type: use > 1 ? "strongSequence" : "emphasisSequence",
-            start: start2,
+            start,
             end: {
               ...events[open][1].end
             }
@@ -17864,7 +17187,7 @@ function resolveAllAttention(events, context) {
             },
             end
           };
-          text8 = {
+          text7 = {
             type: use > 1 ? "strongText" : "emphasisText",
             start: {
               ...events[open][1].end
@@ -17892,9 +17215,9 @@ function resolveAllAttention(events, context) {
           if (events[open][1].end.offset - events[open][1].start.offset) {
             nextEvents = push(nextEvents, [["enter", events[open][1], context], ["exit", events[open][1], context]]);
           }
-          nextEvents = push(nextEvents, [["enter", group2, context], ["enter", openingSequence, context], ["exit", openingSequence, context], ["enter", text8, context]]);
+          nextEvents = push(nextEvents, [["enter", group2, context], ["enter", openingSequence, context], ["exit", openingSequence, context], ["enter", text7, context]]);
           nextEvents = push(nextEvents, resolveAll(context.parser.constructs.insideSpan.null, events.slice(open + 1, index3), context));
-          nextEvents = push(nextEvents, [["exit", text8, context], ["enter", closingSequence, context], ["exit", closingSequence, context], ["exit", group2, context]]);
+          nextEvents = push(nextEvents, [["exit", text7, context], ["enter", closingSequence, context], ["exit", closingSequence, context], ["exit", group2, context]]);
           if (events[index3][1].end.offset - events[index3][1].start.offset) {
             offset = 2;
             nextEvents = push(nextEvents, [["enter", events[index3][1], context], ["exit", events[index3][1], context]]);
@@ -17921,8 +17244,8 @@ function tokenizeAttention(effects, ok3) {
   const previous3 = this.previous;
   const before = classifyCharacter(previous3);
   let marker;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     marker = code3;
     effects.enter("attentionSequence");
     return inside(code3);
@@ -17941,10 +17264,10 @@ function tokenizeAttention(effects, ok3) {
     return ok3(code3);
   }
 }
-function movePoint(point5, offset) {
-  point5.column += offset;
-  point5.offset += offset;
-  point5._bufferIndex += offset;
+function movePoint(point4, offset) {
+  point4.column += offset;
+  point4.offset += offset;
+  point4._bufferIndex += offset;
 }
 
 // node_modules/micromark-core-commonmark/lib/autolink.js
@@ -17954,8 +17277,8 @@ var autolink = {
 };
 function tokenizeAutolink(effects, ok3, nok) {
   let size = 0;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("autolink");
     effects.enter("autolinkMarker");
     effects.consume(code3);
@@ -18054,8 +17377,8 @@ var blankLine = {
   tokenize: tokenizeBlankLine
 };
 function tokenizeBlankLine(effects, ok3, nok) {
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     return markdownSpace(code3) ? factorySpace(effects, after, "linePrefix")(code3) : after(code3);
   }
   function after(code3) {
@@ -18074,8 +17397,8 @@ var blockQuote = {
 };
 function tokenizeBlockQuoteStart(effects, ok3, nok) {
   const self = this;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (code3 === 62) {
       const state = self.containerState;
       if (!state.open) {
@@ -18127,8 +17450,8 @@ var characterEscape = {
   tokenize: tokenizeCharacterEscape
 };
 function tokenizeCharacterEscape(effects, ok3, nok) {
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("characterEscape");
     effects.enter("escapeMarker");
     effects.consume(code3);
@@ -18157,8 +17480,8 @@ function tokenizeCharacterReference(effects, ok3, nok) {
   let size = 0;
   let max;
   let test;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("characterReference");
     effects.enter("characterReferenceMarker");
     effects.consume(code3);
@@ -18231,8 +17554,8 @@ function tokenizeCodeFenced(effects, ok3, nok) {
   let initialPrefix = 0;
   let sizeOpen = 0;
   let marker;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     return beforeSequenceOpen(code3);
   }
   function beforeSequenceOpen(code3) {
@@ -18344,9 +17667,9 @@ function tokenizeCodeFenced(effects, ok3, nok) {
       effects2.enter("lineEnding");
       effects2.consume(code3);
       effects2.exit("lineEnding");
-      return start3;
+      return start2;
     }
-    function start3(code3) {
+    function start2(code3) {
       effects2.enter("codeFencedFence");
       return markdownSpace(code3) ? factorySpace(effects2, beforeSequenceClose, "linePrefix", self.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4)(code3) : beforeSequenceClose(code3);
     }
@@ -18380,8 +17703,8 @@ function tokenizeCodeFenced(effects, ok3, nok) {
 }
 function tokenizeNonLazyContinuation(effects, ok3, nok) {
   const self = this;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (code3 === null) {
       return nok(code3);
     }
@@ -18406,8 +17729,8 @@ var furtherStart = {
 };
 function tokenizeCodeIndented(effects, ok3, nok) {
   const self = this;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("codeIndented");
     return factorySpace(effects, afterPrefix, "linePrefix", 4 + 1)(code3);
   }
@@ -18510,8 +17833,8 @@ function tokenizeCodeText(effects, ok3, nok) {
   let sizeOpen = 0;
   let size;
   let token;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("codeText");
     effects.enter("codeTextSequence");
     return sequenceOpen(code3);
@@ -18630,15 +17953,15 @@ var SpliceBuffer = class {
    * @returns {Array<T>}
    *   Array of items.
    */
-  slice(start2, end) {
+  slice(start, end) {
     const stop = end === null || end === void 0 ? Number.POSITIVE_INFINITY : end;
     if (stop < this.left.length) {
-      return this.left.slice(start2, stop);
+      return this.left.slice(start, stop);
     }
-    if (start2 > this.left.length) {
-      return this.right.slice(this.right.length - stop + this.left.length, this.right.length - start2 + this.left.length).reverse();
+    if (start > this.left.length) {
+      return this.right.slice(this.right.length - stop + this.left.length, this.right.length - start + this.left.length).reverse();
     }
-    return this.left.slice(start2).concat(this.right.slice(this.right.length - stop + this.left.length).reverse());
+    return this.left.slice(start).concat(this.right.slice(this.right.length - stop + this.left.length).reverse());
   }
   /**
    * Mimics the behavior of Array.prototype.splice() except for the change of
@@ -18660,9 +17983,9 @@ var SpliceBuffer = class {
    * @return {Array<T>}
    *   Any removed items.
    */
-  splice(start2, deleteCount, items) {
+  splice(start, deleteCount, items) {
     const count = deleteCount || 0;
-    this.setCursor(Math.trunc(start2));
+    this.setCursor(Math.trunc(start));
     const removed = this.right.splice(this.right.length - count, Number.POSITIVE_INFINITY);
     if (items) chunkedPush(this.left, items);
     return removed.reverse();
@@ -18857,8 +18180,8 @@ function subcontent(events, eventIndex) {
   let index3 = -1;
   let current = token;
   let adjust = 0;
-  let start2 = 0;
-  const breaks = [start2];
+  let start = 0;
+  const breaks = [start];
   while (current) {
     while (events.get(++startPosition)[1] !== current) {
     }
@@ -18888,8 +18211,8 @@ function subcontent(events, eventIndex) {
       // Find a void token that includes a break.
       childEvents[index3][0] === "exit" && childEvents[index3 - 1][0] === "enter" && childEvents[index3][1].type === childEvents[index3 - 1][1].type && childEvents[index3][1].start.line !== childEvents[index3][1].end.line
     ) {
-      start2 = index3 + 1;
-      breaks.push(start2);
+      start = index3 + 1;
+      breaks.push(start);
       current._tokenizer = void 0;
       current.previous = void 0;
       current = current.next;
@@ -18905,9 +18228,9 @@ function subcontent(events, eventIndex) {
   index3 = breaks.length;
   while (index3--) {
     const slice = childEvents.slice(breaks[index3], breaks[index3 + 1]);
-    const start3 = startPositions.pop();
-    jumps.push([start3, start3 + slice.length - 1]);
-    events.splice(start3, 2, slice);
+    const start2 = startPositions.pop();
+    jumps.push([start2, start2 + slice.length - 1]);
+    events.splice(start2, 2, slice);
   }
   jumps.reverse();
   index3 = -1;
@@ -18993,8 +18316,8 @@ function tokenizeContinuation(effects, ok3, nok) {
 function factoryDestination(effects, ok3, nok, type, literalType, literalMarkerType, rawType, stringType, max) {
   const limit = max || Number.POSITIVE_INFINITY;
   let balance = 0;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (code3 === 60) {
       effects.enter(type);
       effects.enter(literalType);
@@ -19086,8 +18409,8 @@ function factoryLabel(effects, ok3, nok, type, markerType, stringType) {
   const self = this;
   let size = 0;
   let seen;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter(type);
     effects.enter(markerType);
     effects.consume(code3);
@@ -19145,8 +18468,8 @@ function factoryLabel(effects, ok3, nok, type, markerType, stringType) {
 // node_modules/micromark-factory-title/index.js
 function factoryTitle(effects, ok3, nok, type, markerType, stringType) {
   let marker;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (code3 === 34 || code3 === 39 || code3 === 40) {
       effects.enter(type);
       effects.enter(markerType);
@@ -19207,17 +18530,17 @@ function factoryTitle(effects, ok3, nok, type, markerType, stringType) {
 // node_modules/micromark-factory-whitespace/index.js
 function factoryWhitespace(effects, ok3) {
   let seen;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (markdownLineEnding(code3)) {
       effects.enter("lineEnding");
       effects.consume(code3);
       effects.exit("lineEnding");
       seen = true;
-      return start2;
+      return start;
     }
     if (markdownSpace(code3)) {
-      return factorySpace(effects, start2, seen ? "linePrefix" : "lineSuffix")(code3);
+      return factorySpace(effects, start, seen ? "linePrefix" : "lineSuffix")(code3);
     }
     return ok3(code3);
   }
@@ -19235,8 +18558,8 @@ var titleBefore = {
 function tokenizeDefinition(effects, ok3, nok) {
   const self = this;
   let identifier;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("definition");
     return before(code3);
   }
@@ -19315,8 +18638,8 @@ var hardBreakEscape = {
   tokenize: tokenizeHardBreakEscape
 };
 function tokenizeHardBreakEscape(effects, ok3, nok) {
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("hardBreakEscape");
     effects.consume(code3);
     return after;
@@ -19340,7 +18663,7 @@ function resolveHeadingAtx(events, context) {
   let contentEnd = events.length - 2;
   let contentStart = 3;
   let content3;
-  let text8;
+  let text7;
   if (events[contentStart][1].type === "whitespace") {
     contentStart += 2;
   }
@@ -19356,20 +18679,20 @@ function resolveHeadingAtx(events, context) {
       start: events[contentStart][1].start,
       end: events[contentEnd][1].end
     };
-    text8 = {
+    text7 = {
       type: "chunkText",
       start: events[contentStart][1].start,
       end: events[contentEnd][1].end,
       contentType: "text"
     };
-    splice(events, contentStart, contentEnd - contentStart + 1, [["enter", content3, context], ["enter", text8, context], ["exit", text8, context], ["exit", content3, context]]);
+    splice(events, contentStart, contentEnd - contentStart + 1, [["enter", content3, context], ["enter", text7, context], ["exit", text7, context], ["exit", content3, context]]);
   }
   return events;
 }
 function tokenizeHeadingAtx(effects, ok3, nok) {
   let size = 0;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("atxHeading");
     return before(code3);
   }
@@ -19524,8 +18847,8 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
   let buffer;
   let index3;
   let markerB;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     return before(code3);
   }
   function before(code3) {
@@ -19604,8 +18927,8 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
   function tagName(code3) {
     if (code3 === null || code3 === 47 || code3 === 62 || markdownLineEndingOrSpace(code3)) {
       const slash = code3 === 47;
-      const name2 = buffer.toLowerCase();
-      if (!slash && !closingTag && htmlRawNames.includes(name2)) {
+      const name = buffer.toLowerCase();
+      if (!slash && !closingTag && htmlRawNames.includes(name)) {
         marker = 1;
         return self.interrupt ? ok3(code3) : continuation(code3);
       }
@@ -19796,8 +19119,8 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
   }
   function continuationRawEndTag(code3) {
     if (code3 === 62) {
-      const name2 = buffer.toLowerCase();
-      if (htmlRawNames.includes(name2)) {
+      const name = buffer.toLowerCase();
+      if (htmlRawNames.includes(name)) {
         effects.consume(code3);
         return continuationClose;
       }
@@ -19843,8 +19166,8 @@ function tokenizeHtmlFlow(effects, ok3, nok) {
 }
 function tokenizeNonLazyContinuationStart(effects, ok3, nok) {
   const self = this;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (markdownLineEnding(code3)) {
       effects.enter("lineEnding");
       effects.consume(code3);
@@ -19858,8 +19181,8 @@ function tokenizeNonLazyContinuationStart(effects, ok3, nok) {
   }
 }
 function tokenizeBlankLineBefore(effects, ok3, nok) {
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("lineEnding");
     effects.consume(code3);
     effects.exit("lineEnding");
@@ -19877,8 +19200,8 @@ function tokenizeHtmlText(effects, ok3, nok) {
   let marker;
   let index3;
   let returnState;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("htmlText");
     effects.enter("htmlTextData");
     effects.consume(code3);
@@ -20252,7 +19575,7 @@ function resolveToLabelEnd(events, context) {
       ...events[close][1].end
     }
   };
-  const text8 = {
+  const text7 = {
     type: "labelText",
     start: {
       ...events[open + offset + 2][1].end
@@ -20263,9 +19586,9 @@ function resolveToLabelEnd(events, context) {
   };
   media = [["enter", group2, context], ["enter", label2, context]];
   media = push(media, events.slice(open + 1, open + offset + 3));
-  media = push(media, [["enter", text8, context]]);
+  media = push(media, [["enter", text7, context]]);
   media = push(media, resolveAll(context.parser.constructs.insideSpan.null, events.slice(open + offset + 4, close - 3), context));
-  media = push(media, [["exit", text8, context], events[close - 2], events[close - 1], ["exit", label2, context]]);
+  media = push(media, [["exit", text7, context], events[close - 2], events[close - 1], ["exit", label2, context]]);
   media = push(media, events.slice(close + 1));
   media = push(media, [["exit", group2, context]]);
   splice(events, open, events.length, media);
@@ -20282,8 +19605,8 @@ function tokenizeLabelEnd(effects, ok3, nok) {
       break;
     }
   }
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (!labelStart) {
       return nok(code3);
     }
@@ -20407,8 +19730,8 @@ var labelStartImage = {
 };
 function tokenizeLabelStartImage(effects, ok3, nok) {
   const self = this;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("labelImage");
     effects.enter("labelImageMarker");
     effects.consume(code3);
@@ -20438,8 +19761,8 @@ var labelStartLink = {
 };
 function tokenizeLabelStartLink(effects, ok3, nok) {
   const self = this;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("labelLink");
     effects.enter("labelMarker");
     effects.consume(code3);
@@ -20458,8 +19781,8 @@ var lineEnding = {
   tokenize: tokenizeLineEnding
 };
 function tokenizeLineEnding(effects, ok3) {
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("lineEnding");
     effects.consume(code3);
     effects.exit("lineEnding");
@@ -20475,8 +19798,8 @@ var thematicBreak = {
 function tokenizeThematicBreak(effects, ok3, nok) {
   let size = 0;
   let marker;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("thematicBreak");
     return before(code3);
   }
@@ -20528,8 +19851,8 @@ function tokenizeListStart(effects, ok3, nok) {
   const tail = self.events[self.events.length - 1];
   let initialSize = tail && tail[1].type === "linePrefix" ? tail[2].sliceSerialize(tail[1], true).length : 0;
   let size = 0;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     const kind = self.containerState.type || (code3 === 42 || code3 === 43 || code3 === 45 ? "listUnordered" : "listOrdered");
     if (kind === "listUnordered" ? !self.containerState.marker || code3 === self.containerState.marker : asciiDigit(code3)) {
       if (!self.containerState.type) {
@@ -20645,7 +19968,7 @@ var setextUnderline = {
 function resolveToSetextUnderline(events, context) {
   let index3 = events.length;
   let content3;
-  let text8;
+  let text7;
   let definition3;
   while (index3--) {
     if (events[index3][0] === "enter") {
@@ -20654,7 +19977,7 @@ function resolveToSetextUnderline(events, context) {
         break;
       }
       if (events[index3][1].type === "paragraph") {
-        text8 = index3;
+        text7 = index3;
       }
     } else {
       if (events[index3][1].type === "content") {
@@ -20674,9 +19997,9 @@ function resolveToSetextUnderline(events, context) {
       ...events[events.length - 1][1].end
     }
   };
-  events[text8][1].type = "setextHeadingText";
+  events[text7][1].type = "setextHeadingText";
   if (definition3) {
-    events.splice(text8, 0, ["enter", heading2, context]);
+    events.splice(text7, 0, ["enter", heading2, context]);
     events.splice(definition3 + 1, 0, ["exit", events[content3][1], context]);
     events[content3][1].end = {
       ...events[definition3][1].end
@@ -20690,8 +20013,8 @@ function resolveToSetextUnderline(events, context) {
 function tokenizeSetextUnderline(effects, ok3, nok) {
   const self = this;
   let marker;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     let index3 = self.events.length;
     let paragraph2;
     while (index3--) {
@@ -20771,7 +20094,7 @@ var resolver = {
   resolveAll: createResolver()
 };
 var string = initializeFactory("string");
-var text3 = initializeFactory("text");
+var text2 = initializeFactory("text");
 function initializeFactory(field2) {
   return {
     resolveAll: createResolver(field2 === "text" ? resolveAllLineSuffixes : void 0),
@@ -20780,10 +20103,10 @@ function initializeFactory(field2) {
   function initializeText(effects) {
     const self = this;
     const constructs2 = this.parser.constructs[field2];
-    const text8 = effects.attempt(constructs2, start2, notText);
-    return start2;
-    function start2(code3) {
-      return atBreak(code3) ? text8(code3) : notText(code3);
+    const text7 = effects.attempt(constructs2, start, notText);
+    return start;
+    function start(code3) {
+      return atBreak(code3) ? text7(code3) : notText(code3);
     }
     function notText(code3) {
       if (code3 === null) {
@@ -20797,7 +20120,7 @@ function initializeFactory(field2) {
     function data2(code3) {
       if (atBreak(code3)) {
         effects.exit("data");
-        return text8(code3);
+        return text7(code3);
       }
       effects.consume(code3);
       return data2;
@@ -20915,7 +20238,7 @@ __export(constructs_exports, {
   flowInitial: () => flowInitial,
   insideSpan: () => insideSpan,
   string: () => string2,
-  text: () => text4
+  text: () => text3
 });
 var document3 = {
   [42]: list,
@@ -20955,7 +20278,7 @@ var string2 = {
   [38]: characterReference,
   [92]: characterEscape
 };
-var text4 = {
+var text3 = {
   [-5]: lineEnding,
   [-4]: lineEnding,
   [-3]: lineEnding,
@@ -20981,7 +20304,7 @@ var disable = {
 
 // node_modules/micromark/lib/create-tokenizer.js
 function createTokenizer(parser, initialize, from) {
-  let point5 = {
+  let point4 = {
     _bufferIndex: -1,
     _index: 0,
     line: from && from.line || 1,
@@ -21042,7 +20365,7 @@ function createTokenizer(parser, initialize, from) {
       line,
       column,
       offset
-    } = point5;
+    } = point4;
     return {
       _bufferIndex,
       _index,
@@ -21057,15 +20380,15 @@ function createTokenizer(parser, initialize, from) {
   }
   function main() {
     let chunkIndex;
-    while (point5._index < chunks.length) {
-      const chunk = chunks[point5._index];
+    while (point4._index < chunks.length) {
+      const chunk = chunks[point4._index];
       if (typeof chunk === "string") {
-        chunkIndex = point5._index;
-        if (point5._bufferIndex < 0) {
-          point5._bufferIndex = 0;
+        chunkIndex = point4._index;
+        if (point4._bufferIndex < 0) {
+          point4._bufferIndex = 0;
         }
-        while (point5._index === chunkIndex && point5._bufferIndex < chunk.length) {
-          go(chunk.charCodeAt(point5._bufferIndex));
+        while (point4._index === chunkIndex && point4._bufferIndex < chunk.length) {
+          go(chunk.charCodeAt(point4._bufferIndex));
         }
       } else {
         go(chunk);
@@ -21077,24 +20400,24 @@ function createTokenizer(parser, initialize, from) {
   }
   function consume(code3) {
     if (markdownLineEnding(code3)) {
-      point5.line++;
-      point5.column = 1;
-      point5.offset += code3 === -3 ? 2 : 1;
+      point4.line++;
+      point4.column = 1;
+      point4.offset += code3 === -3 ? 2 : 1;
       accountForPotentialSkip();
     } else if (code3 !== -1) {
-      point5.column++;
-      point5.offset++;
+      point4.column++;
+      point4.offset++;
     }
-    if (point5._bufferIndex < 0) {
-      point5._index++;
+    if (point4._bufferIndex < 0) {
+      point4._index++;
     } else {
-      point5._bufferIndex++;
-      if (point5._bufferIndex === // Points w/ non-negative `_bufferIndex` reference
+      point4._bufferIndex++;
+      if (point4._bufferIndex === // Points w/ non-negative `_bufferIndex` reference
       // strings.
       /** @type {string} */
-      chunks[point5._index].length) {
-        point5._bufferIndex = -1;
-        point5._index++;
+      chunks[point4._index].length) {
+        point4._bufferIndex = -1;
+        point4._index++;
       }
     }
     context.previous = code3;
@@ -21137,8 +20460,8 @@ function createTokenizer(parser, initialize, from) {
         ])
       ) : handleMapOfConstructs(constructs2);
       function handleMapOfConstructs(map3) {
-        return start2;
-        function start2(code3) {
+        return start;
+        function start(code3) {
           const left = code3 !== null && map3[code3];
           const all3 = code3 !== null && map3.null;
           const list3 = [
@@ -21159,8 +20482,8 @@ function createTokenizer(parser, initialize, from) {
         return handleConstruct(list3[constructIndex]);
       }
       function handleConstruct(construct) {
-        return start2;
-        function start2(code3) {
+        return start;
+        function start(code3) {
           info = store();
           currentConstruct = construct;
           if (!construct.partial) {
@@ -21215,7 +20538,7 @@ function createTokenizer(parser, initialize, from) {
       restore
     };
     function restore() {
-      point5 = startPoint;
+      point4 = startPoint;
       context.previous = startPrevious;
       context.currentConstruct = startCurrentConstruct;
       context.events.length = startEventsIndex;
@@ -21224,9 +20547,9 @@ function createTokenizer(parser, initialize, from) {
     }
   }
   function accountForPotentialSkip() {
-    if (point5.line in columnStart && point5.column < 2) {
-      point5.column = columnStart[point5.line];
-      point5.offset += columnStart[point5.line] - 1;
+    if (point4.line in columnStart && point4.column < 2) {
+      point4.column = columnStart[point4.line];
+      point4.offset += columnStart[point4.line] - 1;
     }
   }
 }
@@ -21310,7 +20633,7 @@ function parse4(options) {
     flow: create2(flow),
     lazy: {},
     string: create2(string),
-    text: create2(text3)
+    text: create2(text2)
   };
   return parser;
   function create2(initial) {
@@ -21333,7 +20656,7 @@ var search2 = /[\0\t\n\r]/g;
 function preprocess() {
   let column = 1;
   let buffer = "";
-  let start2 = true;
+  let start = true;
   let atCarriageReturn;
   return preprocessor;
   function preprocessor(value, encoding, end) {
@@ -21346,11 +20669,11 @@ function preprocess() {
     value = buffer + (typeof value === "string" ? value.toString() : new TextDecoder(encoding || void 0).decode(value));
     startPosition = 0;
     buffer = "";
-    if (start2) {
+    if (start) {
       if (value.charCodeAt(0) === 65279) {
         startPosition++;
       }
-      start2 = void 0;
+      start = void 0;
     }
     while (startPosition < value.length) {
       search2.lastIndex = startPosition;
@@ -21426,7 +20749,7 @@ function decode($0, $1, $22) {
 }
 
 // node_modules/mdast-util-from-markdown/lib/index.js
-var own6 = {}.hasOwnProperty;
+var own5 = {}.hasOwnProperty;
 function fromMarkdown(value, encoding, options) {
   if (encoding && typeof encoding === "object") {
     options = encoding;
@@ -21566,7 +20889,7 @@ function compiler(options) {
     index3 = -1;
     while (++index3 < events.length) {
       const handler = config[events[index3][0]];
-      if (own6.call(handler, events[index3][1].type)) {
+      if (own5.call(handler, events[index3][1].type)) {
         handler[events[index3][1].type].call(Object.assign({
           sliceSerialize: events[index3][2].sliceSerialize
         }, context), events[index3][1]);
@@ -21578,12 +20901,12 @@ function compiler(options) {
       handler.call(context, void 0, tail[0]);
     }
     tree.position = {
-      start: point4(events.length > 0 ? events[0][1].start : {
+      start: point3(events.length > 0 ? events[0][1].start : {
         line: 1,
         column: 1,
         offset: 0
       }),
-      end: point4(events.length > 0 ? events[events.length - 2][1].end : {
+      end: point3(events.length > 0 ? events[events.length - 2][1].end : {
         line: 1,
         column: 1,
         offset: 0
@@ -21595,8 +20918,8 @@ function compiler(options) {
     }
     return tree;
   }
-  function prepareList(events, start2, length) {
-    let index3 = start2 - 1;
+  function prepareList(events, start, length) {
+    let index3 = start - 1;
     let containerBalance = -1;
     let listSpread = false;
     let listItem3;
@@ -21680,7 +21003,7 @@ function compiler(options) {
         }
       }
     }
-    events[start2][1]._spread = listSpread;
+    events[start][1]._spread = listSpread;
     return length;
   }
   function opener(create2, and) {
@@ -21703,7 +21026,7 @@ function compiler(options) {
     this.stack.push(node2);
     this.tokenStack.push([token, errorHandler || void 0]);
     node2.position = {
-      start: point4(token.start),
+      start: point3(token.start),
       // @ts-expect-error: `end` will be patched later.
       end: void 0
     };
@@ -21731,7 +21054,7 @@ function compiler(options) {
         handler.call(this, token, open[0]);
       }
     }
-    node2.position.end = point4(token.end);
+    node2.position.end = point3(token.end);
   }
   function resume() {
     return toString(this.stack.pop());
@@ -21810,9 +21133,9 @@ function compiler(options) {
     const siblings = node2.children;
     let tail = siblings[siblings.length - 1];
     if (!tail || tail.type !== "text") {
-      tail = text8();
+      tail = text7();
       tail.position = {
-        start: point4(token.start),
+        start: point3(token.start),
         // @ts-expect-error: we’ll add `end` later.
         end: void 0
       };
@@ -21823,13 +21146,13 @@ function compiler(options) {
   function onexitdata(token) {
     const tail = this.stack.pop();
     tail.value += this.sliceSerialize(token);
-    tail.position.end = point4(token.end);
+    tail.position.end = point3(token.end);
   }
   function onexitlineending(token) {
     const context = this.stack[this.stack.length - 1];
     if (this.data.atHardBreak) {
       const tail = context.children[context.children.length - 1];
-      tail.position.end = point4(token.end);
+      tail.position.end = point3(token.end);
       this.data.atHardBreak = void 0;
       return;
     }
@@ -21944,7 +21267,7 @@ function compiler(options) {
   }
   function onexitcharacterreference(token) {
     const tail = this.stack.pop();
-    tail.position.end = point4(token.end);
+    tail.position.end = point3(token.end);
   }
   function onexitautolinkprotocol(token) {
     onexitdata.call(this, token);
@@ -22055,7 +21378,7 @@ function compiler(options) {
       children: []
     };
   }
-  function text8() {
+  function text7() {
     return {
       type: "text",
       value: ""
@@ -22067,7 +21390,7 @@ function compiler(options) {
     };
   }
 }
-function point4(d2) {
+function point3(d2) {
   return {
     line: d2.line,
     column: d2.column,
@@ -22088,7 +21411,7 @@ function configure(combined, extensions) {
 function extension(combined, extension2) {
   let key;
   for (key in extension2) {
-    if (own6.call(extension2, key)) {
+    if (own5.call(extension2, key)) {
       switch (key) {
         case "canContainEols": {
           const right = extension2[key];
@@ -22278,7 +21601,7 @@ function color(d2) {
 }
 
 // node_modules/unist-util-visit-parents/lib/index.js
-var empty2 = [];
+var empty = [];
 var CONTINUE = true;
 var EXIT = false;
 var SKIP = "skip";
@@ -22299,7 +21622,7 @@ function visitParents(tree, test, visitor, reverse) {
       node2 && typeof node2 === "object" ? node2 : {}
     );
     if (typeof value.type === "string") {
-      const name2 = (
+      const name = (
         // `hast`
         typeof value.tagName === "string" ? value.tagName : (
           // `xast`
@@ -22307,12 +21630,12 @@ function visitParents(tree, test, visitor, reverse) {
         )
       );
       Object.defineProperty(visit2, "name", {
-        value: "node (" + color(node2.type + (name2 ? "<" + name2 + ">" : "")) + ")"
+        value: "node (" + color(node2.type + (name ? "<" + name + ">" : "")) + ")"
       });
     }
     return visit2;
     function visit2() {
-      let result = empty2;
+      let result = empty;
       let subresult;
       let offset;
       let grandparents;
@@ -22351,7 +21674,7 @@ function toResult(value) {
   if (typeof value === "number") {
     return [CONTINUE, value];
   }
-  return value === null || value === void 0 ? empty2 : [value];
+  return value === null || value === void 0 ? empty : [value];
 }
 
 // node_modules/mdast-util-find-and-replace/lib/index.js
@@ -22386,7 +21709,7 @@ function findAndReplace(tree, list3, options) {
     const parent = parents[parents.length - 1];
     const find2 = pairs[pairIndex][0];
     const replace2 = pairs[pairIndex][1];
-    let start2 = 0;
+    let start = 0;
     const siblings = parent.children;
     const index3 = siblings.indexOf(node2);
     let change = false;
@@ -22394,7 +21717,7 @@ function findAndReplace(tree, list3, options) {
     find2.lastIndex = 0;
     let match = find2.exec(node2.value);
     while (match) {
-      const position4 = match.index;
+      const position3 = match.index;
       const matchObject = {
         index: match.index,
         input: match.input,
@@ -22405,12 +21728,12 @@ function findAndReplace(tree, list3, options) {
         value = value.length > 0 ? { type: "text", value } : void 0;
       }
       if (value === false) {
-        find2.lastIndex = position4 + 1;
+        find2.lastIndex = position3 + 1;
       } else {
-        if (start2 !== position4) {
+        if (start !== position3) {
           nodes2.push({
             type: "text",
-            value: node2.value.slice(start2, position4)
+            value: node2.value.slice(start, position3)
           });
         }
         if (Array.isArray(value)) {
@@ -22418,7 +21741,7 @@ function findAndReplace(tree, list3, options) {
         } else if (value) {
           nodes2.push(value);
         }
-        start2 = position4 + match[0].length;
+        start = position3 + match[0].length;
         change = true;
       }
       if (!find2.global) {
@@ -22427,8 +21750,8 @@ function findAndReplace(tree, list3, options) {
       match = find2.exec(node2.value);
     }
     if (change) {
-      if (start2 < node2.value.length) {
-        nodes2.push({ type: "text", value: node2.value.slice(start2) });
+      if (start < node2.value.length) {
+        nodes2.push({ type: "text", value: node2.value.slice(start) });
       }
       parent.children.splice(index3, 1, ...nodes2);
     } else {
@@ -23426,11 +22749,11 @@ function inlineCode(node2, _2, state) {
     let match;
     if (!pattern.atBreak) continue;
     while (match = expression.exec(value)) {
-      let position4 = match.index;
-      if (value.charCodeAt(position4) === 10 && value.charCodeAt(position4 - 1) === 13) {
-        position4--;
+      let position3 = match.index;
+      if (value.charCodeAt(position3) === 10 && value.charCodeAt(position3 - 1) === 13) {
+        position3--;
       }
-      value = value.slice(0, position4) + " " + value.slice(match.index + 1);
+      value = value.slice(0, position3) + " " + value.slice(match.index + 1);
     }
   }
   return sequence + value + sequence;
@@ -23542,12 +22865,12 @@ function linkReference(node2, _2, state, info) {
   let subexit = state.enter("label");
   const tracker = state.createTracker(info);
   let value = tracker.move("[");
-  const text8 = state.containerPhrasing(node2, {
+  const text7 = state.containerPhrasing(node2, {
     before: value,
     after: "]",
     ...tracker.current()
   });
-  value += tracker.move(text8 + "][");
+  value += tracker.move(text7 + "][");
   subexit();
   const stack = state.stack;
   state.stack = [];
@@ -23560,7 +22883,7 @@ function linkReference(node2, _2, state, info) {
   subexit();
   state.stack = stack;
   exit3();
-  if (type === "full" || !text8 || text8 !== reference) {
+  if (type === "full" || !text7 || text7 !== reference) {
     value += tracker.move(reference + "]");
   } else if (type === "shortcut") {
     value = value.slice(0, -1);
@@ -23745,7 +23068,7 @@ var phrasing = (
 );
 
 // node_modules/mdast-util-to-markdown/lib/handle/root.js
-function root2(node2, _2, state, info) {
+function root(node2, _2, state, info) {
   const hasPhrasing = node2.children.some(function(d2) {
     return phrasing(d2);
   });
@@ -23805,7 +23128,7 @@ function strongPeek(_2, _1, state) {
 }
 
 // node_modules/mdast-util-to-markdown/lib/handle/text.js
-function text5(node2, _2, state, info) {
+function text4(node2, _2, state, info) {
   return state.safe(node2.value, info);
 }
 
@@ -23844,9 +23167,9 @@ var handle = {
   list: list2,
   listItem,
   paragraph,
-  root: root2,
+  root,
   strong,
-  text: text5,
+  text: text4,
   thematicBreak: thematicBreak2
 };
 
@@ -24133,33 +23456,33 @@ var emailAutolink = {
   tokenize: tokenizeEmailAutolink,
   previous: previousEmail
 };
-var text6 = {};
+var text5 = {};
 function gfmAutolinkLiteral() {
   return {
-    text: text6
+    text: text5
   };
 }
 var code2 = 48;
 while (code2 < 123) {
-  text6[code2] = emailAutolink;
+  text5[code2] = emailAutolink;
   code2++;
   if (code2 === 58) code2 = 65;
   else if (code2 === 91) code2 = 97;
 }
-text6[43] = emailAutolink;
-text6[45] = emailAutolink;
-text6[46] = emailAutolink;
-text6[95] = emailAutolink;
-text6[72] = [emailAutolink, protocolAutolink];
-text6[104] = [emailAutolink, protocolAutolink];
-text6[87] = [emailAutolink, wwwAutolink];
-text6[119] = [emailAutolink, wwwAutolink];
+text5[43] = emailAutolink;
+text5[45] = emailAutolink;
+text5[46] = emailAutolink;
+text5[95] = emailAutolink;
+text5[72] = [emailAutolink, protocolAutolink];
+text5[104] = [emailAutolink, protocolAutolink];
+text5[87] = [emailAutolink, wwwAutolink];
+text5[119] = [emailAutolink, wwwAutolink];
 function tokenizeEmailAutolink(effects, ok3, nok) {
   const self = this;
   let dot;
   let data2;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (!gfmAtext(code3) || !previousEmail.call(self, self.previous) || previousUnbalanced(self.events)) {
       return nok(code3);
     }
@@ -24398,8 +23721,8 @@ function tokenizeTrail(effects, ok3, nok) {
   }
 }
 function tokenizeEmailDomainDotTrail(effects, ok3, nok) {
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.consume(code3);
     return after;
   }
@@ -24485,8 +23808,8 @@ function tokenizePotentialGfmFootnoteCall(effects, ok3, nok) {
       break;
     }
   }
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     if (!labelStart || !labelStart._balanced) {
       return nok(code3);
     }
@@ -24566,8 +23889,8 @@ function tokenizeGfmFootnoteCall(effects, ok3, nok) {
   const defined = self.parser.gfmFootnotes || (self.parser.gfmFootnotes = []);
   let size = 0;
   let data2;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("gfmFootnoteCall");
     effects.enter("gfmFootnoteCallLabelMarker");
     effects.consume(code3);
@@ -24627,8 +23950,8 @@ function tokenizeDefinitionStart(effects, ok3, nok) {
   let identifier;
   let size = 0;
   let data2;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     effects.enter("gfmFootnoteDefinition")._container = true;
     effects.enter("gfmFootnoteDefinitionLabel");
     effects.enter("gfmFootnoteDefinitionLabelMarker");
@@ -24751,17 +24074,17 @@ function gfmStrikethrough(options) {
               start: Object.assign({}, events[open][1].start),
               end: Object.assign({}, events[index3][1].end)
             };
-            const text8 = {
+            const text7 = {
               type: "strikethroughText",
               start: Object.assign({}, events[open][1].end),
               end: Object.assign({}, events[index3][1].start)
             };
-            const nextEvents = [["enter", strikethrough, context], ["enter", events[open][1], context], ["exit", events[open][1], context], ["enter", text8, context]];
+            const nextEvents = [["enter", strikethrough, context], ["enter", events[open][1], context], ["exit", events[open][1], context], ["enter", text7, context]];
             const insideSpan2 = context.parser.constructs.insideSpan.null;
             if (insideSpan2) {
               splice(nextEvents, nextEvents.length, 0, resolveAll(insideSpan2, events.slice(open + 1, index3), context));
             }
-            splice(nextEvents, nextEvents.length, 0, [["exit", text8, context], ["enter", events[index3][1], context], ["exit", events[index3][1], context], ["exit", strikethrough, context]]);
+            splice(nextEvents, nextEvents.length, 0, [["exit", text7, context], ["enter", events[index3][1], context], ["exit", events[index3][1], context], ["exit", strikethrough, context]]);
             splice(events, open - 1, index3 - open + 3, nextEvents);
             index3 = open + nextEvents.length - 2;
             break;
@@ -24781,8 +24104,8 @@ function gfmStrikethrough(options) {
     const previous3 = this.previous;
     const events = this.events;
     let size = 0;
-    return start2;
-    function start2(code3) {
+    return start;
+    function start(code3) {
       if (previous3 === 126 && events[events.length - 1][1].type !== "characterEscape") {
         return nok(code3);
       }
@@ -24862,8 +24185,8 @@ var EditMap = class {
     events.length = 0;
     let slice = vecs.pop();
     while (slice) {
-      for (const element3 of slice) {
-        events.push(element3);
+      for (const element2 of slice) {
+        events.push(element2);
       }
       slice = vecs.pop();
     }
@@ -24930,8 +24253,8 @@ function tokenizeTable(effects, ok3, nok) {
   let size = 0;
   let sizeB = 0;
   let seen;
-  return start2;
-  function start2(code3) {
+  return start;
+  function start(code3) {
     let index3 = self.events.length - 1;
     while (index3 > -1) {
       const type = self.events[index3][1].type;
@@ -25262,11 +24585,11 @@ function flushCell(map3, context, range, rowKind, rowEnd, previousCell) {
     };
     map3.add(range[2], 0, [["enter", valueToken, context]]);
     if (rowKind !== 2) {
-      const start2 = context.events[range[2]];
+      const start = context.events[range[2]];
       const end = context.events[range[3]];
-      start2[1].end = Object.assign({}, end[1].end);
-      start2[1].type = "chunkText";
-      start2[1].contentType = "text";
+      start[1].end = Object.assign({}, end[1].end);
+      start[1].type = "chunkText";
+      start[1].contentType = "text";
       if (range[3] > range[2] + 1) {
         const a2 = range[2] + 1;
         const b2 = range[3] - range[2] - 1;
@@ -25385,13 +24708,13 @@ function gfm(options) {
 }
 
 // node_modules/remark-gfm/lib/index.js
-var emptyOptions4 = {};
+var emptyOptions3 = {};
 function remarkGfm(options) {
   const self = (
     /** @type {Processor<Root>} */
     this
   );
-  const settings = options || emptyOptions4;
+  const settings = options || emptyOptions3;
   const data2 = self.data();
   const micromarkExtensions = data2.micromarkExtensions || (data2.micromarkExtensions = []);
   const fromMarkdownExtensions = data2.fromMarkdownExtensions || (data2.fromMarkdownExtensions = []);
@@ -25447,8 +24770,8 @@ function parseFence(source) {
 }
 var markdown = unified().use(remarkParse).use(remarkGfm);
 var inline = (src) => {
-  const root3 = markdown.parse(src);
-  const nodes2 = root3.children.flatMap(
+  const root2 = markdown.parse(src);
+  const nodes2 = root2.children.flatMap(
     (n3) => n3.type === "paragraph" || n3.type === "heading" ? n3.children : []
   );
   return nodes2.length ? nodes2 : [{ type: "text", value: src }];
@@ -25456,8 +24779,8 @@ var inline = (src) => {
 var toText = (nodes2) => nodes2.map((n3) => n3.type === "image" ? n3.alt ?? "" : n3.value ?? toText(n3.children ?? [])).join("");
 var plain = (src) => toText(inline(src)).trim();
 var URL_IN_LINE = /https?:\/\/[^\s<>\]]+/gi;
-var trim = (u3) => {
-  let url = u3.replace(/[.,;:!?'"]+$/, "");
+var trim = (u4) => {
+  let url = u4.replace(/[.,;:!?'"]+$/, "");
   while (url.endsWith(")") && (url.match(/\(/g) ?? []).length < (url.match(/\)/g) ?? []).length)
     url = url.slice(0, -1);
   return url;
@@ -26754,14 +26077,14 @@ var hashHex = (s3) => {
   }
   return (h4 >>> 0).toString(16).padStart(8, "0").slice(0, 7);
 };
-var urlOf = (u3) => {
+var urlOf = (u4) => {
   try {
-    return new URL(u3);
+    return new URL(u4);
   } catch {
     return null;
   }
 };
-var domainOf = (u3) => (urlOf(u3)?.hostname ?? "").replace(/^www\./, "");
+var domainOf = (u4) => (urlOf(u4)?.hostname ?? "").replace(/^www\./, "");
 var dec = (s3) => {
   try {
     return decodeURIComponent(s3);
@@ -26769,14 +26092,14 @@ var dec = (s3) => {
     return s3;
   }
 };
-var pathOf = (u3) => {
-  const url = urlOf(u3);
-  return url ? dec(url.pathname + url.search + url.hash) : u3;
+var pathOf = (u4) => {
+  const url = urlOf(u4);
+  return url ? dec(url.pathname + url.search + url.hash) : u4;
 };
 var slugTag = (t3) => t3.trim().toLowerCase().replace(/^#/, "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9/\-\s_]/g, "").replace(/[\s_]+/g, "-").slice(0, 40);
-function kindOf(u3) {
-  const h4 = domainOf(u3);
-  const p2 = (urlOf(u3)?.pathname ?? "").toLowerCase();
+function kindOf(u4) {
+  const h4 = domainOf(u4);
+  const p2 = (urlOf(u4)?.pathname ?? "").toLowerCase();
   if (/arxiv|biorxiv|medrxiv|chemrxiv|ssrn|osf\.io|researchgate/.test(h4)) return "Preprint";
   if (/doi\.org|nature\.com|science\.org|aps\.org|springer|wiley|sciencedirect|pnas|acs\.org|iop|ncbi\.nlm|pmc\.|mdpi|frontiersin|cambridge\.org|jstor|projecteuclid|rsc\.org|emerald|plos|cell\.com|elifesciences|sagepub|tandfonline|ieee/.test(
     h4
@@ -26813,25 +26136,25 @@ var MONTHS = [
   "december"
 ];
 var pad = (n3, w2 = 2) => String(n3).padStart(w2, "0");
-function readDate(text8) {
-  const iso = text8.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+function readDate(text7) {
+  const iso = text7.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (iso)
     return {
       day: `${iso[1]}-${pad(Number(iso[2]))}-${pad(Number(iso[3]))}`,
-      rest: text8.replace(iso[0], "").trim()
+      rest: text7.replace(iso[0], "").trim()
     };
-  const long = text8.match(
+  const long = text7.match(
     /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i
   );
-  const euro = text8.match(
+  const euro = text7.match(
     /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?,?\s+(\d{4})\b/i
   );
   const m2 = long ? { mon: long[1], d: long[2], y: long[3], all: long[0] } : euro ? { mon: euro[2], d: euro[1], y: euro[3], all: euro[0] } : void 0;
   if (!m2) return void 0;
-  const month = MONTHS.findIndex((name2) => name2.startsWith(m2.mon.toLowerCase().slice(0, 3))) + 1;
+  const month = MONTHS.findIndex((name) => name.startsWith(m2.mon.toLowerCase().slice(0, 3))) + 1;
   const day = Number(m2.d);
   if (!month || day < 1 || day > 31) return void 0;
-  return { day: `${m2.y}-${pad(month)}-${pad(day)}`, rest: text8.replace(m2.all, "").trim() };
+  return { day: `${m2.y}-${pad(month)}-${pad(day)}`, rest: text7.replace(m2.all, "").trim() };
 }
 function readCreated(v2) {
   const t3 = v2.trim();
@@ -26844,21 +26167,21 @@ function readCreated(v2) {
 }
 var truthy = (v2) => /^(true|yes|y|1|on|pinned)$/i.test(v2.trim());
 function fromFence(source, day, order2) {
-  const f3 = parseFence(source);
-  const one4 = (v2) => (Array.isArray(v2) ? v2.join(", ") : v2 ?? "").trim();
-  const url = one4(f3.url ?? f3.href ?? f3.link);
+  const f4 = parseFence(source);
+  const one3 = (v2) => (Array.isArray(v2) ? v2.join(", ") : v2 ?? "").trim();
+  const url = one3(f4.url ?? f4.href ?? f4.link);
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) return new Error("a link needs a `url`");
-  const tagsRaw = f3.tags ?? f3.tag ?? [];
+  const tagsRaw = f4.tags ?? f4.tag ?? [];
   const tags = (Array.isArray(tagsRaw) ? tagsRaw : tagsRaw.split(/[,\s]+/)).map(slugTag).filter(Boolean);
-  const created = readCreated(one4(f3.created ?? f3.date ?? f3.added));
-  const title = one4(f3.title);
-  const note2 = one4(f3.note ?? f3.notes ?? f3.description);
+  const created = readCreated(one3(f4.created ?? f4.date ?? f4.added));
+  const title = one3(f4.title);
+  const note2 = one3(f4.note ?? f4.notes ?? f4.description);
   return {
     url,
     title: title ? plain(title) : void 0,
     note: note2 || void 0,
     tags: [...new Set(tags)],
-    pinned: truthy(one4(f3.pin ?? f3.pinned)),
+    pinned: truthy(one3(f4.pin ?? f4.pinned)),
     day: created ? created.slice(0, 10) : day,
     created: created && created.length > 10 ? created : void 0,
     order: order2
@@ -26868,8 +26191,8 @@ var MD_LINK = /\[([^\]]*)\]\(\s*<?(https?:\/\/[^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/i;
 var ANGLE = /<(https?:\/\/[^>\s]+)>/i;
 var BARE = /https?:\/\/[^\s<>]+/i;
 var TAG_LIST = /;;([\s\S]*?);;/;
-var trimUrl = (u3) => {
-  let url = u3.replace(/[.,;:!?'"]+$/, "");
+var trimUrl = (u4) => {
+  let url = u4.replace(/[.,;:!?'"]+$/, "");
   while (url.endsWith(")") && (url.match(/\(/g) ?? []).length < (url.match(/\)/g) ?? []).length)
     url = url.slice(0, -1);
   return url;
@@ -26917,11 +26240,11 @@ function fromItem(raw3, day, order2) {
     note2 = [tail];
   }
   const more = lines.slice(1).filter((l3) => !/^(?:[-*+]|\d+[.)])\s*$/.test(l3)).join(" ");
-  const text8 = squash([...note2, more].filter(Boolean).join(" "));
+  const text7 = squash([...note2, more].filter(Boolean).join(" "));
   return {
     url,
     title: title ? plain(title) : void 0,
-    note: text8 || void 0,
+    note: text7 || void 0,
     tags: [...new Set(tags)],
     pinned,
     day,
@@ -27538,12 +26861,12 @@ var prompts_default = "#gsn-app .gsn-scroll:has([data-gs-prompts]) {\n  containe
 var prompts_inline_default = 'var M=()=>/{{\\s*([a-zA-Z_][\\w]*(?:\\.[a-zA-Z_][\\w]*)*)\\s*}}/g,v=r=>[...new Set([...r.matchAll(M())].map(i=>i[1]))],x=(r,i)=>r.replace(M(),(s,n)=>Object.hasOwn(i,n)?i[n]:s);function T(){document.querySelectorAll("[data-gs-prompts]").forEach(r=>{if(r.dataset.ready)return;r.dataset.ready="true";let i=new AbortController,{signal:s}=i,n=JSON.parse(r.dataset.strings),H=r.querySelector(".pr-status"),t,C=a=>{H.textContent=a},w=async(a,e)=>{try{return await navigator.clipboard.writeText(a),e.textContent=n.copied,C(n.copied),!0}catch{return C(n.failed),!1}},S=(a,e)=>{t?.remove(),t=document.createElement("dialog"),t.className="gs-prompt-dialog",t.setAttribute("aria-labelledby","pr-dialog-title");let d=document.createElement("form"),m=document.createElement("header"),b=document.createElement("h2");b.id="pr-dialog-title",b.textContent=e.dataset.promptTitle??n.customize;let l=document.createElement("button");l.type="button",l.textContent="\\xD7",l.setAttribute("aria-label",n.close),l.addEventListener("click",()=>t?.close(),{signal:s}),m.append(b,l);let E=document.createElement("p");E.className="pr-dialog-hint",E.textContent=`${n.customize}. ${n.hint}`;let y=document.createElement("div");y.className="pr-fields";let L=Object.create(null),A=[],g=document.createElement("label");g.className="pr-result-label",g.textContent=n.result;let f=document.createElement("textarea");f.readOnly=!0,f.rows=7,f.value=a,g.append(f);for(let o of v(a)){let c=document.createElement("label");c.textContent=o.replace(/_/g," ");let u=document.createElement("textarea");u.name=o,u.rows=2,u.required=!0,u.addEventListener("input",()=>{L[o]=u.value,f.value=x(a,L)},{signal:s}),A.push(u),c.append(u),y.append(c)}let p=document.createElement("button");p.type="submit",p.className="pr-submit",p.textContent=n.submit;let h=document.createElement("p");h.setAttribute("role","status"),d.addEventListener("submit",async o=>{o.preventDefault(),p.disabled=!0,await w(x(a,L),e)?t?.close():h.textContent=n.failed,p.disabled=!1},{signal:s}),d.append(m,E,y,g,h,p),t.append(d),document.body.append(t),t.addEventListener("click",o=>{if(o.target!==t)return;let c=t.getBoundingClientRect();(o.clientX<c.left||o.clientX>c.right||o.clientY<c.top||o.clientY>c.bottom)&&t?.close()},{signal:s}),t.addEventListener("close",()=>{e.focus(),t?.remove()},{signal:s}),t.showModal(),A[0]?.focus()};r.addEventListener("click",a=>{let e=a.target.closest("button");if(!e)return;for(let[m,b]of[["promptLayout","layout"],["promptPreview","preview"]])if(e.dataset[m]){r.dataset[b]=e.dataset[m],e.parentElement.querySelectorAll("button").forEach(l=>l.setAttribute("aria-pressed",String(l===e)));return}if(!e.hasAttribute("data-prompt-copy"))return;let d=e.closest(".pr-prompt").querySelector("[data-prompt-source]").textContent;v(d).length?S(d,e):w(d,e)},{signal:s}),window.addCleanup?.(()=>{i.abort(),t?.close(),t?.remove(),delete r.dataset.ready})})}document.addEventListener("nav",T);document.addEventListener("render",T);\n';
 
 // src/prompts.ts
-var text7 = (value) => ({ type: "text", value });
+var text6 = (value) => ({ type: "text", value });
 var el2 = (tag, props, children = []) => ({ type: "paragraph", data: { hName: tag, hProperties: props }, children });
 var raw2 = (tag, props, value) => ({
   type: "paragraph",
   children: [],
-  data: { hName: tag, hProperties: props, hChildren: [text7(value)] }
+  data: { hName: tag, hProperties: props, hChildren: [text6(value)] }
 });
 var plain2 = (nodes2) => nodes2.map((node2) => {
   const n3 = node2;
@@ -27574,14 +26897,14 @@ var remarkPrompts = (options = {}) => (tree, file) => {
     } else if (isPromptFence(node2) && !current) {
       sections.push(
         current = {
-          heading: { type: "heading", depth: 2, children: [text7(t3.untitled)] },
+          heading: { type: "heading", depth: 2, children: [text6(t3.untitled)] },
           nodes: [node2]
         }
       );
     } else if (current) current.nodes.push(node2);
     else intro.push(node2);
   }
-  const button = (label2, props = {}) => el2("button", { type: "button", ...props }, [text7(label2)]);
+  const button = (label2, props = {}) => el2("button", { type: "button", ...props }, [text6(label2)]);
   const group2 = (label2, attr, choices) => el2(
     "div",
     { className: ["pr-segment"], role: "group", ariaLabel: label2 },
@@ -27599,7 +26922,7 @@ var remarkPrompts = (options = {}) => (tree, file) => {
     );
     return el2("section", { className: ["pr-card"], ariaLabelledBy: id }, [
       el2("header", { className: ["pr-card-head"] }, [
-        el2("span", { className: ["pr-number"], ariaLabel: String(i2 + 1) }, [text7(roman(i2 + 1))]),
+        el2("span", { className: ["pr-number"], ariaLabel: String(i2 + 1) }, [text6(roman(i2 + 1))]),
         { ...heading2, data: { hProperties: { id } } }
       ]),
       ...nodes2.map((node2) => {
@@ -27612,7 +26935,7 @@ var remarkPrompts = (options = {}) => (tree, file) => {
           el2("div", { className: ["pr-rendered"] }, preview.children.map(inert)),
           el2("footer", { className: ["pr-prompt-foot"] }, [
             el2("span", {}, [
-              text7(variables.length ? `${variables.length} ${t3.variables}` : t3.ready)
+              text6(variables.length ? `${variables.length} ${t3.variables}` : t3.ready)
             ]),
             button(t3.copy, { dataPromptCopy: "", dataPromptTitle: title })
           ])
@@ -27634,13 +26957,13 @@ var remarkPrompts = (options = {}) => (tree, file) => {
       [
         el2("div", { className: ["pr-toolbar"] }, [
           el2("span", { className: ["pr-count"] }, [
-            text7(`${roman(sections.length) || "0"} / ${t3.index}`)
+            text6(`${roman(sections.length) || "0"} / ${t3.index}`)
           ]),
           group2(t3.layout, "data-prompt-layout", ["grid", "list"]),
           group2(t3.preview, "data-prompt-preview", ["rendered", "source"])
         ]),
         el2("div", { className: ["pr-cards"] }, cards),
-        ...!cards.length ? [el2("p", {}, [text7(t3.empty)])] : [],
+        ...!cards.length ? [el2("p", {}, [text6(t3.empty)])] : [],
         el2("p", { className: ["pr-status"], role: "status", ariaLive: "polite" })
       ]
     )
@@ -27662,19 +26985,19 @@ var field = (value) => (Array.isArray(value) ? value.join(" ") : value ?? "").tr
 function parseProgramme(source) {
   const items = [];
   for (const line of source.split(/\r?\n/)) {
-    const start2 = line.match(/^-\s+(.*)$/);
-    if (start2) items.push([start2[1]]);
+    const start = line.match(/^-\s+(.*)$/);
+    if (start) items.push([start[1]]);
     else if (items.length) items[items.length - 1].push(line.replace(/^\s{1,2}/, ""));
   }
   return items.map((lines) => {
-    const f3 = parseFence(lines.join("\n"));
-    const stage = Number.parseInt(field(f3.stage), 10);
+    const f4 = parseFence(lines.join("\n"));
+    const stage = Number.parseInt(field(f4.stage), 10);
     return {
-      id: field(f3.id),
-      title: field(f3.title),
-      question: field(f3.question),
+      id: field(f4.id),
+      title: field(f4.title),
+      question: field(f4.question),
       stage: Number.isFinite(stage) && stage >= 0 ? stage : 0,
-      next: field(f3.next)
+      next: field(f4.next)
     };
   });
 }
@@ -39054,18 +38377,18 @@ var walk = (dir, out = []) => {
 };
 var index2 = /* @__PURE__ */ new Map();
 function resolveDrawing(contentDir, target) {
-  const root3 = default2.resolve(contentDir);
+  const root2 = default2.resolve(contentDir);
   const names = [target, `${target}.md`].map((t3) => t3.replace(/^\/+/, ""));
-  for (const name2 of names) {
-    const direct = default2.join(root3, name2);
-    if (direct.startsWith(root3 + default2.sep) && fs2.existsSync(direct)) return direct;
+  for (const name of names) {
+    const direct = default2.join(root2, name);
+    if (direct.startsWith(root2 + default2.sep) && fs2.existsSync(direct)) return direct;
   }
-  const find2 = (files2) => files2.find((f3) => names.some((n3) => f3.endsWith(default2.sep + default2.basename(n3))));
-  let files = index2.get(root3);
+  const find2 = (files2) => files2.find((f4) => names.some((n3) => f4.endsWith(default2.sep + default2.basename(n3))));
+  let files = index2.get(root2);
   let found = files && find2(files);
   if (!found) {
-    files = fs2.existsSync(root3) ? walk(root3) : [];
-    index2.set(root3, files);
+    files = fs2.existsSync(root2) ? walk(root2) : [];
+    index2.set(root2, files);
     found = find2(files);
   }
   return found;
@@ -39142,11 +38465,11 @@ var svgNode = (markup, theme) => {
     children: [svg3]
   };
 };
-var note = (text8) => ({
+var note = (text7) => ({
   type: "element",
   tagName: "p",
   properties: { className: ["gs-excalidraw-missing"] },
-  children: [{ type: "text", value: text8 }]
+  children: [{ type: "text", value: text7 }]
 });
 var rehypeExcalidraw = (contentDir) => () => async (tree) => {
   const mounts = [];
@@ -39156,15 +38479,15 @@ var rehypeExcalidraw = (contentDir) => () => async (tree) => {
   await Promise.all(
     mounts.map(async (node2) => {
       const target = String(node2.properties.dataGsExcalidraw);
-      const name2 = target.replace(/^.*\//, "").replace(/\.excalidraw(\.md)?$/, "");
+      const name = target.replace(/^.*\//, "").replace(/\.excalidraw(\.md)?$/, "");
       node2.tagName = "figure";
-      node2.properties.ariaLabel = name2;
+      node2.properties.ariaLabel = name;
       const width2 = Number(node2.properties.dataGsWidth);
       if (width2 > 0) node2.properties.style = `max-width: ${width2}px`;
       const file = resolveDrawing(contentDir, target);
       if (!file) {
         console.warn(`[graphcraft] Excalidraw drawing not found: ${target}`);
-        node2.children = [note(`Drawing not found: ${name2}`)];
+        node2.children = [note(`Drawing not found: ${name}`)];
         return;
       }
       try {
@@ -39172,7 +38495,7 @@ var rehypeExcalidraw = (contentDir) => () => async (tree) => {
         node2.children = [svgNode(light, "light"), svgNode(dark, "dark")];
       } catch (err) {
         console.warn(`[graphcraft] Excalidraw drawing failed to render: ${target}`, err);
-        node2.children = [note(`This drawing couldn't be rendered: ${name2}`)];
+        node2.children = [note(`This drawing couldn't be rendered: ${name}`)];
       }
     })
   );
@@ -39196,17 +38519,17 @@ var GraphcraftTransformer = (options) => {
     ],
     htmlPlugins: (ctx) => [...changelog.htmlPlugins(ctx), rehypeExcalidraw(ctx.argv.directory)],
     externalResources: (ctx) => {
-      const own7 = changelog.externalResources?.(ctx) ?? {};
+      const own6 = changelog.externalResources?.(ctx) ?? {};
       const tree = skills.externalResources?.(ctx) ?? {};
       const index3 = links.externalResources?.(ctx) ?? {};
       const prompt = prompts.externalResources?.(ctx) ?? {};
       return {
-        ...own7,
+        ...own6,
         css: [
           // The `graphsociety` frame's shell, notes and Chat. Unlayered and ahead of the rest,
           // where it sat when quartz/styles/custom.scss imported it.
           { content: graphsociety_default, inline: true },
-          ...own7.css ?? [],
+          ...own6.css ?? [],
           ...tree.css ?? [],
           ...index3.css ?? [],
           ...prompt.css ?? [],
@@ -39215,7 +38538,7 @@ var GraphcraftTransformer = (options) => {
           { content: clearance_default, inline: true }
         ],
         js: [
-          ...own7.js ?? [],
+          ...own6.js ?? [],
           ...tree.js ?? [],
           ...index3.js ?? [],
           ...prompt.js ?? [],

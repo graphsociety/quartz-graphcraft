@@ -1,7 +1,3 @@
-import type { Nodes } from "hast";
-import { toJsxRuntime } from "hast-util-to-jsx-runtime";
-import { Fragment, jsx, jsxs } from "preact/jsx-runtime";
-import type { ComponentChildren } from "preact";
 import type {
   QuartzComponent,
   QuartzComponentConstructor,
@@ -14,16 +10,27 @@ import ConstructionView from "./ConstructionView";
 import HomeHero from "./HomeHero";
 import TextCycler from "./TextCycler";
 import { Glyph, Masthead, Wordline } from "./Masthead";
-// @ts-expect-error
+// @ts-expect-error inline script is bundled as text
 import notesScript from "./scripts/notes.inline.ts";
 
-export type Entry = { slug: string; frontmatter: Record<string, any> };
+type Frontmatter = {
+  view?: string;
+  kind?: string;
+  maturity?: string;
+  title?: string;
+  description?: string;
+  date?: unknown;
+  stack?: string;
+  draft?: boolean | string;
+  unlisted?: boolean | string;
+};
+export type Entry = { slug: string; frontmatter: Frontmatter };
 export const selectArchiveEntries = (files: Entry[]) =>
   files.filter(
     (e) =>
       e.frontmatter?.kind &&
-      ![true, "true"].includes(e.frontmatter?.draft) &&
-      ![true, "true"].includes(e.frontmatter?.unlisted) &&
+      ![true, "true"].includes(e.frontmatter?.draft as boolean | string) &&
+      ![true, "true"].includes(e.frontmatter?.unlisted as boolean | string) &&
       e.frontmatter?.view === "article",
   );
 const label = (text: string) => <span class="label">{text}</span>;
@@ -49,18 +56,11 @@ export default ((
       ![true, "true"].includes(file.frontmatter?.unlisted as boolean | string),
   }) as QuartzComponent;
   const LandingBody: QuartzComponent = (props: QuartzComponentProps) => {
-    const { fileData, allFiles, tree } = props;
-    const f = fileData.frontmatter as Record<string, any>;
+    const { fileData } = props;
+    const f = fileData.frontmatter as Frontmatter;
     const view = f.view ?? "article";
     if (view === "home") return HomeHero(props);
     if (view === "construction") return ConstructionView(props);
-    const html = toJsxRuntime(tree as Nodes, {
-      Fragment,
-      jsx,
-      jsxs,
-      elementAttributeNameCase: "html",
-      stylePropertyNameCase: "css",
-    });
     if (view === "notes" || String(fileData.slug).startsWith("notes/")) {
       return <>todo...</>;
     }

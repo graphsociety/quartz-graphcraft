@@ -12,7 +12,12 @@
   },
   "plugins": ["@typescript-eslint"],
   "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended", "prettier"],
-  "ignorePatterns": ["dist", "node_modules", "src/components/hairline"],
+  "ignorePatterns": [
+    "dist",
+    "node_modules",
+    "src/components/hairline",
+    "src/components/scripts/hairline"
+  ],
   "rules": {
     "@typescript-eslint/no-unused-vars": [
       "error",

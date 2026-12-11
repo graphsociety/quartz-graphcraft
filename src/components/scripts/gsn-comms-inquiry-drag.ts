@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- listeners are on elements removed with their dialog */
 // Reorder rows in place so focus and pointer capture survive movement.
 export function wireInquiryDrag(
   list: HTMLUListElement,

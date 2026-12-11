@@ -16,7 +16,6 @@ import {
   rehypeExcalidraw,
 } from "./excalidraw";
 
-
 export const GraphcraftTransformer: QuartzTransformerPlugin<Partial<ChangelogOptions>> = (
   options,
 ) => {

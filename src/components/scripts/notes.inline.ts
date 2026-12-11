@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- wired once for the site's life; each page's `nav` needs it */
 import { notesGraphCounts } from "../../util/notes-graph";
 
 // Use the same published content index and slug resolution as Quartz Graph.

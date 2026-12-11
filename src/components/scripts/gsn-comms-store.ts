@@ -1,3 +1,19 @@
+import type {
+  WireActivity,
+  WireBody,
+  WireEmbed,
+  WireHistory,
+  WireLinkPreview,
+  WireMembership,
+  WireMessage,
+  WirePublicKey,
+  WireReactions,
+  WireResult,
+  WireRoom,
+  WireRoomUpdate,
+  WireServer,
+  WireUser,
+} from "./gsn-comms-wire";
 import { Tally, voteIn, withVote } from "./gsn-comms-forum";
 import { MENTION } from "./gsn-comms-markdown";
 
@@ -58,7 +74,7 @@ export interface Message {
   // never logged, so it has no message_id of its own.
   notice?: boolean;
   edited?: boolean; // its text changed after it was sent
-  body?: any; // the body as the server sent it, which an edit sends back (embeds by embed_id)
+  body?: WireBody; // the body as the server sent it, which an edit sends back (embeds by embed_id)
 }
 
 // Where a message sits in its timeline: logged ones by their id (a commit time in ms),
@@ -140,11 +156,12 @@ export const linkPreviewExt = (links: Embed[]) =>
       ]),
   );
 
-export function embedsOf(body: any, previews?: Record<string, unknown>): Embed[] {
+export function embedsOf(body: WireBody | undefined, previews?: Record<string, unknown>): Embed[] {
   if (!Array.isArray(body?.embeds)) return [];
-  const embeds: Embed[] = body.embeds
-    .filter((e: any) => e && typeof e === "object")
-    .map((source: any, i: number) => {
+  const raw = body.embeds;
+  const embeds = raw
+    .filter((e) => e && typeof e === "object")
+    .map((source, i): Embed => {
       const saved =
         source.kind === "link" &&
         typeof source.url === "string" &&
@@ -152,22 +169,22 @@ export function embedsOf(body: any, previews?: Record<string, unknown>): Embed[]
         Object.hasOwn(previews, source.url)
           ? previews[source.url]
           : undefined;
-      const e =
+      const e: WireEmbed =
         saved && typeof saved === "object"
           ? {
               ...source,
               og: { ...saved, ...(source.og && typeof source.og === "object" ? source.og : {}) },
             }
           : source;
-      const metadata = saved as any;
+      const metadata = saved as WireLinkPreview | undefined;
       const hosted =
-        source.kind === "link" &&
-        metadata &&
-        (typeof metadata.image_embed_id === "string"
-          ? body.embeds.find((candidate: any) => candidate?.embed_id === metadata.image_embed_id)
-          : Number.isInteger(metadata.image_embed_index)
-            ? body.embeds[metadata.image_embed_index]
-            : undefined);
+        source.kind === "link" && metadata
+          ? typeof metadata.image_embed_id === "string"
+            ? raw.find((candidate) => candidate?.embed_id === metadata.image_embed_id)
+            : Number.isInteger(metadata.image_embed_index)
+              ? raw[metadata.image_embed_index as number]
+              : undefined
+          : undefined;
       const upload = hosted?.kind === "upload" ? hosted : undefined;
       const img = upload?.og?.image ?? e.og?.image;
       const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
@@ -276,14 +293,14 @@ const DEFAULT_URL = "wss://graphsociety.org/ws";
 type Frame = {
   id?: string;
   method?: string;
-  params?: any;
-  result?: any;
+  params?: object;
+  result?: WireResult;
   error?: { code: number | string; message: string };
 };
 
 // Avatar and bio from a user object. Current user objects are complete, so a missing ext
 // clears the bio; `removed` names fields a change cleared.
-function profileFields(u: any, prev?: User): Pick<User, "avatar" | "bio" | "roles"> {
+function profileFields(u: WireUser, prev?: User): Pick<User, "avatar" | "bio" | "roles"> {
   const removed: unknown[] = Array.isArray(u.removed) ? u.removed : [];
   const avatar =
     typeof u.avatar === "string" && u.avatar
@@ -318,7 +335,9 @@ export function savedConfig(): ApronConfig {
         ...(typeof raw.token === "string" && raw.token ? { token: raw.token } : {}),
       };
     }
-  } catch {}
+  } catch {
+    // Storage is unavailable or its value unreadable: keep the default.
+  }
   // The site may name a default server at build time (APRON_URL, frames/GraphSocietyFrame.tsx).
   const url = document.getElementById("gsn-app")?.dataset.gsnApron;
   return { url: url || DEFAULT_URL, name: "" };
@@ -328,9 +347,9 @@ export function recentServers(): RecentServer[] {
   try {
     const raw = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
-    return raw
-      .filter((r: any) => r && typeof r.url === "string" && r.url)
-      .map((r: any) => ({
+    return (raw as RecentServer[])
+      .filter((r) => r && typeof r.url === "string" && r.url)
+      .map((r) => ({
         url: r.url,
         title: typeof r.title === "string" ? r.title : "",
         avatar: typeof r.avatar === "string" ? r.avatar : "",
@@ -349,7 +368,9 @@ function saveRecent(list: RecentServer[]) {
   const kept = list.filter((r) => r.starred || ++unstarred <= RECENT_MAX);
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(kept));
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
 }
 
 // Adds or updates a recent server; `change` merges into what is kept for it.
@@ -381,7 +402,9 @@ function saveConfig(config: ApronConfig | null) {
   try {
     if (config) localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
     else localStorage.removeItem(CONFIG_KEY);
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
 }
 
 // ---------- WebAuthn (§4.10): options arrive as WebAuthn JSON, binary as base64url ----------
@@ -396,30 +419,34 @@ const toB64 = (buf: ArrayBuffer | null | undefined) => {
   for (const byte of new Uint8Array(buf)) s += String.fromCharCode(byte);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
-const PKC = () => window.PublicKeyCredential as any;
+// Not every browser with passkeys reads WebAuthn JSON itself.
+const PKC = () => window.PublicKeyCredential as Partial<typeof PublicKeyCredential> | undefined;
 
-function creationOptions(o: any): PublicKeyCredentialCreationOptions {
-  if (PKC()?.parseCreationOptionsFromJSON) return PKC().parseCreationOptionsFromJSON(o);
+function creationOptions(o: WirePublicKey): PublicKeyCredentialCreationOptions {
+  const native = PKC()?.parseCreationOptionsFromJSON?.(o);
+  if (native) return native;
   return {
     ...o,
     challenge: fromB64(o.challenge),
     user: { ...o.user, id: fromB64(o.user.id) },
-    excludeCredentials: (o.excludeCredentials ?? []).map((c: any) => ({ ...c, id: fromB64(c.id) })),
-  };
+    excludeCredentials: (o.excludeCredentials ?? []).map((c) => ({ ...c, id: fromB64(c.id) })),
+  } as PublicKeyCredentialCreationOptions;
 }
 
-function requestOptions(o: any): PublicKeyCredentialRequestOptions {
-  if (PKC()?.parseRequestOptionsFromJSON) return PKC().parseRequestOptionsFromJSON(o);
+function requestOptions(o: WirePublicKey): PublicKeyCredentialRequestOptions {
+  const native = PKC()?.parseRequestOptionsFromJSON?.(o);
+  if (native) return native;
   return {
     ...o,
     challenge: fromB64(o.challenge),
-    allowCredentials: (o.allowCredentials ?? []).map((c: any) => ({ ...c, id: fromB64(c.id) })),
-  };
+    allowCredentials: (o.allowCredentials ?? []).map((c) => ({ ...c, id: fromB64(c.id) })),
+  } as PublicKeyCredentialRequestOptions;
 }
 
 function credentialJSON(c: PublicKeyCredential): Record<string, unknown> {
-  if (typeof (c as any).toJSON === "function") return (c as any).toJSON();
-  const r = c.response as any;
+  const native = c as Partial<Pick<PublicKeyCredential, "toJSON">>;
+  if (native.toJSON) return native.toJSON() as unknown as Record<string, unknown>;
+  const r = c.response as AuthenticatorAttestationResponse | AuthenticatorAssertionResponse;
   const response: Record<string, unknown> = { clientDataJSON: toB64(r.clientDataJSON) };
   if ("attestationObject" in r) {
     response.attestationObject = toB64(r.attestationObject);
@@ -440,7 +467,7 @@ function credentialJSON(c: PublicKeyCredential): Record<string, unknown> {
 }
 
 // The RP ID must be the server's host or a domain it is under (§4.10).
-function rpIdOf(o: any, serverUrl: string, action: string) {
+function rpIdOf(o: WirePublicKey, serverUrl: string, action: string) {
   const host = new URL(serverUrl).hostname;
   const rp = (action === "register" ? o.rp?.id : o.rpId) || window.location.hostname;
   if (host !== rp && !host.endsWith(`.${rp}`))
@@ -507,7 +534,10 @@ class CommsStore {
   private listeners = new Set<() => void>();
   private arrivals = new Set<(m: Message) => void>();
   private ws: WebSocket | null = null;
-  private pending = new Map<string, { resolve: (r: any) => void; reject: (e: Error) => void }>();
+  private pending = new Map<
+    string,
+    { resolve: (r: WireResult) => void; reject: (e: Error) => void }
+  >();
   private seq = 0;
   private ping = 0;
   private retry = 0;
@@ -560,7 +590,7 @@ class CommsStore {
   }
 
   // An `activity` frame: typing starts or stops; a read cursor alone changes nothing here.
-  private activityFrame(p: any) {
+  private activityFrame(p: WireActivity) {
     if (p.typing === undefined) return;
     const id = String(p.from?.user_id ?? "");
     if (!id || id === this.me?.id) return;
@@ -743,11 +773,11 @@ class CommsStore {
     this.pending.clear();
   }
 
-  private call<T = any>(method: string, params: Record<string, unknown> = {}): Promise<T> {
+  private call(method: string, params: Record<string, unknown> = {}): Promise<WireResult> {
     const ws = this.ws;
     if (!ws || ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error("Not connected"));
     const id = `gsn-${Date.now().toString(36)}-${++this.seq}`;
-    return new Promise<T>((resolve, reject) => {
+    return new Promise<WireResult>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       ws.send(JSON.stringify({ method, id, params }));
     });
@@ -771,28 +801,30 @@ class CommsStore {
       } else p.resolve(frame.result ?? {});
       return;
     }
-    const params = frame.params ?? {};
+    const params: object = frame.params ?? {};
     switch (frame.method) {
       case "server":
         return void this.signIn(params);
       case "room_update":
         return this.roomUpdate(params);
       case "message":
-        return this.addMessages([params], true);
+        return this.addMessages([params as WireMessage], true);
       case "reactions":
-        return this.addReactions([params]);
+        return this.addReactions([params as WireReactions]);
       case "activity":
         return this.activityFrame(params);
-      case "user":
-        for (const u of [params.you, params.new]) if (u) this.addUsers([u]);
-        if (params.you) this.mergeYou(params.you);
+      case "user": {
+        const { you, new: user } = params as { you?: WireUser; new?: WireUser };
+        for (const u of [you, user]) if (u) this.addUsers([u]);
+        if (you) this.mergeYou(you);
         return this.changed();
+      }
     }
   }
 
   // A `server` frame: on a new connection, sign in; later ones (a server MAY send one after
   // a sign-in) only refresh what the server offers.
-  private async signIn(server: any) {
+  private async signIn(server: WireServer) {
     if (num(server.apron) < 10) {
       this.error = "This server speaks an older Apron protocol.";
     }
@@ -863,12 +895,14 @@ class CommsStore {
     this.changed();
     fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((cat: any) => {
+      .then((cat: unknown) => {
         if (this.emojiCatalog !== request) return;
         if (!cat || typeof cat !== "object" || Array.isArray(cat))
           throw new Error("Invalid emoji catalog");
         const next = new Map<string, CustomEmoji>();
-        for (const [key, e] of Object.entries<any>(cat)) {
+        for (const [key, e] of Object.entries(
+          cat as Record<string, Record<string, unknown> | null>,
+        )) {
           if (!/^:[A-Za-z0-9_+-]+:$/.test(key) || typeof e?.url !== "string") continue;
           next.set(key, {
             url: e.url,
@@ -918,7 +952,7 @@ class CommsStore {
   }
 
   // Who the connection is now: start again from that identity's rooms.
-  private async afterAuth(result: any, scheme: SignInScheme) {
+  private async afterAuth(result: WireResult, scheme: SignInScheme) {
     if (!result?.you) throw new Error("The server did not sign you in.");
     if (typeof result.token === "string" && result.token) this.saveToken(result.token);
     this.authed = true;
@@ -1038,7 +1072,7 @@ class CommsStore {
 
   // ---------- merging ----------
 
-  private addUsers(list: any[]) {
+  private addUsers(list: (WireUser | undefined)[]) {
     for (const u of list) {
       if (!u?.user_id) continue;
       const id = String(u.user_id);
@@ -1053,7 +1087,7 @@ class CommsStore {
   }
 
   // `you`: my own user object, whose status is the one I chose.
-  private mergeYou(you: any) {
+  private mergeYou(you: WireUser) {
     const prev = this.me;
     const id = String(you.user_id ?? prev?.id ?? "");
     if (!id) return;
@@ -1093,7 +1127,7 @@ class CommsStore {
     this.changed();
   }
 
-  private addRooms(list: any[], joined: boolean) {
+  private addRooms(list: WireRoom[], joined: boolean) {
     for (const r of list) {
       if (!r?.room_id) continue;
       const id = String(r.room_id);
@@ -1125,7 +1159,7 @@ class CommsStore {
   }
 
   // Membership records as feed events; each record once, whichever way it arrived.
-  private addMemberEvents(list: any[]) {
+  private addMemberEvents(list: WireMembership[]) {
     for (const m of list) {
       if (!m?.room_id || !Array.isArray(m.members)) continue;
       const room = String(m.room_id);
@@ -1148,7 +1182,7 @@ class CommsStore {
     }
   }
 
-  private roomUpdate(p: any) {
+  private roomUpdate(p: WireRoomUpdate) {
     this.addUsers(p.users ?? []);
     this.addRooms(p.joined ?? [], true);
     // Renames and description changes, and threads appearing in rooms the user is in.
@@ -1172,7 +1206,7 @@ class CommsStore {
     this.changed();
   }
 
-  private addMessages(list: any[], arriving: boolean) {
+  private addMessages(list: WireMessage[], arriving: boolean) {
     for (const m of list) {
       if (m?.from?.user_id === "~private" && !m.message_id) {
         this.notice(
@@ -1257,7 +1291,7 @@ class CommsStore {
     this.changed();
   }
 
-  private addReactions(list: any[]) {
+  private addReactions(list: WireReactions[]) {
     for (const r of list) {
       for (const tally of this.tallies.values())
         if (tally.has(String(r.message_id))) tally.addReactions(r);
@@ -1360,10 +1394,10 @@ class CommsStore {
         });
         // Records keep people as they were then: only those not known yet.
         const people = [
-          ...(h.memberships ?? []).flatMap((m: any) => (m.members ?? []).map((x: any) => x.user)),
-          ...(h.messages ?? []).map((m: any) => m.from),
+          ...(h.memberships ?? []).flatMap((m) => (m.members ?? []).map((x) => x.user)),
+          ...(h.messages ?? []).map((m) => m.from),
         ];
-        this.addUsers(people.filter((u: any) => u?.user_id && !this.users.has(String(u.user_id))));
+        this.addUsers(people.filter((u) => u?.user_id && !this.users.has(String(u.user_id))));
         tally.addPage(h);
         tally.more = !!h.more;
         if (!h.more) break;
@@ -1409,10 +1443,8 @@ class CommsStore {
   }
 
   // One page of history: what it holds, and where the next older one ends.
-  private addPage(roomId: string, h: any) {
-    this.addUsers(
-      (h.memberships ?? []).flatMap((m: any) => (m.members ?? []).map((x: any) => x.user)),
-    );
+  private addPage(roomId: string, h: WireHistory) {
+    this.addUsers((h.memberships ?? []).flatMap((m) => (m.members ?? []).map((x) => x.user)));
     this.addMemberEvents(h.memberships ?? []);
     this.addMessages(h.messages ?? [], false);
     this.addReactions(h.reactions ?? []);
@@ -1595,8 +1627,8 @@ class CommsStore {
     await this.writeFiles(uploads, result);
   }
 
-  private async writeFiles(files: { file: Blob; name: string }[], result: any) {
-    const writes: { write_url?: string }[] = Array.isArray(result?.embeds) ? result.embeds : [];
+  private async writeFiles(files: { file: Blob; name: string }[], result: WireResult) {
+    const writes = Array.isArray(result?.embeds) ? result.embeds : [];
     const failed: string[] = [];
     await Promise.all(
       files.map(async (f, i) => {
@@ -1659,17 +1691,19 @@ class CommsStore {
   async editMessage(messageId: string, text: string, links?: Embed[]) {
     const m = this.findMessage(messageId);
     if (!m || m.notice) return;
-    const { mentions: _, og: __, ...rest } = m.body ?? {};
+    const { mentions: _, og: __, ...rest }: WireBody = m.body ?? {};
     const body: Record<string, unknown> = { ...rest, text };
     const uploads: { file: Blob; name: string }[] = [];
     if (links) {
-      const old: any[] = Array.isArray(m.body?.embeds) ? m.body.embeds : [];
+      const old = Array.isArray(m.body?.embeds) ? m.body.embeds : [];
       links = links.map((e) => ({
         ...e,
         imageEmbedId: m.embeds.find((prev) => prev.kind === "link" && prev.url === e.url)
           ?.imageEmbedId,
       }));
-      const previousImages = new Set(m.embeds.filter((e) => e.previewImage).map((e) => e.id));
+      const previousImages = new Set<string | undefined>(
+        m.embeds.filter((e) => e.previewImage).map((e) => e.id),
+      );
       const keptImages = new Set(links.map((e) => e.imageEmbedId));
       const attachments = old.filter(
         (e) => e.kind !== "link" && (!previousImages.has(e.embed_id) || keptImages.has(e.embed_id)),
@@ -1715,9 +1749,9 @@ class CommsStore {
         m.text,
         m.embeds.filter((x) => x.kind === "link" && x.id !== embedId),
       );
-    const { og: _, ...body } = m.body ?? { text: m.text };
+    const { og: _, ...body }: WireBody = m.body ?? { text: m.text };
     body.embeds = (Array.isArray(m.body?.embeds) ? m.body.embeds : []).filter(
-      (raw: any, i: number) => String(raw?.embed_id ?? i) !== embedId,
+      (raw, i) => String(raw?.embed_id ?? i) !== embedId,
     );
     const params: Record<string, unknown> = { message_id: messageId, room_id: m.room, body };
     if (m.replyTo) params.reply_to = { message_id: m.replyTo };
@@ -1731,7 +1765,7 @@ class CommsStore {
     const m = this.findMessage(messageId);
     if (!m || m.notice) throw new Error("That message is no longer here.");
     if (m.room === roomId) return;
-    const { og: _, ...body } = m.body ?? { text: m.text };
+    const { og: _, ...body }: WireBody = m.body ?? { text: m.text };
     const params: Record<string, unknown> = { message_id: messageId, room_id: roomId, body };
     if (m.replyTo) params.reply_to = { message_id: m.replyTo };
     await this.call("message", params);
@@ -1834,7 +1868,9 @@ export function setMute(roomId: string, until: number) {
   else delete all[roomId];
   try {
     localStorage.setItem(MUTE_KEY, JSON.stringify(all));
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
 }
 
 export const comms = new CommsStore();

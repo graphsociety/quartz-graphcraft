@@ -82,8 +82,23 @@ bob [2026-11-25 10:48]
   );
 });
 
+// What a move sends, and the store's private side, as this test reaches them.
+type SentParams = {
+  room_id: string;
+  message_id: string;
+  body: { embeds: { embed_id: string }[] };
+  reply_to: unknown;
+};
+type StoreInternals = {
+  call: (method: string, params: unknown) => Promise<unknown>;
+  me: { id: string } | null;
+  rooms: Map<string, { unread: number }>;
+  messages: Map<string, { edited?: boolean }[]>;
+  addMessages(list: unknown[], arriving: boolean): void;
+};
+
 test("a move keeps the body and reply, and an older snapshot does not undo it", async () => {
-  const store = comms as any;
+  const store = comms as unknown as StoreInternals;
   const original = store.call;
   const room = (id: string) => ({ id, title: id, unread: 0, latest: 0, members: new Set() });
   const snap = (room_id: string, log_id: string, more = {}) => ({
@@ -95,8 +110,8 @@ test("a move keeps the body and reply, and an older snapshot does not undo it", 
     reply_to: { message_id: "900" },
     ...more,
   });
-  let params: any;
-  store.call = async (_: string, p: unknown) => ((params = p), {});
+  let params!: SentParams;
+  store.call = async (_: string, p: unknown) => ((params = p as SentParams), {});
   store.me = { id: "ada" };
   store.rooms.set("general", room("general"));
   store.rooms.set("thread", room("thread"));
@@ -111,11 +126,11 @@ test("a move keeps the body and reply, and an older snapshot does not undo it", 
 
     // Moved into a thread not loaded here: gone from the room, and not news in the thread.
     store.addMessages([snap("thread", "2000", { prev_room_id: "general" })], true);
-    assert.equal(store.messages.get("general").length, 0);
-    assert.equal(store.rooms.get("thread").unread, 0);
+    assert.equal(store.messages.get("general")!.length, 0);
+    assert.equal(store.rooms.get("thread")!.unread, 0);
     // The room's older page still holds the snapshot from before the move.
     store.addMessages([snap("general", "1000")], false);
-    assert.equal(store.messages.get("general").length, 0);
+    assert.equal(store.messages.get("general")!.length, 0);
     // The thread's own history shows it, unedited.
     store.messages.set("thread", []);
     store.addMessages(
@@ -123,12 +138,12 @@ test("a move keeps the body and reply, and an older snapshot does not undo it", 
       false,
     );
     store.addMessages([snap("general", "1000")], false);
-    assert.equal(store.messages.get("thread").length, 1);
-    assert.equal(store.messages.get("thread")[0].edited, false);
+    assert.equal(store.messages.get("thread")!.length, 1);
+    assert.equal(store.messages.get("thread")![0].edited, false);
     // And moved back, it is in the room alone.
     store.addMessages([snap("general", "3000", { prev_room_id: "thread" })], true);
-    assert.equal(store.messages.get("general").length, 1);
-    assert.equal(store.messages.get("thread").length, 0);
+    assert.equal(store.messages.get("general")!.length, 1);
+    assert.equal(store.messages.get("thread")!.length, 0);
   } finally {
     store.call = original;
     store.me = null;

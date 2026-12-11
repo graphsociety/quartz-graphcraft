@@ -2,6 +2,8 @@
 // it holds, and the votes on it (gsn-comms.ts draws it, gsn-comms-store.ts fetches it). Apron
 // has no votes of its own, so an inquiry's are the reactions with these on its first message.
 
+import type { WireHistory, WireMessage, WireReactions } from "./gsn-comms-wire";
+
 export const UPVOTE = "👍";
 export const DOWNVOTE = "👎";
 
@@ -29,7 +31,7 @@ interface Tallied {
   log: number;
   from: string;
   text: string;
-  raw: any; // the snapshot, for its embeds
+  raw: WireMessage; // the snapshot, for its embeds
   gone: boolean; // deleted, or moved to another room
 }
 
@@ -45,7 +47,7 @@ export class Tally {
 
   constructor(private room: string) {}
 
-  addPage(h: any) {
+  addPage(h: WireHistory) {
     for (const r of h.memberships ?? []) {
       // A room's log opens with its creator joining it.
       for (const entry of r.members ?? [])
@@ -58,7 +60,7 @@ export class Tally {
     this.last = Math.max(this.last, num(h.last_log_id));
   }
 
-  addMessage(m: any) {
+  addMessage(m: WireMessage) {
     if (!m?.message_id) return;
     const id = String(m.message_id);
     const log = num(m.log_id) || num(id);
@@ -73,7 +75,7 @@ export class Tally {
     });
   }
 
-  addReactions(r: any) {
+  addReactions(r: WireReactions) {
     const id = String(r?.message_id ?? "");
     const log = num(r?.log_id);
     for (const entry of r?.reactions ?? []) {
@@ -105,7 +107,7 @@ export class Tally {
   }
 
   // The first message, by when it was sent: one moved in later may come before it.
-  get opening(): { id: string; from: string; text: string; raw: any } | undefined {
+  get opening(): { id: string; from: string; text: string; raw: WireMessage } | undefined {
     let first: string | undefined;
     for (const [id, m] of this.messages)
       if (!m.gone && (!first || num(id) < num(first))) first = id;

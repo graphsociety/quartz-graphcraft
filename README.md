@@ -1,6 +1,6 @@
 # Quartz Graphcraft
 
-Custom, Markdown-driven archive views for Quartz 5. Files with `view: home` use the minimal landing page. Files with `view: construction` are for articles that are yet to be written. A note with `view: git` becomes the site changelog.
+Custom views for the <https://graphsociety.org> website powered by [Quartz 5](https://quartz.jzhao.xyz/advanced/creating-components). Files with `view: home` use the minimal landing page. Files with `view: construction` are for articles that are yet to be written. A note with `view: git` becomes the site changelog.
 
 ## Content
 
@@ -27,8 +27,8 @@ npm run typecheck
 npm test
 ```
 
-After changing this plugin, rebuild it before running `npm run quartz -- build` from the parent site. Keep generated `dist/` out of source control.
+After changing this plugin, rebuild it before running `npm run quartz -- build` from the parent site.
 
 ---
- 
+
 <p align="center"><sub>STRANGE SYSTEMS DEPARTMENT • <i>Do NOT let the network escape.</i></sub></p>

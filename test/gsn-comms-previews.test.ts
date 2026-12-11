@@ -14,6 +14,16 @@ import {
   linkPreviewExt,
 } from "../src/components/scripts/gsn-comms-store";
 
+// What a call sends, and the store's private side, as these tests reach them.
+type SentParams = {
+  body: { embeds: { kind?: string; title?: string; embed_id?: string }[] };
+  ext: { gsn_link_previews: Record<string, Record<string, unknown>> };
+};
+type StoreInternals = {
+  call: (method: string, params: unknown) => Promise<unknown>;
+  messages: Map<string, unknown[]>;
+};
+
 const server = "wss://chat.example/ws";
 const url = "https://github.com/apron-chat/apron-server-go";
 const json = (data: unknown) =>
@@ -177,11 +187,11 @@ test("cards survive server og removal using the existing message extension stora
   )[0];
   assert.equal(partial.og?.title, "Server title");
   assert.equal(partial.og?.description, card.og?.description);
-  const store = comms as any;
+  const store = comms as unknown as StoreInternals;
   const original = store.call;
-  let params: any;
+  let params!: SentParams;
   store.call = async (_method: string, value: unknown) => {
-    params = value;
+    params = value as SentParams;
     return {};
   };
   try {
@@ -256,7 +266,7 @@ test("preview colors reject CSS injection and raster downloads are bounded", asy
 });
 
 test("thumbnail uploads become server-hosted images inside their link card", async () => {
-  const store = comms as any;
+  const store = comms as unknown as StoreInternals;
   const oldCall = store.call,
     oldFetch = globalThis.fetch;
   const card = normalizeHostedPreview(url, {
@@ -266,10 +276,10 @@ test("thumbnail uploads become server-hosted images inside their link card", asy
     image: { url: "https://image.example/cover.png", palette: ["#6633aa"] },
   })!;
   card.imageFile = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
-  let params: any,
+  let params!: SentParams,
     puts = 0;
-  store.call = async (_: string, p: any) => {
-    params = p;
+  store.call = async (_: string, p: unknown) => {
+    params = p as SentParams;
     return { embeds: [{ embed_id: "image_1", write_url: "https://chat.example/write/secret" }] };
   };
   globalThis.fetch = async (input, init) => {
@@ -300,8 +310,8 @@ test("thumbnail uploads become server-hosted images inside their link card", asy
     assert.equal(parsed[1].color, "#6633aa");
     assert.equal(parsed[1].imageEmbedId, "image_1");
     store.messages.set("general", [{ id: "message_1", room: "general", body, embeds: parsed }]);
-    store.call = async (_: string, p: any) => {
-      params = p;
+    store.call = async (_: string, p: unknown) => {
+      params = p as SentParams;
       return {};
     };
     await comms.editMessage("message_1", "Edited", [card]);

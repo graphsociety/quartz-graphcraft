@@ -30,7 +30,7 @@ test("an escaped @ is not a mention", () => {
 test("a zero-width space ends a bare URL, so text typed beside a message pill stays text", () => {
   const url = "https://graphsociety.org/chat#m/general/123";
   assert.equal(
-    inline(`${url}​next`, "view"),
-    `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>​next`,
+    inline(`${url}\u200bnext`, "view"),
+    `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>\u200bnext`,
   );
 });

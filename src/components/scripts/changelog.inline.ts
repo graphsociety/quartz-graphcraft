@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- `nav` is wired once for the site's life; the rest are on elements the page replaces */
 // `view: git` — fills the changelog mount from the paged JSON in static/changelog/. One page
 // is drawn at a time, newest first; a day cut across two pages carries on in one section.
 // Everything from the JSON goes in as text, never markup.

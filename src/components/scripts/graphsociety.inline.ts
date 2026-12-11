@@ -79,7 +79,9 @@ try {
   for (const key of Object.keys(localStorage)) {
     if (/-checkbox-\d+$/.test(key)) localStorage.removeItem(key);
   }
-} catch {}
+} catch {
+  // Storage is unavailable: nothing to clear.
+}
 
 // ---------- navigation ----------
 
@@ -118,7 +120,7 @@ function syncTabs() {
   const heading = document.querySelector(".gsn-note .article-title")?.textContent;
   const title = (heading || document.title).trim();
 
-  let tabs = load<Tab[]>(TABS_KEY, []).filter((t) => t && typeof t.slug === "string");
+  const tabs = load<Tab[]>(TABS_KEY, []).filter((t) => t && typeof t.slug === "string");
   const prev = load<string | null>(ACTIVE_KEY, null);
   const existing = tabs.findIndex((t) => t.slug === slug);
 
@@ -406,7 +408,9 @@ function openCommsPage() {
   if (onCommsPage()) return;
   try {
     sessionStorage.setItem(COMMS_BACK_KEY, window.location.href);
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
   syncCommsButton(true);
   go(slugUrl(COMMS_SLUG));
 }
@@ -415,12 +419,16 @@ function leaveCommsPage() {
   let back = "";
   try {
     back = sessionStorage.getItem(COMMS_BACK_KEY) ?? "";
-  } catch {}
+  } catch {
+    // Storage is unavailable or its value unreadable: keep the default.
+  }
   let url = slugUrl("index");
   try {
     const u = new URL(back);
     if (u.origin === window.location.origin) url = u;
-  } catch {}
+  } catch {
+    // No usable page to go back to: leave for the index.
+  }
   syncCommsButton(false);
   go(url);
 }
@@ -469,7 +477,9 @@ function setSideClosed(closed: boolean) {
   root.classList.toggle("gsn-noside", closed);
   try {
     localStorage.setItem(SIDE_KEY, closed ? "closed" : "open");
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
   syncSideButton();
   syncResizeHandle();
 }
@@ -502,7 +512,9 @@ function setSideWidth(w: number, persist: boolean) {
   if (persist) {
     try {
       localStorage.setItem(SIDE_W_KEY, String(width));
-    } catch {}
+    } catch {
+      // Storage is unavailable: the choice lasts only for this visit.
+    }
   }
   syncResizeHandle();
 }
@@ -671,7 +683,9 @@ try {
   if (storedWidth >= SIDE_MIN && storedWidth <= SIDE_MAX) {
     root.style.setProperty("--gsn-side-w", `${storedWidth}px`);
   }
-} catch {}
+} catch {
+  // Storage is unavailable or its value unreadable: keep the default.
+}
 
 // ---------- theme ----------
 
@@ -684,7 +698,9 @@ function applyTheme(theme: Theme, persist: boolean) {
   if (persist) {
     try {
       localStorage.setItem("theme", theme);
-    } catch {}
+    } catch {
+      // Storage is unavailable: the choice lasts only for this visit.
+    }
   }
   document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
 }
@@ -693,7 +709,9 @@ prefersDark.addEventListener("change", (e) => {
   let stored: string | null = null;
   try {
     stored = localStorage.getItem("theme");
-  } catch {}
+  } catch {
+    // Storage is unavailable or its value unreadable: keep the default.
+  }
   if (!stored) applyTheme(e.matches ? "dark" : "light", false);
 });
 

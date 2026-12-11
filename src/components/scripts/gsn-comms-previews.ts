@@ -5,6 +5,7 @@ import { siteFor, type OpenGraph } from "./gsn-comms-link-sites";
 const plain = (value: unknown) =>
   typeof value === "string"
     ? value
+        // eslint-disable-next-line no-control-regex -- control characters are what it strips
         .replace(/[\u0000-\u001f\u007f]/g, " ")
         .replace(/\s+/g, " ")
         .trim()
@@ -53,10 +54,22 @@ export async function previewImage(response: Response): Promise<Blob | undefined
   }
 }
 
+type HostedPreview = {
+  url?: unknown;
+  title?: unknown;
+  description?: unknown;
+  publisher?: unknown;
+  color?: unknown;
+  theme_color?: unknown;
+  logo?: { palette?: unknown[] };
+  image?: { url?: unknown; width?: unknown; height?: unknown; alt?: unknown; palette?: unknown[] };
+};
+
 // Microlink resolves OGP on its servers. Keep Apron's property names and nested
 // image shape, and never turn extracted markup into executable HTML.
-export function normalizeHostedPreview(url: string, data: any): Embed | undefined {
-  if (!data || typeof data !== "object") return;
+export function normalizeHostedPreview(url: string, source: unknown): Embed | undefined {
+  if (!source || typeof source !== "object") return;
+  const data = source as HostedPreview;
   const canonical = webUrl(data.url, url) ?? url;
   const title = plain(data.title);
   const description = plain(data.description);
@@ -78,9 +91,9 @@ export function normalizeHostedPreview(url: string, data: any): Embed | undefine
     image: imageUrl
       ? {
           url: imageUrl,
-          width: dimension(data.image.width),
-          height: dimension(data.image.height),
-          alt: plain(data.image.alt),
+          width: dimension(data.image?.width),
+          height: dimension(data.image?.height),
+          alt: plain(data.image?.alt),
         }
       : undefined,
   };
@@ -98,7 +111,9 @@ export function previewLinks(text: string): string[] {
           u.hash = "";
           urls.add(u.href);
         }
-      } catch {}
+      } catch {
+        // Not a URL: no preview.
+      }
     }
   }
   return [...urls];
@@ -188,7 +203,9 @@ export class LinkPreviews {
               else if (result?.code === "ERATE")
                 this.blockedUntil.set("Microlink", Date.now() + 10 * 60_000);
             }
-          } catch {}
+          } catch {
+            // This provider failed: try the next.
+          }
         }
         // Jina's reader, when Microlink is spent or could not read the page.
         if (!card && Date.now() >= (this.blockedUntil.get("Jina") ?? 0)) {
@@ -210,7 +227,9 @@ export class LinkPreviews {
                   description: data.description,
                 });
             }
-          } catch {}
+          } catch {
+            // This provider failed: try the next.
+          }
         }
         // Public APIs remain a fallback when the hosted service is unavailable.
         if (
@@ -244,7 +263,9 @@ export class LinkPreviews {
                   },
                 };
             }
-          } catch {}
+          } catch {
+            // This provider failed: try the next.
+          }
         }
         if (card && !this.controller.signal.aborted) {
           this.cache.set(key, card);
@@ -273,10 +294,13 @@ export class LinkPreviews {
                 card.imageFile = blob;
                 card.imagePreview = URL.createObjectURL(blob);
               }
-            } catch {}
+            } catch {
+              // The card goes without its image.
+            }
           }
         }
       } catch {
+        // No preview; `finally` schedules a retry.
       } finally {
         if (!this.cache.get(key)) this.retryAfter.set(key, Date.now() + 60_000);
         this.pending.delete(key);

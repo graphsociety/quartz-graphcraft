@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- the mount returns its own teardown, which the caller runs */
 // Search overlay dressing for the notes shell. The @quartz-community/search plugin owns the
 // query, the index and the result cards; this adds what it lacks around them:
 // - an empty state before anything is typed (the loupe figure, idle, answering the pointer),

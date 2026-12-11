@@ -85,7 +85,7 @@ describe("git stats", () => {
     );
 
     expect(stats.commits).toBe(3);
-    expect(stats.days.map(({ langs, ...d }) => d)).toEqual([
+    expect(stats.days.map(({ langs: _langs, ...d }) => d)).toEqual([
       { day: "2026-10-05", commits: 2, add: 32, del: 4, loc: 28, files: 2, dirs: 2 },
       { day: "2026-10-06", commits: 1, add: 1, del: 20, loc: 9, files: 2, dirs: 2 },
     ]);

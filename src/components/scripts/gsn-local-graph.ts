@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-syntax -- the mount returns its own teardown, which the caller runs */
 // The local graph in a note's aside (graphsociety.inline.ts mounts it over the graph plugin's
 // canvas). It shows what the plugin's local graph showed, the same nodes and the same edges:
 // the note, every note and tag it touches, and every link among them. Here they sit on rings:

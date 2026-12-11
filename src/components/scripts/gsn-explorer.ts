@@ -42,7 +42,9 @@ const load = <T>(key: string, fallback: T): T => {
 const save = (key: string, value: unknown) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch {
+    // Storage is unavailable: the choice lasts only for this visit.
+  }
 };
 
 const app = () => document.getElementById("gsn-app");
@@ -589,7 +591,9 @@ function lift(p: Pending, x: number, y: number) {
   swallowClick = true;
   try {
     el.setPointerCapture(p.pointerId);
-  } catch {}
+  } catch {
+    // The pointer is already gone.
+  }
   window.getSelection()?.removeAllRanges();
   root.classList.add("gsn-dragging");
   glideOut(glideHost);
@@ -902,7 +906,9 @@ function finish(d: Drag) {
   window.setTimeout(() => d.ghost.remove(), 160);
   try {
     app()?.releasePointerCapture(d.pointerId);
-  } catch {}
+  } catch {
+    // The pointer was already released.
+  }
   if (drag === d) drag = null;
 }
 

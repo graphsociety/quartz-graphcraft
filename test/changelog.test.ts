@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 vi.mock("../src/components/scripts/changelog.inline.ts", () => ({ default: "" }));
 vi.mock("../src/components/styles/changelog.scss", () => ({ default: "" }));
 vi.mock("../src/components/scripts/changelog-stats.inline.ts", () => ({ default: "" }));
@@ -164,10 +165,26 @@ describe("GitChangelog transformer", () => {
   });
 });
 
+// A repository of its own, so the test does not depend on where Graphcraft is checked out.
+async function contentRepo() {
+  const root = await fs.mkdtemp(path.join(tmpdir(), "quartz-clog-repo-"));
+  const directory = path.join(root, "content");
+  await fs.mkdir(directory);
+  await fs.writeFile(path.join(directory, "note.md"), "# Note\n");
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "ignore" });
+  git("init");
+  git("add", ".");
+  git(
+    ...["-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"],
+    ...["commit", "-m", "add a note"],
+  );
+  return directory;
+}
+
 describe("GitChangelogPages emitter", () => {
   it("writes the index, pages and stats into static/changelog", async () => {
     const output = await fs.mkdtemp(path.join(tmpdir(), "quartz-clog-"));
-    const ctx = createCtx({ argv: { output, directory: "../content" } });
+    const ctx = createCtx({ argv: { output, directory: await contentRepo() } });
     const written = await GitChangelogPages({ changelogPageSize: 5, changelogRepoUrl: false }).emit(
       ctx,
       [],

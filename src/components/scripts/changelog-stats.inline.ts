@@ -187,7 +187,6 @@ function ticks(min: number, max: number, count = 3): number[] {
 // ── Line chart ────────────────────────────────────────────────────────────────
 
 type Point = { day: string; y: number };
-type Layer = { points: Point[]; fill?: string; top?: number[]; base?: number[] };
 
 /**
  * A time series on one axis: a 2px line, a crosshair that snaps to the nearest day, and the
@@ -949,7 +948,7 @@ async function start(panel: HTMLElement, url: URL) {
     if (Math.abs(width() - drawnWidth) > 4) render();
   });
   resize.observe(body);
-  document.addEventListener("prenav", () => resize.disconnect(), { once: true });
+  window.addCleanup?.(() => resize.disconnect());
 }
 
 document.addEventListener("nav", () => {

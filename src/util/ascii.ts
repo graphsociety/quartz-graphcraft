@@ -25,7 +25,8 @@ export function asciiNetwork(columns: number, rows: number, seed = 11): string {
       const step = rand() < Math.abs(tip.lean) ? Math.sign(tip.lean) : 0;
       put(tip.x, tip.y, step > 0 ? "/" : step < 0 ? "\\" : "|");
       // Thick toward the foot, as a trunk is.
-      if (rand() < (tip.y / rows) * 0.8) put(tip.x + (rand() < 0.5 ? 1 : -1), tip.y, rand() < 0.5 ? "X" : "-");
+      if (rand() < (tip.y / rows) * 0.8)
+        put(tip.x + (rand() < 0.5 ? 1 : -1), tip.y, rand() < 0.5 ? "X" : "-");
       tip.x += step;
       tip.y -= 1;
       if (rand() < 0.085 && tips.length < 24) {
@@ -33,7 +34,12 @@ export function asciiNetwork(columns: number, rows: number, seed = 11): string {
         const run = 2 + Math.floor(rand() * 7);
         for (let k = 1; k <= run; k++) put(tip.x + way * k, tip.y, "-");
         put(tip.x, tip.y, "X");
-        tips.push({ x: tip.x + way * (run + 1), y: tip.y, lean: way * 0.6, left: Math.round(tip.left * 0.7) });
+        tips.push({
+          x: tip.x + way * (run + 1),
+          y: tip.y,
+          lean: way * 0.6,
+          left: Math.round(tip.left * 0.7),
+        });
       }
     }
   }
